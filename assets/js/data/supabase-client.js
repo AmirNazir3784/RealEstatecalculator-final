@@ -77,11 +77,7 @@ App.cloud = (function () {
       <div class="cloud-auth-card" id="cloudAuthCard">
         <div class="cloud-auth-form-panel" id="cloudAuthPanel">
           <form id="cloudAuthForm">
-            <div class="cloud-auth-tabs" role="tablist" aria-label="Account access">
-              <button class="cloud-auth-tab" id="cloudSignInTab" type="button" role="tab" aria-selected="true" aria-controls="cloudAuthFields">Sign in</button>
-              <button class="cloud-auth-tab" id="cloudCreateTab" type="button" role="tab" aria-selected="false" aria-controls="cloudAuthFields" tabindex="-1">Create account</button>
-            </div>
-            <div id="cloudAuthFields" role="tabpanel" aria-labelledby="cloudSignInTab">
+            <div id="cloudAuthFields">
             <h1 class="cloud-auth-heading" id="cloudAuthHeading">Welcome back</h1>
             <p class="cloud-auth-intro" id="cloudAuthIntro"></p>
             <div id="cloudOAuthBlock">
@@ -108,18 +104,12 @@ App.cloud = (function () {
                 <input class="cloud-password-input" id="cloudPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="6"><button type="button" class="cloud-password-toggle" data-password-toggle data-password-label="password" aria-label="Show password" aria-pressed="false">${App.i18n.value(() => (ICON_EYE))}</button></div>
             </div>
             <ul class="cloud-auth-pw-rules" id="cloudPwRules" hidden aria-label="Password requirements">
-              <li data-rule="length"><span class="cloud-auth-rule-check">${App.i18n.value(() => (ICON_RULE_CHECK))}</span>10+ characters</li>
+              <li data-rule="length"><span class="cloud-auth-rule-check">${App.i18n.value(() => (ICON_RULE_CHECK))}</span>10+ chars</li>
               <li data-rule="upper"><span class="cloud-auth-rule-check">${App.i18n.value(() => (ICON_RULE_CHECK))}</span>Uppercase</li>
               <li data-rule="lower"><span class="cloud-auth-rule-check">${App.i18n.value(() => (ICON_RULE_CHECK))}</span>Lowercase</li>
               <li data-rule="number"><span class="cloud-auth-rule-check">${App.i18n.value(() => (ICON_RULE_CHECK))}</span>Number</li>
               <li data-rule="symbol"><span class="cloud-auth-rule-check">${App.i18n.value(() => (ICON_RULE_CHECK))}</span>Symbol</li>
             </ul>
-            <div class="cloud-auth-field" id="cloudConfirmField" hidden>
-              <label for="cloudPasswordConfirm">Confirm password</label>
-              <div class="cloud-auth-input-wrap"><span class="cloud-auth-input-icon">${App.i18n.value(() => (ICON_LOCK))}</span>
-                <input class="cloud-password-input" id="cloudPasswordConfirm" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="10"><button type="button" class="cloud-password-toggle" data-password-toggle data-password-label="confirm password" aria-label="Show confirm password" aria-pressed="false">${App.i18n.value(() => (ICON_EYE))}</button></div>
-              <p class="cloud-auth-confirm-line" id="cloudConfirmLine" hidden></p>
-            </div>
             <button class="btn btn-primary cloud-auth-submit" id="cloudAuthSubmit" type="submit">Sign in</button>
             <p id="cloudAuthMessage" class="cloud-auth-message" aria-live="polite"></p>
             <p class="cloud-auth-switch"><span id="cloudAuthSwitchCopy"></span> <button id="cloudAuthSwitch" type="button"></button></p>
@@ -166,16 +156,13 @@ App.cloud = (function () {
           </div>
         </div>
         <div class="cloud-auth-illustration">
-          <p class="cloud-auth-illustration-label">RealtorCRM</p>
-          <h2 class="cloud-auth-illustration-heading">Stay on top of contacts, deals and follow-ups.</h2>
-          <p class="cloud-auth-illustration-desc">A simple and practical CRM for real estate professionals to organize contacts, manage deals, track follow-ups and keep your work on schedule.</p>
-          <div class="cloud-auth-illustration-features"><span class="cloud-auth-illustration-feature"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 19.5c.7-3.2 2.9-5 5.5-5s4.8 1.8 5.5 5"/></svg>Contacts</span><span class="cloud-auth-illustration-feature"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3.6 13.4L12 18l8.4-4.6"/></svg>Deals</span><span class="cloud-auth-illustration-feature"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Follow-ups</span><span class="cloud-auth-illustration-feature"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.6 12.4l2.4 2.4 4.4-4.9"/></svg>Tasks</span></div>
-          <div class="cloud-auth-illustration-photo">
-            <picture>
-              <source srcset="assets/images/home-architecture-768.avif" type="image/avif">
-              <img src="assets/images/home-architecture-768.webp" alt="" loading="eager" decoding="async">
-            </picture>
-          </div>
+          <p class="cloud-auth-illustration-label">Built for real estate agents</p>
+          <h2 class="cloud-auth-illustration-heading">Run your deals and follow-ups from one calm workspace.</h2>
+          <ul class="cloud-auth-illustration-list">
+            <li><span class="cloud-auth-illustration-check">${App.i18n.value(() => (ICON_RULE_CHECK))}</span><span>Track buyers, sellers, and active deals from lead to close</span></li>
+            <li><span class="cloud-auth-illustration-check">${App.i18n.value(() => (ICON_RULE_CHECK))}</span><span>Catch overdue follow-ups and daily tasks at a glance</span></li>
+            <li><span class="cloud-auth-illustration-check">${App.i18n.value(() => (ICON_RULE_CHECK))}</span><span>Keep commissions, templates, and reminders organized</span></li>
+          </ul>
         </div>
       </div>`;
 
@@ -185,14 +172,10 @@ App.cloud = (function () {
     const resetForm = root.querySelector("#cloudResetForm");
     const updateForm = root.querySelector("#cloudUpdateForm");
     const intro = root.querySelector("#cloudAuthIntro");
-    const signInTab = root.querySelector("#cloudSignInTab");
-    const createTab = root.querySelector("#cloudCreateTab");
     const fullNameField = root.querySelector("#cloudFullNameField");
     const fullNameInput = root.querySelector("#cloudFullName");
     const emailInput = root.querySelector("#cloudEmail");
     const passwordInput = root.querySelector("#cloudPassword");
-    const confirmField = root.querySelector("#cloudConfirmField");
-    const confirmInput = root.querySelector("#cloudPasswordConfirm");
     const submitBtn = root.querySelector("#cloudAuthSubmit");
     const switchCopy = root.querySelector("#cloudAuthSwitchCopy");
     const switchBtn = root.querySelector("#cloudAuthSwitch");
@@ -212,13 +195,14 @@ App.cloud = (function () {
     const confirmBackBtn = root.querySelector("#cloudConfirmBackBtn");
     const pwRules = root.querySelector("#cloudPwRules");
     const updatePwLine = root.querySelector("#cloudUpdatePwLine");
-    const confirmLine = root.querySelector("#cloudConfirmLine");
     const updateConfirmLine = root.querySelector("#cloudUpdateConfirmLine");
     let pendingConfirmEmail = "";
     let resendCooldownUntil = 0;
     let resendTimer = null;
     let creating = false;
+    let passwordInteracted = false;
     let currentMode = "sign-in";
+    let pendingMode = "sign-in";
     let switching = false;
     let switchTimer = null;
     let authPending = false;
@@ -228,7 +212,7 @@ App.cloud = (function () {
     function setAuthPending(pending) {
       authPending = pending;
       authForm.setAttribute("aria-busy", String(pending));
-      [submitBtn, oauthGoogleBtn, signInTab, createTab, switchBtn, forgotLink].forEach(btn => { btn.disabled = pending; });
+      [submitBtn, oauthGoogleBtn, switchBtn, forgotLink].forEach(btn => { if (btn) btn.disabled = pending; });
     }
 
     // New-password rule for Create account and Update password (sign-in is
@@ -298,32 +282,29 @@ App.cloud = (function () {
       return "";
     }
 
+    function syncPwRulesVisibility() {
+      if (!pwRules) return;
+      pwRules.hidden = !creating || (!passwordInteracted && !passwordInput.value);
+    }
+
     function applySignMode(nextCreating) {
       creating = nextCreating;
-      App.i18n.setText(heading, App.i18n.value(() => (creating ? App.i18n.t("Create your RealtorCRM account") : App.i18n.t("Welcome back"))));
+      App.i18n.setText(heading, App.i18n.value(() => (creating ? App.i18n.t("Create your account") : App.i18n.t("Welcome back"))));
       App.i18n.setText(intro, App.i18n.value(() => (creating ? App.i18n.t("Start your workspace securely with email or Google.") : App.i18n.t("Sign in to continue to your RealtorCRM workspace."))));
-      signInTab.setAttribute("aria-selected", String(!creating));
-      createTab.setAttribute("aria-selected", String(creating));
-      signInTab.tabIndex = creating ? -1 : 0;
-      createTab.tabIndex = creating ? 0 : -1;
-      authFields.setAttribute("aria-labelledby", creating ? "cloudCreateTab" : "cloudSignInTab");
       fullNameField.hidden = !creating;
       fullNameInput.required = creating;
-      if (!creating) fullNameInput.value = "";
-      confirmField.hidden = !creating;
-      confirmInput.required = creating;
-      if (!creating) confirmInput.value = "";
+      if (!creating) {
+        fullNameInput.value = "";
+        passwordInteracted = false;
+      }
       passwordInput.setAttribute("autocomplete", creating ? "new-password" : "current-password");
       passwordInput.minLength = creating ? 10 : 6;
-      pwRules.hidden = !creating;
-      if (creating) passwordInput.setAttribute("aria-describedby", "cloudPwRules");
-      else passwordInput.removeAttribute("aria-describedby");
-      confirmInput.setAttribute("aria-describedby", "cloudConfirmLine");
+      syncPwRulesVisibility();
       if (creating) {
+        passwordInput.setAttribute("aria-describedby", "cloudPwRules");
         paintPwRules(passwordInput.value);
-        paintConfirmLine(confirmLine, passwordInput.value, confirmInput.value);
       } else {
-        confirmLine.hidden = true;
+        passwordInput.removeAttribute("aria-describedby");
       }
       App.i18n.setText(submitBtn, App.i18n.value(() => (creating ? App.i18n.t("Create account") : App.i18n.t("Sign in"))));
       App.i18n.setText(switchCopy, App.i18n.value(() => (creating ? App.i18n.t("Already have an account?") : App.i18n.t("Don’t have an account?"))));
@@ -359,7 +340,8 @@ App.cloud = (function () {
 
     // mode: "sign-in" | "create" | "reset" | "update-password" | "confirm"
     function showMode(mode, opts) {
-      if (mode === currentMode && !switching && !(opts && opts.force)) return;
+      if (mode === pendingMode && !(opts && opts.force)) return;
+      pendingMode = mode;
       transitionSwap(() => {
         currentMode = mode;
         authForm.hidden = mode !== "sign-in" && mode !== "create";
@@ -384,20 +366,23 @@ App.cloud = (function () {
         // Move focus into the newly visible form without opening a keyboard
         // on the initial page load.
         if (root.contains(document.activeElement) && document.activeElement.closest("[hidden]")) {
-          const target = mode === "reset" ? resetEmailInput : mode === "update-password" ? newPasswordInput : mode === "confirm" ? resendBtn : creating ? createTab : signInTab;
+          const target = mode === "reset" ? resetEmailInput : mode === "update-password" ? newPasswordInput : mode === "confirm" ? resendBtn : creating ? fullNameInput : emailInput;
           target.focus();
         }
       });
     }
     showAuthMode = showMode; // let the PASSWORD_RECOVERY handler drive this card once built
 
+    passwordInput.addEventListener("focus", () => {
+      if (!creating) return;
+      passwordInteracted = true;
+      syncPwRulesVisibility();
+    });
     passwordInput.addEventListener("input", () => {
       if (!creating) return;
+      passwordInteracted = true;
+      syncPwRulesVisibility();
       paintPwRules(passwordInput.value);
-      paintConfirmLine(confirmLine, passwordInput.value, confirmInput.value);
-    });
-    confirmInput.addEventListener("input", () => {
-      if (creating) paintConfirmLine(confirmLine, passwordInput.value, confirmInput.value);
     });
     newPasswordInput.addEventListener("input", () => {
       paintPwLine(updatePwLine, newPasswordInput.value);
@@ -407,16 +392,9 @@ App.cloud = (function () {
       paintConfirmLine(updateConfirmLine, newPasswordInput.value, newPasswordConfirmInput.value);
     });
 
-    signInTab.addEventListener("click", () => showMode("sign-in"));
-    createTab.addEventListener("click", () => showMode("create"));
-    [signInTab, createTab].forEach(tab => tab.addEventListener("keydown", e => {
-      if (authPending || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
-      e.preventDefault();
-      const next = e.key === "Home" ? signInTab : e.key === "End" ? createTab : tab === signInTab ? createTab : signInTab;
-      next.focus();
-      showMode(next === createTab ? "create" : "sign-in");
-    }));
-    switchBtn.addEventListener("click", () => showMode(creating ? "sign-in" : "create"));
+    switchBtn.addEventListener("click", () => {
+      if (!authPending) showMode(pendingMode === "create" ? "sign-in" : "create");
+    });
     forgotLink.addEventListener("click", () => showMode("reset"));
     resetBackBtn.addEventListener("click", () => showMode("sign-in"));
 
@@ -431,9 +409,12 @@ App.cloud = (function () {
         const fullName = fullNameInput.value.trim();
         if (fullName.length < 2) return setMessage(App.i18n.t("Please enter your full name."), "error");
         const ruleErr = pwError(password);
-        if (ruleErr) return setMessage(ruleErr, "error");
-        const confirmPassword = confirmInput.value;
-        if (password !== confirmPassword) return setMessage(App.i18n.t("Passwords do not match."), "error");
+        if (ruleErr) {
+          passwordInteracted = true;
+          syncPwRulesVisibility();
+          paintPwRules(password);
+          return setMessage(ruleErr, "error");
+        }
         setAuthPending(true);
         setMessage(App.i18n.t("Creating account…"));
         let r;
@@ -517,11 +498,11 @@ App.cloud = (function () {
     });
     changeEmailBtn.addEventListener("click", () => {
       // Back to the form to fix the address: the name stays, the email
-      // stays editable, and neither password is carried back.
+      // stays editable, and the password is not carried back.
       passwordInput.value = "";
-      confirmInput.value = "";
+      passwordInteracted = false;
+      syncPwRulesVisibility();
       paintPwRules("");
-      confirmLine.hidden = true;
       setMessage("");
       showMode("create");
     });

@@ -142,29 +142,131 @@ App.pages.emailSendingSettings = (function () {
     }
   }
 
+  function connectedMailboxEmail(state) {
+    const p = state && state.mailbox && state.mailbox.personal;
+    if (!p) return "";
+    if (p.gmail && p.gmail.email_address) return String(p.gmail.email_address);
+    if (p.microsoft && p.microsoft.email_address) return String(p.microsoft.email_address);
+    return "";
+  }
+
+  function profileDefaults(state) {
+    const storeState = S().getState ? S().getState() : null;
+    const user = (App.cloud && App.cloud.getUser) ? App.cloud.getUser() : null;
+    const metaName = user && user.user_metadata ? (user.user_metadata.full_name || user.user_metadata.name || "") : "";
+    const defaultName = (storeState && storeState.settings && storeState.settings.agentName) || metaName || "";
+    const mailboxEmail = connectedMailboxEmail(state);
+    const defaultReplyTo = mailboxEmail || (user && user.email) || "";
+    return { defaultName: String(defaultName).slice(0, DISPLAY_NAME_MAX), defaultReplyTo: String(defaultReplyTo).slice(0, REPLY_TO_MAX) };
+  }
+
+  function applyMailboxPrefill(pane, state) {
+    if (state.profile) return;
+    const replyEl = pane.querySelector("#epReplyTo");
+    const nameEl = pane.querySelector("#epDisplayName");
+    const { defaultName, defaultReplyTo } = profileDefaults(state);
+    if (nameEl && defaultName && (!nameEl.value.trim() || nameEl.dataset.autoPrefilled === "1") && nameEl.dataset.userEdited !== "1") {
+      nameEl.value = defaultName;
+      nameEl.dataset.autoPrefilled = "1";
+    }
+    if (replyEl && defaultReplyTo && (!replyEl.value.trim() || replyEl.dataset.autoPrefilled === "1") && replyEl.dataset.userEdited !== "1") {
+      replyEl.value = defaultReplyTo;
+      replyEl.dataset.autoPrefilled = "1";
+    }
+  }
+
+  function renderReadiness(pane, state) {
+    const strip = pane.querySelector("#epReadiness");
+    if (!strip) return;
+    const mailboxEmail = connectedMailboxEmail(state);
+    const profile = state.profile;
+    const profileReady = !!(profile && profile.is_enabled && isValidReplyTo(profile.reply_to_email));
+    const templatesCount = Array.isArray(state.templates) ? state.templates.length : 0;
+
+    const mailboxBadge = mailboxEmail
+      ? App.i18n.markup('<span class="badge badge-success"><span class="dot"></span>Connected</span>')
+      : App.i18n.markup('<span class="badge badge-neutral"><span class="dot"></span>Optional</span>');
+    const profileBadge = profileReady
+      ? App.i18n.markup('<span class="badge badge-success"><span class="dot"></span>Ready</span>')
+      : (profile
+          ? App.i18n.markup('<span class="badge badge-warning"><span class="dot"></span>Disabled</span>')
+          : App.i18n.markup('<span class="badge badge-neutral"><span class="dot"></span>Not saved</span>'));
+    const tplBadge = templatesCount > 0
+      ? App.i18n.markup('<span class="badge badge-success"><span class="dot"></span>Ready</span>')
+      : App.i18n.markup('<span class="badge badge-warning"><span class="dot"></span>Needed</span>');
+
+    strip.innerHTML = App.i18n.html`
+      <button type="button" class="ep-step-pill ${App.i18n.value(() => (mailboxEmail ? "is-ready" : ""))}" data-ep-scroll="#epMailboxCard">
+        <div class="ep-step-head">
+          <span class="ep-step-num">Step 1</span>
+          ${App.i18n.value(() => (mailboxBadge))}
+        </div>
+        <div class="ep-step-title">Connected Mailbox</div>
+        <div class="ep-step-sub">${App.i18n.value(() => (mailboxEmail ? U().esc(mailboxEmail) : App.i18n.t("Connect Gmail or Outlook below")))}</div>
+      </button>
+      <button type="button" class="ep-step-pill ${App.i18n.value(() => (profileReady ? "is-ready" : (profile ? "is-warn" : "")))}" data-ep-scroll="#epProfileCard">
+        <div class="ep-step-head">
+          <span class="ep-step-num">Step 2</span>
+          ${App.i18n.value(() => (profileBadge))}
+        </div>
+        <div class="ep-step-title">Sender Profile</div>
+        <div class="ep-step-sub">${App.i18n.value(() => (profile && profile.reply_to_email ? U().esc(profile.reply_to_email) : App.i18n.t("Save your name and Reply-To email")))}</div>
+      </button>
+      <button type="button" class="ep-step-pill ${App.i18n.value(() => (templatesCount > 0 ? "is-ready" : "is-warn"))}" data-ep-scroll="#epTestCard">
+        <div class="ep-step-head">
+          <span class="ep-step-num">Step 3</span>
+          ${App.i18n.value(() => (tplBadge))}
+        </div>
+        <div class="ep-step-title">Email Templates &amp; Test</div>
+        <div class="ep-step-sub">${App.i18n.value(() => (templatesCount > 0 ? (templatesCount + " " + App.i18n.t("active template(s) ready")) : App.i18n.t("Create an active template first")))}</div>
+      </button>
+    `;
+
+    strip.querySelectorAll("[data-ep-scroll]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = pane.querySelector(btn.getAttribute("data-ep-scroll"));
+        if (target && typeof target.scrollIntoView === "function") {
+          target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    });
+  }
+
+  function observeMailboxForReadiness(pane, state) {
+    const mbBody = pane.querySelector("#epMailboxBody");
+    if (!mbBody || typeof MutationObserver !== "function") return;
+    const obs = new MutationObserver(() => {
+      applyMailboxPrefill(pane, state);
+      renderReadiness(pane, state);
+    });
+    obs.observe(mbBody, { childList: true, subtree: true });
+  }
+
   function renderShell(pane, state) {
     pane.innerHTML = App.i18n.html`
       <div class="settings-category-head">
         <div class="settings-category-title">Email Sending</div>
-        <p class="form-help">Configure your RealtorCRM sender identity and safely test email delivery.</p>
+        <p class="form-help">Connect your mailbox, set your sender profile, and verify email delivery in 3 quick steps.</p>
       </div>
 
-      <section class="card" style="margin-bottom:16px">
-        <div class="card-header"><div class="card-title">Sender Profile</div></div>
-        <div class="card-body">
-          <div id="epProfileBody">${App.i18n.value(() => (App.app.loadingHtml ? App.app.loadingHtml(App.i18n.t("your sender profile")) : ""))}</div>
-        </div>
-      </section>
+      <div id="epReadiness" class="ep-readiness" style="margin-bottom:16px"></div>
 
-      <section class="card" style="margin-bottom:16px">
-        <div class="card-header"><div class="card-title">Connected Mailbox</div></div>
+      <section class="card" id="epMailboxCard" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">Connected Mailbox</div><span class="badge badge-neutral">Step 1</span></div>
         <div class="card-body">
           <div id="epMailboxBody">${App.i18n.value(() => (App.app.loadingHtml ? App.app.loadingHtml(App.i18n.t("your mailbox connection")) : ""))}</div>
         </div>
       </section>
 
-      <section class="card" style="margin-bottom:16px">
-        <div class="card-header"><div class="card-title">Send a Test Email</div></div>
+      <section class="card" id="epProfileCard" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">Sender Profile</div><span class="badge badge-neutral">Step 2</span></div>
+        <div class="card-body">
+          <div id="epProfileBody">${App.i18n.value(() => (App.app.loadingHtml ? App.app.loadingHtml(App.i18n.t("your sender profile")) : ""))}</div>
+        </div>
+      </section>
+
+      <section class="card" id="epTestCard" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">Send a Test Email</div><span class="badge badge-neutral">Step 3</span></div>
         <div class="card-body">
           <div id="epTestBody">${App.i18n.value(() => (App.app.loadingHtml ? App.app.loadingHtml("templates") : ""))}</div>
         </div>
@@ -177,6 +279,8 @@ App.pages.emailSendingSettings = (function () {
         </div>
       </section>
     `;
+    renderReadiness(pane, state);
+    observeMailboxForReadiness(pane, state);
   }
 
   /* ============================================================
@@ -210,24 +314,37 @@ App.pages.emailSendingSettings = (function () {
     }
 
     const p = state.profile;
+    const defaults = p ? null : profileDefaults(state);
+    const displayValue = p ? p.display_name : defaults.defaultName;
+    const replyToValue = p ? p.reply_to_email : defaults.defaultReplyTo;
+    const autoNameAttr = (!p && defaults.defaultName) ? 'data-auto-prefilled="1"' : "";
+    const autoReplyAttr = (!p && defaults.defaultReplyTo) ? 'data-auto-prefilled="1"' : "";
     el.innerHTML = App.i18n.html`
       <div class="form-grid">
         <label class="field full"><span>Sender display name</span>
-          <input id="epDisplayName" maxlength="${App.i18n.value(() => (DISPLAY_NAME_MAX))}" value="${App.i18n.value(() => (U().esc(p ? p.display_name : "")))}" placeholder="e.g. Jane Smith">
+          <input id="epDisplayName" maxlength="${App.i18n.value(() => (DISPLAY_NAME_MAX))}" value="${App.i18n.value(() => (U().esc(displayValue)))}" ${App.i18n.value(() => (autoNameAttr))} placeholder="e.g. Jane Smith">
         </label>
         <label class="field full"><span>Reply-To email</span>
-          <input id="epReplyTo" type="email" maxlength="${App.i18n.value(() => (REPLY_TO_MAX))}" value="${App.i18n.value(() => (U().esc(p ? p.reply_to_email : "")))}" placeholder="you@yourbrokerage.com">
+          <input id="epReplyTo" type="email" maxlength="${App.i18n.value(() => (REPLY_TO_MAX))}" value="${App.i18n.value(() => (U().esc(replyToValue)))}" ${App.i18n.value(() => (autoReplyAttr))} placeholder="you@yourbrokerage.com">
         </label>
         <label class="field" style="flex-direction:row;align-items:center;gap:10px">
-          <span>Enable test sending</span>
+          <span>Enable email sending</span>
           <span class="toggle-switch"><input type="checkbox" id="epEnabled" ${App.i18n.value(() => (p && p.is_enabled ? "checked" : ""))}><span class="toggle-track"></span></span>
         </label>
       </div>
       <p id="epProfileStatus" class="profile-edit-message" aria-live="polite" role="status" style="margin-top:10px"></p>
-      <div style="margin-top:10px;text-align:center">
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
         <button type="button" class="btn btn-primary" id="epProfileSave">Save Sender Profile</button>
+        <button type="button" class="btn" id="epGoPlansBtn">Open Follow-up Plans</button>
       </div>
     `;
+    ["#epDisplayName", "#epReplyTo"].forEach(sel => {
+      const inp = el.querySelector(sel);
+      if (inp) inp.addEventListener("input", () => { inp.dataset.userEdited = "1"; delete inp.dataset.autoPrefilled; });
+    });
+    const plansBtn = el.querySelector("#epGoPlansBtn");
+    if (plansBtn) plansBtn.addEventListener("click", () => { if (App.app && App.app.navigate) App.app.navigate("/automation"); });
+    renderReadiness(pane, state);
 
     const nameInput = el.querySelector("#epDisplayName");
     const statusEl = el.querySelector("#epProfileStatus");
@@ -475,15 +592,37 @@ App.pages.emailSendingSettings = (function () {
       return;
     }
 
+    renderReadiness(pane, state);
     const profile = state.profile;
     const canSend = !!(profile && profile.is_enabled && isValidReplyTo(profile.reply_to_email) && state.templates.length);
 
     if (!state.templates.length) {
-      el.innerHTML = App.i18n.markup(`<div class="empty-state"><div class="empty-title">No active Email Templates yet</div><div class="empty-desc">Create and activate a template on the Email Templates page first.</div></div>`);
+      el.innerHTML = App.i18n.html`
+        <div class="empty-state">
+          <div class="empty-title">No active Email Templates yet</div>
+          <div class="empty-desc">Create and activate an email template before testing or sending follow-up plans.</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px">
+            <button type="button" class="btn btn-primary" id="epManageTemplatesBtn">Manage Email Templates</button>
+            <button type="button" class="btn" id="epEmptyPlansBtn">Open Follow-up Plans</button>
+          </div>
+        </div>`;
+      const tplBtn = el.querySelector("#epManageTemplatesBtn");
+      if (tplBtn) tplBtn.addEventListener("click", () => { if (App.app && App.app.navigate) App.app.navigate("/email-templates"); });
+      const plansBtn = el.querySelector("#epEmptyPlansBtn");
+      if (plansBtn) plansBtn.addEventListener("click", () => { if (App.app && App.app.navigate) App.app.navigate("/automation"); });
       return;
     }
     if (!profile || !profile.is_enabled) {
-      el.innerHTML = App.i18n.markup(`<p class="form-help">Save and enable your sender profile above to send a test email.</p>`);
+      el.innerHTML = App.i18n.html`
+        <p class="form-help">Save and enable your sender profile above to send a test email or activate automated follow-up plans.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+          <button type="button" class="btn btn-sm" id="epManageTemplatesBtn">Manage Email Templates</button>
+          <button type="button" class="btn btn-sm" id="epDisabledPlansBtn">Open Follow-up Plans</button>
+        </div>`;
+      const tplBtn = el.querySelector("#epManageTemplatesBtn");
+      if (tplBtn) tplBtn.addEventListener("click", () => { if (App.app && App.app.navigate) App.app.navigate("/email-templates"); });
+      const plansBtn = el.querySelector("#epDisabledPlansBtn");
+      if (plansBtn) plansBtn.addEventListener("click", () => { if (App.app && App.app.navigate) App.app.navigate("/automation"); });
       return;
     }
 
@@ -620,7 +759,7 @@ App.pages.emailSendingSettings = (function () {
     const map = {
       authentication_required: "Please sign in again to send a test email.",
       sender_profile_incomplete: "Your sender profile is incomplete — save a valid display name and Reply-To email first.",
-      sender_profile_disabled: "Enable test sending in your sender profile first.",
+      sender_profile_disabled: "Enable email sending in your sender profile first.",
       template_not_found: "That template could not be found.",
       template_inactive: "That template is no longer active.",
       invalid_template: "This template's saved subject or body isn't valid for sending — review and fix it on the Email Templates page.",

@@ -282,8 +282,8 @@ App.pages.automation = (function () {
     pane.innerHTML = App.i18n.html`
       <div class="page-header">
         <div>
-          <div class="page-title">Automation</div>
-          <div class="page-desc">Prepare draft follow-up sequences using your Email Templates.</div>
+          <div class="page-title">Follow-up Plans</div>
+          <div class="page-desc">Create and run follow-up plans using your Email Templates and tasks.</div>
         </div>
         <div class="page-actions">
           <button type="button" class="btn btn-primary" id="autoCreateBtn">${App.i18n.value(() => (App.app.icon("plus")))} Create Draft Sequence</button>
@@ -291,17 +291,53 @@ App.pages.automation = (function () {
         </div>
       </div>
 
-      <div class="release-callout release-callout-warning" style="margin-bottom:16px">
-        <strong>Activation only takes effect once email delivery is configured.</strong>
-        <p style="margin:6px 0 0">You can build and activate sequences here, but nothing will actually be enrolled or sent until your sender profile and email delivery are set up for this workspace. Editing a draft never sends anything.</p>
+      <div id="autoDeliveryCallout">
+        <div class="release-callout release-callout-warning" style="margin-bottom:16px">
+          <strong>Activation only takes effect once email delivery is configured.</strong>
+          <p style="margin:6px 0 10px">You can build and activate sequences here, but nothing will actually be enrolled or sent until your sender profile and email delivery are set up for this workspace. Editing a draft never sends anything.</p>
+          <button type="button" class="btn btn-sm" id="autoEmailSettingsBtn">Open Email Sending Settings</button>
+        </div>
       </div>
 
       <p id="autoLiveStatus" class="profile-edit-message" aria-live="polite" role="status"></p>
       <div id="autoRuleList"></div>
     `;
+    const emailBtn = pane.querySelector("#autoEmailSettingsBtn");
+    if (emailBtn) emailBtn.addEventListener("click", () => App.app.navigate("/settings/email-sending"));
+    wireQuickTemplateModalDelegation(state);
     pane.querySelector("#autoCreateBtn").addEventListener("click", () => openRuleModal(pane, state, null));
     const packBtn = pane.querySelector("#autoStarterPackBtn");
     if (packBtn) packBtn.addEventListener("click", () => openStarterPackModal(pane, state));
+  }
+
+  function renderDeliveryCallout(pane, profile, mailbox) {
+    const slot = pane.querySelector("#autoDeliveryCallout");
+    if (!slot) return;
+    const enabled = Boolean(profile && profile.is_enabled === true);
+    const personal = mailbox && mailbox.personal ? (mailbox.personal.gmail && mailbox.personal.gmail.status === "connected" ? mailbox.personal.gmail : mailbox.personal.microsoft && mailbox.personal.microsoft.status === "connected" ? mailbox.personal.microsoft : null) : null;
+    if (enabled && personal) {
+      slot.innerHTML = "";
+      return;
+    }
+    if (enabled) {
+      slot.innerHTML = App.i18n.html`
+        <div class="release-callout" style="margin-bottom:16px">
+          <strong>Sender profile enabled (Resend fallback).</strong>
+          <p style="margin:6px 0 10px">Connect your personal Gmail or Outlook mailbox in Email Sending Settings to send follow-ups from your own inbox first.</p>
+          <button type="button" class="btn btn-sm" id="autoEmailSettingsBtn">Open Email Sending Settings</button>
+        </div>
+      `;
+    } else {
+      slot.innerHTML = App.i18n.html`
+        <div class="release-callout release-callout-warning" style="margin-bottom:16px">
+          <strong>Activation only takes effect once email delivery is configured.</strong>
+          <p style="margin:6px 0 10px">You can build and activate sequences here, but nothing will actually be enrolled or sent until your sender profile and email delivery are set up for this workspace. Editing a draft never sends anything.</p>
+          <button type="button" class="btn btn-sm" id="autoEmailSettingsBtn">Open Email Sending Settings</button>
+        </div>
+      `;
+    }
+    const emailBtn = slot.querySelector("#autoEmailSettingsBtn");
+    if (emailBtn) emailBtn.addEventListener("click", () => App.app.navigate("/settings/email-sending"));
   }
 
   function setLive(pane, text, kind) {
@@ -333,10 +369,17 @@ App.pages.automation = (function () {
 
     setLive(pane, "Loading sequences…");
     try {
-      const [rules, templates] = await Promise.all([
+      const [rules, templates, profileRes, mailboxRes] = await Promise.all([
         S().automationRules.list(),
-        S().messageTemplates.list({ orderBy: "name" })
+        S().messageTemplates.list({ orderBy: "name" }),
+        S().emailSenderProfile && typeof S().emailSenderProfile.get === "function"
+          ? S().emailSenderProfile.get().catch(() => null)
+          : Promise.resolve(null),
+        S().mailbox && typeof S().mailbox.status === "function"
+          ? S().mailbox.status().catch(() => null)
+          : Promise.resolve(null)
       ]);
+      renderDeliveryCallout(pane, profileRes, mailboxRes);
       state.rules = rules;
       state.templates = templates;
       state.loaded = true;
@@ -1500,11 +1543,17 @@ App.pages.automation = (function () {
           <label class="field"><span>Delay (minutes)</span><input id="stepDelay" type="number" min="0" max="525600" value="${App.i18n.value(() => (existingStep ? U().esc(existingStep.delay_minutes) : 0))}"></label>
 
           <div data-step-group="send_email" class="full" style="display:${App.i18n.value(() => (actionType === "send_email" ? "flex" : "none"))};flex-direction:column;gap:14px">
-            <label class="field"><span>Email template</span><select id="stepTemplate">
-              <option value="">Select a template…</option>
-              ${App.i18n.value(() => (templateOptions.map(t => App.i18n.html`<option value="${App.i18n.value(() => (U().esc(t.id)))}" ${App.i18n.value(() => (existingStep && existingStep.template_id === t.id ? "selected" : ""))}>${App.i18n.value(() => (U().esc(t.name)))}${App.i18n.value(() => (t.is_active ? "" : App.i18n.t(" (inactive)")))}</option>`).join("")))}
-            </select></label>
-            ${App.i18n.value(() => (!templateOptions.length ? App.i18n.markup('<p class="form-help">No active email templates yet — create one on the Email Templates page first.</p>') : ""))}
+            <div class="field">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                <label for="stepTemplate" style="margin:0"><span>Email template</span></label>
+                <button type="button" class="btn btn-sm" id="stepNewTemplateBtn" data-role="quick-new-template">+ New Email Template</button>
+              </div>
+              <select id="stepTemplate">
+                <option value="">Select a template…</option>
+                ${App.i18n.value(() => (templateOptions.map(t => App.i18n.html`<option value="${App.i18n.value(() => (U().esc(t.id)))}" ${App.i18n.value(() => (existingStep && existingStep.template_id === t.id ? "selected" : ""))}>${App.i18n.value(() => (U().esc(t.name)))}${App.i18n.value(() => (t.is_active ? "" : App.i18n.t(" (inactive)")))}</option>`).join("")))}
+              </select>
+            </div>
+            ${App.i18n.value(() => (!templateOptions.length ? App.i18n.markup('<p id="stepNoTemplatesHelp" class="form-help">No active email templates yet — click + New Email Template above to create one now.</p>') : ""))}
             <label class="field"><span>Subject override (optional)</span><input id="stepSubjectOverride" maxlength="200" value="${App.i18n.value(() => (U().esc(existingStep && existingStep.subject_override || "")))}"></label>
           </div>
 
@@ -1568,6 +1617,80 @@ App.pages.automation = (function () {
             }
             h.close();
             await loadSteps(pane, state, rule);
+          } catch (err) {
+            App.app.toast(App.i18n.t("Could not save: ") + ((err && err.message) || "Unknown error"), "danger");
+            saveBtn.disabled = false;
+          }
+        };
+      }
+    });
+  }
+
+  function wireQuickTemplateModalDelegation(state) {
+    const root = document.getElementById("modalRoot");
+    if (!root) return;
+    root._autoQuickTplState = state;
+    if (root._autoQuickTplBound) return;
+    root._autoQuickTplBound = true;
+    root.addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-role="quick-new-template"]') : null;
+      if (!btn || !root._autoQuickTplState) return;
+      const stepModal = btn.closest(".modal");
+      openQuickTemplateModal(root._autoQuickTplState, stepModal);
+    });
+  }
+
+  function openQuickTemplateModal(state, stepModal) {
+    const h = App.app.openModal({
+      title: "Create Email Template",
+      wide: true,
+      body: App.i18n.html`
+        <div class="form-grid">
+          <label class="field full"><span>Template name</span><input id="autoQtName" maxlength="100" required placeholder="e.g. Day 1 Welcome Email"></label>
+          <label class="field full"><span>Subject</span><input id="autoQtSubject" maxlength="200" required placeholder="e.g. Quick question about your home search"></label>
+          <label class="field full"><span>Email body</span><textarea id="autoQtBody" rows="7" required placeholder="Hi {{first_name}},"></textarea></label>
+          <p class="form-help full" style="margin:-6px 0 0">
+            Merge fields: <code>{{first_name}}</code>, <code>{{full_name}}</code>, <code>{{email}}</code>, <code>{{agent_name}}</code>.
+          </p>
+          <label class="field" style="flex-direction:row;align-items:center;gap:10px">
+            <span>Active</span>
+            <span class="toggle-switch"><input type="checkbox" id="autoQtActive" checked><span class="toggle-track"></span></span>
+          </label>
+        </div>
+      `,
+      footer: App.i18n.markup(`<button class="btn" data-role="cancel">Cancel</button><button class="btn btn-primary" data-role="save">Create Template</button>`),
+      onOpen: (m) => {
+        m.querySelector('[data-role="cancel"]').onclick = () => h.close();
+        const saveBtn = m.querySelector('[data-role="save"]');
+        saveBtn.onclick = async () => {
+          if (saveBtn.disabled) return;
+          const name = m.querySelector("#autoQtName").value.trim();
+          const subject = m.querySelector("#autoQtSubject").value.trim();
+          const body = m.querySelector("#autoQtBody").value.trim();
+          const isActive = m.querySelector("#autoQtActive").checked;
+          if (!name || name.length > 100) { App.app.toast(App.i18n.t("Template name must be 1-100 characters."), "danger"); return; }
+          if (!subject || subject.length > 200) { App.app.toast(App.i18n.t("Subject must be 1-200 characters."), "danger"); return; }
+          if (!body || body.length > 50000) { App.app.toast(App.i18n.t("Email body must be non-empty and at most 50,000 characters."), "danger"); return; }
+
+          saveBtn.disabled = true;
+          try {
+            const created = await S().messageTemplates.create({ name, subject, bodyText: body, isActive });
+            if (created && created.id) {
+              state.templates = (state.templates || []).filter(t => t.id !== created.id).concat([created])
+                .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+              const sel = stepModal && stepModal.querySelector("#stepTemplate");
+              if (sel) {
+                const opt = document.createElement("option");
+                opt.value = created.id;
+                opt.textContent = created.name + (created.is_active ? "" : App.i18n.t(" (inactive)"));
+                sel.appendChild(opt);
+                sel.value = created.id;
+              }
+              const help = stepModal && stepModal.querySelector("#stepNoTemplatesHelp");
+              if (help && help.parentNode) help.parentNode.removeChild(help);
+            }
+            App.app.toast(App.i18n.t("Template created and selected."), "success");
+            h.close();
           } catch (err) {
             App.app.toast(App.i18n.t("Could not save: ") + ((err && err.message) || "Unknown error"), "danger");
             saveBtn.disabled = false;
