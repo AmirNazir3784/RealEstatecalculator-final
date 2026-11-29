@@ -49,3 +49,8 @@ verify_jwt = false
 # JWT; the owner is always the verified caller, never a body field.
 [functions.import-lead-file]
 verify_jwt = true
+
+# Phase 2: direct 1-to-1 contact email send through connected mailbox or
+# configured sender profile.
+[functions.send-direct-email]
+verify_jwt = true

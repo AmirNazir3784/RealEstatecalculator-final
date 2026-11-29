@@ -855,6 +855,9 @@ App.store = (function () {
     send: (payload) => D().sendTestEmail(payload),
     listRecent: (opts) => D().listRecentTestOutboundMessages(opts)
   };
+  const directEmail = {
+    send: (payload) => D().sendDirectEmail(payload)
+  };
 
   // ---------- CONNECTED MAILBOX ----------
   // Thin pass-through to the mailbox-connect Edge Function (via
@@ -901,7 +904,7 @@ App.store = (function () {
     resetWorkspace, completeFollowUp,
     sheetConnections, sheetImportHistory, leadFileImport, notifications, push,
     messageTemplates, legacyScriptImport, automationRules, automationSteps, automationRuntime,
-    emailSenderProfile, testEmail, mailbox, team,
+    emailSenderProfile, testEmail, directEmail, mailbox, team,
     resetAllCaches: () => D().resetAllCaches(),
     _emptyState: emptyState,
     _normalize: normalize,

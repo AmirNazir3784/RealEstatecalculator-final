@@ -2311,6 +2311,9 @@ App.data = (function () {
     "suppressed_recipient", "provider_not_configured", "rate_limited", "send_in_progress", "provider_ambiguous",
     "message_update_failed", "internal_error", "provider_error", "provider_timeout"
   ];
+  const SEND_DIRECT_KNOWN_ERROR_CODES_ = SEND_TEST_KNOWN_ERROR_CODES_.concat([
+    "forbidden", "contact_not_found", "contact_missing_email", "invalid_subject", "invalid_body"
+  ]);
 
   // ---------- LEAD FILE IMPORT (Phase 4E.4) ----------
   // The browser's only path to a file import: one authenticated call to the
@@ -2424,52 +2427,36 @@ App.data = (function () {
   // idempotency key rather than treat it as a definitive failure. A
   // structured, allowlisted rejection (e.g. template_inactive) is never
   // reclassified as ambiguous.
-  async function sendTestEmail(payload) {
-    payload = payload || {};
-    const templateId = payload.templateId;
-    const idempotencyKey = payload.idempotencyKey;
-    if (typeof templateId !== "string" || !UUID_PATTERN_.test(templateId)) throw new Error("A valid template id is required.");
-    if (typeof idempotencyKey !== "string" || !UUID_PATTERN_.test(idempotencyKey)) throw new Error("A valid idempotency key is required.");
-
+  async function invokeEmailSendFunction_(fnName, body, knownCodes) {
     let data, error;
     try {
-      ({ data, error } = await client().functions.invoke("send-test-email", {
-        body: { template_id: templateId, idempotency_key: idempotencyKey }
-      }));
+      ({ data, error } = await client().functions.invoke(fnName, { body }));
     } catch (invokeErr) {
-      // A thrown network/fetch/relay failure from functions.invoke itself
-      // — the request may never have reached the Edge Function, or its
-      // response may never have reached us. Either way, ambiguous.
       throwRequestAmbiguous_(null);
     }
 
     if (error) {
       const { code, retryAfterSeconds } = await readAllowlistedFunctionErrorBody_(error);
-      if (code && SEND_TEST_KNOWN_ERROR_CODES_.indexOf(code) !== -1) {
+      if (code && knownCodes.indexOf(code) !== -1) {
         const normalized = new Error(code);
         normalized.code = code;
         normalized.retryAfterSeconds = retryAfterSeconds;
         normalized.retryable = code === "send_in_progress" || code === "rate_limited" || code === "provider_ambiguous";
         throw normalized;
       }
-      // A relay error, a fetch error, an HTTP error body that couldn't be
-      // parsed as JSON, or one with no recognized structured code.
       throwRequestAmbiguous_(retryAfterSeconds);
     }
 
     if (!data || typeof data !== "object") throwRequestAmbiguous_(null);
 
     if (data.error) {
-      if (typeof data.error === "string" && SEND_TEST_KNOWN_ERROR_CODES_.indexOf(data.error) !== -1) {
+      if (typeof data.error === "string" && knownCodes.indexOf(data.error) !== -1) {
         const normalized = new Error(data.error);
         normalized.code = data.error;
         normalized.retryAfterSeconds = (typeof data.retry_after_seconds === "number" && isFinite(data.retry_after_seconds)) ? data.retry_after_seconds : null;
         normalized.retryable = data.retryable === true || data.error === "send_in_progress" || data.error === "rate_limited" || data.error === "provider_ambiguous";
         throw normalized;
       }
-      // An error field present but not a code this module recognizes —
-      // treat conservatively as ambiguous rather than assuming we
-      // understood a response we can't actually validate.
       throwRequestAmbiguous_(typeof data.retry_after_seconds === "number" ? data.retry_after_seconds : null);
     }
 
@@ -2478,11 +2465,45 @@ App.data = (function () {
     try {
       return validateTestSendMessage_(data.message);
     } catch (validationErr) {
-      // The HTTP layer reported success, but the payload can't be
-      // trusted — an "otherwise successful response" that fails strict
-      // validation is ambiguous, not a generic unclassified error.
       throwRequestAmbiguous_(null);
     }
+  }
+
+  async function sendTestEmail(payload) {
+    payload = payload || {};
+    const templateId = payload.templateId;
+    const idempotencyKey = payload.idempotencyKey;
+    if (typeof templateId !== "string" || !UUID_PATTERN_.test(templateId)) throw new Error("A valid template id is required.");
+    if (typeof idempotencyKey !== "string" || !UUID_PATTERN_.test(idempotencyKey)) throw new Error("A valid idempotency key is required.");
+    return invokeEmailSendFunction_("send-test-email", {
+      template_id: templateId,
+      idempotency_key: idempotencyKey
+    }, SEND_TEST_KNOWN_ERROR_CODES_);
+  }
+
+  async function sendDirectEmail(payload) {
+    payload = payload || {};
+    const contactId = typeof payload.contactId === "string" ? payload.contactId.trim() : "";
+    const subject = typeof payload.subject === "string" ? payload.subject.trim() : "";
+    const bodyText = typeof payload.bodyText === "string" ? payload.bodyText.trim() : "";
+    const idempotencyKey = payload.idempotencyKey;
+    const templateId = (payload.templateId === undefined || payload.templateId === null || payload.templateId === "")
+      ? null
+      : payload.templateId;
+    if (!contactId) throw new Error("A valid contact id is required.");
+    if (!subject || subject.length > TEMPLATE_SUBJECT_MAX) throw new Error("Subject must be 1-200 characters.");
+    if (!bodyText || bodyText.length > 50000) throw new Error("Email body must be non-empty.");
+    if (typeof idempotencyKey !== "string" || !UUID_PATTERN_.test(idempotencyKey)) throw new Error("A valid idempotency key is required.");
+    if (templateId !== null && (typeof templateId !== "string" || !UUID_PATTERN_.test(templateId))) {
+      throw new Error("Template id is invalid.");
+    }
+    return invokeEmailSendFunction_("send-direct-email", {
+      contact_id: contactId,
+      subject: subject,
+      body_text: bodyText,
+      template_id: templateId,
+      idempotency_key: idempotencyKey
+    }, SEND_DIRECT_KNOWN_ERROR_CODES_);
   }
 
   // ---------- CONNECTED MAILBOX (mailbox-connect Edge Function) ----------
@@ -3061,7 +3082,7 @@ App.data = (function () {
     getContactEmailStatus, markContactReplied, markContactUnsubscribed,
     listAutomationEnrollments, listAutomationJobs, listAutomationRuns, listAutomationFailuresForRule,
     getAutomationStopSummary, getContactLifecycleStatus,
-    getEmailSenderProfile, saveEmailSenderProfile, listRecentTestOutboundMessages, sendTestEmail,
+    getEmailSenderProfile, saveEmailSenderProfile, listRecentTestOutboundMessages, sendTestEmail, sendDirectEmail,
     getMailboxStatus, startMailboxConnect, disconnectMailbox, setMailboxPolicy,
     listMembers, listInvitations, inviteMember, revokeInvitation,
     acceptTeamInvitation, removeMember, changeMemberRole, transferTeamOwnership,

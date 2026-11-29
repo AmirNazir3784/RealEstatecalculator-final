@@ -715,9 +715,92 @@ App.pages.contacts = (function () {
   // last-contact date, the next follow-up and the activity list all change.
   function wireOneTapBar(container, contact) {
     const card = container.querySelector("#contactOneTapCard");
-    if (!card || !App.followUp) return;
-    App.followUp.wireBar(card, {
-      onLogged: async () => { await renderDetail(container, contact.id); }
+    if (card && App.followUp) {
+      App.followUp.wireBar(card, {
+        onLogged: async () => { await renderDetail(container, contact.id); }
+      });
+    }
+    const emailCard = container.querySelector("#contactEmailStatusCard");
+    if (emailCard && !emailCard._planShortcutBound) {
+      emailCard._planShortcutBound = true;
+      emailCard.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('[data-role="add-to-plan"]') : null;
+        if (!btn) return;
+        openAddToPlanModal(contact);
+      });
+    }
+  }
+
+  async function openAddToPlanModal(contact) {
+    const canQuery = S().automationRules && typeof S().automationRules.list === "function";
+    const canAdd = S().automationRuntime && typeof S().automationRuntime.manualEnroll === "function";
+    if (!canQuery || !canAdd) {
+      if (App.app && App.app.navigate) App.app.navigate("/automation");
+      return;
+    }
+
+    let manualRules = [];
+    try {
+      const rules = await S().automationRules.list();
+      manualRules = (Array.isArray(rules) ? rules : []).filter(r => r && r.status === "active" && r.trigger_type === "manual");
+    } catch (err) {
+      App.app.toast((err && err.message) || App.i18n.t("Could not load Follow-up Plans."), "danger");
+      return;
+    }
+
+    if (!manualRules.length) {
+      const emptyH = App.app.openModal({
+        title: "Add to a Follow-up Plan",
+        body: App.i18n.markup('<p class="form-help">No active manual Follow-up Plans yet. Create or activate a manual plan in Follow-up Plans first.</p>'),
+        footer: App.i18n.markup('<button class="btn" data-role="close">Close</button><button class="btn btn-primary" data-role="go-plans">Open Follow-up Plans</button>'),
+        onOpen: (m) => {
+          m.querySelector('[data-role="close"]').onclick = () => emptyH.close();
+          m.querySelector('[data-role="go-plans"]').onclick = () => { emptyH.close(); App.app.navigate("/automation"); };
+        }
+      });
+      return;
+    }
+
+    if (!contact || !contact.email) {
+      const noEmailH = App.app.openModal({
+        title: "Add to a Follow-up Plan",
+        body: App.i18n.markup('<p class="form-help">Add an email address to this contact first before starting an email follow-up plan.</p>'),
+        footer: App.i18n.markup('<button class="btn" data-role="close">Close</button>'),
+        onOpen: (m) => { m.querySelector('[data-role="close"]').onclick = () => noEmailH.close(); }
+      });
+      return;
+    }
+
+    const h = App.app.openModal({
+      title: "Add to a Follow-up Plan",
+      body: App.i18n.html`
+        <p class="form-help">Start an active Follow-up Plan for ${App.i18n.value(() => (U().esc(contact.name || contact.email)))}.</p>
+        <label class="field full"><span>Choose a Follow-up Plan</span>
+          <select id="cManualPlanSelect">
+            ${App.i18n.value(() => (manualRules.map(r => App.i18n.html`<option value="${App.i18n.value(() => (U().esc(r.id)))}">${App.i18n.value(() => (U().esc(r.name)))}</option>`).join("")))}
+          </select>
+        </label>
+      `,
+      footer: App.i18n.markup('<button class="btn" data-role="cancel">Cancel</button><button class="btn btn-primary" data-role="confirm">Start Plan</button>'),
+      onOpen: (m) => {
+        m.querySelector('[data-role="cancel"]').onclick = () => h.close();
+        const confirmBtn = m.querySelector('[data-role="confirm"]');
+        confirmBtn.onclick = async () => {
+          if (confirmBtn.disabled) return;
+          const ruleId = m.querySelector("#cManualPlanSelect").value;
+          if (!ruleId) return;
+          confirmBtn.disabled = true;
+          try {
+            await S().automationRuntime.manualEnroll(ruleId, contact.id);
+            App.app.toast(App.i18n.t("Contact added to the follow-up plan."), "success");
+            h.close();
+            loadEmailStatusCard(contact.id);
+          } catch (err) {
+            App.app.toast((err && err.message) || App.i18n.t("Could not add contact to plan."), "danger");
+            confirmBtn.disabled = false;
+          }
+        };
+      }
     });
   }
 
@@ -803,6 +886,7 @@ App.pages.contacts = (function () {
     const actions = [];
     if (!status.replyDetectedAt) actions.push(App.i18n.markup('<button type="button" class="btn btn-block" data-role="mark-replied">Mark as replied</button>'));
     if (!status.unsubscribeDetectedAt) actions.push(App.i18n.markup('<button type="button" class="btn btn-block" data-role="mark-unsubscribed">Mark as unsubscribed</button>'));
+    if (!status.unsubscribeDetectedAt) actions.push(App.i18n.markup('<button type="button" class="btn btn-block" data-role="add-to-plan">Add to a Follow-up Plan</button>'));
     return App.i18n.html`
       <div style="display:flex;flex-direction:column;gap:8px;">${App.i18n.value(() => (summary))}</div>
       ${App.i18n.value(() => (actions.length ? App.i18n.html`<div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">${App.i18n.value(() => (actions.join("")))}</div>` : ""))}`;
