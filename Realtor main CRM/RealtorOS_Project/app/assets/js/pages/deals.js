@@ -110,13 +110,20 @@ App.pages.deals = (function () {
       <div id="pipelineBody"></div>
     `;
 
-    document.getElementById("addDealBtn").addEventListener("click", () => openDealModal(null));
-    document.getElementById("dSearch").addEventListener("input", (e) => {
+    const addBtn = container.querySelector("#addDealBtn");
+    if (addBtn) addBtn.addEventListener("click", () => openDealModal(null));
+    const searchEl = container.querySelector("#dSearch");
+    if (searchEl) searchEl.addEventListener("input", (e) => {
       searchQ = e.target.value;
       renderPipelineBody(filtered_by_search());
     });
-    document.getElementById("viewPipeline").addEventListener("click", () => { currentView = "pipeline"; renderPipeline(container); });
-    document.getElementById("viewTerminal").addEventListener("click", () => { currentView = "terminal"; renderPipeline(container); });
+    const pipeBtn = container.querySelector("#viewPipeline");
+    if (pipeBtn) pipeBtn.addEventListener("click", () => { currentView = "pipeline"; renderPipeline(container); });
+    const termBtn = container.querySelector("#viewTerminal");
+    if (termBtn) termBtn.addEventListener("click", () => { currentView = "terminal"; renderPipeline(container); });
+    if (App.app.relocatePageHeaders && container && container.id === "page") {
+      App.app.relocatePageHeaders(container);
+    }
 
     if (currentView === "pipeline") {
       renderKanban(document.getElementById("pipelineBody"), filtered);
@@ -333,7 +340,7 @@ App.pages.deals = (function () {
 
   function renderDealsTable(deals, cur, showNet, s) {
     return App.i18n.html`
-      <div class="table-wrap">
+      <div class="table-wrap table-wrap-scroll">
         <table class="tbl tbl-responsive">
           <thead>
             <tr>

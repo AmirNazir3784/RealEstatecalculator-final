@@ -90,7 +90,7 @@ App.pages.scheduler = (function () {
         <p class="form-help" style="margin:0 0 10px">Scripts and your existing scheduled items are still shown below.</p>
         <button type="button" class="btn btn-sm" id="schTemplatesRetry">Retry</button>
       </div>` : ''))}
-      <div class="stat-row release-stat-grid">
+      <div class="stat-row stat-row-compact stat-row-5">
         <div class="stat-card"><div class="k">Total Scheduled</div><div class="v">${App.i18n.value(() => (schedule.length))}</div></div>
         <div class="stat-card"><div class="k">Upcoming</div><div class="v">${App.i18n.value(() => (upcoming.length))}</div></div>
         <div class="stat-card"><div class="k">Completed</div><div class="v">${App.i18n.value(() => (schedule.filter(s=>s.completed).length))}</div></div>
@@ -106,7 +106,11 @@ App.pages.scheduler = (function () {
       </div></div>` : ''))}`;
 
     // Add button
-    document.getElementById("schAddBtn").addEventListener("click", () => openScheduleModal(null, scripts, templates, templatesError, () => render(container)));
+    const schAddBtn = container.querySelector("#schAddBtn");
+    if (schAddBtn) schAddBtn.addEventListener("click", () => openScheduleModal(null, scripts, templates, templatesError, () => render(container)));
+    if (App.app.relocatePageHeaders && container && container.id === "page") {
+      App.app.relocatePageHeaders(container);
+    }
 
     const templatesRetryBtn = document.getElementById("schTemplatesRetry");
     if (templatesRetryBtn) templatesRetryBtn.addEventListener("click", () => render(container));

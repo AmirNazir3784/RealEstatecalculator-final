@@ -54,7 +54,7 @@ App.pages.commission = (function () {
         </div>
       </div>
 
-      <div class="stat-row">
+      <div class="stat-row stat-row-compact stat-row-6">
         <div class="stat-card">
           <div class="k">Expected Net (Active)</div>
           <div class="v">${App.i18n.value(() => (U().formatCompact(overview.expectedCommission, cur)))}</div>
@@ -99,32 +99,32 @@ App.pages.commission = (function () {
           </div>
 
           <div class="card">
-            <div class="card-header"><div class="card-title">All Deals — Commission</div></div>
-            <div class="card-body zero" id="dealsCommissionTable"></div>
+            <div class="card-body" style="font-size: var(--font-size-xs); color: var(--text-muted); line-height: 1.5;">
+              These calculations are estimates based on your deal inputs. They are not tax, legal, brokerage, or financial advice.
+            </div>
           </div>
         </div>
 
         <div class="col">
           <div class="card">
             <div class="card-header"><div class="card-title">Pipeline by Stage</div></div>
-            <div class="card-body zero">
+            <div class="card-body zero comm-side-scroll">
               ${App.i18n.value(() => (renderPipelineSummary(pipe, cur)))}
             </div>
           </div>
 
           <div class="card">
             <div class="card-header"><div class="card-title">Upcoming Closings (30 days)</div></div>
-            <div class="card-body zero">
+            <div class="card-body zero comm-side-scroll">
               ${App.i18n.value(() => (renderUpcomingClosings(closings, cur)))}
             </div>
           </div>
-
-          <div class="card">
-            <div class="card-body" style="font-size: var(--font-size-xs); color: var(--text-muted); line-height: 1.5;">
-              These calculations are estimates based on your deal inputs. They are not tax, legal, brokerage, or financial advice.
-            </div>
-          </div>
         </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-header"><div class="card-title">All Deals — Commission</div></div>
+        <div class="card-body zero" id="dealsCommissionTable"></div>
       </div>
     `;
 
@@ -247,7 +247,7 @@ App.pages.commission = (function () {
     // Seven columns in a half-width grid column: without fixed widths a long
     // deal name wraps to three lines and squeezes money columns. Widths sum to 100%.
     container.innerHTML = App.i18n.html`
-      <div class="table-wrap">
+      <div class="table-wrap table-wrap-scroll">
         <table class="tbl tbl-responsive tbl-compact">
           <colgroup>
             <col style="width:22%"><col style="width:16%"><col style="width:13%">

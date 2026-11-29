@@ -4154,4 +4154,80 @@ input:is([type="email"],[type="url"],[type="tel"],[type="number"],[type="date"])
   .ep-readiness { grid-template-columns: 1fr; }
 }
 
+/* ===== COMPACT SINGLE-ROW STAT GRIDS & TABLE SCROLL ===== */
+.stat-row.stat-row-compact {
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.stat-row.stat-row-compact .stat-card {
+  padding: 12px 14px;
+}
+.stat-row.stat-row-compact .stat-card .k {
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+}
+.stat-row.stat-row-compact .stat-card .v {
+  font-size: clamp(1.1rem, 1.45vw, 1.45rem);
+  white-space: nowrap;
+}
+.stat-row.stat-row-compact .stat-card .sub {
+  margin-top: 4px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stat-row.stat-row-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.stat-row.stat-row-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+@media (max-width: 1100px) {
+  .stat-row.stat-row-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .stat-row.stat-row-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .stat-row.stat-row-5,
+  .stat-row.stat-row-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.table-wrap {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+.table-wrap-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 480px;
+}
+@media (min-width: 901px) {
+  .table-wrap-scroll .tbl thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface-sunk);
+  }
+}
+.comm-side-scroll {
+  max-height: 300px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table-wrap::-webkit-scrollbar,
+.comm-side-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.table-wrap::-webkit-scrollbar-track,
+.comm-side-scroll::-webkit-scrollbar-track {
+  background: var(--surface-sunk);
+}
+.table-wrap::-webkit-scrollbar-thumb,
+.comm-side-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
 

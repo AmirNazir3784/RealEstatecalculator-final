@@ -65,12 +65,10 @@ App.pages.finances = (function () {
         </div>
       </div>
 
-      <div class="stat-row" style="grid-template-columns:repeat(3,1fr);">
+      <div class="stat-row stat-row-compact stat-row-6">
         <div class="stat-card"><div class="k">Total Income</div><div class="v" style="color:var(--success)">${App.i18n.value(() => (fmtS(kpi.totalIncome)))}</div><div class="sub">${App.i18n.value(() => (fmt(kpi.totalIncome)))}</div></div>
         <div class="stat-card"><div class="k">Total Expenses</div><div class="v" style="color:var(--danger)">${App.i18n.value(() => (fmtS(kpi.totalExpenses)))}</div><div class="sub">${App.i18n.value(() => (fmt(kpi.totalExpenses)))}</div></div>
         <div class="stat-card"><div class="k">Net Income</div><div class="v" style="color:${App.i18n.value(() => (kpi.netIncome>=0?'var(--success)':'var(--danger)'))}">${App.i18n.value(() => (fmtS(kpi.netIncome)))}</div><div class="sub">${App.i18n.value(() => (fmt(kpi.netIncome)))}</div></div>
-      </div>
-      <div class="stat-row" style="grid-template-columns:repeat(3,1fr);">
         <div class="stat-card"><div class="k">This Month Income</div><div class="v">${App.i18n.value(() => (fmt(kpi.monthInc)))}</div></div>
         <div class="stat-card"><div class="k">This Month Expenses</div><div class="v">${App.i18n.value(() => (fmt(kpi.monthExp)))}</div></div>
         <div class="stat-card"><div class="k">This Month Net</div><div class="v" style="color:${App.i18n.value(() => (kpi.monthNet>=0?'var(--success)':'var(--danger)'))}">${App.i18n.value(() => (fmt(kpi.monthNet)))}</div></div>
@@ -101,13 +99,23 @@ App.pages.finances = (function () {
       </div>
     `;
 
-    document.getElementById("tabIncome").addEventListener("click", () => { tab = "income"; filters.category = ""; render(container); });
-    document.getElementById("tabExpenses").addEventListener("click", () => { tab = "expenses"; filters.category = ""; render(container); });
-    document.getElementById("fSearch").addEventListener("input", e => { filters.search = e.target.value; renderList(); });
-    document.getElementById("fCat").addEventListener("change", e => { filters.category = e.target.value; renderList(); });
-    document.getElementById("fSort").addEventListener("change", e => { filters.sort = e.target.value; renderList(); });
-    document.getElementById("addIncBtn").addEventListener("click", () => openFinanceModal("income", null));
-    document.getElementById("addExpBtn").addEventListener("click", () => openFinanceModal("expenses", null));
+    const tabInc = container.querySelector("#tabIncome");
+    const tabExp = container.querySelector("#tabExpenses");
+    const fSearch = container.querySelector("#fSearch");
+    const fCat = container.querySelector("#fCat");
+    const fSort = container.querySelector("#fSort");
+    const addInc = container.querySelector("#addIncBtn");
+    const addExp = container.querySelector("#addExpBtn");
+    if (tabInc) tabInc.addEventListener("click", () => { tab = "income"; filters.category = ""; render(container); });
+    if (tabExp) tabExp.addEventListener("click", () => { tab = "expenses"; filters.category = ""; render(container); });
+    if (fSearch) fSearch.addEventListener("input", e => { filters.search = e.target.value; renderList(); });
+    if (fCat) fCat.addEventListener("change", e => { filters.category = e.target.value; renderList(); });
+    if (fSort) fSort.addEventListener("change", e => { filters.sort = e.target.value; renderList(); });
+    if (addInc) addInc.addEventListener("click", () => openFinanceModal("income", null));
+    if (addExp) addExp.addEventListener("click", () => openFinanceModal("expenses", null));
+    if (App.app.relocatePageHeaders && container && container.id === "page") {
+      App.app.relocatePageHeaders(container);
+    }
     renderList();
   }
 
@@ -140,7 +148,7 @@ App.pages.finances = (function () {
     }
 
     wrap.innerHTML = App.i18n.html`
-      <div class="table-wrap">
+      <div class="table-wrap table-wrap-scroll">
         <table class="tbl tbl-responsive">
           <thead><tr><th>Description</th><th>Category</th><th class="num">Amount</th><th>Date</th><th>Related</th><th class="actions">&nbsp;</th></tr></thead>
           <tbody>

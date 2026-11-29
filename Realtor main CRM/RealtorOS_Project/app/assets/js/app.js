@@ -1171,12 +1171,14 @@ App.app = (function () {
   // non-tabbed pages, while removing the hero .page-title/.page-desc block.
   function relocatePageHeaders(page) {
     if (!page) return;
+    const headers = page.querySelectorAll(".page-header");
+    if (!headers.length) return;
     const tabActions = document.getElementById("hubTabActions");
     const tabsHost = document.getElementById("hubTabs");
     const tabsVisible = !!(tabsHost && !tabsHost.hidden && tabActions);
     if (tabActions) tabActions.replaceChildren();
 
-    page.querySelectorAll(".page-header").forEach((hdr) => {
+    headers.forEach((hdr) => {
       const actions = hdr.querySelector(".page-actions");
       const hasActions = !!(actions && actions.children.length > 0);
       if (tabsVisible && hasActions && tabActions) {
@@ -1194,6 +1196,24 @@ App.app = (function () {
         hdr.remove();
       }
     });
+  }
+
+  function observePageHeaderRelocation(page) {
+    if (!page || page._headerObserver || typeof MutationObserver !== "function") return;
+    const obs = new MutationObserver(() => {
+      if (page._relocatingHeaders) return;
+      if (page.querySelector(".page-header")) {
+        page._relocatingHeaders = true;
+        try {
+          relocatePageHeaders(page);
+          enhanceClickableRows(page);
+        } finally {
+          page._relocatingHeaders = false;
+        }
+      }
+    });
+    obs.observe(page, { childList: true, subtree: true });
+    page._headerObserver = obs;
   }
 
   function setTopActions(html) {
@@ -1303,6 +1323,7 @@ App.app = (function () {
     }
 
     relocatePageHeaders(page);
+    observePageHeaderRelocation(page);
 
     // The sidebar agent/agency name only reflects whatever entities are
     // currently cached (lazy per-page loading), so re-check it after every
@@ -1643,6 +1664,7 @@ App.app = (function () {
     // - rather than on a copy of its markup.
     renderShell,
     refreshNav,
+    relocatePageHeaders,
     loadingHtml, errorHtml
   };
 })();
