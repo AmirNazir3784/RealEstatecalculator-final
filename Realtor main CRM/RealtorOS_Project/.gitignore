@@ -1,5 +1,7 @@
 # The owner's separate project, kept here temporarily. Never part of RealtorOS.
 followup-model-eval/
 
-# Test dependencies
+# Test and Vite build dependencies
+node_modules/
+.vite/
 tests/node_modules/

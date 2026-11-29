@@ -1634,7 +1634,10 @@ App.pages.contacts = (function () {
 
   // "Import from file" — a one-time upload. Re-renders the list afterwards
   // if the user is still on it.
-  function openFileImport() {
+  async function openFileImport() {
+    if (!App.pages.leadFileImport && typeof App.loadPage === "function") {
+      await App.loadPage("leadFileImport");
+    }
     if (!App.pages.leadFileImport) return;
     App.pages.leadFileImport.open({
       onImported: async () => {

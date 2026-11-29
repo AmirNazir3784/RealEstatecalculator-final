@@ -849,9 +849,23 @@ App.pages.release = (function () {
     return null;
   }
 
+  const SETTINGS_PAGE_MODULE = {
+    "custom-fields": "customFieldsSettings",
+    "team-access": "teamManagement",
+    "team-permissions": "teamPermissions",
+    "google-sheets": "googleSheetsSettings",
+    "sheet-imports": "googleSheetsImportHistory",
+    "email-sending": "emailSendingSettings",
+    "notifications": "pushSettings",
+  };
+
   async function renderSettingsCategory(pane, cat, catQuery) {
     if (!pane) return;
     pane.innerHTML = App.app.loadingHtml ? App.app.loadingHtml() : "";
+    const mod = SETTINGS_PAGE_MODULE[cat];
+    if (mod && !App.pages[mod] && typeof App.loadPage === "function") {
+      await App.loadPage(mod);
+    }
     if (cat === "overview") renderSettingsOverview(pane);
     else if (cat === "appearance") renderAppearanceCategory(pane);
     else if (cat === "modules") renderModulesCategory(pane);

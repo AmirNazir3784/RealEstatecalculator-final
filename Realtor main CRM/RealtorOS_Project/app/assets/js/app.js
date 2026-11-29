@@ -277,10 +277,13 @@ App.app = (function () {
   async function dispatchRoute(page, resolved) {
     const { entry, path } = resolved;
     if (entry.handler === "redirect") { navigate(typeof entry.redirectTo === "function" ? entry.redirectTo() : entry.redirectTo); return false; }
+    const [module, method] = entry.handler === "comingSoon" ? [null, null] : entry.handler.split(".");
+    if (module && !App.pages[module] && typeof App.loadPage === "function") {
+      await App.loadPage(module);
+    }
     const params = entry.params ? entry.params(path) : resolved.params;
     if (entry.handler === "comingSoon") renderComingSoon(page, ...params);
     else {
-      const [module, method] = entry.handler.split(".");
       // The base Settings route historically receives null explicitly.
       await App.pages[module][method](page, ...(entry.path === "/settings" ? [null] : params));
     }
