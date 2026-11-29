@@ -34,7 +34,11 @@ function sqlTest(name, fn) {
   test(name, async (t) => {
     const db = await freshDbBeforeT2a();
     if (!db) return t.skip(SKIP_MESSAGE);
-    await fn(db);
+    try {
+      await fn(db);
+    } finally {
+      if (!db.closed) await db.close();
+    }
   });
 }
 

@@ -15,6 +15,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT_DIR = path.join(here, "..", ".cache");
 const SNAPSHOT_FILE = path.join(SNAPSHOT_DIR, "migrated.tar.gz");
 const SNAPSHOT_KEY_FILE = path.join(SNAPSHOT_DIR, "migrated.key");
+const memSnapshots = new Map();
 
 export const MIGRATIONS_DIR = path.join(here, "..", "..", "supabase", "migrations");
 
@@ -155,10 +156,12 @@ function writeSnapshot(key, bytes) {
     fs.mkdirSync(SNAPSHOT_DIR, { recursive: true });
     // Written to a temporary name and renamed, so two test processes
     // building it at once can never leave a half-written tar behind.
-    const tmp = SNAPSHOT_FILE + "." + process.pid + ".tmp";
-    fs.writeFileSync(tmp, bytes);
-    fs.renameSync(tmp, SNAPSHOT_FILE);
-    fs.writeFileSync(SNAPSHOT_KEY_FILE, key);
+    const tmpTar = SNAPSHOT_FILE + "." + process.pid + ".tmp";
+    const tmpKey = SNAPSHOT_KEY_FILE + "." + process.pid + ".tmp";
+    fs.writeFileSync(tmpTar, bytes);
+    fs.renameSync(tmpTar, SNAPSHOT_FILE);
+    fs.writeFileSync(tmpKey, key);
+    fs.renameSync(tmpKey, SNAPSHOT_KEY_FILE);
   } catch {
     // A cache that cannot be written is only slow, never wrong.
   }
@@ -173,34 +176,58 @@ async function applyChain(db, files) {
 
 /**
  * A database with the migration chain applied. With no filter this is the
- * full chain and comes from the shared snapshot; with a filter the named
- * prefix is applied from scratch.
+ * full chain and comes from the shared disk/memory snapshot; with a filter the
+ * selected chain is cached in-memory and built incrementally from any cached
+ * prefix snapshot in the current process.
  */
 export async function migratedDb(filter) {
-  if (typeof filter === "function") {
-    const db = await platformDb();
-    if (!db) return null;
-    return applyChain(db, migrationFiles().filter(filter));
-  }
-
   const PGlite = await loadPGlite();
   if (!PGlite) return null;
-  const files = migrationFiles();
+  const allFiles = migrationFiles();
+  const files = typeof filter === "function" ? allFiles.filter(filter) : allFiles;
   const key = chainKey(files);
 
-  const cached = readSnapshot(key);
-  if (cached) {
-    const db = await fromSnapshot(PGlite, cached);
+  const memCached = memSnapshots.get(key);
+  if (memCached) {
+    const db = await fromSnapshot(PGlite, memCached);
     if (db) return db;
-    // A snapshot that will not load is treated as absent: build instead.
   }
 
-  const db = await platformDb();
-  if (!db) return null;
-  await applyChain(db, files);
+  if (typeof filter !== "function") {
+    const cached = readSnapshot(key);
+    if (cached) {
+      memSnapshots.set(key, cached);
+      const db = await fromSnapshot(PGlite, cached);
+      if (db) return db;
+      // A snapshot that will not load is treated as absent: build instead.
+    }
+  }
+
+  let db = null;
+  let startIdx = 0;
+  if (typeof filter === "function" && files.length > 0) {
+    for (let len = files.length - 1; len >= 1; len--) {
+      const prefixBytes = memSnapshots.get(chainKey(files.slice(0, len)));
+      if (prefixBytes) {
+        db = await fromSnapshot(PGlite, prefixBytes);
+        if (db) {
+          startIdx = len;
+          break;
+        }
+      }
+    }
+  }
+
+  if (!db) {
+    db = await platformDb();
+    if (!db) return null;
+  }
+  await applyChain(db, files.slice(startIdx));
   try {
     const dump = await db.dumpDataDir("gzip");
-    writeSnapshot(key, Buffer.from(await dump.arrayBuffer()));
+    const bytes = Buffer.from(await dump.arrayBuffer());
+    memSnapshots.set(key, bytes);
+    if (typeof filter !== "function") writeSnapshot(key, bytes);
   } catch {
     // Same again: no snapshot only costs time.
   }

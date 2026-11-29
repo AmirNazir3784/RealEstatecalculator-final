@@ -1,7 +1,7 @@
 name: Deployment isolation
 on:
   pull_request:
-    paths: ['website/**', 'deployment/**', '.github/workflows/deploy-*.yml', '.github/workflows/deployment-isolation.yml']
+    paths: ['deployment/**', '.github/workflows/deploy-*.yml', '.github/workflows/deployment-isolation.yml']
   push:
     branches: [main]
     paths: ['website/**', 'deployment/**', '.github/workflows/deploy-*.yml', '.github/workflows/deployment-isolation.yml']

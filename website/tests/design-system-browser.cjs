@@ -26,10 +26,6 @@ async function metrics(page){return page.evaluate(()=>{
  const duplicates=[],seen=new Set();for(const e of document.querySelectorAll('main p')){if(e.closest('.result,.panel,.faq,.sticky-result'))continue;const t=e.textContent.replace(/\s+/g,' ').trim();if(t.length>70){if(seen.has(t))duplicates.push(t);seen.add(t);}}
  return{viewport:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,inputPanel:box('.calculator-layout .panel'),resultPanel:box('.calculator-layout .result'),input:box('.calculator-layout input[type=number]'),h1:box('h1'),result:box('.result .result-number,.rent-verdict'),duplicateParagraphs:duplicates,visibleInputs:[...document.querySelectorAll('main input[type=number]')].filter(e=>e.checkVisibility()).length,bodyWords:document.querySelector('main').innerText.split(/\s+/).length};
 });}
-async function settleTop(page){
- await page.evaluate(()=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur();scrollTo({top:0,behavior:'instant'});return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
- await page.waitForFunction(()=>{if(scrollY!==0){scrollTo({top:0,behavior:'instant'});return false;}return true;});
-}
 async function screenshot(page,slug,width){
  // Capture a fresh default view after interaction checks, avoiding focus rings,
  // copy notifications or a pending focus scroll in full-page screenshots.

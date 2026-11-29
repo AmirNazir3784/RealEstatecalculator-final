@@ -16,7 +16,6 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "website/**"
       - "deployment/website.htaccess"
       - "deployment/website-deploy.gitignore"
       - "deployment/assert-isolation.mjs"
@@ -49,18 +48,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
       - name: Build the Astro site (suites and packaging use website/dist)
         run: |
           set -euo pipefail
           npm --prefix website ci
           npm --prefix website run build
-      - name: Run the five website test suites
-        run: |
-          set -euo pipefail
-          for t in h1 resources w2 w4 w5a; do
-            echo "===== website/tests/$t.cjs ====="
-            node "website/tests/$t.cjs"
-          done
+      - name: Run consolidated website test suites
+        run: npm --prefix website test
       - name: Build the production package
         run: node website/scripts/package-deploy.mjs
       - name: Assemble and validate the deployable output

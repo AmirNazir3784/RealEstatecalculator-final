@@ -3,6 +3,7 @@ name: website-tests
 
 on:
   push:
+    branches-ignore: [main]
     paths:
       - 'website/**'
       - '.github/workflows/website-tests.yml'
@@ -12,7 +13,8 @@ on:
       - '.github/workflows/website-tests.yml'
 
 jobs:
-  suites:
+  verify:
+    name: Build, test and package website
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -21,58 +23,18 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
 
-      - name: Build the Astro site (suites run against website/dist)
+      - name: Build the Astro site (suites and packaging use website/dist)
         run: |
           set -euo pipefail
           npm --prefix website ci
           npm --prefix website run build
 
-      - name: h1 - headings and page structure
-        run: node website/tests/h1.cjs
-
-      - name: resources - resource pages
-        run: node website/tests/resources.cjs
-
-      - name: w2 - calculators, directory, navigation, references
-        run: node website/tests/w2.cjs
-
-      - name: w4 - worked examples and formula disclosure
-        run: node website/tests/w4.cjs
-
-      - name: w5a - metadata, accessibility and shared navigation
-        run: node website/tests/w5a.cjs
-
-      - name: Shared brand accessible names and tagline contrast
-        run: node website/tests/brand-accessibility.cjs
-
-      - name: Editorial About structure and content
-        run: node website/tests/about-editorial.cjs
-
-      - name: Remaining website, calculator and Resources regression suites
-        run: |
-          set -euo pipefail
-          for suite in w6 w7 w8 w9 w9-resources commission; do
-            node "website/tests/$suite.cjs"
-          done
-
-  package:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
-
-      - name: Build the Astro site (packaging uses website/dist)
-        run: |
-          set -euo pipefail
-          npm --prefix website ci
-          npm --prefix website run build
+      - name: Run consolidated website test suites
+        run: npm --prefix website test
 
       - name: Build and verify the production package
         run: node website/scripts/package-deploy.mjs

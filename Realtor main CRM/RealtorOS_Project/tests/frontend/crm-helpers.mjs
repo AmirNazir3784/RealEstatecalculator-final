@@ -12,7 +12,7 @@
 // asks the store for, and what it refuses to do.
 import { browser, settle, SKIP_DOM } from "../helpers/browser.mjs";
 
-export { settle, SKIP_DOM };
+export { settle };
 
 /** Every entity the pages read, with the names store.js uses. */
 const COLLECTIONS = [
@@ -21,7 +21,7 @@ const COLLECTIONS = [
   "teamMembers", "customFieldValues", "scripts", "aiPrompts",
 ];
 
-export const DEFAULT_SETTINGS = {
+const DEFAULT_SETTINGS = {
   currency: "USD",
   locale: "en-US",
   agentName: "Dana Reed",

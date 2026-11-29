@@ -11,6 +11,7 @@ name: CRM tests
 
 on:
   push:
+    branches-ignore: [main]
     paths:
       - 'Realtor main CRM/**'
       - '.github/workflows/crm-tests.yml'

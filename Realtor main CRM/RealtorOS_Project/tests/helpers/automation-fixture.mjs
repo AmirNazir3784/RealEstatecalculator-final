@@ -5,7 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { FakeDb } from "./fake-db.mjs";
 
-export const WORKER_SECRET = "test-worker-secret-0123456789";
+const WORKER_SECRET = "test-worker-secret-0123456789";
 export const OWNER = "11111111-1111-4111-8111-111111111111";
 export const CONTACT = "contact-abc";
 export const CONTACT_EMAIL = "Lead.Person@Example.com";
@@ -125,7 +125,7 @@ export function claimEvent(db, row) {
   return event;
 }
 
-export function installAutomationRpcs(db) {
+function installAutomationRpcs(db) {
   db.rpc("realtoros_recover_stale_automation_leases", () => ({ recovered_events: 0, failed_events: 0, recovered_jobs: 0, failed_jobs: 0 }));
   db.rpc("realtoros_claim_trigger_events", () => []);
 
@@ -361,7 +361,7 @@ function notifyOnStopEvent(db, ev) {
 
 // Mirrors public.realtoros_mark_reply_hot (Phase 4H): the reply's own
 // notification becomes hot_reply; idempotent; created if missing.
-export function markReplyHot(db, a) {
+function markReplyHot(db, a) {
   const reasons = ["viewing", "offer", "ready", "financing", "call_request", "availability", "price"];
   if (!reasons.includes(a.p_reason)) throw new Error("invalid hot reply reason");
   const ev = db.table("contact_stop_events").find((x) => x.user_id === a.p_user_id && x.source === "inbound_email"
@@ -399,7 +399,7 @@ export function presendGuard(db, a) {
   return { blocked: false, action: "none", reason: null };
 }
 
-export function stopEnrollmentOnEvent(db, a) {
+function stopEnrollmentOnEvent(db, a) {
   if (db.lockBusy?.has(a.p_enrollment_id)) {
     return { enrollment_stopped: false, jobs_cancelled: 0, reason: "retry" };
   }
@@ -418,7 +418,7 @@ export function stopEnrollmentOnEvent(db, a) {
   return { enrollment_stopped: true, jobs_cancelled: n, reason: a.p_reason };
 }
 
-export function checkEligibility(db, a) {
+function checkEligibility(db, a) {
   const c = db.table("contacts").find((x) => x.id === a.p_contact_id && x.user_id === a.p_user_id);
   if (!c) return { eligible: false, block_reason: "contact_not_found" };
   const r = db.table("automation_rules").find((x) => x.id === a.p_rule_id && x.user_id === a.p_user_id);

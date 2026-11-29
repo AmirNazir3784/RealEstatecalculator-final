@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "node tests/site-seo-nav.cjs && node tests/calculators-engines.cjs && node tests/resources-editorial.cjs",
     "package": "astro build && node scripts/package-deploy.mjs"
   },
   "dependencies": {

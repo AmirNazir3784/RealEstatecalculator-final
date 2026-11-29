@@ -7,9 +7,9 @@
     "test": "node --import ./helpers/register.mjs --test --test-concurrency=1 --test-timeout=120000 --test-reporter=spec \"**/*.test.mjs\"",
     "test:quiet": "node --import ./helpers/register.mjs --test --test-concurrency=1 --test-timeout=120000 --test-reporter=./helpers/quiet-reporter.mjs \"**/*.test.mjs\"",
     "test:sql": "node --import ./helpers/register.mjs --test --test-concurrency=1 --test-timeout=120000 --test-reporter=spec \"sql/*.test.mjs\"",
-    "test:edge": "node --import ./helpers/register.mjs --test --test-concurrency=1 --test-timeout=120000 --test-reporter=spec \"edge/*.test.mjs\"",
-    "test:frontend": "node --import ./helpers/register.mjs --test --test-concurrency=1 --test-timeout=120000 --test-reporter=spec \"frontend/*.test.mjs\"",
-    "test:security": "node --import ./helpers/register.mjs --test --test-concurrency=1 --test-timeout=120000 --test-reporter=spec \"security/*.test.mjs\"",
+    "test:edge": "node --import ./helpers/register.mjs --test --test-concurrency=4 --test-timeout=120000 --test-reporter=spec \"edge/*.test.mjs\"",
+    "test:frontend": "node --import ./helpers/register.mjs --test --test-concurrency=4 --test-timeout=120000 --test-reporter=spec \"frontend/*.test.mjs\"",
+    "test:security": "node --import ./helpers/register.mjs --test --test-concurrency=4 --test-timeout=120000 --test-reporter=spec \"security/*.test.mjs\"",
     "test:file": "node --import ./helpers/register.mjs --test --test-concurrency=1 --test-timeout=120000 --test-reporter=spec",
     "test:cache": "node ./helpers/build-cache.mjs",
     "test:cache:clear": "node ./helpers/build-cache.mjs --clear"

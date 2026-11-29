@@ -16,7 +16,6 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "Realtor main CRM/**"
       - "deployment/package-crm.mjs"
       - "deployment/crm.htaccess"
       - "deployment/assert-isolation.mjs"
@@ -47,6 +46,13 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: "Realtor main CRM/RealtorOS_Project/tests/package-lock.json"
+      - name: Cache the migrated database snapshot
+        uses: actions/cache@v4
+        with:
+          path: "Realtor main CRM/RealtorOS_Project/tests/.cache"
+          key: pglite-${{ runner.os }}-${{ hashFiles('Realtor main CRM/RealtorOS_Project/supabase/migrations/**') }}
+          restore-keys: |
+            pglite-${{ runner.os }}-
       - name: Install CRM test dependencies
         working-directory: "Realtor main CRM/RealtorOS_Project/tests"
         run: npm ci

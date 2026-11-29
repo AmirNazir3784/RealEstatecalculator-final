@@ -43,13 +43,12 @@ async function gate(t, { resendImpl, signInImpl, signUpImpl, oauthImpl } = {}) {
   };
 }
 
-function fillCreate(g, { name = "Jane Doe", email = "jane@example.com", pw = STRONG, confirm = STRONG } = {}) {
+function fillCreate(g, { name = "Jane Doe", email = "jane@example.com", pw = STRONG } = {}) {
   const d = g.document;
-  d.getElementById("cloudCreateTab").click();
+  if (d.getElementById("cloudFullNameField").hidden) d.getElementById("cloudAuthSwitch").click();
   d.getElementById("cloudFullName").value = name;
   d.getElementById("cloudEmail").value = email;
   d.getElementById("cloudPassword").value = pw;
-  d.getElementById("cloudPasswordConfirm").value = confirm;
 }
 
 async function submit(g, formId = "cloudAuthForm") {
@@ -65,15 +64,11 @@ test("signup validation is specific and blocks the request", async (t) => {
   const g = await gate(t);
   if (!g) return;
   try {
-    fillCreate(g, { pw: "weak", confirm: "weak" });
+    fillCreate(g, { pw: "weak" });
     await submit(g);
     assert.match(msg(g), /still needs/i, "a weak password names what is missing");
     assert.equal(g.calls.signUp.length, 0, "and nothing was sent");
-
-    fillCreate(g, { pw: STRONG, confirm: "Different!1A" });
-    await submit(g);
-    assert.match(msg(g), /do not match/i);
-    assert.equal(g.calls.signUp.length, 0);
+    assert.equal(g.document.getElementById("cloudPwRules").hidden, false, "and password rules reveal to help fix it");
 
     fillCreate(g, { email: "not-an-email" });
     await submit(g);
@@ -140,7 +135,7 @@ test("a resend rate limit is reported plainly", async (t) => {
   } finally { g.b.close(); }
 });
 
-test("change email keeps the name, drops the passwords; back returns to sign in", async (t) => {
+test("change email keeps the name, drops the password; back returns to sign in", async (t) => {
   const g = await gate(t);
   if (!g) return;
   try {
@@ -153,11 +148,9 @@ test("change email keeps the name, drops the passwords; back returns to sign in"
     assert.equal(g.document.getElementById("cloudFullName").value, "Janet Doe", "the name survives");
     assert.equal(g.document.getElementById("cloudEmail").value, "jane@example.com", "the address is there to correct");
     assert.equal(g.document.getElementById("cloudPassword").value, "", "the password is not carried back");
-    assert.equal(g.document.getElementById("cloudPasswordConfirm").value, "");
 
     // Sign up again with the same details, then leave via Back to Sign in.
     g.document.getElementById("cloudPassword").value = STRONG;
-    g.document.getElementById("cloudPasswordConfirm").value = STRONG;
     await submit(g);
     assert.equal(g.document.getElementById("cloudConfirmPanel").hidden, false);
     g.document.getElementById("cloudConfirmBackBtn").click();
@@ -167,41 +160,44 @@ test("change email keeps the name, drops the passwords; back returns to sign in"
   } finally { g.b.close(); }
 });
 
-test("create account shows a live password-requirements checklist", async (t) => {
+test("create account reveals a live password-requirements checklist on focus", async (t) => {
   const g = await gate(t);
   if (!g) return;
   try {
     const d = g.document;
-    d.getElementById("cloudCreateTab").click();
+    d.getElementById("cloudAuthSwitch").click();
     const rules = d.getElementById("cloudPwRules");
     assert.ok(rules, "the requirements checklist exists");
-    assert.equal(rules.hidden, false, "the checklist shows in Create account mode");
+    assert.equal(rules.hidden, true, "the checklist stays hidden until the password field is focused");
     assert.equal(d.getElementById("cloudPwLine"), null,
       "the one-sentence line no longer serves the auth form (the Update Password form keeps its own)");
+    const pw = d.getElementById("cloudPassword");
+    pw.dispatchEvent(new g.window.Event("focus", { bubbles: true }));
+    assert.equal(rules.hidden, false, "focusing the password field reveals the checklist");
     const item = (k) => rules.querySelector('[data-rule="' + k + '"]');
     const met = () => ["length", "upper", "lower", "number", "symbol"].filter((k) => item(k).classList.contains("met"));
     assert.deepEqual(met(), [], "nothing is ticked before typing");
-    const pw = d.getElementById("cloudPassword");
     const type = (v) => { pw.value = v; pw.dispatchEvent(new g.window.Event("input", { bubbles: true })); };
     type("abc");
     assert.deepEqual(met(), ["lower"], "typing ticks only the rules that are met");
     type(STRONG);
     assert.deepEqual(met(), ["length", "upper", "lower", "number", "symbol"], "a strong password ticks every rule");
     assert.equal(rules.classList.contains("all-met"), true, "and the list reports the all-met state");
-    d.getElementById("cloudSignInTab").click();
+    d.getElementById("cloudAuthSwitch").click();
     assert.equal(rules.hidden, true, "and the checklist hides again for Sign in");
   } finally { g.b.close(); }
 });
 
-test("confirm feedback appears only after typing, then tracks the match", async (t) => {
+test("update-password confirm feedback appears only after typing, then tracks the match", async (t) => {
   const g = await gate(t);
   if (!g) return;
   try {
+    g.fireAuth("PASSWORD_RECOVERY", { user: { id: "u1" } });
+    await settle(g.window);
     const d = g.document;
-    d.getElementById("cloudCreateTab").click();
-    const line = d.getElementById("cloudConfirmLine");
-    const pw = d.getElementById("cloudPassword");
-    const cf = d.getElementById("cloudPasswordConfirm");
+    const line = d.getElementById("cloudUpdateConfirmLine");
+    const pw = d.getElementById("cloudNewPassword");
+    const cf = d.getElementById("cloudNewPasswordConfirm");
     const type = (el, v) => { el.value = v; el.dispatchEvent(new g.window.Event("input", { bubbles: true })); };
     assert.equal(line.hidden, true, "nothing is shown before the user types a confirmation");
     type(pw, STRONG);
@@ -240,7 +236,7 @@ test("gate inputs carry sensible length limits", async (t) => {
     assert.equal(d.getElementById("cloudFullName").maxLength, 80);
     assert.equal(d.getElementById("cloudEmail").maxLength, 254);
     assert.equal(d.getElementById("cloudResetEmail").maxLength, 254);
-    assert.equal(d.getElementById("cloudPasswordConfirm").minLength, 10);
+    assert.equal(d.getElementById("cloudPasswordConfirm"), null);
     assert.equal(d.getElementById("cloudNewPassword").minLength, 10);
     assert.equal(d.getElementById("cloudNewPasswordConfirm").minLength, 10);
   } finally { g.b.close(); }
@@ -264,35 +260,35 @@ test("update password enforces the same rule before calling the API", async (t) 
   } finally { g.b.close(); }
 });
 
-test("auth tabs expose their panel and support arrow, Home and End keys", async t => {
+test("auth mode switch updates the form heading, submit CTA, and bottom link cleanly", async t => {
   const g = await gate(t); if (!g) return;
   try {
-    const d = g.document, signIn = d.getElementById("cloudSignInTab"), create = d.getElementById("cloudCreateTab");
-    const panel = d.getElementById(signIn.getAttribute("aria-controls"));
-    assert.equal(panel.getAttribute("role"), "tabpanel");
-    assert.equal(signIn.tabIndex, 0); assert.equal(create.tabIndex, -1);
-    signIn.focus();
-    for (const [key, expected] of [["ArrowRight", create], ["Home", signIn], ["End", create], ["ArrowLeft", signIn]]) {
-      d.activeElement.dispatchEvent(new g.window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
-      assert.equal(d.activeElement, expected);
-      assert.equal(expected.tabIndex, 0);
-      assert.equal(expected.getAttribute("aria-selected"), "true");
-      assert.equal(panel.getAttribute("aria-labelledby"), expected.id);
-    }
+    const d = g.document, sw = d.getElementById("cloudAuthSwitch");
+    assert.equal(d.getElementById("cloudSignInTab"), null);
+    assert.equal(d.getElementById("cloudCreateTab"), null);
+    assert.equal(d.getElementById("cloudAuthHeading").textContent, "Welcome back");
+    assert.equal(d.getElementById("cloudAuthSubmit").textContent, "Sign in");
+    assert.equal(sw.textContent, "Create one");
+    sw.click();
+    assert.equal(d.getElementById("cloudAuthHeading").textContent, "Create your account");
+    assert.equal(d.getElementById("cloudAuthSubmit").textContent, "Create account");
+    assert.equal(sw.textContent, "Sign in");
+    sw.click();
+    assert.equal(d.getElementById("cloudAuthHeading").textContent, "Welcome back");
   } finally { g.b.close(); }
 });
 
 test("password guidance conveys rule status without relying on color", async t => {
   const g = await gate(t); if (!g) return;
   try {
-    fillCreate(g, { pw: "", confirm: "" });
+    fillCreate(g, { pw: "" });
     const d = g.document, pw = d.getElementById("cloudPassword"), rules = d.getElementById("cloudPwRules");
     pw.dispatchEvent(new g.window.Event("input", { bubbles: true }));
     assert.equal(pw.getAttribute("aria-describedby"), rules.id);
     assert.match(rules.firstElementChild.getAttribute("aria-label"), /not yet met$/);
     pw.value = STRONG; pw.dispatchEvent(new g.window.Event("input", { bubbles: true }));
     for (const item of rules.children) assert.match(item.getAttribute("aria-label"), /: met$/);
-    d.getElementById("cloudSignInTab").click();
+    d.getElementById("cloudAuthSwitch").click();
     assert.equal(pw.hasAttribute("aria-describedby"), false);
   } finally { g.b.close(); }
 });
@@ -307,7 +303,7 @@ test("sign-in blocks duplicate/cross-provider requests and recovers after a netw
     d.getElementById("cloudPassword").value = "existing-password";
     await submit(g); await submit(g);
     d.getElementById("cloudOAuthGoogle").dispatchEvent(new g.window.Event("click"));
-    d.getElementById("cloudCreateTab").click();
+    d.getElementById("cloudAuthSwitch").click();
     assert.equal(g.calls.signIn.length, 1); assert.equal(g.calls.google.length, 0);
     assert.equal(form.getAttribute("aria-busy"), "true");
     assert.equal(submitBtn.disabled, true);
@@ -375,7 +371,7 @@ test("reset navigation keeps focus in the visible form", async t => {
     forgot.focus(); forgot.click();
     assert.equal(d.activeElement.id, "cloudResetEmail");
     back.focus(); back.click();
-    assert.equal(d.activeElement.id, "cloudSignInTab");
+    assert.equal(d.activeElement.id, "cloudEmail");
   } finally { g.b.close(); }
 });
 
@@ -393,15 +389,15 @@ test("the auth gate hides the inactive shell and restores it after a verified se
   } finally { g.b.close(); }
 });
 
-test("rapid desktop tab changes keep the last requested mode", async t => {
+test("rapid desktop mode changes keep the last requested mode", async t => {
   const g = await gate(t); if (!g) return;
   try {
     g.window.matchMedia = query => ({ matches: query.includes("min-width"), addEventListener() {} });
-    const d = g.document;
-    d.getElementById("cloudCreateTab").click();
-    d.getElementById("cloudSignInTab").click();
+    const d = g.document, sw = d.getElementById("cloudAuthSwitch");
+    sw.click();
+    sw.click();
     await new Promise(resolve => g.window.setTimeout(resolve, 220));
-    assert.equal(d.getElementById("cloudSignInTab").getAttribute("aria-selected"), "true");
+    assert.equal(d.getElementById("cloudAuthSubmit").textContent, "Sign in");
     assert.equal(d.getElementById("cloudFullNameField").hidden, true);
     assert.equal(d.getElementById("cloudAuthCard").classList.contains("cloud-auth-switching"), false);
   } finally { g.b.close(); }

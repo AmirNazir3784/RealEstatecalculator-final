@@ -291,17 +291,52 @@ App.pages.automation = (function () {
         </div>
       </div>
 
-      <div class="release-callout release-callout-warning" style="margin-bottom:16px">
-        <strong>Activation only takes effect once email delivery is configured.</strong>
-        <p style="margin:6px 0 0">You can build and activate sequences here, but nothing will actually be enrolled or sent until your sender profile and email delivery are set up for this workspace. Editing a draft never sends anything.</p>
+      <div id="autoDeliveryCallout">
+        <div class="release-callout release-callout-warning" style="margin-bottom:16px">
+          <strong>Activation only takes effect once email delivery is configured.</strong>
+          <p style="margin:6px 0 10px">You can build and activate sequences here, but nothing will actually be enrolled or sent until your sender profile and email delivery are set up for this workspace. Editing a draft never sends anything.</p>
+          <button type="button" class="btn btn-sm" id="autoEmailSettingsBtn">Open Email Sending Settings</button>
+        </div>
       </div>
 
       <p id="autoLiveStatus" class="profile-edit-message" aria-live="polite" role="status"></p>
       <div id="autoRuleList"></div>
     `;
+    const emailBtn = pane.querySelector("#autoEmailSettingsBtn");
+    if (emailBtn) emailBtn.addEventListener("click", () => App.router.navigate("settings/email-sending"));
     pane.querySelector("#autoCreateBtn").addEventListener("click", () => openRuleModal(pane, state, null));
     const packBtn = pane.querySelector("#autoStarterPackBtn");
     if (packBtn) packBtn.addEventListener("click", () => openStarterPackModal(pane, state));
+  }
+
+  function renderDeliveryCallout(pane, profile, mailbox) {
+    const slot = pane.querySelector("#autoDeliveryCallout");
+    if (!slot) return;
+    const enabled = Boolean(profile && profile.is_enabled === true);
+    const personal = mailbox && mailbox.personal ? (mailbox.personal.gmail && mailbox.personal.gmail.status === "connected" ? mailbox.personal.gmail : mailbox.personal.microsoft && mailbox.personal.microsoft.status === "connected" ? mailbox.personal.microsoft : null) : null;
+    if (enabled && personal) {
+      slot.innerHTML = "";
+      return;
+    }
+    if (enabled) {
+      slot.innerHTML = App.i18n.html`
+        <div class="release-callout" style="margin-bottom:16px">
+          <strong>Sender profile enabled (Resend fallback).</strong>
+          <p style="margin:6px 0 10px">Connect your personal Gmail or Outlook mailbox in Email Sending Settings to send follow-ups from your own inbox first.</p>
+          <button type="button" class="btn btn-sm" id="autoEmailSettingsBtn">Open Email Sending Settings</button>
+        </div>
+      `;
+    } else {
+      slot.innerHTML = App.i18n.html`
+        <div class="release-callout release-callout-warning" style="margin-bottom:16px">
+          <strong>Activation only takes effect once email delivery is configured.</strong>
+          <p style="margin:6px 0 10px">You can build and activate sequences here, but nothing will actually be enrolled or sent until your sender profile and email delivery are set up for this workspace. Editing a draft never sends anything.</p>
+          <button type="button" class="btn btn-sm" id="autoEmailSettingsBtn">Open Email Sending Settings</button>
+        </div>
+      `;
+    }
+    const emailBtn = slot.querySelector("#autoEmailSettingsBtn");
+    if (emailBtn) emailBtn.addEventListener("click", () => App.router.navigate("settings/email-sending"));
   }
 
   function setLive(pane, text, kind) {
@@ -333,10 +368,17 @@ App.pages.automation = (function () {
 
     setLive(pane, "Loading sequences…");
     try {
-      const [rules, templates] = await Promise.all([
+      const [rules, templates, profileRes, mailboxRes] = await Promise.all([
         S().automationRules.list(),
-        S().messageTemplates.list({ orderBy: "name" })
+        S().messageTemplates.list({ orderBy: "name" }),
+        S().emailSenderProfile && typeof S().emailSenderProfile.get === "function"
+          ? S().emailSenderProfile.get().catch(() => null)
+          : Promise.resolve(null),
+        S().mailbox && typeof S().mailbox.status === "function"
+          ? S().mailbox.status().catch(() => null)
+          : Promise.resolve(null)
       ]);
+      renderDeliveryCallout(pane, profileRes, mailboxRes);
       state.rules = rules;
       state.templates = templates;
       state.loaded = true;
