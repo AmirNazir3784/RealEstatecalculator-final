@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vite";
+import preact from "@preact/preset-vite";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -47,7 +48,7 @@ export default defineConfig(({ command }) => {
     root: path.join(projectDir, "src"),
     base: "./",
     publicDir: false,
-    plugins: command === "serve" ? [devStaticFallback(appDir)] : [],
+    plugins: [preact(), ...(command === "serve" ? [devStaticFallback(appDir)] : [])],
     build: {
       outDir,
       emptyOutDir: true,

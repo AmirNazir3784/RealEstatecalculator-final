@@ -1,0 +1,3293 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { mountPage, openPreactModal } from "../ui/mount.js";
+import { useI18n } from "../hooks/useI18n.js";
+import { Icon, LoadingState, PageHeader } from "../components/index.js";
+
+const DASHBOARD_DEPS = [
+  "contacts",
+  "properties",
+  "deals",
+  "milestones",
+  "activities",
+  "tasks",
+  "showings",
+  "referrals",
+  "goals",
+  "income",
+  "expenses",
+  "teamMembers",
+];
+
+const TODAY_DEPS = ["contacts", "tasks", "activities", "settings"];
+const CELEBRATION_WINDOW_DAYS = 7;
+const TODAY_SECTION_CAP = 50;
+const TEMP_ORDER = { Hot: 0, Warm: 1, Cold: 2 };
+const COUNTRY_CODE_PATTERN = /^\+?[0-9]{1,4}$/;
+const STAGE_COLORS = ["#94A3B8", "#60A5FA", "#818CF8", "#A78BFA", "#F59E0B", "#10B981", "#EF4444", "#EC4899"];
+
+const SETTINGS_CATEGORIES = [
+  { id: "business-profile", get label() { return window.App.i18n.t("Business Profile"); }, icon: "cog", group: "Account & Preferences" },
+  { id: "appearance",       get label() { return window.App.i18n.t("Language & Appearance"); }, icon: "cog", group: "Account & Preferences" },
+  { id: "pipeline",         get label() { return window.App.i18n.t("Pipeline"); }, icon: "columns", group: "Workspace" },
+  { id: "google-sheets",    get label() { return window.App.i18n.t("Google Sheets"); }, icon: "grid", group: "Integrations" },
+  { id: "sheet-imports",    get label() { return window.App.i18n.t("Import History"); }, icon: "activity", group: "Integrations" },
+  { id: "email-sending",    get label() { return window.App.i18n.t("Email Sending"); }, icon: "chart", group: "Integrations" },
+  { id: "notifications",    get label() { return window.App.i18n.t("Notifications"); }, icon: "bell", group: "Account & Preferences" },
+  { id: "data-safety",      get label() { return window.App.i18n.t("Data & Safety"); }, icon: "save", group: "Advanced" },
+  { id: "modules",          get label() { return window.App.i18n.t("Modules"); }, icon: "spark", group: "Features" },
+  { id: "dashboard",        get label() { return window.App.i18n.t("Dashboard"); }, icon: "chart", group: "Features" },
+  { id: "custom-fields",    get label() { return window.App.i18n.t("Custom Fields"); }, icon: "edit", group: "Advanced" },
+  { id: "team-access",      get label() { return window.App.i18n.t("Team & Access"); }, icon: "users", group: "Workspace" },
+  { id: "team-permissions", get label() { return window.App.i18n.t("What people can do"); }, icon: "lock", group: "Workspace", needsTeam: true },
+];
+
+const SETTINGS_PAGE_MODULE = {
+  "custom-fields": "customFieldsSettings",
+  "team-access": "teamManagement",
+  "team-permissions": "teamPermissions",
+  "google-sheets": "googleSheetsSettings",
+  "sheet-imports": "googleSheetsImportHistory",
+  "email-sending": "emailSendingSettings",
+  "notifications": "pushSettings",
+};
+
+let timezoneNamesCache = null;
+
+function money(v, compact) {
+  const cur = window.App.store.getState().settings.currency || "USD";
+  return compact ? window.App.util.formatCompact(v, cur) : window.App.util.formatCurrency(v, cur);
+}
+
+function copyText(text) {
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      window.App.app.toast(window.App.i18n.t("Copied to clipboard."), "success");
+    } catch {
+      window.App.app.toast(window.App.i18n.t("Copy failed. Select the text manually."), "danger");
+    }
+    document.body.removeChild(ta);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard
+      .writeText(text)
+      .then(() => window.App.app.toast(window.App.i18n.t("Copied to clipboard."), "success"))
+      .catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+function queryValue(query, key) {
+  if (!query) return null;
+  const parts = String(query).split("&");
+  for (let i = 0; i < parts.length; i++) {
+    const eq = parts[i].indexOf("=");
+    if (eq === -1 || parts[i].slice(0, eq) !== key) continue;
+    try {
+      return decodeURIComponent(parts[i].slice(eq + 1)) || null;
+    } catch {
+      return parts[i].slice(eq + 1) || null;
+    }
+  }
+  return null;
+}
+
+function EmptyBox({ title, text, children }) {
+  return (
+    <div class="empty-state">
+      <div class="empty-title">{title}</div>
+      <div class="empty-desc">{text}</div>
+      {children}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * DASHBOARD
+ * ═════════════════════════════════════════════════════════════════════════════ */
+function routeToModuleId(route) {
+  return window.App.app && window.App.app.routeModuleId ? window.App.app.routeModuleId(route) : "";
+}
+
+function attentionRows(a) {
+  const cust = window.App.customization;
+  const routeEnabled = (r) => !cust || cust.isModuleEnabled(routeToModuleId(r));
+  return [
+    ["Overdue follow-ups", a.overdueFollowUps.length, "/contacts"],
+    ["Follow-ups today", a.followUpsToday.length, "/contacts"],
+    ["Overdue tasks", a.overdueTasks.length, "/tasks"],
+    ["Tasks today", a.tasksToday.length, "/tasks"],
+    ["Upcoming showings", a.upcomingShowings.length, "/calendar"],
+    ["Deal deadlines", a.dealDeadlines.length, "/calendar"],
+    ["Upcoming closings", a.upcomingClosings.length, "/pipeline"],
+    ["Past-due closings", a.pastDueClosings.length, "/pipeline"],
+  ].filter((r) => r[1] > 0 && routeEnabled(r[2]));
+}
+
+const STANDALONE_WIDGETS = new Set(["statOverview"]);
+const STAT_FRAGMENT_WIDGETS = new Set([
+  "activeDealsWidget",
+  "newLeadsWidget",
+  "monthlyCommission",
+  "conversionRate",
+  "revenueWidget",
+]);
+
+function renderDashboardWidget(id, s, t) {
+  const D = window.App.derived;
+  const U = window.App.util;
+  const nav = (route) => window.App.app.navigate(route);
+
+  switch (id) {
+    case "statOverview": {
+      const glance = D.businessAtAGlance(s);
+      const comm = D.commissionOverview(s);
+      const attention = D.needsAttention(s);
+      return (
+        <div class="stat-row release-stat-grid" data-widget="statOverview">
+          <div class="stat-card">
+            <div class="k">{t("Active Pipeline")}</div>
+            <div class="v">{money(glance.activePipelineValue, true)}</div>
+            <div class="sub">
+              {glance.activeDealsCount} active deal{glance.activeDealsCount === 1 ? "" : "s"}
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="k">{t("Expected Net Commission")}</div>
+            <div class="v">{money(glance.expectedNetCommission, true)}</div>
+            <div class="sub">{t("active deals before probability weighting")}</div>
+          </div>
+          <div class="stat-card">
+            <div class="k">{t("YTD Closed Net")}</div>
+            <div class="v">{money(comm.ytdNetCommission, true)}</div>
+            <div class="sub">{t("closed deals this year")}</div>
+          </div>
+          <div class="stat-card">
+            <div class="k">{t("Needs Attention")}</div>
+            <div class="v" style={attention.totalCount ? { color: "var(--warning)" } : undefined}>
+              {attention.totalCount}
+            </div>
+            <div class="sub">{t("follow-ups, tasks, deadlines & closings")}</div>
+          </div>
+        </div>
+      );
+    }
+    case "pipelineSnapshot": {
+      const pipeline = D.pipelineSummary(s);
+      return (
+        <section class="card" data-widget="pipelineSnapshot">
+          <div class="card-header">
+            <div class="card-title">{t("Pipeline Snapshot")}</div>
+            <button type="button" class="btn btn-sm" onClick={() => nav("/pipeline")}>
+              {t("View pipeline")}
+            </button>
+          </div>
+          <div class="card-body zero">
+            {pipeline.some((x) => x.count) ? (
+              pipeline.map((st) => (
+                <div key={st.stageName} class="item-row">
+                  <div class="icon-slot" style={{ background: `${st.color}22`, color: st.color }}>
+                    <span class="stage-dot" style={{ background: st.color }} />
+                  </div>
+                  <div class="body">
+                    <div class="title">{st.stageName}</div>
+                    <div class="sub">
+                      {st.count} deal{st.count === 1 ? "" : "s"} · {money(st.totalValue, true)}
+                    </div>
+                  </div>
+                  <div class="meta-right">
+                    <strong>{money(st.expectedNetCommission, true)}</strong>
+                    <br />
+                    <span>{t("expected net")}</span>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <EmptyBox
+                title={t("No active pipeline yet")}
+                text={t("Add a deal to start tracking pipeline value and commission.")}
+              />
+            )}
+          </div>
+        </section>
+      );
+    }
+    case "needsAttention": {
+      const attention = D.needsAttention(s);
+      const rows = attentionRows(attention);
+      const dailyEnabled = window.App.customization && window.App.customization.isModuleEnabled("daily");
+      return (
+        <section class={`card${rows.length > 0 ? " card-attention" : ""}`} data-widget="needsAttention">
+          <div class="card-header">
+            <div class="card-title">{t("Needs Attention")}</div>
+            {dailyEnabled && (
+              <button type="button" class="btn btn-sm" onClick={() => nav("/daily")}>
+                {t("Open Daily View")}
+              </button>
+            )}
+          </div>
+          <div class="card-body zero">
+            {rows.length ? (
+              rows.map(([label, count, route]) => (
+                <button key={label} type="button" class="release-attention-row" onClick={() => nav(route)}>
+                  <span>{t(label)}</span>
+                  <strong>{count}</strong>
+                </button>
+              ))
+            ) : (
+              <EmptyBox
+                title={t("You're caught up")}
+                text={t("No overdue or near-term items need attention right now.")}
+              />
+            )}
+          </div>
+        </section>
+      );
+    }
+    case "upcomingClosings": {
+      const closings = D.upcomingClosings(s, 5);
+      const calEnabled = window.App.customization && window.App.customization.isModuleEnabled("calendar");
+      return (
+        <section class="card" data-widget="upcomingClosings">
+          <div class="card-header">
+            <div class="card-title">{t("Upcoming Closings")}</div>
+            {calEnabled && (
+              <button type="button" class="btn btn-sm" onClick={() => nav("/calendar")}>
+                {t("Calendar")}
+              </button>
+            )}
+          </div>
+          <div class="card-body zero">
+            {closings.rows.length ? (
+              closings.rows.map((r) => (
+                <div
+                  key={r.dealId}
+                  class="item-row clickable"
+                  onClick={() => nav(`/pipeline/${r.dealId}`)}
+                >
+                  <div class="icon-slot">
+                    <Icon name="home" />
+                  </div>
+                  <div class="body">
+                    <div class="title">{r.dealName || r.propertyAddress || t("Deal")}</div>
+                    <div class="sub">
+                      {r.contactName || t("Unlinked contact")} · {U.formatDate(r.closeDate)}
+                    </div>
+                  </div>
+                  <div class="meta-right">
+                    <strong>{money(r.expectedNet, true)}</strong>
+                    <br />
+                    <span>{money(r.salePrice, true)} sale</span>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <EmptyBox
+                title={t("No closings in the next 30 days")}
+                text={t("Upcoming active deal closings will appear here.")}
+              />
+            )}
+          </div>
+        </section>
+      );
+    }
+    case "goalsProgress": {
+      const goals = D.allGoalsProgress(s).slice(0, 5);
+      const GOAL_TYPE_LABELS = {
+        GCI: "Net GCI",
+        ClosedDeals: "Closed Deals",
+        NewClients: "New Clients",
+        Referrals: "Referrals",
+        Appointments: "Appointments",
+      };
+      const goalTypeLabel = (tp) =>
+        GOAL_TYPE_LABELS[tp] || String(tp || "").replace(/([a-z])([A-Z])/g, "$1 $2");
+      return (
+        <section class="card" data-widget="goalsProgress">
+          <div class="card-header">
+            <div class="card-title">{t("Goals")}</div>
+            <button type="button" class="btn btn-sm" onClick={() => nav("/goals")}>
+              {t("View goals")}
+            </button>
+          </div>
+          <div class="card-body">
+            {goals.length ? (
+              goals.map((g) => (
+                <div key={g.id || g.type} class="release-goal-row">
+                  <div class="release-goal-head">
+                    <strong>{goalTypeLabel(g.type)}</strong>
+                    <span>{Math.round(g.rawPct || 0)}%</span>
+                  </div>
+                  <div class="progress-bar-wrap">
+                    <div
+                      class="progress-bar"
+                      style={{
+                        width: `${Math.max(0, Math.min(100, g.pct || 0))}%`,
+                        background: "var(--accent)",
+                      }}
+                    />
+                  </div>
+                  <div class="release-goal-sub">
+                    {g.type === "GCI" ? money(g.current) : Number(g.current).toLocaleString()} of{" "}
+                    {g.type === "GCI" ? money(g.target) : Number(g.target).toLocaleString()} · {g.year}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <EmptyBox
+                title={t("No goals yet")}
+                text={t("Add a business goal to track progress here.")}
+              />
+            )}
+          </div>
+        </section>
+      );
+    }
+    case "recentActivity": {
+      const recent = D.recentActivity(s, 6);
+      return (
+        <section class="card" data-widget="recentActivity">
+          <div class="card-header">
+            <div class="card-title">{t("Recent Activity")}</div>
+            <button type="button" class="btn btn-sm" onClick={() => nav("/activities")}>
+              {t("View all")}
+            </button>
+          </div>
+          <div class="card-body zero">
+            {recent.length ? (
+              recent.map((a) => (
+                <div key={a.id} class="item-row">
+                  <div class="icon-slot">{(a.type || "N").slice(0, 1).toUpperCase()}</div>
+                  <div class="body">
+                    <div class="title">{a.subject || a.type || t("Activity")}</div>
+                    <div class="sub">
+                      {a.contactName || a.propertyAddress || a.dealName || t("General business activity")}
+                    </div>
+                  </div>
+                  <div class="meta-right">
+                    {U.formatDate(String(a.date || "").slice(0, 10), "short")}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <EmptyBox
+                title={t("No recent activity")}
+                text={t("Calls, emails, meetings, notes, and other activities will appear here.")}
+              />
+            )}
+          </div>
+        </section>
+      );
+    }
+    case "activeDealsWidget": {
+      const glance = D.businessAtAGlance(s);
+      return (
+        <div class="stat-card" data-widget="activeDealsWidget">
+          <div class="k">{t("Active Deals")}</div>
+          <div class="v">{glance.activeDealsCount}</div>
+          <div class="sub">{money(glance.activePipelineValue, true)} in active pipeline</div>
+        </div>
+      );
+    }
+    case "newLeadsWidget": {
+      const firstStage = s.settings.contactStages[0];
+      const count = s.contacts.filter((c) => c.stage === firstStage).length;
+      return (
+        <div class="stat-card" data-widget="newLeadsWidget">
+          <div class="k">{t("New Leads")}</div>
+          <div class="v">{count}</div>
+          <div class="sub">contacts in "{firstStage}"</div>
+        </div>
+      );
+    }
+    case "monthlyCommission": {
+      const overview = D.commissionOverview(s);
+      const thisMonth = overview.monthlyTrend[overview.monthlyTrend.length - 1];
+      return (
+        <div class="stat-card" data-widget="monthlyCommission">
+          <div class="k">{t("Monthly Commission")}</div>
+          <div class="v">{money(thisMonth.amount, true)}</div>
+          <div class="sub">
+            {thisMonth.count} deal{thisMonth.count === 1 ? "" : "s"} closed in {thisMonth.label}
+          </div>
+        </div>
+      );
+    }
+    case "propertiesWidget": {
+      const summary = D.propertiesSummary(s);
+      return (
+        <section class="card" data-widget="propertiesWidget">
+          <div class="card-header">
+            <div class="card-title">{t("Properties")}</div>
+            <button type="button" class="btn btn-sm" onClick={() => nav("/properties")}>
+              {t("View properties")}
+            </button>
+          </div>
+          <div class="card-body zero">
+            {summary.total ? (
+              Object.keys(summary.byStatus)
+                .sort()
+                .map((st) => (
+                  <div key={st} class="item-row">
+                    <div class="body">
+                      <div class="title">{st}</div>
+                    </div>
+                    <div class="meta-right">
+                      <strong>{summary.byStatus[st]}</strong>
+                    </div>
+                  </div>
+                ))
+            ) : (
+              <EmptyBox
+                title={t("No properties yet")}
+                text={t("Add a property to see status breakdown here.")}
+              />
+            )}
+          </div>
+        </section>
+      );
+    }
+    case "conversionRate": {
+      const cr = D.conversionRate(s);
+      return (
+        <div class="stat-card" data-widget="conversionRate">
+          <div class="k">{t("Conversion Rate")}</div>
+          <div class="v">{cr.decided ? `${Math.round(cr.rate)}%` : "—"}</div>
+          <div class="sub">
+            {cr.won} won / {cr.decided} decided
+          </div>
+        </div>
+      );
+    }
+    case "teamPerformance": {
+      const rows = D.teamPerformance(s).filter((r) => r.activeDeals || r.closedDeals);
+      return (
+        <section class="card" data-widget="teamPerformance">
+          <div class="card-header">
+            <div class="card-title">{t("Team Performance")}</div>
+            <button type="button" class="btn btn-sm" onClick={() => nav("/settings/team-access")}>
+              {t("Manage team")}
+            </button>
+          </div>
+          <div class="card-body zero">
+            {rows.length ? (
+              rows.map((r) => (
+                <div key={r.memberName} class="item-row">
+                  <div class="body">
+                    <div class="title">{r.memberName}</div>
+                    <div class="sub">
+                      {r.activeDeals} active · {r.closedDeals} closed
+                    </div>
+                  </div>
+                  <div class="meta-right">
+                    <strong>{money(r.netCommission, true)}</strong>
+                    <br />
+                    <span>{t("net commission")}</span>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <EmptyBox
+                title={t("No deals yet")}
+                text={t("Assign deals to team members in Settings → Team to see performance here.")}
+              />
+            )}
+          </div>
+        </section>
+      );
+    }
+    case "revenueWidget": {
+      const fin = D.financeSummary(s);
+      return (
+        <>
+          <div class="stat-card" data-widget="revenueWidget">
+            <div class="k">{t("Revenue (This Month)")}</div>
+            <div class="v">{money(fin.monthNet, true)}</div>
+            <div class="sub">
+              {money(fin.monthIncome, true)} income − {money(fin.monthExpenses, true)} expenses
+            </div>
+          </div>
+          <div class="stat-card" data-widget="revenueWidget">
+            <div class="k">{t("Revenue (YTD)")}</div>
+            <div class="v">{money(fin.ytdNet, true)}</div>
+            <div class="sub">
+              {money(fin.ytdIncome, true)} income − {money(fin.ytdExpenses, true)} expenses
+            </div>
+          </div>
+        </>
+      );
+    }
+    default:
+      return null;
+  }
+}
+
+function DashboardView() {
+  const { t } = useI18n();
+  const S = () => window.App.store;
+
+  const [loading, setLoading] = useState(true);
+  const [onboardingRules, setOnboardingRules] = useState([]);
+  const [, setVersion] = useState(0);
+  const rootRef = useRef(null);
+
+  const loadData = useCallback(async () => {
+    await S().ensureLoaded(DASHBOARD_DEPS);
+    let rules = [];
+    try {
+      rules = await S().automationRules.list();
+    } catch {
+      rules = [];
+    }
+    setOnboardingRules(rules || []);
+    setLoading(false);
+    setVersion((v) => v + 1);
+  }, []);
+
+  useEffect(() => {
+    window.App.app.setBreadcrumbs([{ get label() { return window.App.i18n.t("Dashboard"); } }]);
+    window.App.app.setTopActions("");
+    loadData();
+  }, [loadData]);
+
+  useEffect(() => {
+    if (!loading && rootRef.current && window.App.pages.onboarding) {
+      window.App.pages.onboarding.wireTimezoneNudge(rootRef.current, loadData);
+      window.App.pages.onboarding.wireChecklist(rootRef.current, loadData);
+    }
+  });
+
+  if (loading) return <LoadingState />;
+
+  const s = S().getState();
+  let orderedIds;
+  try {
+    orderedIds =
+      (window.App.customization && window.App.customization.visibleWidgetsInOrder()) ||
+      [
+        "statOverview",
+        "pipelineSnapshot",
+        "needsAttention",
+        "upcomingClosings",
+        "goalsProgress",
+        "recentActivity",
+      ];
+  } catch {
+    orderedIds = [
+      "statOverview",
+      "pipelineSnapshot",
+      "needsAttention",
+      "upcomingClosings",
+      "goalsProgress",
+      "recentActivity",
+    ];
+  }
+
+  const onboardingState = Object.assign({}, s, { onboardingRules });
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const user = window.App.cloud && window.App.cloud.getUser ? window.App.cloud.getUser() : null;
+  const meta = (user && user.user_metadata) || {};
+  const firstName = (meta.full_name || meta.name || "").trim().split(/\s+/)[0] || "";
+  const greetLine = firstName ? `${t(greeting)}, ${firstName}` : t(greeting);
+
+  // Compose widgets preserving shape batching
+  const blocks = [];
+  let cardIds = [];
+  let statIds = [];
+  const flushCards = () => {
+    for (let i = 0; i < cardIds.length; i += 2) {
+      const a = renderDashboardWidget(cardIds[i], s, t);
+      const b = i + 1 < cardIds.length ? renderDashboardWidget(cardIds[i + 1], s, t) : null;
+      blocks.push(
+        b ? (
+          <div key={`pair-${cardIds[i]}`} class="release-grid release-grid-2">
+            {a}
+            {b}
+          </div>
+        ) : (
+          <div key={`single-${cardIds[i]}`}>{a}</div>
+        ),
+      );
+    }
+    cardIds = [];
+  };
+  const flushStats = () => {
+    if (statIds.length) {
+      blocks.push(
+        <div key={`stats-${statIds.join("-")}`} class="stat-row release-stat-grid">
+          {statIds.map((wid) => renderDashboardWidget(wid, s, t))}
+        </div>,
+      );
+      statIds = [];
+    }
+  };
+  orderedIds.forEach((wid) => {
+    if (STANDALONE_WIDGETS.has(wid)) {
+      flushCards();
+      flushStats();
+      blocks.push(<div key={wid}>{renderDashboardWidget(wid, s, t)}</div>);
+      return;
+    }
+    if (STAT_FRAGMENT_WIDGETS.has(wid)) {
+      flushCards();
+      statIds.push(wid);
+      return;
+    }
+    flushStats();
+    cardIds.push(wid);
+  });
+  flushCards();
+  flushStats();
+
+  return (
+    <div ref={rootRef}>
+      <PageHeader
+        title={greetLine}
+        subtitle={t("Your pipeline, commissions, priorities, closings, goals, and recent client activity in one place.")}
+      />
+
+      {window.App.pages.onboarding && (
+        <>
+          <div dangerouslySetInnerHTML={{ __html: window.App.pages.onboarding.timezoneNudgeHtml() }} />
+          <div dangerouslySetInnerHTML={{ __html: window.App.pages.onboarding.checklistHtml(onboardingState) }} />
+        </>
+      )}
+
+      {blocks}
+
+      {orderedIds.length === 0 && (
+        <EmptyBox
+          title={t("Dashboard widgets hidden")}
+          text={t("Every widget is hidden or its supporting module is disabled. Visit Settings → Customize Workspace to show widgets again.")}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * TODAY / DAILY VIEW
+ * ═════════════════════════════════════════════════════════════════════════════ */
+function initialCap() {
+  return typeof window !== "undefined" &&
+    window.matchMedia &&
+    window.matchMedia("(max-width: 640px)").matches
+    ? 5
+    : TODAY_SECTION_CAP;
+}
+
+function byUrgency(a, b) {
+  const ta = TEMP_ORDER[a.temperature] === undefined ? 3 : TEMP_ORDER[a.temperature];
+  const tb = TEMP_ORDER[b.temperature] === undefined ? 3 : TEMP_ORDER[b.temperature];
+  if (ta !== tb) return ta - tb;
+  const da = a.__due || "9999-12-31";
+  const db = b.__due || "9999-12-31";
+  if (da !== db) return da < db ? -1 : 1;
+  return String(a.name || a.title || "").localeCompare(String(b.name || b.title || ""));
+}
+
+function dueText(iso, today) {
+  if (!iso) return "";
+  const days = window.App.util.daysBetween(today, iso);
+  if (days === 0) return "Due today";
+  if (days < 0) {
+    const n = Math.abs(days);
+    return n === 1 ? "1 day overdue" : `${n} days overdue`;
+  }
+  return days === 1 ? "Due tomorrow" : `Due in ${days} days`;
+}
+
+function isLeapYear(year) {
+  return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+}
+
+function yearlyDate(iso, year) {
+  if (!iso) return null;
+  const parts = String(iso).slice(0, 10).split("-");
+  if (parts.length !== 3) return null;
+  const month = Number(parts[1]);
+  let day = Number(parts[2]);
+  if (!month || !day) return null;
+  if (month === 2 && day === 29 && !isLeapYear(year)) day = 28;
+  const pad = (n) => (n < 10 ? `0${n}` : String(n));
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
+function celebrations(state, today) {
+  const contacts = Array.isArray(state.contacts) ? state.contacts : [];
+  const until = window.App.util.addDaysISO(today, CELEBRATION_WINDOW_DAYS);
+  const thisYear = Number(String(today).slice(0, 4));
+  const rows = [];
+
+  contacts.forEach((c) => {
+    if (c.stage === "Lost" || c.stage === "Past Client") return;
+    [
+      ["birthday", c.birthday, "Birthday"],
+      ["home_anniversary", c.homePurchaseDate, "Home anniversary"],
+    ].forEach(([kind, source, label]) => {
+      if (!source) return;
+      const purchaseYear = Number(String(source).slice(0, 4));
+      for (const year of [thisYear, thisYear + 1]) {
+        if (kind === "home_anniversary" && year <= purchaseYear) continue;
+        const when = yearlyDate(source, year);
+        if (!when || when < today || when > until) continue;
+        const years = kind === "home_anniversary" ? year - purchaseYear : null;
+        rows.push(Object.assign({}, c, { __due: when, __celebration: label, __years: years }));
+        break;
+      }
+    });
+  });
+
+  return rows.sort((a, b) =>
+    a.__due === b.__due
+      ? String(a.name || "").localeCompare(String(b.name || ""))
+      : a.__due < b.__due
+        ? -1
+        : 1,
+  );
+}
+
+function todaySections(state) {
+  const U = window.App.util;
+  const today = U.todayISO();
+  const contacts = Array.isArray(state.contacts) ? state.contacts : [];
+  const tasks = Array.isArray(state.tasks) ? state.tasks : [];
+  const activities = Array.isArray(state.activities) ? state.activities : [];
+  const fourteenDaysAgo = U.addDaysISO(today, -14);
+  const sevenDaysAgo = U.addDaysISO(today, -7);
+
+  const everLogged = Object.create(null);
+  activities.forEach((a) => {
+    if (a.contactId) everLogged[a.contactId] = true;
+  });
+
+  const live = contacts.filter((c) => c.stage !== "Lost" && c.stage !== "Past Client");
+  const mark = (c, due) => Object.assign({}, c, { __due: due });
+
+  const overdue = live.filter((c) => c.nextFollowUp && c.nextFollowUp < today).map((c) => mark(c, c.nextFollowUp)).sort(byUrgency);
+  const dueTodayRows = live.filter((c) => c.nextFollowUp === today).map((c) => mark(c, c.nextFollowUp)).sort(byUrgency);
+  const newUncontacted = live
+    .filter((c) => !c.lastContact && !everLogged[c.id] && c.createdAt && String(c.createdAt).slice(0, 10) >= fourteenDaysAgo)
+    .map((c) => mark(c, String(c.createdAt).slice(0, 10)))
+    .sort(byUrgency);
+  const replied = live
+    .filter((c) => c.replyDetectedAt && String(c.replyDetectedAt).slice(0, 10) >= sevenDaysAgo)
+    .map((c) => mark(c, String(c.replyDetectedAt).slice(0, 10)))
+    .sort(byUrgency);
+  const openTasks = tasks
+    .filter((task) => task.status !== "Completed" && task.dueDate && task.dueDate <= today)
+    .map((task) => Object.assign({}, task, { __due: task.dueDate }))
+    .sort((a, b) =>
+      a.__due === b.__due
+        ? String(a.title || "").localeCompare(String(b.title || ""))
+        : a.__due < b.__due
+          ? -1
+          : 1,
+    );
+
+  return [
+    { id: "overdue", title: window.App.i18n.t("Overdue follow-ups"), kind: "contact", rows: overdue, tone: "danger" },
+    { id: "today", title: window.App.i18n.t("Follow-ups due today"), kind: "contact", rows: dueTodayRows },
+    { id: "new", title: window.App.i18n.t("New, not yet contacted"), kind: "contact", rows: newUncontacted },
+    { id: "replied", title: window.App.i18n.t("Replied recently"), kind: "contact", rows: replied },
+    { id: "celebrations", title: window.App.i18n.t("Birthdays & anniversaries (next 7 days)"), kind: "celebration", rows: celebrations(state, today) },
+    { id: "tasks", title: window.App.i18n.t("Tasks due or overdue"), kind: "task", rows: openTasks, tone: "danger" },
+  ].filter((sec) => sec.rows.length > 0);
+}
+
+function DailyView() {
+  const { t } = useI18n();
+  const S = () => window.App.store;
+  const U = () => window.App.util;
+
+  const [loading, setLoading] = useState(true);
+  const [shownBySection, setShownBySection] = useState({});
+  const [, setVersion] = useState(0);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    let alive = true;
+    window.App.app.setBreadcrumbs([{ get label() { return window.App.i18n.t("Today"); } }]);
+    window.App.app.setTopActions("");
+    S()
+      .ensureLoaded(TODAY_DEPS)
+      .then(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loading && rootRef.current && window.App.followUp) {
+      window.App.followUp.wireBar(rootRef.current, {
+        onLogged: () => setVersion((v) => v + 1),
+      });
+    }
+  });
+
+  if (loading) return <LoadingState />;
+
+  const state = S().getState();
+  const today = U().todayISO();
+  const sections = todaySections(state);
+  const total = sections.reduce((n, sec) => n + sec.rows.length, 0);
+
+  return (
+    <div ref={rootRef}>
+      <PageHeader
+        title={t("Today")}
+        subtitle={`${U().formatDate(today, "long")} · ${
+          total ? t("who to contact, and what is due.") : t("nothing needs you right now.")
+        }`}
+      />
+
+      {sections.length ? (
+        sections.map((sec) => {
+          const cap = shownBySection[sec.id] || initialCap();
+          const rows = sec.rows.slice(0, cap);
+          const more = sec.rows.length - rows.length;
+          return (
+            <section key={sec.id} class="card today-section">
+              <div class="card-header">
+                <div class="card-title">
+                  {sec.title}{" "}
+                  <span class={`today-count${sec.tone === "danger" ? " today-count-late" : ""}`}>
+                    {sec.rows.length}
+                  </span>
+                </div>
+              </div>
+              <div class="card-body zero">
+                {rows.map((r) => {
+                  if (sec.kind === "task") {
+                    const due = dueText(r.__due, today);
+                    const late = r.__due && r.__due < today;
+                    return (
+                      <div key={r.id} class="today-row">
+                        <div class="today-row-main">
+                          <div class="today-row-name">{r.title || t("Untitled task")}</div>
+                          <div class="today-row-meta">
+                            <span class="badge badge-neutral">{r.priority || ""} priority</span>
+                            {due && <span class={late ? "today-due-late" : "today-due"}>{due}</span>}
+                          </div>
+                        </div>
+                        <div class="fu-bar">
+                          <button
+                            type="button"
+                            class="btn btn-sm"
+                            onClick={() => window.App.pages.tasks && window.App.pages.tasks.openTaskModal(r.id)}
+                          >
+                            {t("Open task")}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  }
+                  if (sec.kind === "celebration") {
+                    const days = U().daysBetween(today, r.__due);
+                    const when = days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
+                    const what = r.__years
+                      ? `${r.__celebration} · ${r.__years} ${r.__years === 1 ? "year" : "years"}`
+                      : r.__celebration;
+                    return (
+                      <div key={`${r.id}-${r.__celebration}`} class="today-row" data-contact-row={r.id}>
+                        <div class="today-row-main">
+                          <a class="today-row-name link" href={`#/contacts/${r.id}`}>
+                            {r.name || t("Unnamed contact")}
+                          </a>
+                          <div class="today-row-meta">
+                            <span class="badge badge-neutral">{what}</span>
+                            <span class={days === 0 ? "today-due-late" : "today-due"}>{when}</span>
+                            <span class="today-row-last">{U().formatDate(r.__due)}</span>
+                          </div>
+                        </div>
+                        {window.App.followUp && (
+                          <div dangerouslySetInnerHTML={{ __html: window.App.followUp.barHtml(r) }} />
+                        )}
+                      </div>
+                    );
+                  }
+                  const due = dueText(r.__due, today);
+                  const late = r.__due && r.__due < today;
+                  const lastText = r.lastContact ? `Last contact ${U().formatDate(r.lastContact)}` : "Never contacted";
+                  return (
+                    <div key={r.id} class="today-row" data-contact-row={r.id}>
+                      <div class="today-row-main">
+                        <a class="today-row-name link" href={`#/contacts/${r.id}`}>
+                          {r.name || t("Unnamed contact")}
+                        </a>
+                        <div class="today-row-meta">
+                          <span class="badge badge-neutral">{r.stage || ""}</span>
+                          <span class="badge badge-neutral">{r.temperature || ""}</span>
+                          <span class="today-row-status">
+                            {due && <span class={late ? "today-due-late" : "today-due"}>{due}</span>}
+                            {due && lastText && (
+                              <span class="today-status-sep" aria-hidden="true">
+                                {" "}
+                                ·{" "}
+                              </span>
+                            )}
+                            {lastText && <span class="today-row-last">{lastText}</span>}
+                          </span>
+                        </div>
+                      </div>
+                      {window.App.followUp && (
+                        <div dangerouslySetInnerHTML={{ __html: window.App.followUp.barHtml(r) }} />
+                      )}
+                    </div>
+                  );
+                })}
+                {more > 0 && (
+                  <div class="today-more">
+                    <button
+                      type="button"
+                      class="btn btn-sm"
+                      onClick={() => {
+                        const step = initialCap();
+                        setShownBySection((prev) =>
+                          Object.assign({}, prev, { [sec.id]: (prev[sec.id] || step) + step }),
+                        );
+                      }}
+                    >
+                      Show {more} more
+                    </button>
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+        })
+      ) : (
+        <section class="card">
+          <div class="card-body">
+            <EmptyBox
+              title={t("You are all caught up")}
+              text={t("Nothing is overdue and nothing is due today. New leads and follow-ups appear here as they come in.")}
+            />
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * CONTENT LIBRARY & SCRIPTS / PROMPTS
+ * ═════════════════════════════════════════════════════════════════════════════ */
+function ContentLibraryView() {
+  const { t } = useI18n();
+  const S = () => window.App.store;
+  const U = () => window.App.util;
+
+  const [loading, setLoading] = useState(true);
+  const [templates, setTemplates] = useState([]);
+  const [templatesError, setTemplatesError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    window.App.app.setBreadcrumbs([{ get label() { return window.App.i18n.t("Content Library"); } }]);
+    window.App.app.setTopActions("");
+    (async () => {
+      await S().ensureLoaded(["aiPrompts"]);
+      let tpls = [];
+      let err = "";
+      try {
+        tpls = await S().messageTemplates.list({ orderBy: "name" });
+      } catch (e) {
+        err = (e && e.message) || "Unknown error";
+      }
+      if (!alive) return;
+      setTemplates(tpls || []);
+      setTemplatesError(err);
+      setLoading(false);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (loading) return <LoadingState />;
+  const prompts = S().getState().aiPrompts || [];
+
+  return (
+    <div>
+      <PageHeader
+        title={t("Content Library")}
+        subtitle={t("Ready-to-customize email templates and AI prompt templates included with your workspace.")}
+      />
+      <div class="stat-row release-stat-grid">
+        <div class="stat-card">
+          <div class="k">{t("Email Templates")}</div>
+          <div class="v">{templates.length}</div>
+        </div>
+        <div class="stat-card">
+          <div class="k">{t("AI Prompts")}</div>
+          <div class="v">{prompts.length}</div>
+        </div>
+      </div>
+      <div class="release-grid release-grid-2">
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">{t("Email Templates")}</div>
+            <button
+              type="button"
+              class="btn btn-sm"
+              onClick={() => window.App.app.navigate("/email-templates")}
+            >
+              {t("Open library")}
+            </button>
+          </div>
+          <div class="card-body">
+            {templatesError ? (
+              <EmptyBox title={t("Could not load templates")} text={templatesError} />
+            ) : templates.length ? (
+              templates.slice(0, 5).map((tpl) => (
+                <div key={tpl.id} class="release-library-preview">
+                  <div>
+                    <span class={`badge ${tpl.is_active ? "badge-success" : "badge-neutral"}`}>
+                      {tpl.is_active ? t("Active") : t("Inactive")}
+                    </span>
+                  </div>
+                  <strong>{tpl.name || t("Untitled")}</strong>
+                  <div>{U().truncate(tpl.subject || t("(no subject yet)"), 140)}</div>
+                </div>
+              ))
+            ) : (
+              <EmptyBox
+                title={t("No templates yet")}
+                text={t("Add a template from the Email Templates page.")}
+              />
+            )}
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">{t("AI Prompts")}</div>
+            <button
+              type="button"
+              class="btn btn-sm"
+              onClick={() => window.App.app.navigate("/prompts")}
+            >
+              {t("Open library")}
+            </button>
+          </div>
+          <div class="card-body">
+            {prompts.length ? (
+              prompts.slice(0, 5).map((r) => (
+                <div key={r.id} class="release-library-preview">
+                  <div>
+                    <span class="badge badge-neutral">{r.category || t("General")}</span>
+                  </div>
+                  <strong>{r.title || t("Untitled")}</strong>
+                  <div>{U().truncate(r.body || "", 140)}</div>
+                </div>
+              ))
+            ) : (
+              <EmptyBox
+                title={t("No prompts")}
+                text={t("Add a prompt from the AI Prompts page.")}
+              />
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function LibraryView({ type }) {
+  const { t } = useI18n();
+  const S = () => window.App.store;
+  const isScript = type === "scripts";
+  const key = isScript ? "scripts" : "aiPrompts";
+  const collection = isScript ? S().scripts : S().aiPrompts;
+  const label = isScript ? "Scripts" : "AI Prompts";
+
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [, setVersion] = useState(0);
+
+  const reload = useCallback(async () => {
+    await S().ensureLoaded([key]);
+    setLoading(false);
+    setVersion((v) => v + 1);
+  }, [key]);
+
+  useEffect(() => {
+    window.App.app.setBreadcrumbs([{ label }]);
+    window.App.app.setTopActions("");
+    reload();
+  }, [label, reload]);
+
+  if (loading) return <LoadingState />;
+
+  const records = S()
+    .getState()
+    [key].slice()
+    .sort((a, b) => (a.category || "").localeCompare(b.category || "") || (a.title || "").localeCompare(b.title || ""));
+  const q = search.trim().toLowerCase();
+  const filtered = records.filter(
+    (r) => !q || [r.title, r.category, r.body].some((v) => String(v || "").toLowerCase().includes(q)),
+  );
+
+  function openLibModal(rec) {
+    openPreactModal({
+      title: rec ? `Edit ${label.slice(0, -1)}` : `Add ${label.slice(0, -1)}`,
+      renderContent: (h) => {
+        let cat = rec?.category || "Follow-up";
+        let title = rec?.title || "";
+        let body = rec?.body || "";
+        return (
+          <>
+            <div class="modal-body">
+              <div class="form-grid">
+                <label class="field">
+                  <span>{t("Category")}</span>
+                  <input defaultValue={cat} onInput={(e) => { cat = e.target.value; }} />
+                </label>
+                <label class="field full">
+                  <span>{t("Title")}</span>
+                  <input defaultValue={title} onInput={(e) => { title = e.target.value; }} required />
+                </label>
+                <label class="field full">
+                  <span>{t("Content")}</span>
+                  <textarea rows={9} defaultValue={body} onInput={(e) => { body = e.target.value; }} />
+                </label>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn" onClick={() => h.close()}>
+                {t("Cancel")}
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                onClick={async (ev) => {
+                  const btn = ev.currentTarget;
+                  const trimmedTitle = title.trim();
+                  if (!trimmedTitle) {
+                    window.App.app.toast(t("Title is required."), "danger");
+                    return;
+                  }
+                  btn.disabled = true;
+                  try {
+                    const patch = { category: cat.trim() || "General", title: trimmedTitle, body };
+                    if (rec) await collection.update(rec.id, patch);
+                    else await collection.create(patch);
+                    h.close();
+                    window.App.app.toast(t("Saved."), "success");
+                    await reload();
+                  } catch (err) {
+                    window.App.app.toast(t("Could not save: ") + err.message, "danger");
+                    btn.disabled = false;
+                  }
+                }}
+              >
+                {t("Save")}
+              </button>
+            </div>
+          </>
+        );
+      },
+    });
+  }
+
+  return (
+    <div>
+      <PageHeader
+        title={label}
+        subtitle={`Edit, copy, or add your own reusable ${
+          isScript ? t("client communication scripts") : t("AI prompt templates")
+        }.`}
+      >
+        <button type="button" class="btn btn-primary" onClick={() => openLibModal(null)}>
+          <Icon name="plus" /> Add {isScript ? t("Script") : t("Prompt")}
+        </button>
+      </PageHeader>
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <Icon name="search" />
+          <input
+            type="search"
+            value={search}
+            onInput={(e) => setSearch(e.target.value)}
+            placeholder={`Search ${label.toLowerCase()}…`}
+          />
+        </div>
+      </div>
+      <div class="release-library-grid">
+        {filtered.length ? (
+          filtered.map((r) => (
+            <article key={r.id} class="card release-library-card">
+              <div class="card-body">
+                <div>
+                  <span class="badge badge-neutral">{r.category || t("General")}</span>
+                </div>
+                <h3>{r.title || t("Untitled")}</h3>
+                <p>{r.body || ""}</p>
+                <div class="release-card-actions">
+                  <button type="button" class="btn btn-sm" onClick={() => copyText(r.body || "")}>
+                    {t("Copy")}
+                  </button>
+                  <button type="button" class="btn btn-sm" onClick={() => openLibModal(r)}>
+                    {t("Edit")}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-danger"
+                    onClick={() =>
+                      window.App.app.confirmDialog(
+                        {
+                          title: `Delete ${isScript ? "script" : "prompt"}?`,
+                          message: `Delete “${r.title || "Untitled"}”?`,
+                          okLabel: t("Delete"),
+                          danger: true,
+                        },
+                        async () => {
+                          try {
+                            await collection.delete(r.id);
+                            window.App.app.toast(t("Deleted."), "success");
+                            await reload();
+                          } catch (err) {
+                            window.App.app.toast(t("Could not delete: ") + err.message, "danger");
+                          }
+                        },
+                      )
+                    }
+                  >
+                    {t("Delete")}
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))
+        ) : (
+          <EmptyBox
+            title={`No ${label.toLowerCase()} found`}
+            text={q ? t("Try another search.") : t("Add your first item.")}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * SETTINGS CENTER SUB-CATEGORIES
+ * ═════════════════════════════════════════════════════════════════════════════ */
+function SettingsOverviewPane() {
+  const { t } = useI18n();
+  const descById = {
+    "business-profile": t("Set your name, brokerage, currency"),
+    "appearance":       t("Language, theme and display"),
+    "notifications":    t("Phone alerts when a lead replies"),
+    "pipeline":         t("Customize your deal stages"),
+    "team-access":      t("Members, roles and permissions"),
+    "team-permissions": t("What each role can see and do"),
+    "google-sheets":    t("Import leads from a Google Sheet automatically"),
+    "sheet-imports":    t("Review imports and fix rejected leads"),
+    "email-sending":    t("Sender identity and delivery tests"),
+    "modules":          t("Choose what appears in your sidebar"),
+    "dashboard":        t("Choose what your dashboard shows"),
+    "data-safety":      t("Export or restore your whole workspace as a JSON file"),
+    "custom-fields":    t("Add custom fields to contacts, deals, properties and tasks."),
+  };
+  const groupOrder = ["Account & Preferences", "Workspace", "Integrations", "Features", "Advanced"];
+  const teamOn = Boolean(window.App.customization && window.App.customization.isTeamMode());
+  const canManageTeam = Boolean(window.App.workspace && window.App.workspace.can("team_manage"));
+
+  return (
+    <div>
+      <div class="settings-category-head">
+        <div class="settings-category-title">{t("Settings Overview")}</div>
+        <p class="form-help">{t("Start with your Business Profile, Pipeline and Notifications.")}</p>
+      </div>
+      {groupOrder.map((group) => {
+        const cats = SETTINGS_CATEGORIES.filter(
+          (c) => c.group === group && (!c.needsTeam || (teamOn && canManageTeam)),
+        );
+        if (!cats.length) return null;
+        return (
+          <section key={group} class="settings-overview-group">
+            <h2 class="settings-overview-group-title">{t(group)}</h2>
+            <div class="settings-overview-grid">
+              {cats.map((c) => {
+                const title =
+                  c.id === "team-access" && !canManageTeam ? t("Workspace membership") : c.label;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    class="settings-overview-card"
+                    onClick={() => window.App.app.navigate(c.route || `/settings/${c.id}`)}
+                  >
+                    <span class="icon-slot">
+                      <Icon name={c.icon} />
+                    </span>
+                    <h3>{title}</h3>
+                    <p>{descById[c.id] || ""}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function AppearanceCategory() {
+  const { t } = useI18n();
+  const prefs = window.App.preferences ? window.App.preferences.get() : { theme: "system", language: "en" };
+  const languages = [
+    ["en", "English"],
+    ["de", "Deutsch"],
+    ["fr", "Français"],
+    ["es", "Español"],
+    ["it", "Italiano"],
+    ["pt", "Português"],
+    ["ar", "العربية"],
+  ];
+  const [theme, setTheme] = useState(prefs.theme);
+  const [language, setLanguage] = useState(prefs.language);
+  const [status, setStatus] = useState("");
+
+  async function save(nextTheme, nextLang) {
+    if (!window.App.preferences) return;
+    setStatus(t("Saving preferences…"));
+    try {
+      await window.App.preferences.set({ theme: nextTheme, language: nextLang });
+      setStatus(
+        window.App.cloud && window.App.cloud.getUser()
+          ? t("Preferences saved to this device and your account.")
+          : t("Preferences saved on this device."),
+      );
+    } catch {
+      setStatus(t("Saved on this device. Account sync failed; try again when online."));
+    }
+  }
+
+  return (
+    <div>
+      <div class="settings-category-head">
+        <div class="settings-category-title">{t("Language & Appearance")}</div>
+        <p class="form-help">
+          {t("Personal preferences for this device and your account. Workspace records and currencies stay unchanged.")}
+        </p>
+      </div>
+      <div class="form-field">
+        <label for="appearanceTheme">{t("Appearance")}</label>
+        <select
+          id="appearanceTheme"
+          value={theme}
+          onChange={(e) => {
+            setTheme(e.target.value);
+            save(e.target.value, language);
+          }}
+        >
+          <option value="light">{t("Light")}</option>
+          <option value="dark">{t("Dark")}</option>
+          <option value="system">{t("System default")}</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="appearanceLanguage">{t("Language")}</label>
+        <select
+          id="appearanceLanguage"
+          translate="no"
+          value={language}
+          onChange={(e) => {
+            setLanguage(e.target.value);
+            save(theme, e.target.value);
+          }}
+        >
+          {languages.map(([code, name]) => (
+            <option key={code} value={code} lang={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p class="form-help">
+        {t("System default follows your device's appearance. Choose a language to override browser detection.")}
+      </p>
+      <p role="status" class="form-help">
+        {status}
+      </p>
+    </div>
+  );
+}
+
+function BusinessProfileCategory({ dirtyRef, onSaved }) {
+  const { t } = useI18n();
+  const S = () => window.App.store;
+  const U = () => window.App.util;
+  const st = S().getState().settings;
+  const cd = st.commissionDefaults;
+  const bp = st.businessProfile || { businessType: null, logoDataUri: null, dateFormat: "MM/DD/YYYY" };
+
+  const [agentName, setAgentName] = useState(st.agentName || "");
+  const [agencyName, setAgencyName] = useState(st.agencyName || "");
+  const [agentEmail, setAgentEmail] = useState(st.agentEmail || "");
+  const [agentPhone, setAgentPhone] = useState(st.agentPhone || "");
+  const [currency, setCurrency] = useState(st.currency || "USD");
+  const [countryCode, setCountryCode] = useState(st.defaultCountryCode || "");
+  const [timezone, setTimezone] = useState(st.timezone || "");
+  const [reminderHours, setReminderHours] = useState(
+    st.followUpReminderHours == null ? 4 : st.followUpReminderHours,
+  );
+  const [bizType, setBizType] = useState(bp.businessType || "");
+  const [dateFormat, setDateFormat] = useState(bp.dateFormat || "MM/DD/YYYY");
+  const [logoUri, setLogoUri] = useState(bp.logoDataUri || null);
+  const [logoChanged, setLogoChanged] = useState(false);
+
+  const [rate, setRate] = useState(cd.commissionRate || 0);
+  const [teamSplit, setTeamSplit] = useState(cd.teamSplit || 0);
+  const [brokerFee, setBrokerFee] = useState(cd.brokerageFee || 0);
+  const [referralFee, setReferralFee] = useState(cd.referralFee || 0);
+  const [taxReserve, setTaxReserve] = useState(cd.taxReserve || 0);
+
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [tzList, setTzList] = useState(timezoneNamesCache || []);
+
+  const logoInputRef = useRef(null);
+
+  useEffect(() => {
+    dirtyRef.current = dirty;
+    return () => {
+      dirtyRef.current = false;
+    };
+  }, [dirty, dirtyRef]);
+
+  useEffect(() => {
+    if (timezoneNamesCache !== null) return;
+    S()
+      .settings.listTimezones()
+      .then((names) => {
+        timezoneNamesCache = names || [];
+        setTzList(timezoneNamesCache);
+      })
+      .catch(() => {
+        timezoneNamesCache = [];
+      });
+  }, []);
+
+  const markDirty = () => setDirty(true);
+
+  function resetToStored() {
+    const curSt = S().getState().settings;
+    const curCd = curSt.commissionDefaults;
+    const curBp = curSt.businessProfile || {};
+    setAgentName(curSt.agentName || "");
+    setAgencyName(curSt.agencyName || "");
+    setAgentEmail(curSt.agentEmail || "");
+    setAgentPhone(curSt.agentPhone || "");
+    setCurrency(curSt.currency || "USD");
+    setCountryCode(curSt.defaultCountryCode || "");
+    setTimezone(curSt.timezone || "");
+    setReminderHours(curSt.followUpReminderHours == null ? 4 : curSt.followUpReminderHours);
+    setBizType(curBp.businessType || "");
+    setDateFormat(curBp.dateFormat || "MM/DD/YYYY");
+    setLogoUri(curBp.logoDataUri || null);
+    setLogoChanged(false);
+    setRate(curCd.commissionRate || 0);
+    setTeamSplit(curCd.teamSplit || 0);
+    setBrokerFee(curCd.brokerageFee || 0);
+    setReferralFee(curCd.referralFee || 0);
+    setTaxReserve(curCd.taxReserve || 0);
+    setFieldErrors({});
+    setDirty(false);
+  }
+
+  function resolvedTz() {
+    const typed = timezone.trim();
+    if (typed) return typed;
+    try {
+      const guess = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (guess) return guess;
+    } catch {
+      // ignore
+    }
+    return "UTC";
+  }
+
+  async function saveAll() {
+    if (saving) return;
+    const nextErr = {};
+    const zone = timezone.trim();
+    if (zone && Array.isArray(tzList) && tzList.length && !tzList.includes(zone)) {
+      nextErr.timezone = "Pick a time zone from the list, like Europe/London or Asia/Dubai.";
+    }
+    const cc = countryCode.trim();
+    if (cc && !COUNTRY_CODE_PATTERN.test(cc)) {
+      nextErr.countryCode =
+        "Enter a country code: an optional + and 1 to 4 digits, like +971 or 1. Leave it blank to dial numbers exactly as stored.";
+    }
+    const hrs = Number(String(reminderHours).trim());
+    if (String(reminderHours).trim() === "" || !Number.isInteger(hrs) || hrs < 1 || hrs > 72) {
+      nextErr.reminderHours = "Enter a whole number of hours between 1 and 72.";
+    }
+    setFieldErrors(nextErr);
+    if (Object.keys(nextErr).length) return;
+
+    setSaving(true);
+    try {
+      const normalizedCC = cc ? (cc.startsWith("+") ? cc : `+${cc}`) : "";
+      await S().settings.update({
+        agentName: agentName.trim(),
+        agencyName: agencyName.trim(),
+        agentEmail: agentEmail.trim(),
+        agentPhone: agentPhone.trim(),
+        currency,
+        defaultCountryCode: normalizedCC,
+        followUpReminderHours: hrs,
+        timezone: resolvedTz(),
+      });
+      const bpPatch = { businessType: bizType || null, dateFormat };
+      if (logoChanged) bpPatch.logoDataUri = logoUri;
+      const bpRes = await S().settings.updateBusinessProfile(bpPatch);
+      if (!bpRes || !bpRes.ok) throw new Error((bpRes && bpRes.error) || t("Could not save business profile."));
+      const clampPct = (v) => U().clamp(v, 0, 100);
+      await S().settings.updateCommissionDefaults({
+        commissionRate: clampPct(rate),
+        teamSplit: clampPct(teamSplit),
+        brokerageFee: clampPct(brokerFee),
+        referralFee: clampPct(referralFee),
+        taxReserve: clampPct(taxReserve),
+      });
+      window.App.app.toast(t("Business profile saved."), "success");
+      setLogoChanged(false);
+      setDirty(false);
+      onSaved();
+    } catch (err) {
+      window.App.app.toast(err.message || t("Could not save."), "danger");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const rNum = parseFloat(rate) || 0;
+  const tNum = parseFloat(teamSplit) || 0;
+  const bNum = parseFloat(brokerFee) || 0;
+  const refNum = parseFloat(referralFee) || 0;
+  const taxNum = parseFloat(taxReserve) || 0;
+  const grossPreview = window.App.commission.grossGCI({ salePrice: 500000, commissionRate: rNum });
+  const netPreview = window.App.commission.netGCI({
+    salePrice: 500000,
+    commissionRate: rNum,
+    teamSplit: tNum,
+    brokerageFee: bNum,
+    referralFee: refNum,
+    taxReserve: taxNum,
+  });
+  const totalPct = rNum + tNum + bNum + refNum + taxNum;
+
+  const commField = (label, val, setter) => {
+    const num = parseFloat(val) || 0;
+    const bad = num > 100 || num < 0;
+    return (
+      <label class={`field${bad ? " has-field-error" : ""}`}>
+        <span>{t(label)}</span>
+        <span class="bp-pct">
+          <input
+            type="number"
+            min={0}
+            max={100}
+            step={0.1}
+            value={val}
+            onInput={(e) => {
+              setter(e.target.value);
+              markDirty();
+            }}
+          />
+        </span>
+        <div class={`field-error-hint${bad ? " visible" : ""}`}>{t("Must be between 0 and 100")}</div>
+      </label>
+    );
+  };
+
+  return (
+    <div class="bp-page">
+      <div class="settings-category-head">
+        <div class="settings-category-title">{t("Business Profile")}</div>
+        <p class="form-help">
+          {t("Set the identity, workspace preferences, branding, and commission defaults used for new deals.")}
+        </p>
+      </div>
+      {totalPct > 100 && (
+        <div class="settings-warning-banner">
+          {t("Total splits exceed 100% — please review your defaults.")}
+        </div>
+      )}
+
+      <section class="card bp-card">
+        <div class="card-header bp-card-head">
+          <span class="bp-card-icon" aria-hidden="true">
+            <Icon name="home" />
+          </span>
+          <div>
+            <div class="card-title">{t("Business Identity")}</div>
+            <p class="bp-card-desc">{t("Your professional information and contact details.")}</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="form-help" style={{ margin: "0 0 12px" }}>
+            {t(
+              "This is your business identity — the name and details that appear on your deals, reports and branding. It is separate from the account you sign in with, which you change from the profile menu in the top-right.",
+            )}
+          </p>
+          <div class="form-grid">
+            <label class="field">
+              <span>{t("Agent Name")}</span>
+              <input
+                value={agentName}
+                placeholder={t("Enter your full name")}
+                onInput={(e) => {
+                  setAgentName(e.target.value);
+                  markDirty();
+                }}
+              />
+            </label>
+            <label class="field">
+              <span>{t("Agency / Brokerage")}</span>
+              <input
+                value={agencyName}
+                placeholder={t("Enter agency or brokerage name")}
+                onInput={(e) => {
+                  setAgencyName(e.target.value);
+                  markDirty();
+                }}
+              />
+            </label>
+            <label class="field">
+              <span>{t("Email")}</span>
+              <input
+                type="email"
+                value={agentEmail}
+                placeholder="you@example.com"
+                onInput={(e) => {
+                  setAgentEmail(e.target.value);
+                  markDirty();
+                }}
+              />
+            </label>
+            <label class="field">
+              <span>{t("Phone")}</span>
+              <input
+                value={agentPhone}
+                onInput={(e) => {
+                  setAgentPhone(e.target.value);
+                  markDirty();
+                }}
+              />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card bp-card">
+        <div class="card-header bp-card-head">
+          <span class="bp-card-icon" aria-hidden="true">
+            <Icon name="cog" />
+          </span>
+          <div>
+            <div class="card-title">{t("Workspace Preferences")}</div>
+            <p class="bp-card-desc">{t("Customize how your workspace operates.")}</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <label class="field">
+              <span>{t("Currency")}</span>
+              <select
+                value={currency}
+                onChange={(e) => {
+                  setCurrency(e.target.value);
+                  markDirty();
+                }}
+              >
+                {["USD", "CAD", "GBP", "EUR", "AUD"].map((c) => (
+                  <option key={c} value={c}>
+                    {t(c)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label class="field">
+              <span>{t("Default country code")}</span>
+              <input
+                maxLength={5}
+                inputMode="tel"
+                placeholder="e.g. +971"
+                value={countryCode}
+                onInput={(e) => {
+                  setCountryCode(e.target.value);
+                  markDirty();
+                }}
+              />
+              <span class="form-help">
+                {t(
+                  "Used when a contact's phone number has no country code, so Call, Text and WhatsApp still reach them. Leave blank to dial numbers exactly as they are stored.",
+                )}
+              </span>
+              {fieldErrors.countryCode && (
+                <span class="field-error" role="alert" style={{ display: "block", color: "var(--danger)" }}>
+                  {fieldErrors.countryCode}
+                </span>
+              )}
+            </label>
+            <label class="field">
+              <span>{t("Time zone")}</span>
+              <input
+                list="setTimezoneList"
+                maxLength={64}
+                placeholder="e.g. Asia/Dubai"
+                value={timezone}
+                onInput={(e) => {
+                  setTimezone(e.target.value);
+                  markDirty();
+                }}
+              />
+              <datalist id="setTimezoneList">
+                {tzList.map((z) => (
+                  <option key={z} value={z} />
+                ))}
+              </datalist>
+              <span class="form-help">
+                {t(
+                  'Used to decide what counts as "today" for your daily reminders, and when birthday and anniversary messages go out. Start typing a city.',
+                )}
+              </span>
+              {fieldErrors.timezone && (
+                <span class="field-error" role="alert" style={{ display: "block", color: "var(--danger)" }}>
+                  {fieldErrors.timezone}
+                </span>
+              )}
+            </label>
+            <label class="field">
+              <span>{t("Remind me if a new contact isn't contacted within")}</span>
+              <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <input
+                  type="number"
+                  min={1}
+                  max={72}
+                  step={1}
+                  style={{ maxWidth: "6rem" }}
+                  value={reminderHours}
+                  onInput={(e) => {
+                    setReminderHours(e.target.value);
+                    markDirty();
+                  }}
+                />
+                <span>{t("hours")}</span>
+              </span>
+              <span class="form-help">
+                {t(
+                  "You get a reminder about a new lead nobody has contacted yet. If it is still untouched after a day, whoever manages the team is told too.",
+                )}
+              </span>
+              {fieldErrors.reminderHours && (
+                <span class="field-error" role="alert" style={{ display: "block", color: "var(--danger)" }}>
+                  {fieldErrors.reminderHours}
+                </span>
+              )}
+            </label>
+            <label class="field">
+              <span>{t("Business Type")}</span>
+              <select
+                value={bizType}
+                onChange={(e) => {
+                  setBizType(e.target.value);
+                  markDirty();
+                }}
+              >
+                <option value="">{t("Not set")}</option>
+                {[
+                  ["independent", "Independent Realtor"],
+                  ["broker", "Broker"],
+                  ["agency", "Agency"],
+                  ["team", "Team"],
+                ].map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label class="field">
+              <span>{t("Date Format")}</span>
+              <select
+                value={dateFormat}
+                onChange={(e) => {
+                  setDateFormat(e.target.value);
+                  markDirty();
+                }}
+              >
+                {["MM/DD/YYYY", "DD/MM/YYYY", "YYYY-MM-DD"].map((f) => (
+                  <option key={f} value={f}>
+                    {t(f)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card bp-card">
+        <div class="card-header bp-card-head">
+          <span class="bp-card-icon" aria-hidden="true">
+            <Icon name="spark" />
+          </span>
+          <div>
+            <div class="card-title">{t("Business Branding")}</div>
+            <p class="bp-card-desc">{t("Personalize your professional identity.")}</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="bp-logo-row">
+            <div class={`bp-logo-box${logoUri ? " has-logo" : ""}`}>
+              {logoUri ? (
+                <img src={logoUri} alt="" style={{ display: "block" }} />
+              ) : (
+                <span style={{ display: "flex" }}>
+                  <Icon name="plus" />
+                </span>
+              )}
+            </div>
+            <div class="bp-logo-main">
+              <div class="bp-logo-title">{t("Business logo")}</div>
+              <p class="form-help" style={{ margin: 0 }}>
+                {t("Upload your agency or personal brand logo.")}
+              </p>
+              <div class="bp-logo-actions">
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept="image/*"
+                  class="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files && e.target.files[0];
+                    if (!f) return;
+                    if (!/^image\//.test(f.type)) {
+                      window.App.app.toast(t("Choose an image file."), "danger");
+                      return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      const nextLogo = String(reader.result || "");
+                      const max = S().settings.LOGO_MAX_BYTES || 220000;
+                      if (nextLogo && nextLogo.length > max) {
+                        window.App.app.toast(t("Logo is too large. Choose an image under ~150 KB."), "danger");
+                        return;
+                      }
+                      setLogoUri(nextLogo);
+                      setLogoChanged(true);
+                      markDirty();
+                      window.App.app.toast(t("Logo ready. Click Save Changes to apply."), "success");
+                    };
+                    reader.onerror = () => window.App.app.toast(t("Could not read that image file."), "danger");
+                    reader.readAsDataURL(f);
+                  }}
+                />
+                <button
+                  type="button"
+                  class="btn btn-sm"
+                  onClick={() => logoInputRef.current?.click()}
+                >
+                  {logoUri ? t("Replace Logo") : t("Upload Logo")}
+                </button>
+                {logoUri && (
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    onClick={() => {
+                      setLogoUri(null);
+                      setLogoChanged(true);
+                      markDirty();
+                    }}
+                  >
+                    {t("Remove")}
+                  </button>
+                )}
+              </div>
+              <div class="form-help" style={{ margin: 0 }}>
+                {t("PNG/JPG recommended · Smaller files load faster")}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card bp-card">
+        <div class="card-header bp-card-head">
+          <span class="bp-card-icon" aria-hidden="true">
+            <Icon name="dollar" />
+          </span>
+          <div>
+            <div class="card-title">{t("Commission Defaults")}</div>
+            <p class="bp-card-desc">{t("Default financial settings for new deals.")}</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            {commField("Commission Rate", rate, setRate)}
+            {commField("Team Split", teamSplit, setTeamSplit)}
+            {commField("Brokerage Fee", brokerFee, setBrokerFee)}
+            {commField("Referral Fee", referralFee, setReferralFee)}
+            {commField("Tax Reserve", taxReserve, setTaxReserve)}
+          </div>
+          <p class="form-help">{t("Defaults apply to new deals only")}</p>
+          <div class="commission-preview-card">
+            <div class="bp-preview-head">
+              <span class="bp-preview-title">{t("Commission preview")}</span>
+              <span class="bp-preview-sub">{t("Based on an example $500,000 deal.")}</span>
+            </div>
+            <div class="bp-preview-cols">
+              <div class="bp-preview-col">
+                <span class="bp-preview-label">{t("Gross commission")}</span>
+                <span class="bp-preview-value">{U().formatCurrency(grossPreview, currency)}</span>
+              </div>
+              <div class="bp-preview-col">
+                <span class="bp-preview-label">{t("Estimated take-home")}</span>
+                <span class="preview-amount">{U().formatCurrency(netPreview, currency)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="settings-save-bar" style={{ display: dirty ? "flex" : "none" }}>
+        <strong>{t("Unsaved changes")}</strong>
+        <span style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <button type="button" class="btn" disabled={saving} onClick={resetToStored}>
+            {t("Cancel")}
+          </button>
+          <button type="button" class="btn btn-primary" disabled={saving} onClick={saveAll}>
+            {saving ? t("Saving…") : t("Save Changes")}
+          </button>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function ModulesCategory({ onSaved }) {
+  const { t } = useI18n();
+  const cust = window.App.customization;
+  const S = () => window.App.store;
+
+  const mods = useMemo(() => (window.App.app ? window.App.app.moduleCatalog() : []), []);
+  const widgetsByModule = useMemo(() => {
+    const map = {};
+    if (cust) {
+      cust.WIDGETS.forEach((w) => {
+        if (w.requiresModule) (map[w.requiresModule] = map[w.requiresModule] || []).push(w.label);
+      });
+    }
+    return map;
+  }, [cust]);
+
+  const [enabledMap, setEnabledMap] = useState(() => {
+    const out = {};
+    if (cust) mods.forEach((m) => { out[m.id] = cust.isModuleLocked(m.id) || cust.isModuleEnabled(m.id); });
+    return out;
+  });
+  const [filter, setFilter] = useState("");
+  const [unsaved, setUnsaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  if (!cust) return null;
+
+  const q = filter.toLowerCase();
+  const shown = mods.filter((m) => enabledMap[m.id]);
+  const hiddenMods = mods.filter((m) => !enabledMap[m.id]);
+
+  function toggleMod(id, next) {
+    setEnabledMap((prev) => Object.assign({}, prev, { [id]: next }));
+    setUnsaved(true);
+  }
+
+  async function saveChanges() {
+    setSaving(true);
+    const patch = {};
+    mods.forEach((m) => {
+      if (!cust.isModuleLocked(m.id)) patch[m.id] = Boolean(enabledMap[m.id]);
+    });
+    try {
+      await S().settings.updateEnabledModules(patch);
+      window.App.app.refreshNav();
+      window.App.app.toast(t("Workspace updated."), "success");
+      setUnsaved(false);
+      onSaved();
+    } catch (err) {
+      window.App.app.toast(t("Could not save: ") + err.message, "danger");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function resetModules() {
+    window.App.app.confirmDialog(
+      {
+        title: t("Reset modules to default?"),
+        message: t("This resets enabled modules only. Records and dashboard settings are preserved."),
+        okLabel: t("Reset modules"),
+      },
+      async () => {
+        try {
+          await S().settings.resetEnabledModules();
+          window.App.app.refreshNav();
+          window.App.app.toast(t("Modules reset to default."), "success");
+          const next = {};
+          mods.forEach((m) => { next[m.id] = cust.isModuleLocked(m.id) || cust.isModuleEnabled(m.id); });
+          setEnabledMap(next);
+          setUnsaved(false);
+        } catch (err) {
+          window.App.app.toast(t("Reset failed: ") + err.message, "danger");
+        }
+      },
+    );
+  }
+
+  const renderCol = (key, label, cls, rows) => (
+    <section class="card split-col">
+      <div class="card-header">
+        <span class={`group-pill ${cls}`}>
+          {t(label)} <span>{rows.length}</span>
+        </span>
+      </div>
+      <div class="card-body zero split-list">
+        {rows.length ? (
+          rows.map((m) => {
+            const locked = cust.isModuleLocked(m.id);
+            const enabled = Boolean(enabledMap[m.id]);
+            const deps = widgetsByModule[m.id];
+            const visibleMatch = String(m.label || "").toLowerCase().includes(q);
+            return (
+              <div
+                key={m.id}
+                class="split-row"
+                style={visibleMatch ? undefined : { display: "none" }}
+              >
+                <div class="split-row-main">
+                  <span class="split-row-icon" aria-hidden="true">
+                    <Icon name={m.icon} />
+                  </span>
+                  <div class="split-row-label">
+                    <strong>{m.label}</strong>
+                    <div class="module-group-tag">{m.group}</div>
+                    <div class="form-help">
+                      {locked
+                        ? t("Core module · Always on")
+                        : enabled
+                          ? t("Shown in sidebar")
+                          : t("Hidden from sidebar · Data preserved")}
+                      {deps && deps.length > 0 && (
+                        <>
+                          {" "}
+                          <span class="settings-help-icon" title={`Also hides: ${deps.join(", ")}`}>
+                            ?
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                {locked ? (
+                  <span class="split-row-lock" title={t("Required module — always on")}>
+                    <Icon name="lock" />
+                  </span>
+                ) : (
+                  <label class="toggle-switch" title={enabled ? t("Enabled") : t("Disabled")}>
+                    <input
+                      type="checkbox"
+                      checked={enabled}
+                      onChange={(e) => toggleMod(m.id, e.target.checked)}
+                    />
+                    <span class="toggle-track" />
+                  </label>
+                )}
+              </div>
+            );
+          })
+        ) : (
+          <p class="split-empty">
+            No {key} modules.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+
+  return (
+    <div>
+      <div class="settings-category-head">
+        <div class="settings-category-title">{t("Modules")}</div>
+        <p class="form-help">
+          {t("Toggle a module to move it between Shown and Hidden, then save. Required modules cannot be turned off.")}
+        </p>
+      </div>
+      {unsaved && (
+        <div class="unsaved-banner">
+          {t("You have unsaved module changes")}
+          <button type="button" class="btn btn-primary btn-sm" disabled={saving} onClick={saveChanges}>
+            {t("Save Changes")}
+          </button>
+        </div>
+      )}
+      <input
+        type="text"
+        class="module-filter-input"
+        value={filter}
+        onInput={(e) => setFilter(e.target.value)}
+        placeholder={t("Filter modules…")}
+      />
+      <div class="split-columns">
+        {renderCol("shown", "Shown", "group-pill-on", shown)}
+        {renderCol("hidden", "Hidden", "group-pill-off", hiddenMods)}
+      </div>
+      <div style={{ marginTop: "16px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
+        <button type="button" class="btn btn-primary" disabled={saving} onClick={saveChanges}>
+          {t("Save Changes")}
+        </button>
+        <button type="button" class="btn" disabled={saving} onClick={resetModules}>
+          {t("Reset Modules to Default")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function DashboardCategory() {
+  const { t } = useI18n();
+  const cust = window.App.customization;
+  const S = () => window.App.store;
+
+  const getOrdered = useCallback(() => {
+    if (!cust) return [];
+    const cfg = cust.getConfig();
+    return cust.WIDGETS.slice()
+      .sort((a, b) => ((cfg.dashboardWidgets[a.id] || {}).order || 999) - ((cfg.dashboardWidgets[b.id] || {}).order || 999))
+      .map((w) => ({
+        widget: w,
+        visible: (cfg.dashboardWidgets[w.id] || { visible: true }).visible !== false,
+      }));
+  }, [cust]);
+
+  const [items, setItems] = useState(getOrdered);
+  const [dragId, setDragId] = useState(null);
+
+  if (!cust) return null;
+
+  async function persist(nextItems) {
+    const patch = {};
+    const live = cust.getConfig().dashboardWidgets;
+    nextItems.forEach((item, idx) => {
+      patch[item.widget.id] = Object.assign({}, live[item.widget.id], {
+        order: idx + 1,
+        visible: item.visible,
+      });
+    });
+    try {
+      await S().settings.updateDashboardWidgets(patch);
+    } catch (err) {
+      window.App.app.toast(t("Could not save: ") + err.message, "danger");
+      setItems(getOrdered());
+    }
+  }
+
+  async function toggleWidget(id, visible) {
+    const target = items.find((x) => x.widget.id === id);
+    if (!target) return;
+    const without = items.filter((x) => x.widget.id !== id);
+    const updated = { widget: target.widget, visible };
+    const vis = without.filter((x) => x.visible);
+    const hid = without.filter((x) => !x.visible);
+    if (visible) vis.push(updated);
+    else hid.push(updated);
+    const next = vis.concat(hid);
+    setItems(next);
+    await persist(next);
+  }
+
+  async function dropWidget(targetId) {
+    if (!dragId || dragId === targetId) return;
+    const src = items.find((x) => x.widget.id === dragId);
+    const tgt = items.find((x) => x.widget.id === targetId);
+    if (!src || !tgt || src.visible !== tgt.visible) return;
+    const vis = items.filter((x) => x.visible);
+    const hid = items.filter((x) => !x.visible);
+    const list = src.visible ? vis : hid;
+    const fromIdx = list.findIndex((x) => x.widget.id === dragId);
+    const toIdx = list.findIndex((x) => x.widget.id === targetId);
+    if (fromIdx < 0 || toIdx < 0) return;
+    const [moved] = list.splice(fromIdx, 1);
+    list.splice(toIdx, 0, moved);
+    const next = vis.concat(hid);
+    setItems(next);
+    setDragId(null);
+    await persist(next);
+  }
+
+  function resetDashboard() {
+    window.App.app.confirmDialog(
+      {
+        title: t("Restore default dashboard?"),
+        message: t("This will reset widget order and visibility. Nothing else in your workspace changes."),
+        okLabel: t("Restore defaults"),
+      },
+      async () => {
+        try {
+          await S().settings.resetDashboardWidgets();
+          window.App.app.toast(t("Dashboard restored to default."), "success");
+          setItems(getOrdered());
+        } catch (err) {
+          window.App.app.toast(t("Reset failed: ") + err.message, "danger");
+        }
+      },
+    );
+  }
+
+  const visibleItems = items.filter((x) => x.visible);
+  const hiddenItems = items.filter((x) => !x.visible);
+
+  const renderCol = (key, label, cls, rows) => (
+    <section class="card split-col">
+      <div class="card-header">
+        <span class={`group-pill ${cls}`}>
+          {t(label)} <span>{rows.length}</span>
+        </span>
+      </div>
+      <div class="card-body zero split-list">
+        {rows.length ? (
+          rows.map(({ widget: w, visible }) => {
+            const depMissing = w.requiresModule && !cust.isModuleEnabled(w.requiresModule);
+            return (
+              <div
+                key={w.id}
+                class={`split-row${dragId === w.id ? " dragging" : ""}`}
+                draggable
+                onDragStart={(e) => {
+                  setDragId(w.id);
+                  e.dataTransfer.effectAllowed = "move";
+                }}
+                onDragEnd={() => setDragId(null)}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  dropWidget(w.id);
+                }}
+              >
+                <div class="split-row-main">
+                  <span class="drag-handle" aria-hidden="true">
+                    &#9776;
+                  </span>
+                  <div class="split-row-label">
+                    <strong>{w.label}</strong>{" "}
+                    {depMissing && (
+                      <span
+                        class="badge badge-compact"
+                        style={{ background: "var(--danger-soft)", color: "var(--danger)" }}
+                      >
+                        {t("Needs module")}
+                      </span>
+                    )}
+                    <div class="form-help">
+                      {depMissing ? t("Hidden until supporting module is enabled") : t("Drag to reorder")}
+                      <span class="settings-help-icon" title={w.description || ""}>
+                        ?
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <label class="toggle-switch" title={visible ? t("Visible") : t("Hidden")}>
+                  <input
+                    type="checkbox"
+                    checked={visible}
+                    onChange={(e) => toggleWidget(w.id, e.target.checked)}
+                  />
+                  <span class="toggle-track" />
+                </label>
+              </div>
+            );
+          })
+        ) : (
+          <p class="split-empty">No {key} widgets.</p>
+        )}
+      </div>
+    </section>
+  );
+
+  return (
+    <div>
+      <div class="settings-category-head">
+        <div class="settings-category-title">{t("Dashboard")}</div>
+        <p class="form-help">
+          {t("Toggle a widget to move it between Visible and Hidden. Drag to reorder within a list.")}
+        </p>
+      </div>
+      <div class="split-columns">
+        {renderCol("visible", "Visible", "group-pill-on", visibleItems)}
+        {renderCol("hidden", "Hidden", "group-pill-off", hiddenItems)}
+      </div>
+      <div style={{ marginTop: "16px" }}>
+        <button type="button" class="btn" onClick={resetDashboard}>
+          {t("Restore Default Dashboard")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PipelineCategory({ onSaved }) {
+  const { t } = useI18n();
+  const S = () => window.App.store;
+  const U = () => window.App.util;
+
+  const [loading, setLoading] = useState(true);
+  const [usageById, setUsageById] = useState({});
+  const [dragId, setDragId] = useState(null);
+  const [, setVersion] = useState(0);
+
+  const loadStages = useCallback(async () => {
+    await S().ensureLoaded(["deals"]);
+    const stages = S().getState().settings.pipelineStages.slice().sort((a, b) => a.order - b.order);
+    const entries = await Promise.all(
+      stages.map(async (st) => [st.id, await S().settings.countDealsInStage(st.id)]),
+    );
+    const map = {};
+    entries.forEach(([id, count]) => {
+      map[id] = count;
+    });
+    setUsageById(map);
+    setLoading(false);
+    setVersion((v) => v + 1);
+  }, []);
+
+  useEffect(() => {
+    loadStages();
+  }, [loadStages]);
+
+  function ColorGrid({ value, onChange }) {
+    return (
+      <div class="color-swatch-grid">
+        {STAGE_COLORS.map((c) => (
+          <span
+            key={c}
+            class={`color-swatch${c.toLowerCase() === (value || "").toLowerCase() ? " selected" : ""}`}
+            style={{ background: c }}
+            title={c}
+            onClick={() => onChange(c)}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  function openAddStageModal() {
+    openPreactModal({
+      title: t("Add Pipeline Stage"),
+      renderContent: (h) => {
+        let name = "";
+        let prob = 10;
+        let color = "#94A3B8";
+        return (
+          <>
+            <div class="modal-body">
+              <div class="form-grid">
+                <label class="field">
+                  <span>{t("Stage Name")}</span>
+                  <input placeholder="e.g. Property Visit" onInput={(e) => { name = e.target.value; }} />
+                </label>
+                <label class="field">
+                  <span>{t("Close probability %")}</span>
+                  <input type="number" min={0} max={100} step={1} defaultValue={10} onInput={(e) => { prob = e.target.value; }} />
+                </label>
+                <div class="field full">
+                  <span>{t("Color")}</span>
+                  <div class="color-swatch-grid">
+                    {STAGE_COLORS.map((c) => (
+                      <span
+                        key={c}
+                        class={`color-swatch${c === color ? " selected" : ""}`}
+                        style={{ background: c }}
+                        onClick={(ev) => {
+                          color = c;
+                          ev.currentTarget.parentElement.querySelectorAll(".color-swatch").forEach((x) => x.classList.remove("selected"));
+                          ev.currentTarget.classList.add("selected");
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn" onClick={() => h.close()}>
+                {t("Cancel")}
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                onClick={async (ev) => {
+                  const trimmed = name.trim();
+                  if (!trimmed) {
+                    window.App.app.toast(t("Enter a name for the new stage."), "danger");
+                    return;
+                  }
+                  const btn = ev.currentTarget;
+                  btn.disabled = true;
+                  try {
+                    const stage = await S().settings.addPipelineStage({
+                      name: trimmed,
+                      probability: U().clamp(prob, 0, 100),
+                      color,
+                    });
+                    if (!stage) {
+                      window.App.app.toast(t("Could not add stage — that name may already be in use."), "danger");
+                      btn.disabled = false;
+                      return;
+                    }
+                    h.close();
+                    window.App.app.toast(`Added "${stage.name}" to the pipeline.`, "success");
+                    await loadStages();
+                  } catch (err) {
+                    window.App.app.toast(t("Could not add stage: ") + err.message, "danger");
+                    btn.disabled = false;
+                  }
+                }}
+              >
+                {t("Add Stage")}
+              </button>
+            </div>
+          </>
+        );
+      },
+    });
+  }
+
+  function deleteStageFlow(stageId) {
+    const stage = S().getState().settings.pipelineStages.find((x) => x.id === stageId);
+    if (!stage) return;
+    S()
+      .settings.countDealsInStage(stageId)
+      .then((usage) => {
+        if (usage === 0) {
+          window.App.app.confirmDialog(
+            {
+              title: t("Delete pipeline stage?"),
+              message: `"${stage.name}" has no deals in it.`,
+              okLabel: t("Delete stage"),
+              danger: true,
+            },
+            async () => {
+              try {
+                const next = await S().settings.deletePipelineStage(stageId);
+                if (!next) {
+                  window.App.app.toast(t("Could not delete stage."), "danger");
+                  return;
+                }
+                window.App.app.toast(t("Stage deleted."), "success");
+                await loadStages();
+              } catch (err) {
+                window.App.app.toast(t("Could not delete stage: ") + err.message, "danger");
+              }
+            },
+          );
+          return;
+        }
+        const others = S()
+          .getState()
+          .settings.pipelineStages.filter((x) => x.id !== stageId)
+          .sort((a, b) => a.order - b.order);
+        if (!others.length) {
+          window.App.app.toast(t("Add another stage first."), "danger");
+          return;
+        }
+        openPreactModal({
+          title: t("Move deals before deleting"),
+          renderContent: (h) => {
+            let targetId = others[0].id;
+            return (
+              <>
+                <div class="modal-body">
+                  <p>
+                    "{stage.name}" has <strong>{usage} deal{usage === 1 ? "" : "s"}</strong>. Choose where to move{" "}
+                    {usage === 1 ? "it" : t("them")} first.
+                  </p>
+                  <label class="field">
+                    <span>{t("Move to")}</span>
+                    <select onChange={(e) => { targetId = e.target.value; }}>
+                      {others.map((x) => (
+                        <option key={x.id} value={x.id}>
+                          {x.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn" onClick={() => h.close()}>
+                    {t("Cancel")}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    onClick={async (ev) => {
+                      const btn = ev.currentTarget;
+                      btn.disabled = true;
+                      try {
+                        const moved = await S().settings.reassignDealsFromStage(stageId, targetId);
+                        if (moved === null) {
+                          window.App.app.toast(t("Could not move deals."), "danger");
+                          btn.disabled = false;
+                          return;
+                        }
+                        const next = await S().settings.deletePipelineStage(stageId);
+                        h.close();
+                        if (!next) {
+                          window.App.app.toast(`Moved ${moved} deal(s), but the stage could not be deleted.`, "danger");
+                        } else {
+                          window.App.app.toast(`Moved ${moved} deal(s) and deleted "${stage.name}".`, "success");
+                        }
+                        await loadStages();
+                      } catch (err) {
+                        window.App.app.toast(t("Could not complete move: ") + err.message, "danger");
+                        btn.disabled = false;
+                      }
+                    }}
+                  >
+                    {t("Move & Delete Stage")}
+                  </button>
+                </div>
+              </>
+            );
+          },
+        });
+      })
+      .catch((err) => window.App.app.toast(t("Could not load stage usage: ") + err.message, "danger"));
+  }
+
+  function openStageEditModal(stageId) {
+    const stage = S().getState().settings.pipelineStages.find((x) => x.id === stageId);
+    if (!stage) return;
+    const isDefault = S().getState().settings.defaultStageId === stageId;
+    S()
+      .settings.countDealsInStage(stageId)
+      .then((usage) => {
+        openPreactModal({
+          title: t("Edit Pipeline Stage"),
+          renderContent: (h) => {
+            let name = stage.name;
+            let prob = stage.probability;
+            let color = stage.color;
+            let terminal = stage.terminal || "";
+            let def = isDefault;
+            return (
+              <>
+                <div class="modal-body">
+                  <div class="form-grid">
+                    <label class="field">
+                      <span>{t("Stage Name")}</span>
+                      <input defaultValue={name} onInput={(e) => { name = e.target.value; }} />
+                    </label>
+                    <label class="field">
+                      <span>{t("Close probability %")}</span>
+                      <input type="number" min={0} max={100} step={1} defaultValue={prob} onInput={(e) => { prob = e.target.value; }} />
+                    </label>
+                    <div class="field">
+                      <span>{t("Color")}</span>
+                      <div class="color-swatch-grid">
+                        {STAGE_COLORS.map((c) => (
+                          <span
+                            key={c}
+                            class={`color-swatch${c.toLowerCase() === (color || "").toLowerCase() ? " selected" : ""}`}
+                            style={{ background: c }}
+                            onClick={(ev) => {
+                              color = c;
+                              ev.currentTarget.parentElement.querySelectorAll(".color-swatch").forEach((x) => x.classList.remove("selected"));
+                              ev.currentTarget.classList.add("selected");
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <label class="field">
+                      <span>{t("Stage outcome")}</span>
+                      <select defaultValue={terminal} onChange={(e) => { terminal = e.target.value; }}>
+                        <option value="">{t("In progress")}</option>
+                        <option value="won">{t("Deal won (closed)")}</option>
+                        <option value="lost">{t("Deal lost")}</option>
+                      </select>
+                    </label>
+                    <label class="field full" style={{ flexDirection: "row", alignItems: "center", gap: "8px" }}>
+                      <input type="checkbox" defaultChecked={def} onChange={(e) => { def = e.target.checked; }} />
+                      <span style={{ textTransform: "none", letterSpacing: 0, fontSize: "var(--font-size-sm)" }}>
+                        {t("Use as default stage for new deals")}
+                      </span>
+                    </label>
+                  </div>
+                  <div class="release-callout" style={{ marginTop: "14px" }}>
+                    {usage} deal{usage === 1 ? "" : "s"} currently in this stage.
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    onClick={() => {
+                      h.close();
+                      deleteStageFlow(stageId);
+                    }}
+                  >
+                    {t("Delete")}
+                  </button>
+                  <span style={{ flex: 1 }} />
+                  <button type="button" class="btn" onClick={() => h.close()}>
+                    {t("Cancel")}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    onClick={async (ev) => {
+                      const trimmed = name.trim();
+                      if (!trimmed) {
+                        window.App.app.toast(t("Stage name is required."), "danger");
+                        return;
+                      }
+                      const btn = ev.currentTarget;
+                      btn.disabled = true;
+                      try {
+                        const curState = S().getState();
+                        if (
+                          curState.settings.pipelineStages.some(
+                            (x) => x.id !== stageId && x.name.toLowerCase() === trimmed.toLowerCase(),
+                          )
+                        ) {
+                          window.App.app.toast(t("Another stage already uses that name."), "danger");
+                          btn.disabled = false;
+                          return;
+                        }
+                        if (trimmed !== (curState.settings.pipelineStages.find((x) => x.id === stageId) || {}).name) {
+                          const renamed = await S().settings.renamePipelineStage(stageId, trimmed);
+                          if (!renamed) {
+                            window.App.app.toast(t("Could not rename stage."), "danger");
+                            btn.disabled = false;
+                            return;
+                          }
+                        }
+                        const probability = U().clamp(prob, 0, 100);
+                        const updatedStages = S()
+                          .getState()
+                          .settings.pipelineStages.map((x) =>
+                            x.id === stageId ? Object.assign({}, x, { probability, color }) : x,
+                          );
+                        await S().settings.update({ pipelineStages: updatedStages });
+                        await S().settings.setStageTerminal(stageId, terminal || null);
+                        if (def) await S().settings.setDefaultStage(stageId);
+                        h.close();
+                        window.App.app.toast(t("Stage updated."), "success");
+                        onSaved();
+                        await loadStages();
+                      } catch (err) {
+                        window.App.app.toast(t("Could not save stage: ") + err.message, "danger");
+                        btn.disabled = false;
+                      }
+                    }}
+                  >
+                    {t("Save Changes")}
+                  </button>
+                </div>
+              </>
+            );
+          },
+        });
+      })
+      .catch((err) => window.App.app.toast(t("Could not load stage usage: ") + err.message, "danger"));
+  }
+
+  if (loading) return <LoadingState />;
+  const stages = S().getState().settings.pipelineStages.slice().sort((a, b) => a.order - b.order);
+
+  async function handleDrop(targetId) {
+    if (!dragId || dragId === targetId) return;
+    const ids = stages.map((x) => x.id);
+    const from = ids.indexOf(dragId);
+    const to = ids.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+    ids.splice(from, 1);
+    ids.splice(to, 0, dragId);
+    setDragId(null);
+    try {
+      const next = await S().settings.reorderPipelineStages(ids);
+      if (!next) {
+        window.App.app.toast(t("Could not reorder stages."), "danger");
+        return;
+      }
+      window.App.app.toast(t("Stage order updated."), "success");
+      onSaved();
+      await loadStages();
+    } catch (err) {
+      window.App.app.toast(t("Could not reorder stages: ") + err.message, "danger");
+    }
+  }
+
+  return (
+    <div>
+      <div class="settings-category-head">
+        <div class="settings-category-title">{t("Pipeline")}</div>
+        <p class="form-help">{t("Compact stage list · Edit opens advanced controls.")}</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">{t("Deal Stages")}</div>
+          <button type="button" class="btn btn-primary btn-sm" onClick={openAddStageModal}>
+            + {t("Add Stage")}
+          </button>
+        </div>
+        <div class="card-body zero">
+          {stages.map((st) => {
+            const usage = usageById[st.id] || 0;
+            return (
+              <div
+                key={st.id}
+                class={`stage-compact-row${dragId === st.id ? " dragging" : ""}`}
+                draggable
+                onDragStart={(e) => {
+                  setDragId(st.id);
+                  e.dataTransfer.effectAllowed = "move";
+                }}
+                onDragEnd={() => setDragId(null)}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  handleDrop(st.id);
+                }}
+              >
+                <div class="stage-compact-main">
+                  <span class="drag-handle" title={t("Drag to reorder")}>
+                    ☰
+                  </span>
+                  <span
+                    class="stage-dot"
+                    style={{
+                      background: st.color,
+                      display: "inline-block",
+                      width: "12px",
+                      height: "12px",
+                      borderRadius: "50%",
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span class="stage-compact-name">{st.name}</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-ghost stage-deal-link"
+                    onClick={() => window.App.app.navigate("/pipeline")}
+                  >
+                    {usage} deal{usage === 1 ? "" : "s"}
+                  </button>
+                </div>
+                <div class="stage-compact-actions">
+                  <button type="button" class="btn btn-sm" onClick={() => openStageEditModal(st.id)}>
+                    {t("Edit")}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DataSafetyCategory({ onSaved }) {
+  const { t } = useI18n();
+  const S = () => window.App.store;
+  const B = () => window.App.backup;
+
+  const [exporting, setExporting] = useState(false);
+  const [preview, setPreview] = useState(null); // null | { valid, error, summary, envelope }
+  const [restoring, setRestoring] = useState(false);
+  const [, setVersion] = useState(0);
+  const fileInputRef = useRef(null);
+
+  const s = S().getState();
+  const lastBackup = s.metadata.lastBackupAt
+    ? new Date(s.metadata.lastBackupAt).toLocaleString()
+    : t("No backup recorded yet");
+
+  async function handleExport() {
+    setExporting(true);
+    try {
+      await S().ensureLoaded(Object.keys(window.App.data.REGISTRY).concat(["settings"]));
+      const res = await B().exportToFile(S().getState());
+      window.App.app.toast(t("Backup exported: ") + res.filename, "success");
+      onSaved();
+      setVersion((v) => v + 1);
+    } catch (err) {
+      window.App.app.toast(t("Backup export failed: ") + err.message, "danger");
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  function handleRestore() {
+    if (!preview || !preview.valid) return;
+    window.App.app.confirmDialog(
+      {
+        title: t("Restore this backup?"),
+        message: t(
+          "This will merge every record from the backup into your account. New records are added, existing records with matching IDs are updated, and nothing is deleted. Export your current workspace first if you may need it later.",
+        ),
+        okLabel: t("Restore backup"),
+        danger: true,
+      },
+      async () => {
+        setRestoring(true);
+        const r = await B().commitImport(preview.envelope);
+        if (r.ok) {
+          window.App.data.resetAllCaches();
+          window.App.app.toast(t("Backup restored."), "success");
+          window.App.app.navigate("/dashboard");
+        } else {
+          window.App.app.toast(r.error || t("Backup could not be restored."), "danger");
+          setRestoring(false);
+        }
+      },
+    );
+  }
+
+  function openResetDialog() {
+    openPreactModal({
+      title: t("Reset Entire Workspace"),
+      renderContent: (h) => {
+        let confirmVal = "";
+        let resetting = false;
+        return (
+          <>
+            <div class="modal-body">
+              <p>
+                {t(
+                  "This permanently removes every record in your account and restores default settings. This cannot be undone unless you have a JSON backup.",
+                )}
+              </p>
+              <label class="field">
+                <span>{t("Type RESET to continue")}</span>
+                <input autoComplete="off" onInput={(e) => { confirmVal = e.target.value; }} />
+              </label>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn" onClick={() => h.close()}>
+                {t("Cancel")}
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger"
+                onClick={async (ev) => {
+                  if (resetting) return;
+                  if (confirmVal.trim() !== "RESET") {
+                    window.App.app.toast(t("Type RESET exactly to continue."), "danger");
+                    return;
+                  }
+                  resetting = true;
+                  const btn = ev.currentTarget;
+                  btn.disabled = true;
+                  const ok = await S().resetWorkspace();
+                  if (!ok) {
+                    window.App.app.toast(t("Reset failed. Please try again."), "danger");
+                    btn.disabled = false;
+                    resetting = false;
+                    return;
+                  }
+                  h.close();
+                  window.App.app.toast(t("Workspace reset."), "success");
+                  window.App.app.navigate("/dashboard");
+                }}
+              >
+                {t("Reset all data")}
+              </button>
+            </div>
+          </>
+        );
+      },
+    });
+  }
+
+  return (
+    <div>
+      <div class="settings-category-head">
+        <div class="settings-category-title">{t("Data & Safety")}</div>
+        <p class="form-help">
+          {t("Your data is stored in your account and synced live — regular exports are still a good idea before major changes.")}
+        </p>
+      </div>
+      <div class="settings-status-grid">
+        <div class="settings-status-card">
+          <div class="k">{t("Cloud-synced storage")}</div>
+          <div class="v">{t("Your data is saved to your account")}</div>
+        </div>
+        <div class="settings-status-card">
+          <div class="k">{t("Last backup")}</div>
+          <div class="v">{lastBackup}</div>
+        </div>
+      </div>
+
+      <div class="release-grid release-grid-2">
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">{t("Export Workspace Backup")}</div>
+          </div>
+          <div class="card-body">
+            <p>
+              {t(
+                "Exports contacts, properties, deals, activities, tasks, showings, milestones, referrals, goals, scripts, prompts, income, expenses, scheduled items, team members, custom fields and their values, business profile, module and dashboard settings, pipeline stages, and metadata.",
+              )}
+            </p>
+            <div class="release-callout release-callout-warning">
+              <strong>{t("Export a backup before making major changes, as an extra safety copy.")}</strong>
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary"
+              disabled={exporting}
+              onClick={handleExport}
+              style={{ marginTop: "12px" }}
+            >
+              <Icon name="save" /> {exporting ? t("Exporting…") : t("Export JSON Backup")}
+            </button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">{t("Restore Backup")}</div>
+          </div>
+          <div class="card-body">
+            <p>
+              {t(
+                "Restoring a backup merges its records into your account — new records are added, and existing records with matching IDs are updated. Nothing is deleted. The file is validated and previewed before you confirm.",
+              )}
+            </p>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              class="sr-only"
+              onChange={(e) => {
+                const f = e.target.files && e.target.files[0];
+                if (!f) return;
+                const reader = new FileReader();
+                reader.onload = () => setPreview(B().validateImport(String(reader.result || "")));
+                reader.onerror = () => setPreview({ valid: false, error: t("Could not read that file.") });
+                reader.readAsText(f);
+              }}
+            />
+            <button type="button" class="btn" onClick={() => fileInputRef.current?.click()}>
+              {t("Choose JSON Backup")}
+            </button>
+            <div style={{ marginTop: "12px" }}>
+              {preview && !preview.valid && (
+                <div class="release-callout release-callout-danger">
+                  <strong>{t("Not imported.")}</strong> {preview.error}
+                </div>
+              )}
+              {preview && preview.valid && (
+                <div class="release-callout">
+                  <strong>{t("Valid RealtorCRM backup")}</strong>
+                  <br />
+                  {preview.summary.contacts} contacts · {preview.summary.properties} properties ·{" "}
+                  {preview.summary.deals} deals · {preview.summary.tasks} tasks ·{" "}
+                  {preview.summary.scheduledItems} scheduled item
+                  {preview.summary.scheduledItems === 1 ? "" : "s"} · {preview.summary.income} income ·{" "}
+                  {preview.summary.expenses} expenses · {preview.summary.teamMembers} team member
+                  {preview.summary.teamMembers === 1 ? "" : "s"} · {preview.summary.customFields} custom field
+                  {preview.summary.customFields === 1 ? "" : "s"}
+                  <br />
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    disabled={restoring}
+                    onClick={handleRestore}
+                    style={{ marginTop: "10px" }}
+                  >
+                    {restoring ? t("Restoring…") : t("Restore This Backup")}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card card-danger-zone">
+        <div class="card-header">
+          <div class="card-title">{t("Workspace Maintenance")}</div>
+        </div>
+        <div class="card-body">
+          <div class="release-maintenance">
+            <div>
+              <strong>{t("Reset entire workspace")}</strong>
+              <div>{t("Permanently removes all workspace records and restores default settings in your account.")}</div>
+            </div>
+            <button type="button" class="btn btn-danger" onClick={openResetDialog}>
+              {t("Reset All Data")}
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * SETTINGS SHELL
+ * ═════════════════════════════════════════════════════════════════════════════ */
+function SettingsView({ category }) {
+  const { t } = useI18n();
+  const rawCategory = category || "";
+  const qAt = rawCategory.indexOf("?");
+  const catId = qAt === -1 ? rawCategory : rawCategory.slice(0, qAt);
+  const catQuery = qAt === -1 ? "" : rawCategory.slice(qAt + 1);
+  const isDesktopSettings =
+    typeof window !== "undefined" &&
+    window.matchMedia &&
+    !window.matchMedia("(max-width: 900px)").matches;
+  const known = SETTINGS_CATEGORIES.some((c) => c.id === catId && !c.route);
+  const activeCat = known ? catId : isDesktopSettings ? "business-profile" : "overview";
+
+  const [lastSaved, setLastSaved] = useState(null);
+  const [subReady, setSubReady] = useState(false);
+  const bpDirtyRef = useRef(false);
+  const subPaneRef = useRef(null);
+  const pwaSlotRef = useRef(null);
+
+  const isExternalSubPage = Boolean(SETTINGS_PAGE_MODULE[activeCat]);
+
+  useEffect(() => {
+    window.App.app.setBreadcrumbs([{ get label() { return window.App.i18n.t("Settings"); } }]);
+    window.App.app.setTopActions("");
+  }, []);
+
+  useEffect(() => {
+    if (pwaSlotRef.current && window.App.pwa) {
+      window.App.pwa.renderInstallCard(pwaSlotRef.current);
+    }
+  }, []);
+
+  useEffect(() => {
+    const mod = SETTINGS_PAGE_MODULE[activeCat];
+    if (!mod) {
+      // Clear any previous nested sub-mount when switching to an inline category
+      if (subPaneRef.current && window.App.unmountPage) {
+        window.App.unmountPage(subPaneRef.current);
+      }
+      setSubReady(true);
+      return;
+    }
+    let alive = true;
+    setSubReady(false);
+    (async () => {
+      if (!window.App.pages[mod] && typeof window.App.loadPage === "function") {
+        await window.App.loadPage(mod);
+      }
+      if (!alive || !subPaneRef.current) return;
+      const pageMod = window.App.pages[mod];
+      if (pageMod && typeof pageMod.render === "function") {
+        if (activeCat === "team-permissions") {
+          await pageMod.render(subPaneRef.current, queryValue(catQuery, "member"));
+        } else {
+          await pageMod.render(subPaneRef.current);
+        }
+      }
+      if (alive) setSubReady(true);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [activeCat, catQuery]);
+
+  function guardDirtyNav(fn) {
+    if (bpDirtyRef.current && activeCat === "business-profile") {
+      if (!confirm(t("You have unsaved changes in Business Profile. Leave without saving?"))) return;
+      bpDirtyRef.current = false;
+    }
+    fn();
+  }
+
+  const groupOrder = ["Account & Preferences", "Workspace", "Integrations", "Features", "Advanced"];
+  const teamOn = Boolean(window.App.customization && window.App.customization.isTeamMode());
+  const canManageTeam = Boolean(window.App.workspace && window.App.workspace.can("team_manage"));
+  const activeMeta = SETTINGS_CATEGORIES.find((c) => c.id === activeCat);
+
+  return (
+    <div>
+      {activeCat !== "overview" && (
+        <button
+          type="button"
+          class="btn btn-ghost settings-back"
+          onClick={() => guardDirtyNav(() => window.App.app.navigate("/settings"))}
+        >
+          <span aria-hidden="true">←</span> {t("Back to settings")}
+        </button>
+      )}
+      <PageHeader
+        title={activeCat === "overview" ? t("Settings") : activeMeta ? activeMeta.label : t("Settings")}
+        subtitle={t("Manage your profile and workspace.")}
+      />
+
+      <div class={`settings-shell${activeCat !== "overview" ? " settings-has-category" : ""}`}>
+        <nav class="settings-nav" aria-label={t("Settings categories")}>
+          {groupOrder.map((group) => (
+            <div key={group} class="settings-nav-section">
+              <div class="settings-nav-section-title">{t(group)}</div>
+              {SETTINGS_CATEGORIES.filter(
+                (c) => c.group === group && (!c.needsTeam || (teamOn && canManageTeam)),
+              ).map((c) => {
+                const active = c.id === activeCat;
+                const label =
+                  c.id === "team-access" && !canManageTeam ? t("Workspace membership") : c.label;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    class={`settings-nav-item${active ? " active" : ""}`}
+                    aria-current={active ? "page" : "false"}
+                    onClick={() => {
+                      if (c.route) {
+                        guardDirtyNav(() => window.App.app.navigate(c.route));
+                      } else if (c.id !== activeCat) {
+                        guardDirtyNav(() => window.App.app.navigate(`/settings/${c.id}`));
+                      }
+                    }}
+                  >
+                    <Icon name={c.icon} />
+                    <span>{label}</span>
+                    <span class="settings-chevron" aria-hidden="true">
+                      ›
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+
+          <div class="settings-nav-utils">
+            {window.App.pages.onboarding && (
+              <button
+                type="button"
+                class="settings-nav-item"
+                onClick={() => window.App.pages.onboarding.open(1)}
+              >
+                <Icon name="spark" />
+                <span>{t("Setup Guide")}</span>
+                <span class="settings-chevron" aria-hidden="true">
+                  ›
+                </span>
+              </button>
+            )}
+            <div ref={pwaSlotRef} class="settings-nav-install" />
+          </div>
+
+          <div class="settings-last-saved" style={lastSaved ? undefined : { display: "none" }}>
+            {lastSaved ? `${t("Last saved at ")}${lastSaved}` : ""}
+          </div>
+        </nav>
+
+        <div class="settings-content">
+          {isDesktopSettings && !known && window.App.pages.onboarding && (
+            <button
+              type="button"
+              class="settings-overview-card settings-setup-banner"
+              onClick={() => window.App.pages.onboarding.open(1)}
+            >
+              <span class="icon-slot">
+                <Icon name="spark" />
+              </span>
+              <div>
+                <h3>{t("Setup Guide")}</h3>
+                <p>{t("Walk through the first-run setup again, or finish what you skipped")}</p>
+              </div>
+            </button>
+          )}
+
+          {isExternalSubPage ? (
+            <>
+              {!subReady && <LoadingState />}
+              <div ref={subPaneRef} />
+            </>
+          ) : activeCat === "overview" ? (
+            <SettingsOverviewPane />
+          ) : activeCat === "appearance" ? (
+            <AppearanceCategory />
+          ) : activeCat === "modules" ? (
+            <ModulesCategory onSaved={() => setLastSaved(new Date().toLocaleTimeString())} />
+          ) : activeCat === "dashboard" ? (
+            <DashboardCategory />
+          ) : activeCat === "pipeline" ? (
+            <PipelineCategory onSaved={() => setLastSaved(new Date().toLocaleTimeString())} />
+          ) : activeCat === "data-safety" ? (
+            <DataSafetyCategory onSaved={() => setLastSaved(new Date().toLocaleTimeString())} />
+          ) : (
+            <BusinessProfileCategory
+              dirtyRef={bpDirtyRef}
+              onSaved={() => setLastSaved(new Date().toLocaleTimeString())}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Mount Exports ──────────────────────────────────────────────────────────── */
+function renderDashboard(container) {
+  mountPage(container, <DashboardView />);
+}
+function renderDaily(container) {
+  mountPage(container, <DailyView />);
+}
+function renderContent(container) {
+  mountPage(container, <ContentLibraryView />);
+}
+function renderScripts(container) {
+  mountPage(container, <LibraryView type="scripts" />);
+}
+function renderPrompts(container) {
+  mountPage(container, <LibraryView type="prompts" />);
+}
+function renderSettings(container, category) {
+  mountPage(container, <SettingsView category={category} />);
+}
+
+window.App = window.App || {};
+window.App.pages = window.App.pages || {};
+window.App.pages.release = {
+  renderDashboard,
+  renderDaily,
+  renderContent,
+  renderScripts,
+  renderPrompts,
+  renderSettings,
+};

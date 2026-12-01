@@ -1,0 +1,138 @@
+import { Fragment, h, render } from "preact";
+
+let activeMount = null;
+let activeSubMount = null;
+const activeModalMounts = new Set();
+
+function unmountTarget(entry) {
+  if (!entry) return;
+  try {
+    render(null, entry.host);
+  } finally {
+    if (entry.host.parentNode === entry.container) {
+      entry.container.removeChild(entry.host);
+    }
+  }
+}
+
+/**
+ * Unmount the active Preact page tree cleanly so hook effects and
+ * listeners tear down before a vanilla JS or Preact route renders.
+ */
+export function unmountPage(targetContainer) {
+  if (activeSubMount && (!targetContainer || activeSubMount.container === targetContainer || targetContainer.contains(activeSubMount.container))) {
+    const sub = activeSubMount;
+    activeSubMount = null;
+    unmountTarget(sub);
+    if (targetContainer && targetContainer === sub.container) return;
+  }
+  if (!activeMount) return;
+  if (targetContainer && activeMount.container !== targetContainer) return;
+  const main = activeMount;
+  activeMount = null;
+  unmountTarget(main);
+}
+
+/**
+ * Render a Preact element inside a dedicated child host within `container`.
+ * Using an owned child element prevents Preact's internal DOM tracking from
+ * colliding with legacy routes that assign `container.innerHTML` directly.
+ */
+export function mountPage(container, element) {
+  if (!container) return;
+
+  // Nested sub-page mount (e.g. a Settings category mounted inside #settingsContent
+  // while SettingsView owns #page).
+  if (activeMount && activeMount.container !== container && activeMount.container.contains(container) && activeMount.host.isConnected) {
+    if (activeSubMount && (activeSubMount.container !== container || !activeSubMount.host.isConnected)) {
+      const oldSub = activeSubMount;
+      activeSubMount = null;
+      unmountTarget(oldSub);
+    }
+    let subHost = activeSubMount && activeSubMount.container === container ? activeSubMount.host : null;
+    if (!subHost) {
+      container.innerHTML = "";
+      subHost = container.ownerDocument.createElement("div");
+      subHost.className = "crm-preact-root";
+      container.appendChild(subHost);
+      activeSubMount = { container, host: subHost };
+    }
+    render(element, subHost);
+    return;
+  }
+
+  if (activeMount && (activeMount.container !== container || !activeMount.host.isConnected)) {
+    unmountPage();
+  } else if (activeSubMount) {
+    const oldSub = activeSubMount;
+    activeSubMount = null;
+    unmountTarget(oldSub);
+  }
+
+  let host = activeMount && activeMount.container === container ? activeMount.host : null;
+  if (!host) {
+    container.innerHTML = "";
+    host = container.ownerDocument.createElement("div");
+    host.className = "crm-preact-root";
+    container.appendChild(host);
+    activeMount = { container, host };
+  }
+
+  render(element, host);
+}
+
+/**
+ * Render a Preact form or content tree inside a dedicated sub-container
+ * (used for Settings category panes and inline widgets).
+ */
+export function mountSubtree(container, element) {
+  if (!container) return () => {};
+  container.innerHTML = "";
+  const host = container.ownerDocument.createElement("div");
+  host.className = "crm-preact-root";
+  container.appendChild(host);
+  render(element, host);
+  return () => {
+    render(null, host);
+    if (host.parentNode === container) container.removeChild(host);
+  };
+}
+
+/**
+ * Open a CRM modal via `App.app.openModal`, mounting reactive Preact
+ * `.modal-body` and optional `.modal-footer` content inside it while
+ * preserving focus trapping, Escape/backdrop close, and viewport sizing.
+ */
+export function openPreactModal({ title, wide = false, extraClass = "", renderContent, onClose }) {
+  let contentHost = null;
+  const handle = window.App.app.openModal({
+    title,
+    wide,
+    extraClass,
+    body: "",
+    footer: "",
+    onOpen: (modal) => {
+      const placeholderBody = modal.querySelector(".modal-body");
+      if (!placeholderBody) return;
+      contentHost = modal.ownerDocument.createElement("div");
+      contentHost.style.display = "contents";
+      placeholderBody.replaceWith(contentHost);
+      activeModalMounts.add(contentHost);
+      render(h(Fragment, null, renderContent(handle)), contentHost);
+    },
+    onClose: () => {
+      if (contentHost) {
+        render(null, contentHost);
+        activeModalMounts.delete(contentHost);
+        contentHost = null;
+      }
+      if (typeof onClose === "function") onClose();
+    },
+  });
+  return handle;
+}
+
+if (typeof window !== "undefined") {
+  window.App = window.App || {};
+  window.App.unmountPage = unmountPage;
+}

@@ -282,6 +282,7 @@ App.app = (function () {
       await App.loadPage(module);
     }
     const params = entry.params ? entry.params(path) : resolved.params;
+    if (typeof App.unmountPage === "function") App.unmountPage(page);
     if (entry.handler === "comingSoon") renderComingSoon(page, ...params);
     else {
       // The base Settings route historically receives null explicitly.
