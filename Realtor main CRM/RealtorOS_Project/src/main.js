@@ -30,9 +30,9 @@ import "../app/assets/js/core/derived.js";
 import "../app/assets/js/data/backup.js";
 import "../app/assets/js/app.js";
 
-// notifications.js must load eagerly for App.notificationsUI (bell widget).
-// NotificationsPage.jsx overrides App.pages.notifications with the Preact page.
-import "../app/assets/js/pages/notifications.js";
+// notifications-ui.js provides App.notificationsUI (header bell widget).
+// NotificationsPage.jsx registers App.pages.notifications.
+import "../app/assets/js/core/notifications-ui.js";
 // All primary entry views migrated to Preact JSX.
 import "./pages/ContactsPage.jsx";
 import "./pages/DealsPage.jsx";

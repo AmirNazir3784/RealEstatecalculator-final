@@ -209,7 +209,7 @@ test("src/page-loaders.js covers every lazy module and maps to existing app/asse
   const mainSrc = fs.readFileSync(path.join(PROJECT_ROOT, "src/main.js"), "utf8");
 
   const entries = [...loadersSrc.matchAll(/(\w+):\s*\(\)\s*=>\s*import\("([^"]+)"\)/g)];
-  assert.ok(entries.length >= 22, `expected at least 22 lazy loaders, got ${entries.length}`);
+  assert.ok(entries.length >= 21, `expected at least 21 lazy loaders, got ${entries.length}`);
 
   const loaderKeys = new Set();
   for (const [, key, relPath] of entries) {
@@ -232,7 +232,7 @@ test("src/page-loaders.js covers every lazy module and maps to existing app/asse
   const routeModules = new Set(
     [...appSrc.matchAll(/handler:\s*"([a-zA-Z0-9_]+)\./g)].map(([, mod]) => mod),
   );
-  const eagerGlobalNames = new Set(["contacts", "properties", "deals", "activities", "tasks", "release", "onboarding"]);
+  const eagerGlobalNames = new Set(["contacts", "properties", "deals", "pipeline", "activities", "tasks", "release", "onboarding", "notifications"]);
   for (const mod of routeModules) {
     assert.ok(
       eagerGlobalNames.has(mod) || loaderKeys.has(mod),

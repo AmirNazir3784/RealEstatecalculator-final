@@ -1,15 +1,7 @@
 const loaders = {
-  // ── Core pages (eagerly imported in main.js via JSX) ─────────────────────────
-  contacts: () => import("./pages/ContactsPage.jsx"),
-  deals: () => import("./pages/DealsPage.jsx"),
-  pipeline: () => import("./pages/DealsPage.jsx"),  // alias
-  release: () => import("./pages/ReleasePage.jsx"),
-  properties: () => import("./pages/PropertiesPage.jsx"),
-  activities: () => import("./pages/ActivitiesPage.jsx"),
-  tasks: () => import("./pages/TasksPage.jsx"),
-  onboarding: () => import("./pages/OnboardingPage.jsx"),
-
   // ── Lazily-loaded pages ──────────────────────────────────────────────────────
+  // (Core pages contacts, deals, pipeline, release, properties, activities,
+  //  tasks, onboarding, notifications are eagerly imported in src/main.js.)
   automation: () => import("./pages/AutomationPage.jsx"),
   buyer: () => import("./pages/BuyerPage.jsx"),
   calendar: () => import("./pages/CalendarPage.jsx"),
@@ -22,7 +14,6 @@ const loaders = {
   googleSheetsImportHistory: () => import("./pages/GoogleSheetsImportHistoryPage.jsx"),
   googleSheetsSettings: () => import("./pages/GoogleSheetsSettingsPage.jsx"),
   leadFileImport: () => import("./pages/LeadFileImportPage.jsx"),
-  notifications: () => import("./pages/NotificationsPage.jsx"),
   pushSettings: () => import("./pages/PushSettingsPage.jsx"),
   referrals: () => import("./pages/ReferralsPage.jsx"),
   reports: () => import("./pages/ReportsPage.jsx"),
