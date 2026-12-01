@@ -21,6 +21,8 @@ jobs:
           npm --prefix website ci
           npm --prefix website run build
       - run: node website/scripts/package-deploy.mjs
+      - name: Install CRM dependencies (package-crm runs the Vite build)
+        run: npm --prefix "Realtor main CRM/RealtorOS_Project" ci
       - run: node deployment/package-crm.mjs
       - name: Artifact ownership, deployment orders and legacy deletion regression
         run: node --test --test-concurrency=1 deployment/tests/isolation.test.mjs
