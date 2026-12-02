@@ -59,7 +59,7 @@ const axeSource = process.env.AXE_PATH && fs.existsSync(process.env.AXE_PATH)
     const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
     for (const tool of tools) {
-      const url = `${baseUrl}tools/${tool.publicUrl}`;
+      const url = `${baseUrl}${tool.publicUrl}`;
       const dp = await desktopCtx.newPage();
       dp.on('pageerror', (e) => errors.push(`${tool.slug}: ${e.message}`));
       dp.on('response', (r) => { if (r.status() >= 400) badHttp.push(`${tool.slug}: ${r.status()} ${r.url()}`); });

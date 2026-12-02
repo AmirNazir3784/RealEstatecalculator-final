@@ -14,6 +14,9 @@
   # Absolute target avoids www/HTTPS chains; query strings are preserved.
   RewriteCond %{HTTP_HOST} ^(?:www\.)?everyrealestatecalculator\.com$ [NC]
   RewriteRule ^(?:realtorcrm|realtoros)(?:/index\.html|/)?$ https://everyrealestatecalculator.com/real-estate-crm/ [R=301,L]
+  # Legacy /tools/<slug>/ calculator URLs -> root /<slug>/ (keeps /tools/ directory intact)
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?everyrealestatecalculator\.com$ [NC]
+  RewriteRule ^tools/([a-z0-9-]+-calculator)/?$ https://everyrealestatecalculator.com/$1/ [R=301,L]
   # www -> apex domain (forces HTTPS at the same time)
   RewriteCond %{HTTP_HOST} ^www\.everyrealestatecalculator\.com$ [NC]
   RewriteRule ^(.*)$ https://everyrealestatecalculator.com/$1 [R=301,L]

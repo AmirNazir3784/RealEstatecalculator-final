@@ -40,10 +40,10 @@ async function screenshot(page,slug,width){
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  for(const [slug,id,expected] of cases){
   await page.setViewportSize({width:1440,height:1000});await page.mouse.move(1400,950);
-  await page.goto(baseline+'tools/'+slug+'/',{waitUntil:'domcontentloaded'});
+  await page.goto(baseline+slug+'/',{waitUntil:'domcontentloaded'});
   const oldValue=await page.locator('#'+(slug==='commission-calculator'?'commission-total':id)).textContent();
   const beforeMetadata=await page.evaluate(()=>({title:document.title,description:document.querySelector('meta[name=description]').content,canonical:document.querySelector('link[rel=canonical]').href}));
-  const response=await page.goto(root+'tools/'+slug+'/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready);
+  const response=await page.goto(root+slug+'/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready);
   check(slug+' HTTP 200',response.status()===200);
   const current=await page.locator('#'+id).textContent();check(slug+' independent expected result',current===expected);check(slug+' result parity',current===oldValue);
   outputChecks.push({slug,before:oldValue,after:current,expected});
@@ -71,7 +71,7 @@ async function screenshot(page,slug,width){
     await page.setViewportSize({width,height:width>760?1000:844});
     // Responsive measurements use a fresh default view so previous keyboard
     // focus scrolling and sticky positioning cannot contaminate the layout.
-    await page.goto(root+'tools/'+slug+'/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready);
+    await page.goto(root+slug+'/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready);
     const m=await metrics(page);measurements.push({slug,...m});check(slug+' no horizontal overflow '+width,!m.overflow);
     check(slug+' 16px inputs '+width,parseFloat(m.input.fontSize)>=16);check(slug+' 48px input height '+width,m.input.height>=48);
     check(slug+' shared local heading font '+width,m.h1.font.includes('Source Serif 4'));
@@ -103,13 +103,13 @@ async function screenshot(page,slug,width){
  const mobileContext=await browser.newContext({isMobile:true,hasTouch:true,viewport:{width:390,height:844},deviceScaleFactor:1});
  const mobilePage=await mobileContext.newPage();mobilePage.on('pageerror',e=>errors.push(e.message));
  for(const [slug,id,expected] of cases) {
-  await mobilePage.goto(root+'tools/'+slug+'/',{waitUntil:'domcontentloaded'});await mobilePage.evaluate(()=>document.fonts.ready);
+  await mobilePage.goto(root+slug+'/',{waitUntil:'domcontentloaded'});await mobilePage.evaluate(()=>document.fonts.ready);
   check(slug+' mobile browser expected result',await mobilePage.locator('#'+id).textContent()===expected);
   check(slug+' mobile browser no overflow',await mobilePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const faq=mobilePage.locator('.faq').first(),wasOpen=await faq.evaluate(e=>e.open);await faq.locator('summary').tap();check(slug+' touch FAQ toggles',await faq.evaluate(e=>e.open)!==wasOpen);
   await mobilePage.locator('.menu-toggle').tap();await mobilePage.locator('#tools-menu-toggle').tap();check(slug+' touch mega-menu accordion opens',await mobilePage.locator('#tools-mega-menu').isVisible());
   await mobilePage.locator('.menu-toggle').tap();check(slug+' touch navigation close clears overlay',await mobilePage.locator('#tools-menu-overlay').isHidden());
-  await mobilePage.goto(root+'tools/'+slug+'/',{waitUntil:'domcontentloaded'});await mobilePage.evaluate(()=>document.fonts.ready);await screenshot(mobilePage,slug,390);
+  await mobilePage.goto(root+slug+'/',{waitUntil:'domcontentloaded'});await mobilePage.evaluate(()=>document.fonts.ready);await screenshot(mobilePage,slug,390);
  }
  await mobileContext.close();
  check('No browser JavaScript errors',errors.length===0);

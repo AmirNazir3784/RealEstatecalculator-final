@@ -34,7 +34,7 @@ for (const tool of registry) {
   slugs.add(tool.slug);
   check(`${tool.slug} valid status`, ['draft', 'published'].includes(tool.status));
   equal(`${tool.slug} publicUrl`, tool.publicUrl, `${tool.slug}/`);
-  if (tool.status === 'published') check(`${tool.slug} index exists`, fs.existsSync(path.join(root, 'tools', tool.publicUrl, 'index.html')));
+  if (tool.status === 'published') check(`${tool.slug} index exists`, fs.existsSync(path.join(root, tool.publicUrl, 'index.html')));
 }
 
 function directory(data) {
@@ -53,9 +53,9 @@ function directory(data) {
 let dir = directory(registry);
 equal('16 published tools in directory', dir.visible().length, 16);
 dir.search('  MORTGAGE  '); equal('search mortgage', dir.visible().length, 1);
-dir.search('transaction fees'); equal('search commission', dir.visible()[0].href, 'commission-calculator/');
-dir.search('NOI'); equal('search NOI', dir.visible().map((c) => c.href), ['cap-rate-calculator/', 'commercial-real-estate-calculator/', 'noi-calculator/']);
-dir.search('cgt'); equal('search CGT', dir.visible().map((c) => c.href), ['capital-gains-tax-calculator/']);
+dir.search('transaction fees'); equal('search commission', dir.visible()[0].href, '../commission-calculator/');
+dir.search('NOI'); equal('search NOI', dir.visible().map((c) => c.href), ['../cap-rate-calculator/', '../commercial-real-estate-calculator/', '../noi-calculator/']);
+dir.search('cgt'); equal('search CGT', dir.visible().map((c) => c.href), ['../capital-gains-tax-calculator/']);
 dir.search('not-a-tool'); check('empty search state', dir.visible().length === 0 && dir.ids['no-results'].style.display === 'block');
 dir.search(''); equal('reset search restores 16', dir.visible().length, 16);
 equal('category filters counts', dir.ids['tool-filters'].children.map((b) => b.textContent), ['All tools · 16', 'Buying · 4', 'Investing · 8', 'Selling · 1', 'Tax · 2', 'For agents · 1']);
@@ -70,7 +70,7 @@ check('tools index intro & SVG search & script order', toolsIndexHtml.includes('
 // 2. Shared DOM Stub Harness & All 10 Financial Engine Assertions (w2.cjs)
 // ---------------------------------------------------------------------------
 function calculator(name, search) {
-  const html = read(`tools/${name}-calculator/index.html`);
+  const html = read(`${name}-calculator/index.html`);
   const elements = {};
   for (const tag of html.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)) {
     const el = new Element();
@@ -100,7 +100,7 @@ function calculator(name, search) {
     },
   };
   if (search !== undefined) { ctx.location = { search }; ctx.window = { location: { search } }; }
-  vm.runInNewContext(read(`tools/${name}-calculator/calculator.js`), ctx);
+  vm.runInNewContext(read(`${name}-calculator/calculator.js`), ctx);
   const submitEvent = { prevented: false, preventDefault() { this.prevented = true; } };
   elements[form].fire('submit', submitEvent);
   check(`${name}: form submit prevented`, submitEvent.prevented);
@@ -188,7 +188,7 @@ n.set('monthly-rent', 3000); equal('NOI 3000 rent', n.get('noi-annual'), '$23,96
 // 3. Dedicated 250-Assertion Commission Parity & Edge-Case Suite (commission.cjs)
 // ---------------------------------------------------------------------------
 function commissionStub() {
-  const html = read('tools/commission-calculator/index.html');
+  const html = read('commission-calculator/index.html');
   const ids = {}; const inputs = [];
   for (const tag of html.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)) {
     const el = Object.assign(new Element(), { value: tag[0].match(/\bvalue="([^"]*)"/)?.[1] || '', hidden: /\bhidden\b/.test(tag[0]) });
@@ -196,7 +196,7 @@ function commissionStub() {
     if (tag[0].startsWith('<input')) inputs.push(el);
   }
   let clipboard = ''; let prints = 0;
-  vm.runInNewContext(read('tools/commission-calculator/calculator.js'), {
+  vm.runInNewContext(read('commission-calculator/calculator.js'), {
     Intl,
     navigator: { clipboard: { writeText(t) { clipboard = t; } } },
     window: { print() { prints++; } },
@@ -276,7 +276,7 @@ cm.click('reset-calculator'); equal('commission reset', cm.text('primary-result'
 // ---------------------------------------------------------------------------
 const contracts = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/calculator-contracts.json'), 'utf8')).calculators;
 for (const [slug, contract] of Object.entries(contracts)) {
-  const html = read(`tools/${slug}/index.html`).replaceAll('&#38;', '&amp;');
+  const html = read(`${slug}/index.html`).replaceAll('&#38;', '&amp;');
   const metadata = { title: html.match(/<title>([^<]+)<\/title>/)[1] };
   for (const m of html.matchAll(/<meta\b[^>]+>/g)) {
     const key = m[0].match(/(?:name|property)="([^"]+)"/)?.[1];
@@ -289,7 +289,7 @@ for (const [slug, contract] of Object.entries(contracts)) {
     const tag = [...html.matchAll(/<input\b[^>]+>/g)].find((m) => m[0].includes(`id="${id}"`))?.[0] || '';
     equal(`${slug} ${id}: bounds`, JSON.parse(JSON.stringify({ value: tag.match(/value="([^"]*)"/)?.[1], min: tag.match(/\bmin="([^"]*)"/)?.[1], max: tag.match(/\bmax="([^"]*)"/)?.[1] })), expected);
   }
-  let js = read(`tools/${slug}/calculator.js`).replaceAll('\r\n', '\n');
+  let js = read(`${slug}/calculator.js`).replaceAll('\r\n', '\n');
   if (slug === 'capital-gains-tax-calculator') js = js.replace(/^.*set\('sticky-value',[^\n]+\n/gm, '');
   if (slug === 'commission-calculator') js = js.match(/    var total = price \* rate \/ 100;[\s\S]+?    var sellerNet = price - total - otherCosts - payoff;/)[0];
   equal(`${slug}: engine hash`, hash(js), slug === 'commission-calculator' ? contract.arithmeticHash : contract.engineHash);
@@ -307,7 +307,7 @@ const countSub = (s, sub) => s.split(sub).length - 1;
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 
 for (const slug of DESIGN_SLUGS) {
-  const html = read(`tools/${slug}/index.html`);
+  const html = read(`${slug}/index.html`);
   check(`${slug}: tools.css & sticky-result`, html.includes('tools.css') && countSub(html, 'class="sticky-result"') === 1 && countSub(html, 'id="sticky-value"') === 1);
   check(`${slug}: no inline style attrs`, !html.includes('style="'));
   check(`${slug}: primary result hook`, slug === 'rent-vs-buy-calculator' ? html.includes('class="rent-verdict"') : html.includes('class="result-number"'));
@@ -326,16 +326,16 @@ for (const tok of ['.calculator-layout > *', '.result-number', '.result-tiles', 
 }
 check('tools.css mobile single-col & 3-tile & slider alignment guards', toolsCss.includes('@media (max-width: 760px)') && toolsCss.includes('grid-template-columns: minmax(0, 1fr)') && toolsCss.includes('.result-tiles.tiles-3 .result-tile > b') && toolsCss.includes('font-family: var(--font-display)') && !toolsCss.includes('@import'));
 check('w7 calculator narrative checks (CGT sources, Cap Rate, NOI, Bridge, Mistakes)', (() => {
-  const cgtH = read('tools/capital-gains-tax-calculator/index.html');
-  const capH = read('tools/cap-rate-calculator/index.html');
-  const noiH = read('tools/noi-calculator/index.html');
-  const brH = read('tools/bridge-loan-calculator/index.html');
+  const cgtH = read('capital-gains-tax-calculator/index.html');
+  const capH = read('cap-rate-calculator/index.html');
+  const noiH = read('noi-calculator/index.html');
+  const brH = read('bridge-loan-calculator/index.html');
   return ['irs.gov/publications/p523', 'irs.gov/taxtopics/tc409', 'irs.gov/publications/p544', 'irs.gov/publications/p946', 'net-investment-income-tax'].every((u) => cgtH.includes(u))
     && capH.includes('<h2>The cap rate formula</h2>') && capH.includes('5.66%')
     && noiH.includes('why the mortgage stays out') && noiH.includes('absorbs 37.90%')
     && brH.includes('Bridge loan, HELOC, or home-equity loan?');
 })());
-check('kept CSS hooks present', read('tools/mortgage-calculator/calculator.css').includes('.mortgage-current-term') && read('tools/property-investment-calculator/index.html').includes('class="inv-verdict"') && read('tools/capital-gains-tax-calculator/calculator.css').includes('.cgt-row[hidden]') && read('tools/noi-calculator/calculator.css').includes('.panel-heading') && !read('tools/noi-calculator/calculator.css').includes('var(--noi-') && !read('tools/commission-calculator/calculator.css').includes('.guide-section'));
+check('kept CSS hooks present', read('mortgage-calculator/calculator.css').includes('.mortgage-current-term') && read('property-investment-calculator/index.html').includes('class="inv-verdict"') && read('capital-gains-tax-calculator/calculator.css').includes('.cgt-row[hidden]') && read('noi-calculator/calculator.css').includes('.panel-heading') && !read('noi-calculator/calculator.css').includes('var(--noi-') && !read('commission-calculator/calculator.css').includes('.guide-section'));
 for (const [slug, dead] of Object.entries({
   'mortgage-calculator': ['.mortgage-breakdown', '.mortgage-total-row', '.mortgage-saved-row'],
   'commission-calculator': ['.commission-breakdown', '.commission-total-row', '.commission-seller-row'],
@@ -346,7 +346,7 @@ for (const [slug, dead] of Object.entries({
   'capital-gains-tax-calculator': ['.cgt-tile', '.cgt-verdict', '.sale-bar', '.gain-bar'],
   'noi-calculator': ['.noi-verdict', '.noi-tiles', '.noi-row', '.noi-track', 'var(--noi-'],
 })) {
-  const css = stripComments(read(`tools/${slug}/calculator.css`));
+  const css = stripComments(read(`${slug}/calculator.css`));
   for (const d of dead) check(`${slug} CSS free of dead ${d}`, !css.includes(d));
 }
 

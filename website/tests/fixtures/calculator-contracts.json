@@ -10,13 +10,13 @@
         "og:type": "website",
         "og:title": "Bridge Loan Calculator | Every Real Estate Calculator",
         "og:description": "Free Bridge Loan Calculator: estimate equity borrowing, interest-only monthly cost, and net proceeds after selling your current home — worked example, no signup.",
-        "og:url": "https://everyrealestatecalculator.com/tools/bridge-loan-calculator/",
+        "og:url": "https://everyrealestatecalculator.com/bridge-loan-calculator/",
         "og:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:card": "summary",
         "twitter:title": "Bridge Loan Calculator | Every Real Estate Calculator",
         "twitter:description": "Free Bridge Loan Calculator: estimate equity borrowing, interest-only monthly cost, and net proceeds after selling your current home — worked example, no signup.",
-        "canonical": "https://everyrealestatecalculator.com/tools/bridge-loan-calculator/"
+        "canonical": "https://everyrealestatecalculator.com/bridge-loan-calculator/"
       },
       "inputs": {
         "current-value": {
@@ -81,13 +81,13 @@
         "og:type": "website",
         "og:title": "Cap Rate Calculator | Every Real Estate Calculator",
         "og:description": "Free Cap Rate Calculator: compute rental property cap rate, NOI, price sensitivity, and implied value from rent, vacancy, and expenses — no signup.",
-        "og:url": "https://everyrealestatecalculator.com/tools/cap-rate-calculator/",
+        "og:url": "https://everyrealestatecalculator.com/cap-rate-calculator/",
         "og:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:card": "summary",
         "twitter:title": "Cap Rate Calculator | Every Real Estate Calculator",
         "twitter:description": "Free Cap Rate Calculator: compute rental property cap rate, NOI, price sensitivity, and implied value from rent, vacancy, and expenses — no signup.",
-        "canonical": "https://everyrealestatecalculator.com/tools/cap-rate-calculator/"
+        "canonical": "https://everyrealestatecalculator.com/cap-rate-calculator/"
       },
       "inputs": {
         "property-price": {
@@ -152,13 +152,13 @@
         "og:type": "website",
         "og:title": "Capital Gains Tax Calculator | Every Real Estate Calculator",
         "og:description": "Free Real Estate Capital Gains Tax Calculator: estimate taxable gain, primary-residence exclusion, depreciation recapture, NIIT, and net proceeds — no signup.",
-        "og:url": "https://everyrealestatecalculator.com/tools/capital-gains-tax-calculator/",
+        "og:url": "https://everyrealestatecalculator.com/capital-gains-tax-calculator/",
         "og:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:card": "summary",
         "twitter:title": "Capital Gains Tax Calculator | Every Real Estate Calculator",
         "twitter:description": "Free Real Estate Capital Gains Tax Calculator: estimate taxable gain, primary-residence exclusion, depreciation recapture, NIIT, and net proceeds — no signup.",
-        "canonical": "https://everyrealestatecalculator.com/tools/capital-gains-tax-calculator/"
+        "canonical": "https://everyrealestatecalculator.com/capital-gains-tax-calculator/"
       },
       "inputs": {
         "sale-price": {
@@ -218,13 +218,13 @@
         "og:type": "website",
         "og:title": "Real Estate Commission Calculator | Every Real Estate Calculator",
         "og:description": "Estimate real estate commission by side, your agent split after referral and franchise fees, and the seller's net proceeds. Free browser-based calculator with USD estimates.",
-        "og:url": "https://everyrealestatecalculator.com/tools/commission-calculator/",
+        "og:url": "https://everyrealestatecalculator.com/commission-calculator/",
         "og:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:card": "summary",
         "twitter:title": "Real Estate Commission Calculator | Every Real Estate Calculator",
         "twitter:description": "Estimate real estate commission by side, your agent split after referral and franchise fees, and the seller's net proceeds. Free browser-based calculator with USD estimates.",
-        "canonical": "https://everyrealestatecalculator.com/tools/commission-calculator/"
+        "canonical": "https://everyrealestatecalculator.com/commission-calculator/"
       },
       "inputs": {
         "sale-price": {
@@ -285,13 +285,13 @@
         "og:type": "website",
         "og:title": "Home Affordability Calculator | Every Real Estate Calculator",
         "og:description": "Free Home Affordability Calculator: solve max home price from your monthly budget or 28/36 DTI rules, with taxes, insurance, HOA, and PMI — no signup.",
-        "og:url": "https://everyrealestatecalculator.com/tools/home-affordability-calculator/",
+        "og:url": "https://everyrealestatecalculator.com/home-affordability-calculator/",
         "og:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:card": "summary",
         "twitter:title": "Home Affordability Calculator | Every Real Estate Calculator",
         "twitter:description": "Free Home Affordability Calculator: solve max home price from your monthly budget or 28/36 DTI rules, with taxes, insurance, HOA, and PMI — no signup.",
-        "canonical": "https://everyrealestatecalculator.com/tools/home-affordability-calculator/"
+        "canonical": "https://everyrealestatecalculator.com/home-affordability-calculator/"
       },
       "inputs": {
         "monthly-budget": {
@@ -371,13 +371,13 @@
         "og:type": "website",
         "og:title": "Mortgage Calculator | Every Real Estate Calculator",
         "og:description": "Free Mortgage Calculator with PMI, property taxes, HOA dues, and extra payments. See monthly payment, cash to close, payoff date, and worked formula — no signup.",
-        "og:url": "https://everyrealestatecalculator.com/tools/mortgage-calculator/",
+        "og:url": "https://everyrealestatecalculator.com/mortgage-calculator/",
         "og:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:card": "summary",
         "twitter:title": "Mortgage Calculator | Every Real Estate Calculator",
         "twitter:description": "Free Mortgage Calculator with PMI, property taxes, HOA dues, and extra payments. See monthly payment, cash to close, payoff date, and worked formula — no signup.",
-        "canonical": "https://everyrealestatecalculator.com/tools/mortgage-calculator/"
+        "canonical": "https://everyrealestatecalculator.com/mortgage-calculator/"
       },
       "inputs": {
         "home-price": {
@@ -441,13 +441,13 @@
         "og:type": "website",
         "og:title": "NOI Calculator | Every Real Estate Calculator",
         "og:description": "Free NOI Calculator: calculate rental net operating income from rent, vacancy, and operating expenses — formula, worked example, and why the mortgage stays out.",
-        "og:url": "https://everyrealestatecalculator.com/tools/noi-calculator/",
+        "og:url": "https://everyrealestatecalculator.com/noi-calculator/",
         "og:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:card": "summary",
         "twitter:title": "NOI Calculator | Every Real Estate Calculator",
         "twitter:description": "Free NOI Calculator: calculate rental net operating income from rent, vacancy, and operating expenses — formula, worked example, and why the mortgage stays out.",
-        "canonical": "https://everyrealestatecalculator.com/tools/noi-calculator/"
+        "canonical": "https://everyrealestatecalculator.com/noi-calculator/"
       },
       "inputs": {
         "monthly-rent": {
@@ -502,13 +502,13 @@
         "og:type": "website",
         "og:title": "Property Investment Calculator | Every Real Estate Calculator",
         "og:description": "Free Property Investment Calculator: analyze monthly cash flow, cash-on-cash return, cap rate, DSCR, and break-even rent — no signup.",
-        "og:url": "https://everyrealestatecalculator.com/tools/property-investment-calculator/",
+        "og:url": "https://everyrealestatecalculator.com/property-investment-calculator/",
         "og:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:card": "summary",
         "twitter:title": "Property Investment Calculator | Every Real Estate Calculator",
         "twitter:description": "Free Property Investment Calculator: analyze monthly cash flow, cash-on-cash return, cap rate, DSCR, and break-even rent — no signup.",
-        "canonical": "https://everyrealestatecalculator.com/tools/property-investment-calculator/"
+        "canonical": "https://everyrealestatecalculator.com/property-investment-calculator/"
       },
       "inputs": {
         "property-price": {
@@ -593,13 +593,13 @@
         "og:type": "website",
         "og:title": "Rent vs Buy Calculator | Every Real Estate Calculator",
         "og:description": "Free Rent vs Buy Calculator: compare multi-year renting vs. buying costs, home equity, closing costs, and exact breakeven year — no signup.",
-        "og:url": "https://everyrealestatecalculator.com/tools/rent-vs-buy-calculator/",
+        "og:url": "https://everyrealestatecalculator.com/rent-vs-buy-calculator/",
         "og:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:card": "summary",
         "twitter:title": "Rent vs Buy Calculator | Every Real Estate Calculator",
         "twitter:description": "Free Rent vs Buy Calculator: compare multi-year renting vs. buying costs, home equity, closing costs, and exact breakeven year — no signup.",
-        "canonical": "https://everyrealestatecalculator.com/tools/rent-vs-buy-calculator/"
+        "canonical": "https://everyrealestatecalculator.com/rent-vs-buy-calculator/"
       },
       "inputs": {
         "monthly-rent": {
@@ -694,13 +694,13 @@
         "og:type": "website",
         "og:title": "ROI Calculator | Every Real Estate Calculator",
         "og:description": "Free Real Estate ROI Calculator: project total and annualized return from cash flow, appreciation, loan paydown, and sale proceeds — no signup.",
-        "og:url": "https://everyrealestatecalculator.com/tools/roi-calculator/",
+        "og:url": "https://everyrealestatecalculator.com/roi-calculator/",
         "og:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:card": "summary",
         "twitter:title": "ROI Calculator | Every Real Estate Calculator",
         "twitter:description": "Free Real Estate ROI Calculator: project total and annualized return from cash flow, appreciation, loan paydown, and sale proceeds — no signup.",
-        "canonical": "https://everyrealestatecalculator.com/tools/roi-calculator/"
+        "canonical": "https://everyrealestatecalculator.com/roi-calculator/"
       },
       "inputs": {
         "purchase-price": {

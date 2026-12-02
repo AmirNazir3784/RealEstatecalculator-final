@@ -1,5 +1,5 @@
 // Only status: 'published' entries appear in the directory.
-// URLs are relative to website/tools/, so subdirectory hosting also works.
+// URLs are relative to the website root, so subdirectory hosting also works.
 window.realEstateTools = Object.freeze([
   Object.freeze({
     slug: 'commission-calculator',

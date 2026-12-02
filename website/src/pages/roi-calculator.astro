@@ -1,11 +1,11 @@
 ---
-import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
   title="ROI Calculator | Every Real Estate Calculator"
   description="Free Real Estate ROI Calculator: project total and annualized return from cash flow, appreciation, loan paydown, and sale proceeds — no signup."
-  canonical="https://everyrealestatecalculator.com/tools/roi-calculator/"
+  canonical="https://everyrealestatecalculator.com/roi-calculator/"
   stickyLabel="Total ROI"
   stickyId="sticky-value"
   stickyValue="—"
@@ -71,7 +71,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <p class="copy-note" id="copy-note"></p>
 </div>
-<a class="tool-btn tool-btn-outline result-cta" id="roi-cgt-cta" href="../../tools/capital-gains-tax-calculator/">Estimate the tax on this sale with the capital gains calculator ↗</a>
+<a class="tool-btn tool-btn-outline result-cta" id="roi-cgt-cta" href="../capital-gains-tax-calculator/">Estimate the tax on this sale with the capital gains calculator ↗</a>
 </aside>
 </div>
 <div class="wrap roi-years-panel"><h2>Year-by-year breakdown</h2><p class="muted">Rent and operating expenses grow yearly while the mortgage payment stays fixed.</p><div class="roi-table-wrap" tabindex="0"><table class="roi-table"><thead><tr><th>Year</th><th>Property value</th><th>Loan balance</th><th>Equity</th><th>Cash flow</th></tr></thead><tbody id="year-table-body"></tbody></table></div></div>

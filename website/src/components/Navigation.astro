@@ -32,7 +32,7 @@ const { base, currentNav = '' } = Astro.props;
             <ul>
               {group.tools.map((tool) => (
                 <li>
-                  <a class="tools-menu-link" data-menu-tool={tool.slug} href={`${base}tools/${tool.slug}/`}>
+                  <a class="tools-menu-link" data-menu-tool={tool.slug} href={`${base}${tool.slug}/`}>
                     <span class="tools-menu-icon" aria-hidden="true">{tool.icon}</span>
                     <span class="tools-menu-copy"><span class="tools-menu-name">{tool.name}</span></span>
                   </a>

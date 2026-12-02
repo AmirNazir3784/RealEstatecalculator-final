@@ -1,11 +1,11 @@
 ---
-import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
   title="Bridge Loan Calculator | Every Real Estate Calculator"
   description="Free Bridge Loan Calculator: estimate equity borrowing, interest-only monthly cost, and net proceeds after selling your current home — worked example, no signup."
-  canonical="https://everyrealestatecalculator.com/tools/bridge-loan-calculator/"
+  canonical="https://everyrealestatecalculator.com/bridge-loan-calculator/"
   stickyLabel="Max bridge loan"
   stickyId="sticky-value"
   stickyValue="—"
@@ -92,8 +92,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 <p class="hidden-row-note" id="hidden-rows-note"></p>
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <p class="copy-note" id="copy-note"></p></div>
-<a class="tool-btn tool-btn-outline result-cta" id="bridge-mortgage-cta" href="../../tools/mortgage-calculator/?price=600000&down=120000&rate=6.5&term=30">See the payment on the mortgage calculator ↗</a>
-<div class="result-next"><span>Helping buyers sell and buy at once?</span><a href="../../real-estate-crm/">Track timelines &amp; follow-ups in RealtorCRM &rarr;</a></div>
+<a class="tool-btn tool-btn-outline result-cta" id="bridge-mortgage-cta" href="../mortgage-calculator/?price=600000&down=120000&rate=6.5&term=30">See the payment on the mortgage calculator ↗</a>
+<div class="result-next"><span>Helping buyers sell and buy at once?</span><a href="../real-estate-crm/">Track timelines &amp; follow-ups in RealtorCRM &rarr;</a></div>
 </aside>
 </div></section>
 <section class="section"><div class="wrap content">
@@ -108,7 +108,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 <h2>What moves the answer</h2>
 <p>Two inputs decide almost everything: the loan limit and your existing mortgage. If your mortgage already sits near the limit, little or no bridge loan is available at all — the panel says so plainly instead of showing a negative loan. After that, time is the cost: every extra month until the sale adds one more interest-only payment, so a 12-month sale costs roughly twice the interest of a 6-month one while the fees stay fixed. That is why fees weigh heaviest on small, short bridge loans.</p>
 <h2>How much does a bridge loan cost?</h2>
-<p>The cost has three parts: the interest-only payments for each month the loan runs, the origination fee, and any other closing costs. On the figures already filled in above — a $160,000 loan at 9% for 6 months — the interest is $1,200 a month and $7,200 over the term, the 1% origination fee is $1,600, and the other closing costs are $3,000, giving a total bridge cost of $11,800. Only the interest grows with time: the longer your current home takes to sell, the more the loan costs, while the fees stay the same. The worked example below runs the same figures through the sale at the end.</p>
+<p>The cost has three parts: the interest-only payments for each month the loan runs, the origination fee, and any other closing costs. On the figures already filled in above — a $160,000 loan at 9% for 6 months — the interest is $1,200 a month and $7,200 over the term, the 1% origination fee is $1,600, and the other closing costs are $3,000, giving a total bridge cost of $11,800. Only the interest grows with time: the longer your current home takes to sell, the more the loan costs, while the fees stay the same. For typical 2026 rates, fees, and residential vs. commercial terms, read our full <a href="../resources/bridge-loan-cost/">bridge loan cost guide</a>.</p>
 <h2>Important note</h2>
 <p>This is an informational estimate, not a loan offer or financial advice. Lender limits, rates and fees vary, and if your current home does not sell within the term you may need an extension or a refinance — both usually cost more. Confirm terms with your lender before relying on a bridge loan to close.</p>
 <h2>Worked example</h2>
@@ -143,9 +143,9 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>
 <div class="related-cards">
+<a class="related-card" href="../resources/bridge-loan-cost/"><h3>How Much Does a Bridge Loan Cost?</h3><p>Bridge loan rates, origination points, and ways to cut financing costs.</p><span class="open">Read guide ↗</span></a>
 <a class="related-card" href="../mortgage-calculator/"><h3>Mortgage Calculator</h3><p>Full monthly payment with tax, insurance, HOA and PMI.</p><span class="open">Open calculator ↗</span></a>
 <a class="related-card" href="../home-affordability-calculator/"><h3>Home Affordability Calculator</h3><p>Maximum price from the payment you can afford.</p><span class="open">Open calculator ↗</span></a>
-<a class="related-card" href="../rent-vs-buy-calculator/"><h3>Rent vs Buy Calculator</h3><p>Breakeven year for renting against buying.</p><span class="open">Open calculator ↗</span></a>
 </div>
 </div></section>
 </CalculatorLayout>

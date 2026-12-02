@@ -25,12 +25,12 @@ const homeHref = base === '' ? './' : base;
           <ul>
             <li><a href={`${base}tools/`}>All Tools</a></li>
             {FOOTER_COL_1.map((tool) => (
-              <li><a href={`${base}tools/${tool.slug}/`}>{tool.name}</a></li>
+              <li><a href={`${base}${tool.slug}/`}>{tool.name}</a></li>
             ))}
           </ul>
           <ul>
             {FOOTER_COL_2.map((tool) => (
-              <li><a href={`${base}tools/${tool.slug}/`}>{tool.name}</a></li>
+              <li><a href={`${base}${tool.slug}/`}>{tool.name}</a></li>
             ))}
           </ul>
         </div>
