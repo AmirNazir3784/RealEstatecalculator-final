@@ -21,7 +21,7 @@
     const links = matches.map(tool => {
       const link = node('a', 'home-quick-card');
       link.setAttribute('data-home-tool', tool.slug);
-      link.href = 'tools/' + tool.publicUrl;
+      link.href = tool.publicUrl;
       const icon = node('span', 'card-ico', tool.icon || '+');
       icon.setAttribute('aria-hidden', 'true');
       link.append(icon, node('strong', '', tool.title), node('small', '', tool.description));

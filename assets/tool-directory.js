@@ -48,7 +48,7 @@
   const cards = tools.map(tool => {
     const meta = display(tool);
     const card = element('a', 'listing-card');
-    card.href = tool.publicUrl;
+    card.href = '../' + tool.publicUrl;
     const top = element('div', 'card-top');
     const icon = element('span', 'listing-ico', tool.icon || '+');
     icon.setAttribute('aria-hidden', 'true');
