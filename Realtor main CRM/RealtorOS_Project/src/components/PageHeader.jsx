@@ -1,14 +1,16 @@
 /**
  * Standard CRM page heading with optional description and right-aligned actions.
  */
-export function PageHeader({ title, description, actions }) {
+export function PageHeader({ title, description, subtitle, actions, children }) {
+  const desc = description ?? subtitle;
+  const act = actions ?? children;
   return (
     <div class="page-header">
       <div>
         <div class="page-title">{title}</div>
-        {description ? <div class="page-desc">{description}</div> : null}
+        {desc ? <div class="page-desc">{desc}</div> : null}
       </div>
-      {actions ? <div class="page-actions">{actions}</div> : null}
+      {act ? <div class="page-actions">{act}</div> : null}
     </div>
   );
 }

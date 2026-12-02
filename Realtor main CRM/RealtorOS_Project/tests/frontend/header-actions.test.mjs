@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { workspace } from "./crm-helpers.mjs";
-import { browser, settle } from "../helpers/browser.mjs";
+import { browser, loadAppScripts, settle } from "../helpers/browser.mjs";
 
 const SCRIPTS = ["assets/js/core/utils.js", "assets/js/core/customization.js", "assets/js/app.js",
   "assets/js/core/quick-add.js", "assets/js/core/mobile-nav.js", "assets/js/core/header-actions.js"];
@@ -203,14 +203,12 @@ test("late transient read cannot overwrite a new workspace's normal cache", asyn
 
 test("all five menu choices open their real existing forms", async t => {
   const b = await setup(t); b.App.store = workspace();
-  for (const file of ["core/commission.js", "ui/custom-fields-ui.js", "pages/deals.js", "pages/tasks.js", "pages/activities.js", "pages/contacts.js", "core/quick-add.js"]) {
-    b.window.eval(readFileSync(new URL("../../app/assets/js/" + file, import.meta.url), "utf8"));
-  }
+  await loadAppScripts(b.window, ["assets/js/core/commission.js", "assets/js/ui/custom-fields-ui.js", "assets/js/pages/deals.js", "assets/js/pages/tasks.js", "assets/js/pages/activities.js", "assets/js/pages/contacts.js", "assets/js/core/quick-add.js"]);
   for (const [action, form] of [["contact", "quickAddForm"], ["deal", "dealForm"], ["task", "taskForm"], ["showing", "showForm"], ["call", "actForm"]]) {
     b.menu().querySelector('[data-action="' + action + '"]').click(); await settle(b.window);
     assert.ok(b.document.getElementById(form), action + " opens its canonical form");
     if (action === "call") assert.equal(b.document.getElementById("afType").value, "Call");
-    b.App.app.closeAllModals(); await new Promise(r => b.window.setTimeout(r, 210));
+    b.App.app.closeAllModals(); await settle(b.window);
   }
 });
 

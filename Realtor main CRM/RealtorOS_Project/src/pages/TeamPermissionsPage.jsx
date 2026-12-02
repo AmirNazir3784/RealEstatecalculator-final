@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { mountPage } from "../ui/mount.js";
 import { useI18n } from "../hooks/useI18n.js";
 import { Card, EmptyState, LoadingState } from "../components/index.js";
@@ -126,7 +126,29 @@ function mySettings() {
   return W.isOwner() ? "edit" : W.settingsLevel();
 }
 
-function PermissionsEditor({ perms, onChange }) {
+function readPermissionsFromDom(root, basePerms) {
+  const out = Object.assign({}, basePerms);
+  if (!root) return out;
+  AREAS.forEach((area) => {
+    const areaObj = Object.assign({}, areaOf(basePerms, area.key));
+    ACTIONS.forEach((action) => {
+      const sel = root.querySelector(`select[data-area="${area.key}"][data-action="${action.key}"]`);
+      if (sel) areaObj[action.key] = sel.value;
+    });
+    const cr = root.querySelector(`input[data-perm-create][data-area="${area.key}"]`);
+    if (cr) areaObj.create = cr.checked;
+    out[area.key] = areaObj;
+  });
+  FLAGS.forEach((f) => {
+    const cb = root.querySelector(`input[data-perm-flag][data-flag="${f.key}"]`);
+    if (cb) out[f.key] = cb.checked;
+  });
+  const setSel = root.querySelector("select[data-perm-settings]");
+  if (setSel) out.settings = setSel.value;
+  return out;
+}
+
+function PermissionsEditor({ perms, onChange, scopeTag }) {
   const { t } = useI18n();
   const W = window.App.workspace;
 
@@ -175,6 +197,9 @@ function PermissionsEditor({ perms, onChange }) {
                     return (
                       <td key={action.key} data-label={action.label}>
                         <select
+                          data-perm-scope={scopeTag}
+                          data-area={area.key}
+                          data-action={action.key}
                           value={current}
                           onChange={(e) => setAreaAction(area.key, action.key, e.target.value)}
                           aria-label={`${action.label} — ${area.label}`}
@@ -196,6 +221,8 @@ function PermissionsEditor({ perms, onChange }) {
                     <label class="toggle-switch" title={canCreate ? t("Yes") : t("No")}>
                       <input
                         type="checkbox"
+                        data-perm-create={scopeTag}
+                        data-area={area.key}
                         checked={canCreate}
                         disabled={!createCeiling}
                         onChange={(e) => setAreaCreate(area.key, e.target.checked)}
@@ -228,6 +255,8 @@ function PermissionsEditor({ perms, onChange }) {
               <label class="toggle-switch" title={on ? t("Yes") : t("No")}>
                 <input
                   type="checkbox"
+                  data-perm-flag={scopeTag}
+                  data-flag={f.key}
                   checked={on}
                   disabled={!allowed}
                   onChange={(e) => setFlag(f.key, e.target.checked)}
@@ -244,6 +273,7 @@ function PermissionsEditor({ perms, onChange }) {
         <label class="field" style={{ maxWidth: "320px" }}>
           <span>{t("Workspace settings")}</span>
           <select
+            data-perm-settings={scopeTag}
             value={settingsNow}
             onChange={(e) => onChange(Object.assign({}, perms, { settings: e.target.value }))}
             aria-label={t("Workspace settings")}
@@ -273,6 +303,7 @@ function RoleCard({ role, stored, onSaved }) {
   const [perms, setPerms] = useState(initialPerms);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const cardRef = useRef(null);
 
   useEffect(() => {
     setPerms(has(stored, role) && stored[role] ? stored[role] : preset(role));
@@ -280,10 +311,11 @@ function RoleCard({ role, stored, onSaved }) {
   }, [stored, role]);
 
   async function handleSave() {
+    const latest = readPermissionsFromDom(cardRef.current, perms);
     setError("");
     setSaving(true);
     try {
-      await window.App.store.team.setRolePermissions(role, perms);
+      await window.App.store.team.setRolePermissions(role, latest);
       window.App.app.toast(`${t("Saved. ")}${label}${t(" updated.")}`, "success");
       await onSaved();
     } catch (e) {
@@ -314,7 +346,7 @@ function RoleCard({ role, stored, onSaved }) {
   }
 
   return (
-    <section class="card">
+    <section class="card" data-card={`role-${role}`} ref={cardRef}>
       <div class="card-header">
         <div class="card-title">
           {t(label)}{" "}
@@ -331,20 +363,18 @@ function RoleCard({ role, stored, onSaved }) {
             ? t("Admins help run the team. This applies to every admin without an exception of their own.")
             : t("Agents work their own leads. This applies to every agent without an exception of their own.")}
         </p>
-        <PermissionsEditor perms={perms} onChange={setPerms} />
+        <PermissionsEditor perms={perms} onChange={setPerms} scopeTag={`role-${role}`} />
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", padding: "16px" }}>
-          <button type="button" class="btn btn-primary" disabled={saving} onClick={handleSave}>
+          <button type="button" class="btn btn-primary" data-save-role={role} disabled={saving} onClick={handleSave}>
             Save {label.toLowerCase()}
           </button>
-          <button type="button" class="btn" disabled={saving} onClick={handleReset}>
+          <button type="button" class="btn" data-default-role={role} disabled={saving} onClick={handleReset}>
             {t("Put back to default")}
           </button>
         </div>
-        {error && (
-          <div class="field-error-hint" role="alert" style={{ padding: "0 16px 16px" }}>
-            {error}
-          </div>
-        )}
+        <div class="field-error-hint" role="alert" data-role-error={role} hidden={!error} style={{ padding: "0 16px 16px" }}>
+          {error}
+        </div>
       </div>
     </section>
   );
@@ -364,12 +394,14 @@ function PersonCard({ member, stored }) {
   const [perms, setPerms] = useState(() => mergeOverrides(template, overrides));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const cardRef = useRef(null);
 
   async function handleSave() {
+    const latest = readPermissionsFromDom(cardRef.current, perms);
     setError("");
     setSaving(true);
     try {
-      await window.App.store.team.setMemberPermissions(member.member_id, perms);
+      await window.App.store.team.setMemberPermissions(member.member_id, latest);
       window.App.app.toast(t("Saved for this person."), "success");
       window.App.app.navigate("/settings/team-access");
     } catch (e) {
@@ -399,7 +431,7 @@ function PersonCard({ member, stored }) {
   }
 
   return (
-    <section class="card">
+    <section class="card" data-card="person" ref={cardRef}>
       <div class="card-header">
         <div class="card-title">Just for {name}</div>
         <button
@@ -422,12 +454,12 @@ function PersonCard({ member, stored }) {
             <span class="badge badge-info">{t("Custom permissions")}</span> They are not on the plain {roleWord} role.
           </p>
         )}
-        <PermissionsEditor perms={perms} onChange={setPerms} />
+        <PermissionsEditor perms={perms} onChange={setPerms} scopeTag="member" />
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", padding: "16px" }}>
-          <button type="button" class="btn btn-primary" disabled={saving} onClick={handleSave}>
+          <button type="button" id="savePerson" class="btn btn-primary" disabled={saving} onClick={handleSave}>
             Save for {name}
           </button>
-          <button type="button" class="btn" disabled={saving} onClick={handleReset}>
+          <button type="button" id="resetPerson" class="btn" disabled={saving} onClick={handleReset}>
             Put back on the {roleWord} role
           </button>
         </div>
@@ -456,7 +488,7 @@ function PeopleCard({ members }) {
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "flex-end" }}>
         <label class="field" style={{ margin: 0, minWidth: "240px" }}>
           <span>{t("Person")}</span>
-          <select value={picked} onChange={(e) => setPicked(e.target.value)}>
+          <select id="personPick" value={picked} onChange={(e) => setPicked(e.target.value)}>
             {others.map((m) => {
               const displayName = (m.name && String(m.name).trim()) || m.email || t("Member");
               const roleLabel = m.role === "admin" ? t("Admin") : t("Agent");
@@ -470,6 +502,7 @@ function PeopleCard({ members }) {
         </label>
         <button
           type="button"
+          id="personPickBtn"
           class="btn"
           onClick={() => {
             if (!picked) return;
@@ -558,6 +591,7 @@ function TeamPermissionsPage({ memberId }) {
           >
             <button
               type="button"
+              id="goTeamAccess"
               class="btn btn-primary"
               onClick={() => window.App.app.navigate("/settings/team-access")}
             >

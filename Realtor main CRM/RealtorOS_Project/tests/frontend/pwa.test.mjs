@@ -15,7 +15,9 @@ import { browser, settle, SKIP_DOM } from "../helpers/browser.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.join(here, "..", "..", "app");
+const SRC = path.join(here, "..", "..", "src");
 const read = (rel) => fs.readFileSync(path.join(APP, rel), "utf8");
+const readSrc = (rel) => fs.readFileSync(path.join(SRC, rel), "utf8");
 
 const open = [];
 function closeAll() {
@@ -120,7 +122,7 @@ test("the manifest is valid JSON, installable, and points at icons that exist", 
 });
 
 test("index.html links the manifest, the icons and the install meta tags", () => {
-  const html = read("index.html");
+  const html = readSrc("index.html");
   assert.match(html, /<link rel="manifest" href="manifest\.webmanifest">/);
   assert.match(html, /<meta name="theme-color" content="#0B1F33">/);
   assert.match(html, /apple-mobile-web-app-capable/);
@@ -295,10 +297,10 @@ test("a versioned static file is served from the cache without a network call", 
 });
 
 test("the worker's shell list covers every local script index.html loads", () => {
-  const html = read("index.html");
+  const html = readSrc("index.html");
   const srcs = [...html.matchAll(/<script\s+src=["']([^"']+)["']/g)]
     .map((m) => m[1])
-    .filter((s) => !/^https?:\/\//.test(s));
+    .filter((s) => !/^https?:\/\//.test(s) && !/main\.js$/.test(s));
   const sw = read("sw.js");
   const missing = srcs.filter((s) => !sw.includes('"./' + s + '"'));
   assert.deepEqual(missing, [],

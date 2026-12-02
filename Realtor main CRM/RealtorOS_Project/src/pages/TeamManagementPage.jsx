@@ -180,7 +180,9 @@ function DeleteTeamModalBody({ handle }) {
   const inputRef = useRef(null);
 
   async function confirmDelete() {
-    if (!typed.trim()) {
+    const val = inputRef.current ? inputRef.current.value : typed;
+    setTyped(val);
+    if (!val.trim()) {
       setError(t("Type the workspace name to confirm."));
       if (inputRef.current) inputRef.current.focus();
       return;
@@ -188,7 +190,7 @@ function DeleteTeamModalBody({ handle }) {
     setBusy(true);
     setError("");
     try {
-      const out = await window.App.store.team.deleteTeam(typed);
+      const out = await window.App.store.team.deleteTeam(val);
       if (out && out.outcome === "deleted") {
         handle.close();
         window.App.app.toast(t("The team was deleted. This is your own workspace now."), "success");
@@ -223,6 +225,7 @@ function DeleteTeamModalBody({ handle }) {
           <span>{t("Type the workspace name to confirm")}</span>
           <input
             ref={inputRef}
+            id="deleteConfirmName"
             type="text"
             value={typed}
             autoComplete="off"
@@ -238,7 +241,7 @@ function DeleteTeamModalBody({ handle }) {
         </label>
         <p class="form-help">{t("Type it exactly, including capital letters.")}</p>
         {error && (
-          <div class="field-error-hint visible" role="alert">
+          <div id="deleteError" class="field-error-hint visible" role="alert">
             {error}
           </div>
         )}
@@ -247,7 +250,7 @@ function DeleteTeamModalBody({ handle }) {
         <button type="button" class="btn" onClick={() => handle.close()}>
           {t("Keep this team")}
         </button>
-        <button type="button" class="btn btn-danger" disabled={busy} onClick={confirmDelete}>
+        <button type="button" class="btn btn-danger" data-role="ok" disabled={busy} onClick={confirmDelete}>
           {t("Delete for good")}
         </button>
       </div>
@@ -561,7 +564,7 @@ function LeaveTeamCard({ onChanged }) {
       <p class="form-help">
         {t("You keep your sign-in and get a workspace of your own. You lose access to this one.")}
       </p>
-      <button type="button" class="btn btn-danger" disabled={busy} onClick={handleLeave}>
+      <button type="button" id="leaveTeamBtn" class="btn btn-danger" disabled={busy} onClick={handleLeave}>
         {t("Leave this team")}
       </button>
     </Card>
@@ -587,6 +590,7 @@ function TeamManagementPage() {
   const [copyState, setCopyState] = useState("");
 
   const inviteEmailRef = useRef(null);
+  const inviteRoleRef = useRef(null);
   const inviteLinkRef = useRef(null);
 
   const loadAll = useCallback(async () => {
@@ -655,7 +659,7 @@ function TeamManagementPage() {
     }
   }
 
-  async function changeRole(member, nextRole) {
+  async function changeRole(member, nextRole, selectEl) {
     try {
       const out = await S().team.changeRole(member.member_id, nextRole);
       if (out && out.outcome === "changed") {
@@ -663,10 +667,13 @@ function TeamManagementPage() {
         await loadAll();
         return;
       }
+      if (selectEl) selectEl.value = member.role;
       window.App.app.toast(roleChangeMessage(out), "danger");
     } catch (err) {
+      if (selectEl) selectEl.value = member.role;
       window.App.app.toast(serverRefusal(err, "Only an owner or admin can change roles."), "danger");
     }
+    await loadAll();
   }
 
   function removeMember(member) {
@@ -739,7 +746,10 @@ function TeamManagementPage() {
 
   async function handleInvite() {
     setInviteError("");
-    const email = inviteEmail.trim();
+    const email = (inviteEmailRef.current ? inviteEmailRef.current.value : inviteEmail).trim();
+    const roleVal = inviteRoleRef.current ? inviteRoleRef.current.value : inviteRole;
+    setInviteEmail(email);
+    setInviteRole(roleVal);
     if (!email) {
       setInviteError(t("Enter their email address."));
       if (inviteEmailRef.current) inviteEmailRef.current.focus();
@@ -747,7 +757,7 @@ function TeamManagementPage() {
     }
     setInviting(true);
     try {
-      const out = await S().team.invite(email, inviteRole);
+      const out = await S().team.invite(email, roleVal);
       if (out && out.outcome === "invited") {
         setInviteEmail("");
         setInviteResult(out);
@@ -834,12 +844,12 @@ function TeamManagementPage() {
   const viewingAsId = storeState.settings && storeState.settings.currentTeamMemberId;
   const viewingAsMember = viewingAsId ? (storeState.teamMembers || []).find((m) => m.id === viewingAsId) : null;
   const viewingAsCard = viewingAsId ? (
-    <Card title={t("Restricted view")}>
+    <Card title={t("Restricted view")} data-card="viewing-as">
       <p class="form-help">
         This browser is showing a narrowed view
         {viewingAsMember ? ` for ${viewingAsMember.name}` : ""}. It is left over from an older version and is not access control.
       </p>
-      <button type="button" class="btn" onClick={clearViewingAs}>
+      <button type="button" id="clearViewingAs" class="btn" onClick={clearViewingAs}>
         {t("Show everything again")}
       </button>
     </Card>
@@ -861,6 +871,7 @@ function TeamManagementPage() {
         </div>
         <label class="toggle-switch" title={teamOn ? t("On") : t("Off")}>
           <input
+            id="teamModeToggle"
             type="checkbox"
             checked={teamOn}
             disabled={teamToggleBusy}
@@ -899,7 +910,7 @@ function TeamManagementPage() {
         <Card>
           <div class="empty-state" role="alert">
             <div class="empty-title">{t("Your team could not load.")}</div>
-            <button type="button" class="btn btn-primary" onClick={loadAll}>
+            <button type="button" class="btn btn-primary" data-role="route-retry" onClick={loadAll}>
               {t("Retry")}
             </button>
           </div>
@@ -938,7 +949,7 @@ function TeamManagementPage() {
             </EmptyState>
           </Card>
         ) : (
-          <section class="card">
+          <section class="card" data-card="members">
             <div class="card-header">
               <div class="card-title">
                 {t("People")} <span class="badge badge-neutral">{active.length}</span>
@@ -960,7 +971,7 @@ function TeamManagementPage() {
                       const owner = m.role === "owner";
                       const canAct = !self && !owner;
                       return (
-                        <tr key={m.member_id}>
+                        <tr key={m.member_id} data-member-row={m.member_id}>
                           <td data-label={t("Name")} class="primary-cell">
                             <strong>{memberName(m)}</strong>
                             {self && (
@@ -993,7 +1004,7 @@ function TeamManagementPage() {
                                     class="member-role"
                                     value={m.role}
                                     aria-label={`Role for ${memberName(m)}`}
-                                    onChange={(e) => changeRole(m, e.target.value)}
+                                    onChange={(e) => changeRole(m, e.target.value, e.target)}
                                   >
                                     <option value="admin">{t("Admin")}</option>
                                     <option value="agent">{t("Agent")}</option>
@@ -1013,6 +1024,7 @@ function TeamManagementPage() {
                                     <button
                                       type="button"
                                       class="btn btn-sm"
+                                      data-transfer={m.member_id}
                                       onClick={() => transferOwnership(m)}
                                     >
                                       {t("Make owner")}
@@ -1021,6 +1033,7 @@ function TeamManagementPage() {
                                   <button
                                     type="button"
                                     class="btn btn-sm btn-danger"
+                                    data-remove={m.member_id}
                                     onClick={() => removeMember(m)}
                                   >
                                     {t("Remove")}
@@ -1044,7 +1057,7 @@ function TeamManagementPage() {
         )}
 
         {former.length > 0 && (
-          <section class="card">
+          <section class="card" data-card="former">
             <details>
               <summary class="card-header" style={{ cursor: "pointer" }}>
                 <div class="card-title">
@@ -1095,7 +1108,7 @@ function TeamManagementPage() {
       {/* ── Invitations ─────────────────────────────────────────────────────── */}
       <section aria-label={t("Invitations")}>
         <h2 class="settings-category-title">{t("Invitations")}</h2>
-        <Card title={t("Invite someone")}>
+        <Card title={t("Invite someone")} data-card="invite">
           <p class="form-help">
             {t("You will get a link to send them yourself. We do not email it for you.")}
           </p>
@@ -1104,6 +1117,7 @@ function TeamManagementPage() {
               <span>{t("Their email address")}</span>
               <input
                 ref={inviteEmailRef}
+                id="inviteEmail"
                 type="email"
                 value={inviteEmail}
                 autoComplete="off"
@@ -1122,18 +1136,18 @@ function TeamManagementPage() {
             </label>
             <label class="field" style={{ margin: 0 }}>
               <span>{t("They join as")}</span>
-              <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)}>
+              <select ref={inviteRoleRef} id="inviteRole" value={inviteRole} onChange={(e) => setInviteRole(e.target.value)}>
                 <option value="agent">{t("Agent — works their own leads")}</option>
                 <option value="admin">{t("Admin — can manage the team")}</option>
               </select>
             </label>
-            <button type="button" class="btn btn-primary" disabled={inviting} onClick={handleInvite}>
+            <button type="button" id="inviteBtn" class="btn btn-primary" disabled={inviting} onClick={handleInvite}>
               {t("Create invite link")}
             </button>
           </div>
 
           {inviteError && (
-            <div class="field-error-hint visible" role="alert">
+            <div id="inviteError" class="field-error-hint visible" role="alert">
               {inviteError}
             </div>
           )}
@@ -1142,7 +1156,7 @@ function TeamManagementPage() {
             const link = joinUrl(inviteResult.token);
             const days = daysFromNow(inviteResult.expires_at);
             return (
-              <div class="release-callout" style={{ marginTop: "14px" }}>
+              <div class="release-callout" data-panel="invite-link" style={{ marginTop: "14px" }}>
                 <strong>Send this link to {inviteResult.email}</strong>
                 <p class="form-help" style={{ margin: "6px 0 10px" }}>
                   It works only for {inviteResult.email}, and{" "}
@@ -1154,9 +1168,11 @@ function TeamManagementPage() {
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
                   <input
                     ref={inviteLinkRef}
+                    id="inviteLink"
                     type="text"
                     readOnly
                     value={link}
+                    defaultValue={link}
                     aria-label={t("Invite link")}
                     style={{ flex: "1 1 280px" }}
                     onFocus={(e) => {
@@ -1169,6 +1185,7 @@ function TeamManagementPage() {
                   />
                   <button
                     type="button"
+                    id="copyInviteLink"
                     class="btn btn-primary"
                     onClick={async () => {
                       const ok = await copyText(link, inviteLinkRef.current);
@@ -1183,6 +1200,7 @@ function TeamManagementPage() {
                   </button>
                   <button
                     type="button"
+                    id="dismissInviteLink"
                     class="btn"
                     onClick={() => {
                       setInviteResult(null);
@@ -1193,7 +1211,7 @@ function TeamManagementPage() {
                   </button>
                 </div>
                 {copyState && (
-                  <div class="form-help" role="status" aria-live="polite">
+                  <div id="copyState" class="form-help" role="status" aria-live="polite">
                     {copyState}
                   </div>
                 )}
@@ -1202,7 +1220,7 @@ function TeamManagementPage() {
           })()}
         </Card>
 
-        <section class="card">
+        <section class="card" data-card="invitations">
           <div class="card-header">
             <div class="card-title">{t("Invites")}</div>
           </div>
@@ -1240,6 +1258,7 @@ function TeamManagementPage() {
                               <button
                                 type="button"
                                 class="btn btn-sm"
+                                data-revoke={inv.id}
                                 onClick={() => revokeInvite(inv)}
                               >
                                 {t("Cancel")}
@@ -1249,6 +1268,7 @@ function TeamManagementPage() {
                               <button
                                 type="button"
                                 class="btn btn-sm"
+                                data-revoke={inv.id}
                                 onClick={() => revokeInvite(inv)}
                               >
                                 {t("Clear")}
@@ -1286,6 +1306,7 @@ function TeamManagementPage() {
           <button
             type="button"
             class="btn"
+            data-go-workload
             onClick={() => window.App.app.navigate("/team")}
           >
             {t("View team workload")}
@@ -1294,6 +1315,7 @@ function TeamManagementPage() {
             <button
               type="button"
               class="btn"
+              data-go-assignments
               onClick={() => window.App.app.navigate("/contacts")}
             >
               {t("Assign leads in Contacts")}
@@ -1311,6 +1333,7 @@ function TeamManagementPage() {
           <button
             type="button"
             class="btn"
+            data-go-permissions
             onClick={() => window.App.app.navigate("/settings/team-permissions")}
           >
             {t("Set what each role can do")}
@@ -1329,6 +1352,7 @@ function TeamManagementPage() {
           </p>
           <button
             type="button"
+            id="deleteTeamBtn"
             class="btn btn-danger"
             onClick={() =>
               openPreactModal({

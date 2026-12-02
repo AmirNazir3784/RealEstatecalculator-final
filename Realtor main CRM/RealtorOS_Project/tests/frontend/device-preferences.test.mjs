@@ -66,6 +66,6 @@ test("invalid persisted values fall back safely; offline account sync retains de
   }finally{await b.window.App.i18n.ready();b.close();}
 });
 test("the appearance preload precedes stylesheet paint",()=>{
-  const html=readFileSync(new URL("../../app/index.html",import.meta.url),"utf8");
+  const html=readFileSync(new URL("../../src/index.html",import.meta.url),"utf8");
   assert.ok(html.indexOf('assets/js/core/preferences.js')<html.indexOf('rel="stylesheet"'));
 });

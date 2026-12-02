@@ -240,8 +240,8 @@ test("src/page-loaders.js covers every lazy module and maps to existing app/asse
     );
   }
 
-  // Confirm release.js SETTINGS_PAGE_MODULE and contacts.js leadFileImport are in page-loaders.js
-  const releaseSrc = fs.readFileSync(path.join(PROJECT_ROOT, "app/assets/js/pages/release.js"), "utf8");
+  // Confirm ReleasePage.jsx SETTINGS_PAGE_MODULE and contacts leadFileImport are in page-loaders.js
+  const releaseSrc = fs.readFileSync(path.join(PROJECT_ROOT, "src/pages/ReleasePage.jsx"), "utf8");
   const settingsBlock = releaseSrc.match(/SETTINGS_PAGE_MODULE\s*=\s*\{([\s\S]*?)\};/);
   assert.ok(settingsBlock, "SETTINGS_PAGE_MODULE must exist in release.js");
   for (const [, mod] of settingsBlock[1].matchAll(/:\s*"(\w+)"/g)) {

@@ -18,6 +18,7 @@ export function StatRow({ items, compact = false, columns = 0 }) {
   const classes = ["stat-row"];
   if (compact) classes.push("stat-row-compact");
   if (columns === 6) classes.push("stat-row-6");
+  else if (columns === 5) classes.push("stat-row-5");
   else if (columns === 4) classes.push("stat-row-4");
 
   return (

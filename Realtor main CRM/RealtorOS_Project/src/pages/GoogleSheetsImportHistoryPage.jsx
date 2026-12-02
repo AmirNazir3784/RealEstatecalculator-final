@@ -499,6 +499,7 @@ function GoogleSheetsImportHistoryPage() {
           <label class="field">
             <span>{t("Source")}</span>
             <select
+              id="gsihSourceFilter"
               value={sourceType}
               onChange={(e) => {
                 const val = e.target.value;
@@ -665,6 +666,7 @@ function GoogleSheetsImportHistoryPage() {
                     <button
                       type="button"
                       class="btn btn-sm"
+                      data-view-rows={b.id}
                       onClick={() => setExpandedBatchId(isExpanded ? null : b.id)}
                     >
                       {isExpanded ? t("Hide Row Results") : t("View Row Results")}

@@ -154,6 +154,7 @@ function TemplateFormModal({ existing, duplicateFrom, onSaved, handle }) {
         <label class="field full">
           <span>{t("Template name")}</span>
           <input
+            id="etName"
             maxLength={NAME_MAX}
             value={name}
             onInput={(e) => setName(e.target.value)}
@@ -163,6 +164,7 @@ function TemplateFormModal({ existing, duplicateFrom, onSaved, handle }) {
         <label class="field full">
           <span>{t("Subject")}</span>
           <input
+            id="etSubject"
             maxLength={SUBJECT_MAX}
             value={subject}
             onInput={(e) => setSubject(e.target.value)}
@@ -172,6 +174,7 @@ function TemplateFormModal({ existing, duplicateFrom, onSaved, handle }) {
         <label class="field full">
           <span>{t("Email body")}</span>
           <textarea
+            id="etBody"
             rows={10}
             value={body}
             onInput={(e) => setBody(e.target.value)}
@@ -200,7 +203,7 @@ function TemplateFormModal({ existing, duplicateFrom, onSaved, handle }) {
         <button type="button" class="btn" onClick={() => handle.close()}>
           {t("Cancel")}
         </button>
-        <button type="button" class="btn btn-primary" disabled={saving} onClick={save}>
+        <button type="button" class="btn btn-primary" data-role="save" disabled={saving} onClick={save}>
           {isEdit ? t("Save Changes") : t("Create Template")}
         </button>
       </div>
@@ -432,7 +435,7 @@ function TemplateCard({
   const [busy, setBusy] = useState(false);
 
   return (
-    <article class="card release-library-card">
+    <article class="card release-library-card" data-tpl-id={tpl.id}>
       <div class="card-body">
         <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", justifyContent: "space-between" }}>
           <h3 style={{ margin: 0, wordBreak: "break-word" }}>{tpl.name}</h3>
@@ -464,6 +467,7 @@ function TemplateCard({
           <button
             type="button"
             class="btn btn-sm"
+            data-toggle-active={tpl.id}
             disabled={busy}
             onClick={async () => {
               setBusy(true);
@@ -654,6 +658,7 @@ function EmailTemplatesPage() {
         </button>
         <button
           type="button"
+          id="etCreateBtn"
           class="btn btn-primary"
           onClick={() => openTemplateModal(null, null, loadTemplates)}
         >

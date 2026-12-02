@@ -1,37 +1,57 @@
-// Smoke test: load every <script src="..."> listed in app/index.html into
-// jsdom in order, asserting none throw on evaluation. This catches syntax
-// errors, missing globals at eval time, and any removal that leaves a
-// dangling reference. External CDN scripts (http(s) URLs) are skipped.
+// Smoke test: load every <script src="..."> listed in src/index.html (including
+// compiling the Vite entry src/main.js with esbuild) into jsdom in order,
+// asserting none throw on evaluation. External CDN scripts are skipped.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadJsdom, SKIP_DOM } from "../helpers/browser.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const APP_DIR = path.join(here, "..", "..", "app");
+const PROJECT_ROOT = path.resolve(here, "../..");
+const APP_DIR = path.join(PROJECT_ROOT, "app");
+const SRC_DIR = path.join(PROJECT_ROOT, "src");
 
-test("every <script src> in app/index.html loads without throwing", async (t) => {
+test("every <script src> in src/index.html loads without throwing", async (t) => {
   const JSDOM = await loadJsdom();
   if (!JSDOM) { t.skip(SKIP_DOM); return; }
 
-  const html = fs.readFileSync(path.join(APP_DIR, "index.html"), "utf8");
-  const srcs = [...html.matchAll(/<script\s+src=["']([^"']+)["']/g)].map((m) => m[1]);
-  assert.ok(srcs.length > 0, "no scripts found in index.html");
+  const html = fs.readFileSync(path.join(SRC_DIR, "index.html"), "utf8");
+  const srcs = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/g)].map((m) => m[1]);
+  assert.ok(srcs.length > 0, "no scripts found in src/index.html");
 
   const dom = new JSDOM(
     `<!doctype html><html><head></head><body><div id="root"></div></body></html>`,
     { url: "https://local.test/", runScripts: "outside-only", pretendToBeVisual: true },
   );
-  // Fake the Supabase CDN global the app expects (it's loaded via a CDN
-  // <script> at runtime — this smoke test skips URL-based scripts, so stub it).
   dom.window.supabase = { createClient: () => ({ auth: { onAuthStateChange: () => {} } }) };
+  // Prevent boot.js from firing async App.app.init() on eval before dom.window.close().
+  Object.defineProperty(dom.window.document, "readyState", { configurable: true, get: () => "loading" });
+
+  const require = createRequire(path.join(PROJECT_ROOT, "package.json"));
+  const esbuild = require("esbuild");
 
   for (const src of srcs) {
     if (/^https?:\/\//.test(src)) continue; // CDN script — skipped
-    const abs = path.join(APP_DIR, src.replace(/^\//, ""));
-    const code = fs.readFileSync(abs, "utf8");
+    const clean = src.replace(/^\.?\//, "");
+    let code;
+    if (clean === "main.js") {
+      const result = await esbuild.build({
+        entryPoints: [path.join(SRC_DIR, "main.js")],
+        bundle: true,
+        write: false,
+        format: "iife",
+        platform: "browser",
+        jsx: "automatic",
+        jsxImportSource: "preact",
+        nodePaths: [path.join(PROJECT_ROOT, "node_modules")],
+      });
+      code = result.outputFiles[0].text;
+    } else {
+      code = fs.readFileSync(path.join(APP_DIR, clean), "utf8");
+    }
     try {
       dom.window.eval(code);
     } catch (e) {
@@ -39,12 +59,10 @@ test("every <script src> in app/index.html loads without throwing", async (t) =>
     }
   }
 
-  // Sanity: after loading all modules the App namespace and a couple of
-  // well-known attachments must exist.
   const App = dom.window.App;
   assert.ok(App, "App namespace not created");
   assert.ok(App.util, "App.util missing");
   assert.ok(App.app, "App.app missing");
   assert.ok(App.pages && App.pages.contacts, "App.pages.contacts missing");
-  dom.window.close(); // release jsdom timers so the test runner can exit
+  dom.window.close();
 });

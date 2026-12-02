@@ -1,4 +1,8 @@
-import { Fragment, h, render } from "preact";
+import { Fragment, h, options, render } from "preact";
+
+if (typeof window !== "undefined" && window.__PREACT_SYNC_RENDER__) {
+  options.debounceRendering = (cb) => cb();
+}
 
 let activeMount = null;
 let activeSubMount = null;
@@ -105,7 +109,17 @@ export function mountSubtree(container, element) {
  */
 export function openPreactModal({ title, wide = false, extraClass = "", renderContent, onClose }) {
   let contentHost = null;
-  const handle = window.App.app.openModal({
+  let handle = null;
+  const modalHandle = {
+    close: (...args) => handle && handle.close(...args),
+    get el() {
+      return handle ? (handle.el || handle.modal) : null;
+    },
+    get modal() {
+      return handle ? (handle.modal || handle.el) : null;
+    },
+  };
+  handle = window.App.app.openModal({
     title,
     wide,
     extraClass,
@@ -118,7 +132,7 @@ export function openPreactModal({ title, wide = false, extraClass = "", renderCo
       contentHost.style.display = "contents";
       placeholderBody.replaceWith(contentHost);
       activeModalMounts.add(contentHost);
-      render(h(Fragment, null, renderContent(handle)), contentHost);
+      render(h(Fragment, null, renderContent(modalHandle)), contentHost);
     },
     onClose: () => {
       if (contentHost) {

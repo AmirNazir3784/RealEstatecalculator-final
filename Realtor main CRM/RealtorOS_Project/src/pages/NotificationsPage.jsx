@@ -88,6 +88,7 @@ function Pager({ offset, total, rowCount, onPrev, onNext }) {
       <button
         type="button"
         class="btn btn-sm"
+        data-role="notif-prev"
         disabled={offset <= 0}
         onClick={onPrev}
       >
@@ -96,6 +97,7 @@ function Pager({ offset, total, rowCount, onPrev, onNext }) {
       <button
         type="button"
         class="btn btn-sm"
+        data-role="notif-next"
         disabled={to >= total}
         onClick={onNext}
       >
@@ -172,12 +174,13 @@ function NotificationsPage() {
     <div>
       <PageHeader
         title={t("Notifications")}
-        subtitle={t("Replies, unsubscribes, imports and follow-up problems, newest first.")}
-      >
-        <button type="button" class="btn" onClick={markAllRead}>
-          {t("Mark all as read")}
-        </button>
-      </PageHeader>
+        description={t("Replies, unsubscribes, imports and follow-up problems, newest first.")}
+        actions={
+          <button type="button" class="btn" data-role="notif-page-mark-all" onClick={markAllRead}>
+            {t("Mark all as read")}
+          </button>
+        }
+      />
 
       {/* Filter tabs */}
       <div class="notif-filters" role="group" aria-label={t("Show")}>
@@ -186,6 +189,7 @@ function NotificationsPage() {
             key={f.id}
             type="button"
             class="btn btn-sm notif-filter"
+            data-filter={f.id}
             aria-pressed={String(f.id === filter)}
             onClick={() => handleFilter(f.id)}
           >

@@ -198,17 +198,32 @@ function PushSettingsPage() {
   }
 
   async function handleSavePrefs() {
-    if (Boolean(quietStart) !== Boolean(quietEnd)) {
+    const startEl = document.getElementById("pushQuietStart");
+    const endEl = document.getElementById("pushQuietEnd");
+    const enabledEl = document.getElementById("pushEnabledToggle");
+    const qStart = startEl ? startEl.value : quietStart;
+    const qEnd = endEl ? endEl.value : quietEnd;
+    const isEnabled = enabledEl ? enabledEl.checked : pushEnabled;
+    const boxEls = Array.from(document.querySelectorAll(".push-type-box"));
+    const types = boxEls.length
+      ? boxEls.filter((b) => b.checked).map((b) => b.value).filter(Boolean)
+      : selectedTypes;
+
+    if (Boolean(qStart) !== Boolean(qEnd)) {
       window.App.app.toast(t("Quiet hours need both a start and an end."), "danger");
       return;
     }
+    setPushEnabled(isEnabled);
+    setSelectedTypes(types);
+    setQuietStart(qStart);
+    setQuietEnd(qEnd);
     setSavingPrefs(true);
     try {
       await S().push.savePreferences({
-        pushEnabled,
-        pushTypes: selectedTypes,
-        quietStart: quietStart || null,
-        quietEnd: quietEnd || null,
+        pushEnabled: isEnabled,
+        pushTypes: types,
+        quietStart: qStart || null,
+        quietEnd: qEnd || null,
       });
       window.App.app.toast(t("Saved."), "success");
     } catch (e) {
@@ -239,16 +254,16 @@ function PushSettingsPage() {
             <p class="form-help">{words.help}</p>
 
             {deviceState === "off" && (
-              <button type="button" class="btn btn-primary" disabled={busy} onClick={handleEnable}>
+              <button id="pushEnableBtn" type="button" class="btn btn-primary" disabled={busy} onClick={handleEnable}>
                 {t("Turn on notifications on this device")}
               </button>
             )}
             {deviceState === "on" && (
               <>
-                <button type="button" class="btn" disabled={busy} onClick={handleDisable}>
+                <button id="pushDisableBtn" type="button" class="btn" disabled={busy} onClick={handleDisable}>
                   {t("Turn off on this device")}
                 </button>{" "}
-                <button type="button" class="btn" disabled={busy} onClick={handleTest}>
+                <button id="pushTestBtn" type="button" class="btn" disabled={busy} onClick={handleTest}>
                   {t("Send test notification")}
                 </button>
                 <p class="form-help">
@@ -295,6 +310,7 @@ function PushSettingsPage() {
                           <button
                             type="button"
                             class="btn btn-sm"
+                            data-remove-device={device.id}
                             disabled={busy}
                             onClick={() => handleRemoveDevice(device)}
                           >
@@ -316,8 +332,9 @@ function PushSettingsPage() {
                   <span>{t("Send notifications to my devices")}</span>
                   <span class="toggle-switch">
                     <input
+                      id="pushEnabledToggle"
                       type="checkbox"
-                      checked={pushEnabled}
+                      defaultChecked={pushEnabled}
                       onChange={(e) => setPushEnabled(e.target.checked)}
                     />
                     <span class="toggle-track" />
@@ -326,7 +343,7 @@ function PushSettingsPage() {
 
                 <fieldset class="field" style={{ border: 0, padding: 0, margin: "12px 0 0" }}>
                   <legend style={{ font: "inherit", padding: 0 }}>{t("Tell me when")}</legend>
-                  <div class="push-type-list">
+                  <div id="pushTypeList" class="push-type-list">
                     {allTypes.map((typeKey) => {
                       const pair = TYPE_WORDS[typeKey] || [typeKey, ""];
                       return (
@@ -334,7 +351,8 @@ function PushSettingsPage() {
                           <input
                             type="checkbox"
                             class="push-type-box"
-                            checked={selectedTypes.includes(typeKey)}
+                            value={typeKey}
+                            defaultChecked={selectedTypes.includes(typeKey)}
                             onChange={() => toggleType(typeKey)}
                           />
                           <span>
@@ -358,16 +376,18 @@ function PushSettingsPage() {
                     <label class="field" style={{ margin: 0 }}>
                       <span>{t("From")}</span>
                       <input
+                        id="pushQuietStart"
                         type="time"
-                        value={quietStart}
+                        defaultValue={quietStart}
                         onInput={(e) => setQuietStart(e.target.value)}
                       />
                     </label>
                     <label class="field" style={{ margin: 0 }}>
                       <span>{t("Until")}</span>
                       <input
+                        id="pushQuietEnd"
                         type="time"
-                        value={quietEnd}
+                        defaultValue={quietEnd}
                         onInput={(e) => setQuietEnd(e.target.value)}
                       />
                     </label>
@@ -375,6 +395,10 @@ function PushSettingsPage() {
                       type="button"
                       class="btn btn-sm"
                       onClick={() => {
+                        const s = document.getElementById("pushQuietStart");
+                        const e = document.getElementById("pushQuietEnd");
+                        if (s) s.value = "";
+                        if (e) e.value = "";
                         setQuietStart("");
                         setQuietEnd("");
                       }}
@@ -386,6 +410,7 @@ function PushSettingsPage() {
 
                 <div style={{ marginTop: "14px" }}>
                   <button
+                    id="pushSavePrefs"
                     type="button"
                     class="btn btn-primary"
                     disabled={savingPrefs}

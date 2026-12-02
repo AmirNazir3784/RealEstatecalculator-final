@@ -254,14 +254,16 @@ function StarterPackModalBody({ packs, onInstalled, handle }) {
 
   async function install() {
     if (busy) return;
-    if (!selected.length) {
+    const boxes = Array.from(document.querySelectorAll(".pack-pick"));
+    const picked = boxes.length ? boxes.filter((c) => c.checked).map((c) => c.value) : selected;
+    if (!picked.length) {
       window.App.app.toast(t("Tick at least one, or cancel."), "danger");
       return;
     }
     setBusy(true);
     try {
       const settings = (window.App.store.getState() && window.App.store.getState().settings) || {};
-      const result = await window.App.starterPacks.install(selected, {
+      const result = await window.App.starterPacks.install(picked, {
         timezone: settings.timezone || "UTC",
       });
       handle.close();
@@ -290,7 +292,9 @@ function StarterPackModalBody({ packs, onInstalled, handle }) {
             <label key={pack.id} class="field full" style={{ flexDirection: "row", alignItems: "flex-start", gap: "10px" }}>
               <input
                 type="checkbox"
-                checked={selected.includes(pack.id)}
+                class="pack-pick"
+                value={pack.id}
+                defaultChecked={selected.includes(pack.id)}
                 onChange={() => toggle(pack.id)}
                 style={{ marginTop: "4px" }}
               />
@@ -311,7 +315,7 @@ function StarterPackModalBody({ packs, onInstalled, handle }) {
         <button type="button" class="btn" onClick={() => handle.close()}>
           {t("Cancel")}
         </button>
-        <button type="button" class="btn btn-primary" disabled={busy} onClick={install}>
+        <button type="button" class="btn btn-primary" data-role="add" disabled={busy} onClick={install}>
           {t("Add as drafts")}
         </button>
       </div>
@@ -504,6 +508,9 @@ function RuleModalBody({ existing, onSaved, handle }) {
   const [selTypes, setSelTypes] = useState(() => audienceList("type_in"));
   const [selTemps, setSelTemps] = useState(() => audienceList("temperature_in"));
   const [saving, setSaving] = useState(false);
+  const [, setSummaryTick] = useState(0);
+  const bodyRef = useRef(null);
+  const bumpSummary = () => setSummaryTick((n) => n + 1);
 
   const knownTags = useMemo(() => {
     const tagsInUse = [];
@@ -552,21 +559,127 @@ function RuleModalBody({ existing, onSaved, handle }) {
     return out;
   }, [selTags, selTypes, selTemps]);
 
-  const summary = useMemo(
-    () => triggerSummaryText(triggerType, currentTriggerConfig, timezone.trim(), currentAudienceLists),
-    [triggerType, currentTriggerConfig, timezone, currentAudienceLists],
-  );
-
   const isYearly = YEARLY_TRIGGER_TYPES.includes(triggerType);
   const showHour =
     triggerType === "follow_up_due" || triggerType === "no_contact" || triggerType === "status_stale" || isYearly;
   const showIncludeExisting = TRIGGER_CONFIG_TYPES.includes(triggerType) && !isYearly;
 
+  function readLiveTrigger() {
+    const root = bodyRef.current;
+    const val = (sel, fallback) => {
+      const el = root && root.querySelector(sel);
+      return el ? el.value : fallback;
+    };
+    const liveTrigger = val("#autoTrigger", triggerType);
+    const liveTz = val("#autoTimezone", timezone).trim();
+    const liveYearly = YEARLY_TRIGGER_TYPES.includes(liveTrigger);
+    const liveHour = Number(val("#autoCfgHour", cfgHour));
+    const liveInclude = root && root.querySelector("#autoCfgIncludeExisting")
+      ? Boolean(root.querySelector("#autoCfgIncludeExisting").checked)
+      : Boolean(cfgIncludeExisting);
+    const liveToStage = val("#autoCfgToStage", cfgToStage);
+    const liveSide = val("#autoCfgSide", cfgSide);
+    const liveDays = Number(
+      liveTrigger === "no_contact"
+        ? val("#autoCfgDaysNoContact", cfgDays)
+        : liveTrigger === "status_stale"
+          ? val("#autoCfgDaysStale", cfgDays)
+          : cfgDays,
+    );
+    const liveDaysBefore = Number(
+      liveTrigger === "birthday"
+        ? val("#autoCfgDaysBeforeBd", cfgDaysBefore)
+        : liveTrigger === "home_anniversary"
+          ? val("#autoCfgDaysBeforeHa", cfgDaysBefore)
+          : cfgDaysBefore,
+    );
+    const liveStatuses = root
+      ? Array.from(root.querySelectorAll(".auto-cfg-status:checked")).map((c) => c.value).sort()
+      : cfgStatuses.slice().sort();
+
+    let cfgOut = {};
+    if (TRIGGER_CONFIG_TYPES.includes(liveTrigger)) {
+      if (liveYearly) {
+        cfgOut = { days_before: liveDaysBefore, fire_hour: liveHour };
+      } else if (liveTrigger === "deal_stage_changed") {
+        cfgOut = { include_existing: liveInclude };
+        if (liveToStage) cfgOut.to_stage = liveToStage;
+        if (liveSide) cfgOut.side = liveSide;
+      } else {
+        cfgOut = { include_existing: liveInclude, fire_hour: liveHour };
+        if (liveTrigger === "no_contact" || liveTrigger === "status_stale") {
+          cfgOut.days = liveDays;
+        }
+        if (liveTrigger === "status_stale" && liveStatuses.length) {
+          cfgOut.statuses = liveStatuses;
+        }
+      }
+    }
+    return { liveTrigger, liveTz, liveYearly, cfgOut };
+  }
+
+  const liveSummary = (() => {
+    const { liveTrigger, liveTz, cfgOut } = readLiveTrigger();
+    return triggerSummaryText(liveTrigger, cfgOut, liveTz, currentAudienceLists);
+  })();
+
   async function save() {
     if (saving) return;
-    const trimmedName = name.trim();
-    const trimmedTz = timezone.trim();
+    const root = bodyRef.current;
+    const val = (sel, fallback) => {
+      const el = root && root.querySelector(sel);
+      return el ? el.value : fallback;
+    };
+    const liveName = val("#autoName", name);
+    const liveTrigger = val("#autoTrigger", triggerType);
+    const liveTz = val("#autoTimezone", timezone);
+    const trimmedName = liveName.trim();
+    const trimmedTz = liveTz.trim();
     const limitNum = Number(dailyLimit);
+
+    const liveYearly = YEARLY_TRIGGER_TYPES.includes(liveTrigger);
+    const liveHour = Number(val("#autoCfgHour", cfgHour));
+    const liveInclude = root && root.querySelector("#autoCfgIncludeExisting")
+      ? Boolean(root.querySelector("#autoCfgIncludeExisting").checked)
+      : Boolean(cfgIncludeExisting);
+    const liveToStage = val("#autoCfgToStage", cfgToStage);
+    const liveSide = val("#autoCfgSide", cfgSide);
+    const liveDays = Number(
+      liveTrigger === "no_contact"
+        ? val("#autoCfgDaysNoContact", cfgDays)
+        : liveTrigger === "status_stale"
+          ? val("#autoCfgDaysStale", cfgDays)
+          : cfgDays,
+    );
+    const liveStatuses = root
+      ? Array.from(root.querySelectorAll(".auto-cfg-status:checked")).map((c) => c.value).sort()
+      : cfgStatuses.slice().sort();
+
+    const liveDaysBefore = Number(
+      liveTrigger === "birthday"
+        ? val("#autoCfgDaysBeforeBd", cfgDaysBefore)
+        : liveTrigger === "home_anniversary"
+          ? val("#autoCfgDaysBeforeHa", cfgDaysBefore)
+          : cfgDaysBefore,
+    );
+    let liveTriggerConfig = {};
+    if (TRIGGER_CONFIG_TYPES.includes(liveTrigger)) {
+      if (liveYearly) {
+        liveTriggerConfig = { days_before: liveDaysBefore, fire_hour: liveHour };
+      } else if (liveTrigger === "deal_stage_changed") {
+        liveTriggerConfig = { include_existing: liveInclude };
+        if (liveToStage) liveTriggerConfig.to_stage = liveToStage;
+        if (liveSide) liveTriggerConfig.side = liveSide;
+      } else {
+        liveTriggerConfig = { include_existing: liveInclude, fire_hour: liveHour };
+        if (liveTrigger === "no_contact" || liveTrigger === "status_stale") {
+          liveTriggerConfig.days = liveDays;
+        }
+        if (liveTrigger === "status_stale" && liveStatuses.length) {
+          liveTriggerConfig.statuses = liveStatuses;
+        }
+      }
+    }
 
     if (!trimmedName || trimmedName.length > 100) {
       window.App.app.toast(t("Sequence name must be 1-100 characters."), "danger");
@@ -582,7 +695,7 @@ function RuleModalBody({ existing, onSaved, handle }) {
     }
 
     const audienceFilter = {};
-    if (triggerType === "contact_status_changed") {
+    if (liveTrigger === "contact_status_changed") {
       if (!CONTACT_STATUS_OPTIONS.includes(statusEquals)) {
         window.App.app.toast(t("Select the status this sequence should match."), "danger");
         return;
@@ -591,17 +704,17 @@ function RuleModalBody({ existing, onSaved, handle }) {
     }
     Object.assign(audienceFilter, currentAudienceLists);
 
-    if (triggerType === "no_contact" || triggerType === "status_stale") {
-      if (!Number.isInteger(currentTriggerConfig.days) || currentTriggerConfig.days < 1 || currentTriggerConfig.days > 365) {
+    if (liveTrigger === "no_contact" || liveTrigger === "status_stale") {
+      if (!Number.isInteger(liveTriggerConfig.days) || liveTriggerConfig.days < 1 || liveTriggerConfig.days > 365) {
         window.App.app.toast(t("Days must be a whole number between 1 and 365."), "danger");
         return;
       }
     }
-    if (isYearly) {
+    if (liveYearly) {
       if (
-        !Number.isInteger(currentTriggerConfig.days_before) ||
-        currentTriggerConfig.days_before < 0 ||
-        currentTriggerConfig.days_before > 30
+        !Number.isInteger(liveTriggerConfig.days_before) ||
+        liveTriggerConfig.days_before < 0 ||
+        liveTriggerConfig.days_before > 30
       ) {
         window.App.app.toast(t("Days before must be a whole number between 0 and 30."), "danger");
         return;
@@ -611,13 +724,13 @@ function RuleModalBody({ existing, onSaved, handle }) {
     setSaving(true);
     const payload = {
       name: trimmedName,
-      triggerType,
+      triggerType: liveTrigger,
       timezone: trimmedTz,
       dailyEnrollmentLimit: limitNum,
       stopOnReply,
       stopOnUnsubscribe: stopOnUnsub,
       audienceFilter,
-      triggerConfig: currentTriggerConfig,
+      triggerConfig: liveTriggerConfig,
     };
     try {
       if (isEdit) {
@@ -637,7 +750,7 @@ function RuleModalBody({ existing, onSaved, handle }) {
 
   return (
     <>
-      <div class="modal-body">
+      <div class="modal-body" ref={bodyRef}>
         <div class="release-callout release-callout-warning" style={{ marginBottom: "12px" }}>
           <strong>
             {isEdit ? t("This sequence stays a draft.") : t("New sequences are always saved as drafts.")}
@@ -650,12 +763,12 @@ function RuleModalBody({ existing, onSaved, handle }) {
         <div class="form-grid">
           <label class="field full">
             <span>{t("Sequence name")}</span>
-            <input maxLength={100} value={name} onInput={(e) => setName(e.target.value)} required />
+            <input id="autoName" maxLength={100} defaultValue={name} onInput={(e) => setName(e.target.value)} required />
           </label>
 
           <label class="field">
             <span>{t("Trigger")}</span>
-            <select value={triggerType} onChange={(e) => setTriggerType(e.target.value)}>
+            <select id="autoTrigger" value={triggerType} onChange={(e) => setTriggerType(e.target.value)}>
               {Object.keys(TRIGGER_LABELS).map((k) => (
                 <option key={k} value={k}>
                   {TRIGGER_LABELS[k]}
@@ -667,8 +780,9 @@ function RuleModalBody({ existing, onSaved, handle }) {
           <label class="field">
             <span>{t("Timezone")}</span>
             <input
-              value={timezone}
-              onInput={(e) => setTimezone(e.target.value)}
+              id="autoTimezone"
+              defaultValue={timezone}
+              onInput={(e) => { setTimezone(e.target.value); bumpSummary(); }}
               placeholder="e.g. America/New_York or UTC"
               required
             />
@@ -704,34 +818,45 @@ function RuleModalBody({ existing, onSaved, handle }) {
             </div>
           )}
 
-          {triggerType === "no_contact" && (
-            <div class="full" style={{ display: "flex", flexDirection: "column" }}>
+          <div
+            class="full"
+            style={{ display: (TRIGGER_CONFIG_TYPES.includes(triggerType) || isYearly) ? "" : "none" }}
+          >
+            <div
+              class="full"
+              data-audience-group="no_contact"
+              style={{ display: triggerType === "no_contact" ? "flex" : "none", flexDirection: "column" }}
+            >
               <label class="field">
                 <span>{t("Days without contact")}</span>
                 <input
+                  id="autoCfgDaysNoContact"
                   type="number"
                   min={1}
                   max={365}
-                  value={cfgDays}
-                  onInput={(e) => setCfgDays(e.target.value)}
+                  defaultValue={cfgDays}
+                  onInput={(e) => { setCfgDays(e.target.value); bumpSummary(); }}
                 />
               </label>
               <p class="form-help">
                 {t("Counts from the last contact date on the contact, or from when it was added if there is none.")}
               </p>
             </div>
-          )}
 
-          {triggerType === "status_stale" && (
-            <div class="full" style={{ display: "flex", flexDirection: "column" }}>
+            <div
+              class="full"
+              data-audience-group="status_stale"
+              style={{ display: triggerType === "status_stale" ? "flex" : "none", flexDirection: "column" }}
+            >
               <label class="field">
                 <span>{t("Days in the same status")}</span>
                 <input
+                  id="autoCfgDaysStale"
                   type="number"
                   min={1}
                   max={365}
-                  value={cfgDays}
-                  onInput={(e) => setCfgDays(e.target.value)}
+                  defaultValue={cfgDays}
+                  onInput={(e) => { setCfgDays(e.target.value); bumpSummary(); }}
                 />
               </label>
               <fieldset class="field" style={{ border: 0, padding: 0, margin: 0 }}>
@@ -741,6 +866,8 @@ function RuleModalBody({ existing, onSaved, handle }) {
                     <label key={st} style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 400 }}>
                       <input
                         type="checkbox"
+                        class="auto-cfg-status"
+                        value={st}
                         checked={cfgStatuses.includes(st)}
                         onChange={() =>
                           setCfgStatuses((prev) =>
@@ -755,13 +882,15 @@ function RuleModalBody({ existing, onSaved, handle }) {
                 <p class="form-help">{t("Leave all unticked to watch every status.")}</p>
               </fieldset>
             </div>
-          )}
 
-          {triggerType === "deal_stage_changed" && (
-            <div class="full" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            <div
+              class="full"
+              data-audience-group="deal_stage_changed"
+              style={{ display: triggerType === "deal_stage_changed" ? "flex" : "none", flexDirection: "column", gap: "10px" }}
+            >
               <label class="field">
                 <span>{t("Deal stage")}</span>
-                <select value={cfgToStage} onChange={(e) => setCfgToStage(e.target.value)}>
+                <select id="autoCfgToStage" value={cfgToStage} onChange={(e) => setCfgToStage(e.target.value)}>
                   <option value="">{t("Any stage")}</option>
                   {stageNames.map((st) => (
                     <option key={st} value={st}>
@@ -775,7 +904,7 @@ function RuleModalBody({ existing, onSaved, handle }) {
               </label>
               <label class="field">
                 <span>{t("Deal side")}</span>
-                <select value={cfgSide} onChange={(e) => setCfgSide(e.target.value)}>
+                <select id="autoCfgSide" value={cfgSide} onChange={(e) => setCfgSide(e.target.value)}>
                   <option value="">{t("Buyer or seller")}</option>
                   {DEAL_SIDES.map((sd) => (
                     <option key={sd} value={sd}>
@@ -788,33 +917,55 @@ function RuleModalBody({ existing, onSaved, handle }) {
                 {t("Starts when a deal linked to a contact moves to this stage. A deal with no contact attached starts nothing.")}
               </p>
             </div>
-          )}
 
-          {isYearly && (
-            <div class="full" style={{ display: "flex", flexDirection: "column" }}>
+            <div
+              class="full"
+              data-audience-group="birthday"
+              style={{ display: triggerType === "birthday" ? "flex" : "none", flexDirection: "column" }}
+            >
               <label class="field">
                 <span>{t("Send how many days before?")}</span>
                 <input
+                  id="autoCfgDaysBeforeBd"
                   type="number"
                   min={0}
                   max={30}
-                  value={cfgDaysBefore}
+                  defaultValue={cfgDaysBefore}
                   onInput={(e) => setCfgDaysBefore(e.target.value)}
+                  onChange={(e) => setCfgDaysBefore(e.target.value)}
                 />
               </label>
               <p class="form-help">
-                {triggerType === "birthday"
-                  ? t("0 sends on the day itself. Needs a birthday on the contact; only the day and month are used.")
-                  : t("0 sends on the day itself. Starts from the first anniversary, never the purchase year.")}
+                {t("0 sends on the day itself. Needs a birthday on the contact; only the day and month are used.")}
               </p>
             </div>
-          )}
 
-          {showHour && (
-            <div class="full">
+            <div
+              class="full"
+              data-audience-group="home_anniversary"
+              style={{ display: triggerType === "home_anniversary" ? "flex" : "none", flexDirection: "column" }}
+            >
               <label class="field">
-                <span>{isYearly ? t("Send at") : t("Check each day at")}</span>
-                <select value={cfgHour} onChange={(e) => setCfgHour(Number(e.target.value))}>
+                <span>{t("Send how many days before?")}</span>
+                <input
+                  id="autoCfgDaysBeforeHa"
+                  type="number"
+                  min={0}
+                  max={30}
+                  defaultValue={cfgDaysBefore}
+                  onInput={(e) => setCfgDaysBefore(e.target.value)}
+                  onChange={(e) => setCfgDaysBefore(e.target.value)}
+                />
+              </label>
+              <p class="form-help">
+                {t("0 sends on the day itself. Starts from the first anniversary, never the purchase year.")}
+              </p>
+            </div>
+
+            <div class="full" data-trigger-hour-group style={{ display: showHour ? "" : "none" }}>
+              <label class="field">
+                <span id="autoCfgHourLabel">{isYearly ? t("Send at") : t("Check each day at")}</span>
+                <select id="autoCfgHour" value={cfgHour} onChange={(e) => setCfgHour(Number(e.target.value))}>
                   {Array.from({ length: 24 }, (_, hr) => (
                     <option key={hr} value={hr}>
                       {hourText(hr)}
@@ -823,12 +974,11 @@ function RuleModalBody({ existing, onSaved, handle }) {
                 </select>
               </label>
             </div>
-          )}
 
-          {showIncludeExisting && (
-            <div class="full">
+            <div class="full" data-trigger-config-group style={{ display: showIncludeExisting ? "" : "none" }}>
               <label class="field" style={{ flexDirection: "row", alignItems: "flex-start", gap: "10px" }}>
                 <input
+                  id="autoCfgIncludeExisting"
                   type="checkbox"
                   checked={cfgIncludeExisting}
                   onChange={(e) => setCfgIncludeExisting(e.target.checked)}
@@ -843,7 +993,7 @@ function RuleModalBody({ existing, onSaved, handle }) {
                 )}
               </p>
             </div>
-          )}
+          </div>
 
           <fieldset class="field full" style={{ border: 0, padding: 0, margin: 0 }}>
             <legend style={{ font: "inherit", padding: 0 }}>{t("Only contacts tagged (optional)")}</legend>
@@ -853,6 +1003,8 @@ function RuleModalBody({ existing, onSaved, handle }) {
                   <label key={v} style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 400 }}>
                     <input
                       type="checkbox"
+                      class="auto-cfg-tag"
+                      value={v}
                       checked={isTicked(selTags, v)}
                       onChange={() => toggleInList(setSelTags, v)}
                     />
@@ -877,6 +1029,8 @@ function RuleModalBody({ existing, onSaved, handle }) {
                 <label key={v} style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 400 }}>
                   <input
                     type="checkbox"
+                    class="auto-cfg-type"
+                    value={v}
                     checked={isTicked(selTypes, v)}
                     onChange={() => toggleInList(setSelTypes, v)}
                   />
@@ -896,6 +1050,8 @@ function RuleModalBody({ existing, onSaved, handle }) {
                 <label key={v} style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 400 }}>
                   <input
                     type="checkbox"
+                    class="auto-cfg-temp"
+                    value={v}
                     checked={isTicked(selTemps, v)}
                     onChange={() => toggleInList(setSelTemps, v)}
                   />
@@ -906,8 +1062,8 @@ function RuleModalBody({ existing, onSaved, handle }) {
             <p class="form-help">{t("Leave all unticked for every temperature.")}</p>
           </fieldset>
 
-          <p class="form-help full" aria-live="polite">
-            {summary}
+          <p id="autoTriggerSummary" class="form-help full" aria-live="polite">
+            {liveSummary}
           </p>
 
           <label class="field" style={{ flexDirection: "row", alignItems: "center", gap: "10px" }}>
@@ -930,7 +1086,7 @@ function RuleModalBody({ existing, onSaved, handle }) {
         <button type="button" class="btn" onClick={() => handle.close()}>
           {t("Cancel")}
         </button>
-        <button type="button" class="btn btn-primary" disabled={saving} onClick={save}>
+        <button type="button" class="btn btn-primary" data-role="save" disabled={saving} onClick={save}>
           {isEdit ? t("Save Changes") : t("Create Draft")}
         </button>
       </div>
@@ -949,9 +1105,12 @@ function QuickTemplateModalBody({ onCreated, handle }) {
 
   async function save() {
     if (saving) return;
-    const n = name.trim();
-    const s = subject.trim();
-    const b = body.trim();
+    const nEl = document.getElementById("autoQtName");
+    const sEl = document.getElementById("autoQtSubject");
+    const bEl = document.getElementById("autoQtBody");
+    const n = (nEl ? nEl.value : name).trim();
+    const s = (sEl ? sEl.value : subject).trim();
+    const b = (bEl ? bEl.value : body).trim();
     if (!n || n.length > 100) {
       window.App.app.toast(t("Template name must be 1-100 characters."), "danger");
       return;
@@ -988,8 +1147,9 @@ function QuickTemplateModalBody({ onCreated, handle }) {
           <label class="field full">
             <span>{t("Template name")}</span>
             <input
+              id="autoQtName"
               maxLength={100}
-              value={name}
+              defaultValue={name}
               onInput={(e) => setName(e.target.value)}
               placeholder={t("e.g. Day 1 Welcome Email")}
               required
@@ -998,8 +1158,9 @@ function QuickTemplateModalBody({ onCreated, handle }) {
           <label class="field full">
             <span>{t("Subject")}</span>
             <input
+              id="autoQtSubject"
               maxLength={200}
-              value={subject}
+              defaultValue={subject}
               onInput={(e) => setSubject(e.target.value)}
               placeholder={t("e.g. Quick question about your home search")}
               required
@@ -1008,8 +1169,9 @@ function QuickTemplateModalBody({ onCreated, handle }) {
           <label class="field full">
             <span>{t("Email body")}</span>
             <textarea
+              id="autoQtBody"
               rows={7}
-              value={body}
+              defaultValue={body}
               onInput={(e) => setBody(e.target.value)}
               placeholder="Hi {{first_name}},"
               required
@@ -1032,7 +1194,7 @@ function QuickTemplateModalBody({ onCreated, handle }) {
         <button type="button" class="btn" onClick={() => handle.close()}>
           {t("Cancel")}
         </button>
-        <button type="button" class="btn btn-primary" disabled={saving} onClick={save}>
+        <button type="button" class="btn btn-primary" data-role="save" disabled={saving} onClick={save}>
           {t("Create Template")}
         </button>
       </div>
@@ -1162,7 +1324,7 @@ function StepModalBody({ rule, existingStep, currentSteps, initialTemplates, onT
                   <label for="stepTemplate" style={{ margin: 0 }}>
                     <span>{t("Email template")}</span>
                   </label>
-                  <button type="button" class="btn btn-sm" onClick={openQuickTemplate}>
+                  <button id="stepNewTemplateBtn" type="button" class="btn btn-sm" onClick={openQuickTemplate}>
                     + {t("New Email Template")}
                   </button>
                 </div>
@@ -1321,7 +1483,7 @@ function StepsPanel({ rule, templates, onTemplateCreated }) {
   }
 
   return (
-    <div class="gsih-row-panel">
+    <div class="gsih-row-panel" data-activity-panel-for={rule.id}>
       <p class="form-help">
         {t("Steps run in the order shown, using each step's own delay. Reordering isn't available yet — delete and re-add steps in the order you want.")}
       </p>
@@ -1372,6 +1534,7 @@ function StepsPanel({ rule, templates, onTemplateCreated }) {
         <button
           type="button"
           class="btn btn-sm"
+          data-add-step
           style={{ marginTop: "8px" }}
           onClick={() => openStepModal(null)}
         >
@@ -1447,7 +1610,7 @@ function ActivityPanel({ rule, reloadSignal }) {
 
   if (loading) {
     return (
-      <div class="gsih-row-panel">
+      <div class="gsih-row-panel" data-activity-panel-for={rule.id}>
         <LoadingState label="activity" />
       </div>
     );
@@ -1455,7 +1618,7 @@ function ActivityPanel({ rule, reloadSignal }) {
 
   if (error) {
     return (
-      <div class="gsih-row-panel">
+      <div class="gsih-row-panel" data-activity-panel-for={rule.id}>
         <div class="empty-state" role="alert">
           <div class="empty-title">{t("Could not load activity")}</div>
           <div class="empty-desc">{error}</div>
@@ -1479,7 +1642,7 @@ function ActivityPanel({ rule, reloadSignal }) {
   const skippedJobs = stops && stops.skippedJobs ? stops.skippedJobs : [];
 
   return (
-    <div class="gsih-row-panel">
+    <div class="gsih-row-panel" data-activity-panel-for={rule.id}>
       {stopCountKeys.length > 0 && (
         <div style={{ marginBottom: "12px" }}>
           <strong>{t("Stopped follow-ups")}</strong>
@@ -1656,6 +1819,7 @@ function AutomationPage({ activityOnly = false }) {
   const [resumingId, setResumingId] = useState(null);
 
   const loadRules = useCallback(async () => {
+    await Promise.resolve();
     setExpandedRuleId(null);
     setExpandedActivityRuleId(null);
     setLiveStatus({ text: t("Loading sequences…"), kind: "" });
@@ -1852,15 +2016,15 @@ function AutomationPage({ activityOnly = false }) {
           subtitle={t("View enrollments, delivery history and failures for your follow-up plans.")}
         />
       ) : (
-        <>
+        <div>
           <PageHeader
             title={t("Follow-up Plans")}
             subtitle={t("Create and run follow-up plans using your Email Templates and tasks.")}
           >
-            <button type="button" class="btn btn-primary" onClick={() => openRuleModal(null)}>
+            <button type="button" id="autoCreateBtn" class="btn btn-primary" onClick={() => openRuleModal(null)}>
               <Icon name="plus" /> {t("Create Draft Sequence")}
             </button>
-            <button type="button" class="btn" onClick={openStarterPackModal}>
+            <button type="button" id="autoStarterPackBtn" class="btn" onClick={openStarterPackModal}>
               <Icon name="plus" /> {t("Add starter sequences")}
             </button>
           </PageHeader>
@@ -1874,6 +2038,7 @@ function AutomationPage({ activityOnly = false }) {
                     {t("Connect your personal Gmail or Outlook mailbox in Email Sending Settings to send follow-ups from your own inbox first.")}
                   </p>
                   <button
+                    id="autoEmailSettingsBtn"
                     type="button"
                     class="btn btn-sm"
                     onClick={() => window.App.app.navigate("/settings/email-sending")}
@@ -1888,6 +2053,7 @@ function AutomationPage({ activityOnly = false }) {
                     {t("You can build and activate sequences here, but nothing will actually be enrolled or sent until your sender profile and email delivery are set up for this workspace. Editing a draft never sends anything.")}
                   </p>
                   <button
+                    id="autoEmailSettingsBtn"
                     type="button"
                     class="btn btn-sm"
                     onClick={() => window.App.app.navigate("/settings/email-sending")}
@@ -1898,7 +2064,7 @@ function AutomationPage({ activityOnly = false }) {
               )}
             </div>
           )}
-        </>
+        </div>
       )}
 
       <p
@@ -1921,17 +2087,22 @@ function AutomationPage({ activityOnly = false }) {
             </button>
           </div>
         ) : activityOnly && !visibleRules.length ? (
-          <EmptyState
-            title={t("No plan activity yet")}
-            description={t("Activity is available after a plan leaves draft status.")}
-          />
+          <div key="empty-activity">
+            <EmptyState
+              title={t("No plan activity yet")}
+              description={t("Activity is available after a plan leaves draft status.")}
+            />
+          </div>
         ) : !rules.length ? (
-          <EmptyState
-            title={t("No draft sequences yet")}
-            description={t("Build your first sequence: choose a trigger, add email and task steps, then activate it when you're ready. Editing a draft never sends anything.")}
-          />
+          <div key="empty-rules">
+            <EmptyState
+              title={t("No draft sequences yet")}
+              description={t("Build your first sequence: choose a trigger, add email and task steps, then activate it when you're ready. Editing a draft never sends anything.")}
+            />
+          </div>
         ) : (
-          visibleRules.map((rule) => {
+          <div key="rules-list">
+          {visibleRules.map((rule) => {
             const isDraft = rule.status === "draft";
             const expanded = expandedRuleId === rule.id;
             const activityExpanded = expandedActivityRuleId === rule.id;
@@ -1943,7 +2114,7 @@ function AutomationPage({ activityOnly = false }) {
             }[rule.status];
 
             return (
-              <div key={rule.id} class="gsih-batch-card">
+              <div key={rule.id} class="gsih-batch-card" data-rule-id={rule.id}>
                 <div class="gsih-batch-head">
                   <div>
                     <div class="gsih-batch-conn">{rule.name}</div>
@@ -2004,6 +2175,7 @@ function AutomationPage({ activityOnly = false }) {
                   <button
                     type="button"
                     class="btn btn-sm"
+                    data-view-steps={rule.id}
                     onClick={() => setExpandedRuleId(expanded ? null : rule.id)}
                   >
                     {expanded ? t("Hide Steps") : t("View Steps")}
@@ -2012,6 +2184,7 @@ function AutomationPage({ activityOnly = false }) {
                     <button
                       type="button"
                       class="btn btn-sm"
+                      data-view-activity={rule.id}
                       onClick={() => setExpandedActivityRuleId(activityExpanded ? null : rule.id)}
                     >
                       {activityExpanded ? t("Hide Activity") : t("View Activity")}
@@ -2019,7 +2192,7 @@ function AutomationPage({ activityOnly = false }) {
                   )}
                   {isDraft && (
                     <>
-                      <button type="button" class="btn btn-sm" onClick={() => openRuleModal(rule)}>
+                      <button type="button" class="btn btn-sm" data-edit-rule={rule.id} onClick={() => openRuleModal(rule)}>
                         {t("Edit")}
                       </button>
                       <button type="button" class="btn btn-sm btn-danger" onClick={() => confirmDeleteRule(rule)}>
@@ -2076,7 +2249,8 @@ function AutomationPage({ activityOnly = false }) {
                 )}
               </div>
             );
-          })
+          })}
+          </div>
         )}
       </div>
     </div>

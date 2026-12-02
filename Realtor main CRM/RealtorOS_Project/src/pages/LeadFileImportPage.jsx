@@ -237,6 +237,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
           <span>{t("File")}</span>
           <input
             ref={fileInputRef}
+            data-role="lfi-file"
             type="file"
             disabled={fileDisabled}
             accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
@@ -256,6 +257,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
             <span>{t("This workbook has several sheets. Which one has your leads?")}</span>
             <select
               ref={sheetSelectRef}
+              data-role="lfi-sheet"
               value={sheetIndex}
               onChange={(e) => setSheetIndex(Number(e.target.value) || 0)}
             >
@@ -272,7 +274,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
         )}
 
         {quotaMsg && (
-          <p class="form-help" aria-live="polite" style={{ margin: "10px 0 0" }}>
+          <p class="form-help" data-role="lfi-quota" aria-live="polite" style={{ margin: "10px 0 0" }}>
             {quotaMsg}
           </p>
         )}
@@ -281,11 +283,9 @@ function LeadFileImportModal({ handle, onImportedRef }) {
             {statusText}
           </p>
         )}
-        {error && (
-          <p class="release-callout release-callout-warning" role="alert" style={{ marginTop: "12px" }}>
-            {error}
-          </p>
-        )}
+        <p class="release-callout release-callout-warning" data-role="lfi-error" role="alert" hidden={!error} style={{ marginTop: "12px" }}>
+          {error}
+        </p>
 
         <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end", flexWrap: "wrap", marginTop: "16px" }}>
           <button type="button" class="btn" onClick={() => handle.close()}>
@@ -295,7 +295,8 @@ function LeadFileImportModal({ handle, onImportedRef }) {
             <button
               type="button"
               class="btn btn-primary"
-              onClick={() => chooseSheet(sheetIndex)}
+              data-role="lfi-next"
+              onClick={() => chooseSheet(sheetSelectRef.current ? Number(sheetSelectRef.current.value) || 0 : sheetIndex)}
             >
               {t("Continue")}
             </button>
@@ -362,6 +363,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
                     <td>{s || <span class="form-help">—</span>}</td>
                     <td>
                       <select
+                        data-col={i}
                         aria-labelledby={`lfi-col-${i}`}
                         value={mapping[i] || ""}
                         onChange={(e) => handleMappingChange(i, e.target.value)}
@@ -382,7 +384,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
         </div>
 
         {error && (
-          <p class="release-callout release-callout-warning" role="alert" style={{ marginTop: "12px" }}>
+          <p class="release-callout release-callout-warning" data-role="lfi-error" role="alert" style={{ marginTop: "12px" }}>
             {error}
           </p>
         )}
@@ -398,7 +400,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
           >
             {t("Back")}
           </button>
-          <button type="button" class="btn btn-primary" onClick={goReview}>
+          <button type="button" class="btn btn-primary" data-role="lfi-next" onClick={goReview}>
             {t("Review")}
           </button>
         </div>
@@ -518,6 +520,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
         <label style={{ display: "flex", gap: "8px", alignItems: "flex-start", marginTop: "14px" }}>
           <input
             type="checkbox"
+            data-role="lfi-automation"
             checked={startAutomation}
             onChange={(e) => setStartAutomation(e.target.checked)}
           />
@@ -529,31 +532,29 @@ function LeadFileImportModal({ handle, onImportedRef }) {
         </label>
 
         {quotaMsg && (
-          <p class="form-help" aria-live="polite" style={{ margin: "10px 0 0" }}>
+          <p class="form-help" data-role="lfi-quota" aria-live="polite" style={{ margin: "10px 0 0" }}>
             {quotaMsg}
           </p>
         )}
 
-        {overQuota && (
-          <p class="release-callout release-callout-warning" style={{ marginTop: "10px" }}>
-            {t("Only the first ")}
-            {fmt(quota.remaining)}
-            {t(" new contacts will be added today. The rest can be added by uploading the same file again after ")}
-            {L().resetTimeText(quota.resetsAt)}.
-          </p>
-        )}
+        <p class="release-callout release-callout-warning" data-role="lfi-quota-warning" hidden={!overQuota} style={{ marginTop: "10px" }}>
+          {overQuota ? (
+            <>
+              {t("Only the first ")}
+              {fmt(quota.remaining)}
+              {t(" new contacts will be added today. The rest can be added by uploading the same file again after ")}
+              {L().resetTimeText(quota.resetsAt)}.
+            </>
+          ) : null}
+        </p>
 
-        {statusText && (
-          <p class="form-help" aria-live="polite" style={{ margin: "10px 0 0" }}>
-            {statusText}
-          </p>
-        )}
+        <p class="form-help" data-role="lfi-status" aria-live="polite" hidden={!statusText} style={{ margin: "10px 0 0" }}>
+          {statusText}
+        </p>
 
-        {error && (
-          <p class="release-callout release-callout-warning" role="alert" style={{ marginTop: "12px" }}>
-            {error}
-          </p>
-        )}
+        <p class="release-callout release-callout-warning" data-role="lfi-error" role="alert" hidden={!error} style={{ marginTop: "12px" }}>
+          {error}
+        </p>
 
         <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end", flexWrap: "wrap", marginTop: "16px" }}>
           <button
@@ -570,6 +571,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
           <button
             type="button"
             class="btn btn-primary"
+            data-role="lfi-import"
             disabled={importDisabled}
             onClick={submit}
           >
@@ -666,6 +668,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
         <button
           type="button"
           class="btn"
+          data-role="lfi-history"
           onClick={() => {
             handle.close();
             window.App.app.navigate(IMPORT_HISTORY_ROUTE);

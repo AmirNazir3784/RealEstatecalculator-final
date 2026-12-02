@@ -346,9 +346,16 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
     setStepError("");
     try {
       if (step === 1) {
-        const name = agentName.trim();
-        const code = defaultCountryCode.trim();
-        const zone = timezone.trim();
+        const m = handle.modal;
+        const rawName = m && m.querySelector("#obName") ? m.querySelector("#obName").value : agentName;
+        const rawCode = m && m.querySelector("#obCountry") ? m.querySelector("#obCountry").value : defaultCountryCode;
+        const rawZone = m && m.querySelector("#obZone") ? m.querySelector("#obZone").value : timezone;
+        setAgentName(rawName);
+        setDefaultCountryCode(rawCode);
+        setTimezone(rawZone);
+        const name = rawName.trim();
+        const code = rawCode.trim();
+        const zone = rawZone.trim();
         if (code && !COUNTRY_CODE.test(code)) {
           setStepError(t("A country code is an optional + and 1 to 4 digits, like +971."));
           return false;
@@ -375,8 +382,13 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
       }
 
       if (step === 4) {
-        const name = senderName.trim();
-        const reply = senderReply.trim();
+        const m = handle.modal;
+        const rawName = m && m.querySelector("#obSenderName") ? m.querySelector("#obSenderName").value : senderName;
+        const rawReply = m && m.querySelector("#obSenderReply") ? m.querySelector("#obSenderReply").value : senderReply;
+        setSenderName(rawName);
+        setSenderReply(rawReply);
+        const name = rawName.trim();
+        const reply = rawReply.trim();
         draft.senderName = name;
         draft.senderReply = reply;
         if (!name && !reply) return true;
@@ -436,7 +448,7 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
             <div class="form-grid">
               <label class="field full">
                 <span>{t("Your name")}</span>
-                <input id="obName" maxlength="120" value={agentName} onInput={(e) => setAgentName(e.target.value)} />
+                <input id="obName" maxlength="120" defaultValue={agentName} onInput={(e) => setAgentName(e.target.value)} />
                 <span class="form-help">{t("Used to sign the emails you send.")}</span>
               </label>
               <label class="field">
@@ -446,7 +458,7 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
                   maxlength="5"
                   inputmode="tel"
                   placeholder="e.g. +971"
-                  value={defaultCountryCode}
+                  defaultValue={defaultCountryCode}
                   onInput={(e) => setDefaultCountryCode(e.target.value)}
                 />
                 <span class="form-help">{t("So Call and WhatsApp reach numbers stored without one.")}</span>
@@ -457,7 +469,7 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
                   id="obZone"
                   list="obZoneList"
                   maxlength="64"
-                  value={timezone}
+                  defaultValue={timezone}
                   onInput={(e) => setTimezone(e.target.value)}
                 />
                 <datalist id="obZoneList">
@@ -532,11 +544,11 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
             <div class="form-grid">
               <label class="field full">
                 <span>{t("From name")}</span>
-                <input id="obSenderName" maxlength="120" value={senderName} onInput={(e) => setSenderName(e.target.value)} />
+                <input id="obSenderName" maxlength="120" defaultValue={senderName} onInput={(e) => setSenderName(e.target.value)} />
               </label>
               <label class="field full">
                 <span>{t("Reply-to address")}</span>
-                <input id="obSenderReply" type="email" maxlength="254" value={senderReply} onInput={(e) => setSenderReply(e.target.value)} />
+                <input id="obSenderReply" type="email" maxlength="254" defaultValue={senderReply} onInput={(e) => setSenderReply(e.target.value)} />
                 <span class="form-help">{t("Where replies go. Your own address is fine.")}</span>
               </label>
             </div>

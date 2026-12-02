@@ -190,6 +190,7 @@ function FieldRow({
         <button
           type="button"
           class="btn btn-sm"
+          data-cf-toggle={field.id}
           disabled={busy}
           onClick={async () => {
             setBusy(true);
@@ -250,7 +251,10 @@ function CustomFieldsSettingsPage() {
   const showOptionsInput = newType === "select" || newType === "multiselect";
 
   async function handleAddField() {
-    const label = newLabel.trim();
+    const labelEl = document.getElementById("cfNewLabel");
+    const typeEl = document.getElementById("cfNewType");
+    const label = (labelEl ? labelEl.value : newLabel).trim();
+    const fieldType = typeEl ? typeEl.value : newType;
     if (!label) {
       window.App.app.toast(t("Enter a name for the field."), "danger");
       return;
@@ -260,7 +264,7 @@ function CustomFieldsSettingsPage() {
     try {
       const field = await S().customFields.define(activeEntity, {
         label,
-        type: newType,
+        type: fieldType,
         required: newRequired,
         helpText: newHelp.trim(),
         options,
@@ -277,6 +281,7 @@ function CustomFieldsSettingsPage() {
         window.App.i18n.text`Added "${window.App.i18n.value(() => field.label)}" to ${window.App.i18n.value(() => ENTITY_LABELS[activeEntity])}.`,
         "success",
       );
+      if (labelEl) labelEl.value = "";
       setNewLabel("");
       setNewRequired(false);
       setNewOptions("");
@@ -409,6 +414,7 @@ function CustomFieldsSettingsPage() {
             key={e}
             type="button"
             class={`btn btn-sm ${e === activeEntity ? "btn-primary" : ""}`}
+            data-cf-tab={e}
             onClick={() => setActiveEntity(e)}
           >
             {t(ENTITY_LABELS[e])}
@@ -446,14 +452,15 @@ function CustomFieldsSettingsPage() {
         <label class="field">
           <span>{t("Field Name")}</span>
           <input
-            value={newLabel}
+            id="cfNewLabel"
+            defaultValue={newLabel}
             onInput={(e) => setNewLabel(e.target.value)}
             placeholder={t("e.g. Referral Fee")}
           />
         </label>
         <label class="field">
           <span>{t("Type")}</span>
-          <select value={newType} onChange={(e) => setNewType(e.target.value)}>
+          <select id="cfNewType" value={newType} onChange={(e) => setNewType(e.target.value)}>
             {S().customFields.TYPES.map((typeKey) => (
               <option key={typeKey} value={typeKey}>
                 {TYPE_LABELS[typeKey]}
@@ -497,6 +504,7 @@ function CustomFieldsSettingsPage() {
       </label>
 
       <button
+        id="cfAddBtn"
         type="button"
         class="btn btn-primary"
         disabled={adding}

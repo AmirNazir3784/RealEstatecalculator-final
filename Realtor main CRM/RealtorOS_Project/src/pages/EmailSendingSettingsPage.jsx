@@ -444,7 +444,7 @@ function EmailSendingSettingsPage() {
       </div>
 
       {/* ── Readiness Strip ─────────────────────────────────────────────────── */}
-      <div class="ep-readiness" style={{ marginBottom: "16px" }}>
+      <div id="epReadiness" class="ep-readiness" style={{ marginBottom: "16px" }}>
         <button
           type="button"
           class={`ep-step-pill${mailboxEmail ? " is-ready" : ""}`}
@@ -659,6 +659,7 @@ function EmailSendingSettingsPage() {
                 <label class="field full">
                   <span>{t("Sender display name")}</span>
                   <input
+                    id="epDisplayName"
                     maxLength={DISPLAY_NAME_MAX}
                     value={displayName}
                     onInput={(e) => {
@@ -671,6 +672,7 @@ function EmailSendingSettingsPage() {
                 <label class="field full">
                   <span>{t("Reply-To email")}</span>
                   <input
+                    id="epReplyTo"
                     type="email"
                     maxLength={REPLY_TO_MAX}
                     value={replyToEmail}
@@ -748,6 +750,7 @@ function EmailSendingSettingsPage() {
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", justifyContent: "center", marginTop: "10px" }}>
                 <button
+                  id="epManageTemplatesBtn"
                   type="button"
                   class="btn btn-primary"
                   onClick={() => window.App.app.navigate("/email-templates")}
@@ -755,6 +758,7 @@ function EmailSendingSettingsPage() {
                   {t("Manage Email Templates")}
                 </button>
                 <button
+                  id="epGoPlansBtn"
                   type="button"
                   class="btn"
                   onClick={() => window.App.app.navigate("/automation")}

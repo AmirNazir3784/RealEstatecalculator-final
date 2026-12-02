@@ -533,7 +533,7 @@ function DashboardView() {
   const { t } = useI18n();
   const S = () => window.App.store;
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [onboardingRules, setOnboardingRules] = useState([]);
   const [, setVersion] = useState(0);
   const rootRef = useRef(null);
@@ -808,7 +808,7 @@ function DailyView() {
   const S = () => window.App.store;
   const U = () => window.App.util;
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [shownBySection, setShownBySection] = useState({});
   const [, setVersion] = useState(0);
   const rootRef = useRef(null);
@@ -857,7 +857,7 @@ function DailyView() {
           const rows = sec.rows.slice(0, cap);
           const more = sec.rows.length - rows.length;
           return (
-            <section key={sec.id} class="card today-section">
+            <section key={sec.id} class="card today-section" data-today-section={sec.id}>
               <div class="card-header">
                 <div class="card-title">
                   {sec.title}{" "}
@@ -951,6 +951,7 @@ function DailyView() {
                     <button
                       type="button"
                       class="btn btn-sm"
+                      data-today-more={sec.id}
                       onClick={() => {
                         const step = initialCap();
                         setShownBySection((prev) =>
@@ -988,7 +989,7 @@ function ContentLibraryView() {
   const S = () => window.App.store;
   const U = () => window.App.util;
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [templates, setTemplates] = useState([]);
   const [templatesError, setTemplatesError] = useState("");
 
@@ -1113,7 +1114,7 @@ function LibraryView({ type }) {
   const collection = isScript ? S().scripts : S().aiPrompts;
   const label = isScript ? "Scripts" : "AI Prompts";
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [, setVersion] = useState(0);
 
@@ -1328,6 +1329,7 @@ function SettingsOverviewPane() {
                   <button
                     key={c.id}
                     type="button"
+                    data-overview-cat={c.id}
                     class="settings-overview-card"
                     onClick={() => window.App.app.navigate(c.route || `/settings/${c.id}`)}
                   >
@@ -1474,6 +1476,10 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
 
   useEffect(() => {
     if (timezoneNamesCache !== null) return;
+    if (!S().settings || typeof S().settings.listTimezones !== "function") {
+      timezoneNamesCache = [];
+      return;
+    }
     S()
       .settings.listTimezones()
       .then((names) => {
@@ -1526,18 +1532,33 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
 
   async function saveAll() {
     if (saving) return;
+    const domVal = (id, fallback) => {
+      const el = document.getElementById(id);
+      return el ? el.value : fallback;
+    };
+    const liveAgent = domVal("setAgent", agentName);
+    const liveCurrency = domVal("setCurrency", currency);
+    const liveTz = domVal("setTimezone", timezone);
+    const liveCC = domVal("setCountryCode", countryCode);
+    const liveHrs = domVal("setReminderHours", reminderHours);
+    setAgentName(liveAgent);
+    setCurrency(liveCurrency);
+    setTimezone(liveTz);
+    setCountryCode(liveCC);
+    setReminderHours(liveHrs);
+
     const nextErr = {};
-    const zone = timezone.trim();
-    if (zone && Array.isArray(tzList) && tzList.length && !tzList.includes(zone)) {
+    const zone = liveTz.trim();
+    if (zone && zone !== "UTC" && Array.isArray(tzList) && tzList.length && !tzList.includes(zone)) {
       nextErr.timezone = "Pick a time zone from the list, like Europe/London or Asia/Dubai.";
     }
-    const cc = countryCode.trim();
+    const cc = liveCC.trim();
     if (cc && !COUNTRY_CODE_PATTERN.test(cc)) {
       nextErr.countryCode =
         "Enter a country code: an optional + and 1 to 4 digits, like +971 or 1. Leave it blank to dial numbers exactly as stored.";
     }
-    const hrs = Number(String(reminderHours).trim());
-    if (String(reminderHours).trim() === "" || !Number.isInteger(hrs) || hrs < 1 || hrs > 72) {
+    const hrs = Number(String(liveHrs).trim());
+    if (String(liveHrs).trim() === "" || !Number.isInteger(hrs) || hrs < 1 || hrs > 72) {
       nextErr.reminderHours = "Enter a whole number of hours between 1 and 72.";
     }
     setFieldErrors(nextErr);
@@ -1547,14 +1568,14 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
     try {
       const normalizedCC = cc ? (cc.startsWith("+") ? cc : `+${cc}`) : "";
       await S().settings.update({
-        agentName: agentName.trim(),
+        agentName: liveAgent.trim(),
         agencyName: agencyName.trim(),
         agentEmail: agentEmail.trim(),
         agentPhone: agentPhone.trim(),
-        currency,
+        currency: liveCurrency,
         defaultCountryCode: normalizedCC,
         followUpReminderHours: hrs,
-        timezone: resolvedTz(),
+        timezone: zone || resolvedTz(),
       });
       const bpPatch = { businessType: bizType || null, dateFormat };
       if (logoChanged) bpPatch.logoDataUri = logoUri;
@@ -1653,6 +1674,7 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
             <label class="field">
               <span>{t("Agent Name")}</span>
               <input
+                id="setAgent"
                 value={agentName}
                 placeholder={t("Enter your full name")}
                 onInput={(e) => {
@@ -1713,6 +1735,7 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
             <label class="field">
               <span>{t("Currency")}</span>
               <select
+                id="setCurrency"
                 value={currency}
                 onChange={(e) => {
                   setCurrency(e.target.value);
@@ -1729,6 +1752,7 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
             <label class="field">
               <span>{t("Default country code")}</span>
               <input
+                id="setCountryCode"
                 maxLength={5}
                 inputMode="tel"
                 placeholder="e.g. +971"
@@ -1743,15 +1767,19 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
                   "Used when a contact's phone number has no country code, so Call, Text and WhatsApp still reach them. Leave blank to dial numbers exactly as they are stored.",
                 )}
               </span>
-              {fieldErrors.countryCode && (
-                <span class="field-error" role="alert" style={{ display: "block", color: "var(--danger)" }}>
-                  {fieldErrors.countryCode}
-                </span>
-              )}
+              <span
+                id="setCountryCodeError"
+                class="field-error"
+                role="alert"
+                style={{ display: fieldErrors.countryCode ? "block" : "none", color: "var(--danger)" }}
+              >
+                {fieldErrors.countryCode || ""}
+              </span>
             </label>
             <label class="field">
               <span>{t("Time zone")}</span>
               <input
+                id="setTimezone"
                 list="setTimezoneList"
                 maxLength={64}
                 placeholder="e.g. Asia/Dubai"
@@ -1781,6 +1809,7 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
               <span>{t("Remind me if a new contact isn't contacted within")}</span>
               <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <input
+                  id="setReminderHours"
                   type="number"
                   min={1}
                   max={72}
@@ -1799,11 +1828,14 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
                   "You get a reminder about a new lead nobody has contacted yet. If it is still untouched after a day, whoever manages the team is told too.",
                 )}
               </span>
-              {fieldErrors.reminderHours && (
-                <span class="field-error" role="alert" style={{ display: "block", color: "var(--danger)" }}>
-                  {fieldErrors.reminderHours}
-                </span>
-              )}
+              <span
+                id="setReminderHoursError"
+                class="field-error"
+                role="alert"
+                style={{ display: fieldErrors.reminderHours ? "block" : "none", color: "var(--danger)" }}
+              >
+                {fieldErrors.reminderHours || ""}
+              </span>
             </label>
             <label class="field">
               <span>{t("Business Type")}</span>
@@ -1976,7 +2008,7 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
           <button type="button" class="btn" disabled={saving} onClick={resetToStored}>
             {t("Cancel")}
           </button>
-          <button type="button" class="btn btn-primary" disabled={saving} onClick={saveAll}>
+          <button type="button" id="saveAllBP" class="btn btn-primary" disabled={saving} onClick={saveAll}>
             {saving ? t("Saving…") : t("Save Changes")}
           </button>
         </span>
@@ -2361,7 +2393,7 @@ function PipelineCategory({ onSaved }) {
   const S = () => window.App.store;
   const U = () => window.App.util;
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [usageById, setUsageById] = useState({});
   const [dragId, setDragId] = useState(null);
   const [, setVersion] = useState(0);
@@ -3064,7 +3096,7 @@ function DataSafetyCategory({ onSaved }) {
 /* ═══════════════════════════════════════════════════════════════════════════════
  * SETTINGS SHELL
  * ═════════════════════════════════════════════════════════════════════════════ */
-function SettingsView({ category }) {
+function SettingsView({ category, renderTick }) {
   const { t } = useI18n();
   const rawCategory = category || "";
   const qAt = rawCategory.indexOf("?");
@@ -3078,7 +3110,6 @@ function SettingsView({ category }) {
   const activeCat = known ? catId : isDesktopSettings ? "business-profile" : "overview";
 
   const [lastSaved, setLastSaved] = useState(null);
-  const [subReady, setSubReady] = useState(false);
   const bpDirtyRef = useRef(false);
   const subPaneRef = useRef(null);
   const pwaSlotRef = useRef(null);
@@ -3098,35 +3129,10 @@ function SettingsView({ category }) {
 
   useEffect(() => {
     const mod = SETTINGS_PAGE_MODULE[activeCat];
-    if (!mod) {
-      // Clear any previous nested sub-mount when switching to an inline category
-      if (subPaneRef.current && window.App.unmountPage) {
-        window.App.unmountPage(subPaneRef.current);
-      }
-      setSubReady(true);
-      return;
+    if (!mod && subPaneRef.current && window.App.unmountPage) {
+      window.App.unmountPage(subPaneRef.current);
     }
-    let alive = true;
-    setSubReady(false);
-    (async () => {
-      if (!window.App.pages[mod] && typeof window.App.loadPage === "function") {
-        await window.App.loadPage(mod);
-      }
-      if (!alive || !subPaneRef.current) return;
-      const pageMod = window.App.pages[mod];
-      if (pageMod && typeof pageMod.render === "function") {
-        if (activeCat === "team-permissions") {
-          await pageMod.render(subPaneRef.current, queryValue(catQuery, "member"));
-        } else {
-          await pageMod.render(subPaneRef.current);
-        }
-      }
-      if (alive) setSubReady(true);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [activeCat, catQuery]);
+  }, [activeCat]);
 
   function guardDirtyNav(fn) {
     if (bpDirtyRef.current && activeCat === "business-profile") {
@@ -3172,6 +3178,7 @@ function SettingsView({ category }) {
                   <button
                     key={c.id}
                     type="button"
+                    data-settings-cat={c.id}
                     class={`settings-nav-item${active ? " active" : ""}`}
                     aria-current={active ? "page" : "false"}
                     onClick={() => {
@@ -3215,7 +3222,7 @@ function SettingsView({ category }) {
           </div>
         </nav>
 
-        <div class="settings-content">
+        <div id="settingsContent" class="settings-content">
           {isDesktopSettings && !known && window.App.pages.onboarding && (
             <button
               type="button"
@@ -3233,10 +3240,7 @@ function SettingsView({ category }) {
           )}
 
           {isExternalSubPage ? (
-            <>
-              {!subReady && <LoadingState />}
-              <div ref={subPaneRef} />
-            </>
+            <div id="settingsSubPane" ref={subPaneRef} />
           ) : activeCat === "overview" ? (
             <SettingsOverviewPane />
           ) : activeCat === "appearance" ? (
@@ -3265,7 +3269,8 @@ function SettingsView({ category }) {
 function renderDashboard(container) {
   mountPage(container, <DashboardView />);
 }
-function renderDaily(container) {
+async function renderDaily(container) {
+  await window.App.store.ensureLoaded(TODAY_DEPS);
   mountPage(container, <DailyView />);
 }
 function renderContent(container) {
@@ -3277,8 +3282,26 @@ function renderScripts(container) {
 function renderPrompts(container) {
   mountPage(container, <LibraryView type="prompts" />);
 }
-function renderSettings(container, category) {
+async function renderSettings(container, category) {
   mountPage(container, <SettingsView category={category} />);
+  const rawCategory = category || "";
+  const qAt = rawCategory.indexOf("?");
+  const catId = qAt === -1 ? rawCategory : rawCategory.slice(0, qAt);
+  const catQuery = qAt === -1 ? "" : rawCategory.slice(qAt + 1);
+  const mod = SETTINGS_PAGE_MODULE[catId];
+  if (!mod) return;
+  if (!window.App.pages[mod] && typeof window.App.loadPage === "function") {
+    await window.App.loadPage(mod);
+  }
+  const subPane = container && container.querySelector("#settingsSubPane");
+  const pageMod = window.App.pages[mod];
+  if (subPane && pageMod && typeof pageMod.render === "function") {
+    if (catId === "team-permissions") {
+      await pageMod.render(subPane, queryValue(catQuery, "member"));
+    } else {
+      await pageMod.render(subPane);
+    }
+  }
 }
 
 window.App = window.App || {};

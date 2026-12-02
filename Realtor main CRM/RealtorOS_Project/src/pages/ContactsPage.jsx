@@ -236,6 +236,7 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
           <div class="form-grid">
             <FormField label={t("Name")} required full error={errors.name ? t("Name is required.") : ""}>
               <input
+                id="fName"
                 type="text"
                 value={name}
                 onInput={(e) => setName(e.target.value)}
@@ -245,7 +246,7 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
             </FormField>
 
             <FormField label={t("Role")} required>
-              <select value={role} onChange={(e) => setRole(e.target.value)} required>
+              <select id="fRole" value={role} onChange={(e) => setRole(e.target.value)} required>
                 {["Buyer", "Seller", "Investor", "Referral Partner"].map((r) => (
                   <option key={r} value={r}>
                     {t(r)}
@@ -255,7 +256,7 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
             </FormField>
 
             <FormField label={t("Stage")}>
-              <select value={stage} onChange={(e) => setStage(e.target.value)}>
+              <select id="fStage" value={stage} onChange={(e) => setStage(e.target.value)}>
                 {settings.contactStages.map((st) => (
                   <option key={st} value={st}>
                     {st}
@@ -268,15 +269,15 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
               label={t("Email")}
               error={errors.email ? t("Please enter a valid email address.") : ""}
             >
-              <input type="email" value={email} onInput={(e) => setEmail(e.target.value)} />
+              <input id="fEmail" type="email" value={email} onInput={(e) => setEmail(e.target.value)} />
             </FormField>
 
             <FormField label={t("Phone")}>
-              <input type="tel" value={phone} onInput={(e) => setPhone(e.target.value)} />
+              <input id="fPhone" type="tel" value={phone} onInput={(e) => setPhone(e.target.value)} />
             </FormField>
 
             <FormField label={t("Source")}>
-              <select value={source} onChange={(e) => setSource(e.target.value)}>
+              <select id="fSource" value={source} onChange={(e) => setSource(e.target.value)}>
                 {settings.leadSources.map((src) => (
                   <option key={src} value={src}>
                     {src}
@@ -286,7 +287,7 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
             </FormField>
 
             <FormField label={t("Temperature")}>
-              <select value={temperature} onChange={(e) => setTemperature(e.target.value)}>
+              <select id="fTemp" value={temperature} onChange={(e) => setTemperature(e.target.value)}>
                 {["Hot", "Warm", "Cold"].map((tp) => (
                   <option key={tp} value={tp}>
                     {t(tp)}
@@ -296,15 +297,15 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
             </FormField>
 
             <FormField label={t("Last Contact")}>
-              <input type="date" value={lastContact} onInput={(e) => setLastContact(e.target.value)} />
+              <input id="fLastContact" type="date" value={lastContact} onInput={(e) => setLastContact(e.target.value)} />
             </FormField>
 
             <FormField label={t("Next Follow-up")}>
-              <input type="date" value={nextFollowUp} onInput={(e) => setNextFollowUp(e.target.value)} />
+              <input id="fNextFollowUp" type="date" value={nextFollowUp} onInput={(e) => setNextFollowUp(e.target.value)} />
             </FormField>
 
             <FormField label={t("Birthday")}>
-              <input type="date" value={birthday} onInput={(e) => setBirthday(e.target.value)} />
+              <input id="fBirthday" type="date" value={birthday} onInput={(e) => setBirthday(e.target.value)} />
               <p class="form-help">
                 {t("Only the day and month are used, so an unknown year is fine.")}
               </p>
@@ -312,6 +313,7 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
 
             <FormField label={t("Home purchase date")}>
               <input
+                id="fHomePurchase"
                 type="date"
                 value={homePurchaseDate}
                 onInput={(e) => setHomePurchaseDate(e.target.value)}
@@ -323,6 +325,7 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
 
             <FormField label={`${t("Budget")} (${U().currencySymbol(settings.currency)})`}>
               <input
+                id="fBudget"
                 type="number"
                 value={budget}
                 onInput={(e) => setBudget(e.target.value)}
@@ -340,7 +343,7 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
             </FormField>
 
             <FormField label={t("Notes")} full>
-              <textarea rows={4} value={notes} onInput={(e) => setNotes(e.target.value)} />
+              <textarea id="fNotes" rows={4} value={notes} onInput={(e) => setNotes(e.target.value)} />
             </FormField>
           </div>
           <CustomFieldsSection entity="contact" recordId={editing ? id : null} />
@@ -843,8 +846,7 @@ async function openFileImport() {
   window.App.pages.leadFileImport.open({
     onImported: async () => {
       if (lastListContainer && lastListContainer.isConnected) {
-        await window.App.store.ensureLoaded(["contacts"]);
-        window.App.app.route();
+        await (pastClientsOnly ? renderPastClients : renderList)(lastListContainer);
       }
     },
   });
@@ -855,7 +857,7 @@ function ContactsListView({ pastOnly, container }) {
   const { t } = useI18n();
   const S = () => window.App.store;
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [, setTick] = useState(0);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -870,15 +872,6 @@ function ContactsListView({ pastOnly, container }) {
   const [sort, setSort] = useState(() => listFilters.sort);
 
   const bulkSelectRef = useRef(null);
-
-  useEffect(() => {
-    listFilters.search = search;
-    listFilters.stage = stage;
-    listFilters.source = source;
-    listFilters.temp = temp;
-    listFilters.owner = owner;
-    listFilters.sort = sort;
-  }, [search, stage, source, temp, owner, sort]);
 
   useEffect(() => {
     let alive = true;
@@ -904,12 +897,9 @@ function ContactsListView({ pastOnly, container }) {
 
   const contacts = S().getState().contacts || [];
   const settings = S().getState().settings;
-  const all = useMemo(
-    () => (pastOnly ? contacts.filter((c) => c.stage === "Past Client") : contacts),
-    [contacts, pastOnly],
-  );
+  const all = pastOnly ? contacts.filter((c) => c.stage === "Past Client") : contacts;
 
-  const filtered = useMemo(() => {
+  const filtered = (() => {
     let out = all.slice();
     if (search) {
       const q = search.toLowerCase();
@@ -920,7 +910,7 @@ function ContactsListView({ pastOnly, container }) {
           (c.phone || "").toLowerCase().includes(q),
       );
     }
-    if (stage) out = out.filter((c) => c.stage === stage);
+    if (!pastOnly && stage) out = out.filter((c) => c.stage === stage);
     if (source) out = out.filter((c) => c.source === source);
     if (temp) out = out.filter((c) => c.temperature === temp);
     if (owner === "unassigned") out = out.filter((c) => !c.assignedToId);
@@ -956,7 +946,7 @@ function ContactsListView({ pastOnly, container }) {
         out.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
     }
     return out;
-  }, [all, search, stage, source, temp, owner, sort]);
+  })();
 
   const visibleIds = useMemo(() => new Set(filtered.map((c) => c.id)), [filtered]);
   const activeSelection = useMemo(
@@ -1005,12 +995,13 @@ function ContactsListView({ pastOnly, container }) {
 
   async function handleBulkAssign() {
     if (!activeSelection.length) return;
-    if (!bulkMember) {
+    const chosen = bulkSelectRef.current ? bulkSelectRef.current.value : bulkMember;
+    if (!chosen) {
       window.App.app.toast(t("Choose who the leads should go to."), "danger");
       if (bulkSelectRef.current) bulkSelectRef.current.focus();
       return;
     }
-    const memberId = bulkMember === "__none__" ? null : bulkMember;
+    const memberId = chosen === "__none__" ? null : chosen;
     const memberName = memberId ? memberNameById(memberId) || "that person" : "nobody";
     const ids = activeSelection.slice();
     window.App.app.confirmDialog(
@@ -1070,6 +1061,7 @@ function ContactsListView({ pastOnly, container }) {
       <PageHeader title={pastOnly ? t("Past Clients") : t("Contacts")}>
         <button
           type="button"
+          id="importFileBtn"
           class="btn btn-import"
           title={t("Import from file")}
           aria-label={t("Import from file")}
@@ -1103,9 +1095,10 @@ function ContactsListView({ pastOnly, container }) {
             <div class="search-wrap">
               <Icon name="search" />
               <input
+                id="cSearch"
                 type="search"
                 value={search}
-                onInput={(e) => setSearch(e.target.value)}
+                onInput={(e) => { listFilters.search = e.target.value; setSearch(e.target.value); }}
                 placeholder={t("Search name, email, or phone…")}
               />
             </div>
@@ -1122,10 +1115,11 @@ function ContactsListView({ pastOnly, container }) {
 
             <div class={`contacts-filter-panel${filtersOpen ? " open" : ""}`}>
               <select
+                id="cStage"
                 aria-label={t("Filter by stage")}
                 disabled={pastOnly}
                 value={pastOnly ? "Past Client" : stage}
-                onChange={(e) => setStage(e.target.value)}
+                onChange={(e) => { listFilters.stage = e.target.value; setStage(e.target.value); }}
               >
                 {pastOnly ? (
                   <option value="Past Client">Past Client</option>
@@ -1142,9 +1136,10 @@ function ContactsListView({ pastOnly, container }) {
               </select>
 
               <select
+                id="cSource"
                 aria-label={t("Filter by source")}
                 value={source}
-                onChange={(e) => setSource(e.target.value)}
+                onChange={(e) => { listFilters.source = e.target.value; setSource(e.target.value); }}
               >
                 <option value="">{t("All sources")}</option>
                 {settings.leadSources.map((src) => (
@@ -1155,9 +1150,10 @@ function ContactsListView({ pastOnly, container }) {
               </select>
 
               <select
+                id="cTemp"
                 aria-label={t("Filter by temperature")}
                 value={temp}
-                onChange={(e) => setTemp(e.target.value)}
+                onChange={(e) => { listFilters.temp = e.target.value; setTemp(e.target.value); }}
               >
                 <option value="">{t("All temps")}</option>
                 {["Hot", "Warm", "Cold"].map((tp) => (
@@ -1169,6 +1165,7 @@ function ContactsListView({ pastOnly, container }) {
 
               {ownersShown && (
                 <select
+                  id="cOwner"
                   aria-label={t("Filter by who owns the lead")}
                   value={owner}
                   onChange={(e) => {
@@ -1264,11 +1261,16 @@ function ContactsListView({ pastOnly, container }) {
             )
           ) : (
             <>
-              {assignAllowed && activeSelection.length > 0 && (
-                <div class="filter-bar">
-                  <strong>{activeSelection.length} selected</strong>
+              {assignAllowed && (
+                <div
+                  class="filter-bar"
+                  data-bulk-bar
+                  style={{ display: activeSelection.length > 0 ? "" : "none" }}
+                >
+                  <strong data-bulk-count>{activeSelection.length} selected</strong>
                   <select
                     ref={bulkSelectRef}
+                    id="cBulkMember"
                     aria-label={t("Give the selected leads to")}
                     value={bulkMember}
                     onChange={(e) => setBulkMember(e.target.value)}
@@ -1283,6 +1285,7 @@ function ContactsListView({ pastOnly, container }) {
                   </select>
                   <button
                     type="button"
+                    id="cBulkAssign"
                     class="btn btn-sm btn-primary"
                     disabled={bulkBusy}
                     onClick={handleBulkAssign}
@@ -1302,6 +1305,7 @@ function ContactsListView({ pastOnly, container }) {
                       {assignAllowed && (
                         <th class="actions">
                           <input
+                            id="cSelectAll"
                             type="checkbox"
                             aria-label={t("Select every lead shown")}
                             checked={filtered.length > 0 && activeSelection.length === filtered.length}
@@ -1330,6 +1334,7 @@ function ContactsListView({ pastOnly, container }) {
                         <tr
                           key={c.id}
                           class="clickable"
+                          data-id={c.id}
                           onClick={(e) => {
                             if (e.target.closest("button, a, input, select, label")) return;
                             window.App.app.navigate(`/contacts/${c.id}`);
@@ -1339,6 +1344,8 @@ function ContactsListView({ pastOnly, container }) {
                             <td class="actions" data-label="">
                               <input
                                 type="checkbox"
+                                class="c-pick"
+                                data-pick={c.id}
                                 checked={activeSelection.includes(c.id)}
                                 aria-label={`Select ${c.name || "this lead"}`}
                                 onChange={(e) => {
@@ -1386,6 +1393,7 @@ function ContactsListView({ pastOnly, container }) {
                               <button
                                 type="button"
                                 class="btn btn-sm"
+                                data-claim={c.id}
                                 onClick={(e) => handleClaim(e, c.id)}
                               >
                                 {t("Claim")}
@@ -1394,6 +1402,7 @@ function ContactsListView({ pastOnly, container }) {
                             <button
                               type="button"
                               class="btn btn-sm btn-ghost"
+                              data-edit={c.id}
                               aria-label={`Edit ${c.name}`}
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -1425,7 +1434,7 @@ function ContactDetailView({ id }) {
   const D = () => window.App.derived;
   const C = () => window.App.commission;
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [emailStatus, setEmailStatus] = useState(undefined); // undefined=loading, null=hidden, object=ready, "error"
   const [emailBusy, setEmailBusy] = useState(false);
   const [, setVersion] = useState(0);
@@ -1608,7 +1617,7 @@ function ContactDetailView({ id }) {
               </p>
               <label class="field full">
                 <span>{t("Choose a Follow-up Plan")}</span>
-                <select onChange={(e) => { picked = e.target.value; }}>
+                <select id="cManualPlanSelect" onChange={(e) => { picked = e.target.value; }}>
                   {manualRules.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.name}
@@ -1624,12 +1633,15 @@ function ContactDetailView({ id }) {
               <button
                 type="button"
                 class="btn btn-primary"
+                data-role="confirm"
                 onClick={async (ev) => {
                   const btn = ev.currentTarget;
                   if (btn.disabled) return;
+                  const selEl = document.getElementById("cManualPlanSelect");
+                  const chosenId = (selEl && selEl.value) || picked;
                   btn.disabled = true;
                   try {
-                    await S().automationRuntime.manualEnroll(picked, contact.id);
+                    await S().automationRuntime.manualEnroll(chosenId, contact.id);
                     window.App.app.toast(t("Contact added to the follow-up plan."), "success");
                     h.close();
                     loadEmailStatus();
@@ -2135,7 +2147,7 @@ function ContactDetailView({ id }) {
 
           {/* Follow-up emails */}
           {emailStatus !== null && (
-            <div class="card">
+            <div class="card" id="contactEmailStatusCard">
               <div class="card-header">
                 <div class="card-title">{t("Follow-up emails")}</div>
               </div>
@@ -2215,6 +2227,7 @@ function ContactDetailView({ id }) {
                           <button
                             type="button"
                             class="btn btn-block"
+                            data-role="mark-replied"
                             disabled={emailBusy}
                             onClick={() => confirmEmailStatusAction("replied")}
                           >
@@ -2226,6 +2239,7 @@ function ContactDetailView({ id }) {
                             <button
                               type="button"
                               class="btn btn-block"
+                              data-role="mark-unsubscribed"
                               disabled={emailBusy}
                               onClick={() => confirmEmailStatusAction("unsubscribed")}
                             >
@@ -2234,6 +2248,7 @@ function ContactDetailView({ id }) {
                             <button
                               type="button"
                               class="btn btn-block"
+                              data-role="add-to-plan"
                               disabled={emailBusy}
                               onClick={openAddToPlanModal}
                             >
@@ -2382,16 +2397,18 @@ function ContactDetailView({ id }) {
   );
 }
 
-function renderList(container) {
+async function renderList(container) {
   if (pastClientsOnly) pastClientsOnly = false;
   listFilters = allFilters;
-  mountPage(container, <ContactsListView pastOnly={false} container={container} />);
+  await window.App.store.ensureLoaded(["contacts", "teamMembers"]);
+  mountPage(container, <ContactsListView key="all" pastOnly={false} container={container} />);
 }
 
-function renderPastClients(container) {
+async function renderPastClients(container) {
   pastClientsOnly = true;
   listFilters = pastFilters;
-  mountPage(container, <ContactsListView pastOnly container={container} />);
+  await window.App.store.ensureLoaded(["contacts", "teamMembers"]);
+  mountPage(container, <ContactsListView key="past" pastOnly container={container} />);
 }
 
 function renderDetail(container, id) {

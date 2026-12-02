@@ -377,7 +377,7 @@ export function CommissionView() {
         </div>
       </div>
 
-      <Card style={{ marginTop: "20px" }} title={t("All Deals — Commission")} zeroPadding>
+      <Card id="dealsCommissionTable" style={{ marginTop: "20px" }} title={t("All Deals — Commission")} zeroPadding>
         <ScrollTable
           columns={dealColumns}
           rows={sortedDeals}

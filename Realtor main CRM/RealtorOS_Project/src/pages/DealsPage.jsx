@@ -182,6 +182,7 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
               error={errors.name ? t("Deal name is required.") : ""}
             >
               <input
+                id="dfName"
                 type="text"
                 value={name}
                 onInput={(e) => setName(e.target.value)}
@@ -196,7 +197,7 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
               required
               error={errors.contactId ? t("Client is required.") : ""}
             >
-              <select value={contactId} onChange={(e) => setContactId(e.target.value)} required>
+              <select id="dfContact" value={contactId} onChange={(e) => setContactId(e.target.value)} required>
                 <option value="">— select —</option>
                 {contactOptions.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -218,7 +219,7 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
             </FormField>
 
             <FormField label={t("Side")}>
-              <select value={side} onChange={(e) => setSide(e.target.value)}>
+              <select id="dfSide" value={side} onChange={(e) => setSide(e.target.value)}>
                 {["Buyer", "Seller", "Dual"].map((x) => (
                   <option key={x} value={x}>
                     {t(x)}
@@ -262,6 +263,7 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
               error={errors.salePrice ? t("Sale price must be greater than zero.") : ""}
             >
               <input
+                id="dfSalePrice"
                 type="number"
                 min={0}
                 step={1000}
@@ -277,6 +279,7 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
               error={errors.commissionRate ? t("Commission rate must be greater than zero.") : ""}
             >
               <input
+                id="dfRate"
                 type="number"
                 min={0}
                 max={100}
@@ -647,7 +650,7 @@ function PipelineView({ container }) {
         title={t("Deals Pipeline")}
         subtitle={t("Every deal, in every stage, from first contact to closing — drag to move stages, click a card to open it.")}
       >
-        <button type="button" class="btn btn-primary" onClick={() => openDealModal(null)}>
+        <button id="addDealBtn" type="button" class="btn btn-primary" onClick={() => openDealModal(null)}>
           <Icon name="plus" /> {t("Add Deal")}
         </button>
       </PageHeader>
@@ -691,6 +694,7 @@ function PipelineView({ container }) {
           </button>
           <button
             type="button"
+            id="viewTerminal"
             class={`btn btn-sm ${view === "terminal" ? "btn-primary" : ""}`}
             role="tab"
             aria-selected={String(view === "terminal")}
@@ -714,7 +718,7 @@ function PipelineView({ container }) {
                   "Create your first deal to start tracking your pipeline. Link it to a contact and property to see everything connect — you can also add deals from any contact's detail page.",
                 )}
               </p>
-              <button type="button" class="btn btn-primary" onClick={() => openDealModal(null)}>
+              <button id="addDealBtn" type="button" class="btn btn-primary" onClick={() => openDealModal(null)}>
                 {t("Create Your First Deal")}
               </button>
             </div>
@@ -730,6 +734,7 @@ function PipelineView({ container }) {
                   <section
                     key={stage.id}
                     class={`kanban-col${dropStageId === stage.id ? " drop-target" : ""}`}
+                    data-stage-id={stage.id}
                     aria-label={`${stage.name} stage`}
                     onDragOver={(e) => {
                       e.preventDefault();
@@ -771,6 +776,7 @@ function PipelineView({ container }) {
                             <article
                               key={d.id}
                               class={`kanban-card${draggingId === d.id ? " dragging" : ""}`}
+                              data-deal-id={d.id}
                               draggable
                               tabIndex={0}
                               role="button"
@@ -1271,6 +1277,7 @@ function DealDetailView({ id }) {
                         <button
                           type="button"
                           class="btn btn-sm"
+                          data-complete-milestone={m.id}
                           disabled={completingId === m.id}
                           onClick={() => handleCompleteMilestone(m.id)}
                         >
