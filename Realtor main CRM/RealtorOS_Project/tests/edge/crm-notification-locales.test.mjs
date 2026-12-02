@@ -57,7 +57,7 @@ test("unsupported language, auth lookup failure and mismatched identity fall bac
 });
 
 test("frontend source templates match the worker and do not display arbitrary notification text",()=>{
-  const source=fs.readFileSync(new URL("../../app/assets/js/pages/notifications.js",import.meta.url),"utf8");
+  const source=fs.readFileSync(new URL("../../app/assets/js/core/notifications-ui.js",import.meta.url),"utf8");
   const app={i18n:{locale:()=>"en",t:key=>key,value:fn=>fn(),markup:s=>s,html:(strings,...values)=>strings.reduce((s,v,i)=>s+v+(values[i]??""),"")},util:{esc:s=>String(s??"")}};
   const window={App:app};
   vm.runInNewContext(source,{window,App:app,Date,Number,Object,String,isFinite,setInterval,clearInterval});
