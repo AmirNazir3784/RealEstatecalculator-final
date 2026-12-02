@@ -17,6 +17,9 @@
   # Legacy /tools/<slug>/ calculator URLs -> root /<slug>/ (keeps /tools/ directory intact)
   RewriteCond %{HTTP_HOST} ^(?:www\.)?everyrealestatecalculator\.com$ [NC]
   RewriteRule ^tools/([a-z0-9-]+-calculator)/?$ https://everyrealestatecalculator.com/$1/ [R=301,L]
+  # Legacy /resources/<guide>/ URLs -> root /<guide>/ (keeps /resources/ directory intact)
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?everyrealestatecalculator\.com$ [NC]
+  RewriteRule ^resources/(mortgage-payments|real-estate-commission|how-much-house-can-i-afford|what-is-a-good-cap-rate|should-i-rent-or-buy-a-house|70-percent-rule-wholesale-real-estate|bridge-loan-cost)/?$ https://everyrealestatecalculator.com/$1/ [R=301,L]
   # www -> apex domain (forces HTTPS at the same time)
   RewriteCond %{HTTP_HOST} ^www\.everyrealestatecalculator\.com$ [NC]
   RewriteRule ^(.*)$ https://everyrealestatecalculator.com/$1 [R=301,L]
