@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="Contact | Every Real Estate Calculator"
-  description="Explore help options for Every Real Estate Calculator and RealtorCRM, and prepare a message draft to copy. The form does not send inquiries."
+  description="Contact Every Real Estate Calculator and RealtorCRM at support@everyrealestatecalculator.com or send a message using our contact form."
   canonical="https://everyrealestatecalculator.com/contact/"
   bodyClass="contact-redesign"
   currentNav="contact"
@@ -19,7 +19,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <span class="eyebrow">Contact &amp; inquiries</span>
         <h1>How can we help?</h1>
         <p>
-          Choose a topic, share your question, and prepare a message
+          Choose a topic, share your question, and send a message
           about the tools, RealtorCRM or the platform.
         </p>
       </div>
@@ -32,13 +32,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <!-- LEFT: FORM -->
         <div class="contact-panel">
           <div class="contact-notice" role="note">
-            <strong>Draft builder only:</strong> No live inbox is connected yet, so nothing is sent or saved from this page.
+            <strong>Direct email:</strong> <a href="mailto:support@everyrealestatecalculator.com">support@everyrealestatecalculator.com</a>
           </div>
-          <h2>Prepare your message</h2>
+          <h2>Send us a message</h2>
           <p class="contact-intro">
-            Select a topic, add a few details, and prepare a message.
-            The form creates a draft for you to copy. It does not
-            send or save your inquiry.
+            Select a topic, enter your message, and click Send message to open
+            your email app addressed to support@everyrealestatecalculator.com,
+            or copy the formatted message below.
           </p>
 
           <form id="enquiry-form"
@@ -98,14 +98,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             </div>
 
             <button class="btn btn-primary" id="prepare-enquiry" type="button" disabled>
-              Prepare message to copy
+              Send message
             </button>
 
             <noscript>
               <p class="note">
-                Draft preparation needs JavaScript. You can write your message
-                in your own notes until a verified contact route is available.
-                Nothing can be submitted here.
+                Email us directly at <a href="mailto:support@everyrealestatecalculator.com">support@everyrealestatecalculator.com</a>.
               </p>
             </noscript>
           </form>
@@ -113,19 +111,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <p id="enquiry-status" role="status" aria-live="polite"></p>
 
           <div id="draft-output" hidden>
-            <label for="enquiry-draft">Your draft (not sent)</label>
+            <label for="enquiry-draft">Message summary</label>
             <textarea
               id="enquiry-draft"
               class="field"
               readonly
               aria-describedby="copy-help"></textarea>
             <div class="draft-actions">
-              <button type="button" class="btn btn-outline" id="copy-enquiry-draft">Copy draft to clipboard</button>
+              <button type="button" class="btn btn-outline" id="copy-enquiry-draft">Copy message to clipboard</button>
             </div>
             <p id="copy-help">
-              Copy this text into your own notes. Once a verified contact
-              route is published, you can send it yourself.
-              This page does not store the draft.
+              If your email app did not open automatically, copy this message and send it to
+              <a href="mailto:support@everyrealestatecalculator.com">support@everyrealestatecalculator.com</a>.
             </p>
           </div>
         </div>
