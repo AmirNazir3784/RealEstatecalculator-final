@@ -4,14 +4,14 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 
 <CalculatorLayout
   title="Real Estate Commission Calculator | Every Real Estate Calculator"
-  description="Estimate real estate commission by side, your agent split after referral and franchise fees, and the seller's net proceeds. Free browser-based calculator with USD estimates."
+  description="Calculate real estate commission by percentage, agent split after referral, franchise and agency fees, and seller net proceeds. Free percentage commission calculator with USD estimates."
   canonical="https://everyrealestatecalculator.com/commission-calculator/"
   bodyClass="commission-page"
 >
 <div class="sticky-result" id="sticky-result"><span id="sticky-label">Total commission</span><b id="sticky-value">—</b></div>
 <section class="page-hero"><div class="wrap">
 <h1>Real Estate Commission Calculator</h1>
-<p class="commission-intro">Calculate real estate agent commissions, brokerage splits, take-home earnings, and estimated seller proceeds with our free real estate commission calculator.</p>
+<p class="commission-intro">Calculate commission on any property sale with this free percentage commission calculator — estimate gross real estate commission, brokerage splits, agency fees, and seller net proceeds.</p>
 <div class="commission-modes" role="group" aria-label="Calculation mode">
 <button id="mode-quick" type="button" aria-pressed="true" aria-controls="commission-form result-panel">Quick Commission</button>
 <button id="mode-agent" type="button" aria-pressed="false" aria-controls="commission-form result-panel">Agent Earnings</button>
@@ -100,7 +100,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p>Compensation is negotiable and not set by law. Sellers do not necessarily pay every agent’s commission. Buyers can negotiate a seller contribution toward their agent’s compensation, subject to the agreements. See NAR’s <a href="https://www.nar.realtor/the-facts/consumer-guide-to-written-buyer-agreements">guide to written buyer agreements</a> and <a href="https://www.nar.realtor/the-facts/consumer-guide-offers-of-compensation">guide to offers of compensation</a> for the payment and agreement context.</p></section>
 <section class="guide-section" id="common-mistakes"><h2>Common Commission Calculation Mistakes</h2>
 <ul class="mistakes-list"><li><strong>Confusing gross commission with earnings.</strong> Your role, split and fees determine what you keep.</li><li><strong>Applying a split to the wrong amount.</strong> Use your applicable side after the modeled percentage deductions.</li><li><strong>Forgetting fees.</strong> Check referral, franchise and transaction fees against your agreement.</li><li><strong>Assuming rates are fixed.</strong> Use negotiated compensation; example rates are not standards.</li><li><strong>Confusing proceeds with taxable profit.</strong> A tax calculation needs additional information.</li><li><strong>Omitting selling expenses.</strong> Include the mortgage payoff and applicable closing costs when estimating seller proceeds.</li></ul></section>
-<section class="guide-section" id="commission-faq"><h2>Frequently Asked Questions</h2><div class="faq-list"><details class="faq" open><summary>How is real estate commission calculated?</summary><div class="faq-answer"><p>Multiply the property sale price by the negotiated commission rate and divide by 100. Agent earnings then depend on the applicable side, fees and brokerage split.</p></div></details>
+<section class="guide-section" id="commission-faq"><h2>Frequently Asked Questions</h2><div class="faq-list"><details class="faq" open><summary>How is real estate commission calculated?</summary><div class="faq-answer"><p>To calculate commission, multiply the property sale price by the negotiated percentage rate and divide by 100. This percentage commission calculator then breaks down agent earnings by side, agency fees, and brokerage split.</p></div></details>
 <details class="faq"><summary>How much is a 5% commission on a $400,000 home?</summary><div class="faq-answer"><p>$400,000 × 5 ÷ 100 = $20,000 in total commission. This is an illustrative rate, not a recommended or mandatory rate.</p></div></details>
 <details class="faq"><summary>Are real estate commissions negotiable?</summary><div class="faq-answer"><p>Yes. Real estate commissions are negotiable and are not set by law. The 3% default and other example rates on this page are illustrative inputs; use the compensation in your agreement.</p></div></details>
 <details class="faq"><summary>What is a 70/30 real estate commission split?</summary><div class="faq-answer"><p>It allocates 70% of the relevant commission amount to the agent and 30% to the brokerage. In this calculator, that amount is your selected side after referral and franchise deductions. The transaction fee is subtracted afterward. This is one example arrangement, not a universal split.</p></div></details>
