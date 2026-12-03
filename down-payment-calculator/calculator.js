@@ -152,7 +152,7 @@
       } else {
         banner.className = 'dp-pmi-banner dp-banner-some';
         setText('dp-pmi-banner-ic', '!');
-        setText('dp-pmi-banner-text', 'PMI estimated at ' + money(pmi) + '/mo — it can be cancelled at 80% LTV and ends automatically at 78%.');
+        setText('dp-pmi-banner-text', 'PMI estimated at ' + money(pmi) + '/mo, it can be cancelled at 80% LTV and ends automatically at 78%.');
       }
     }
     // Formula strip.

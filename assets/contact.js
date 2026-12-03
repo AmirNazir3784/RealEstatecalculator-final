@@ -11,7 +11,7 @@
   form.addEventListener('input', () => {
     output.hidden = true;
     draft.value = '';
-    status.textContent = 'Details changed. Prepare your draft again. Nothing has been sent.';
+    status.textContent = '';
   });
   prepare.disabled = false;
   prepare.addEventListener('click', () => {
@@ -21,23 +21,27 @@
       document.getElementById('enquiry-message').focus();
       return;
     }
-    draft.value = [
-      `Enquiry: ${field('enquiry-topic')}`,
+    const topic = field('enquiry-topic');
+    const body = [
+      `Inquiry: ${topic}`,
       field('enquiry-name') ? `Name: ${field('enquiry-name')}` : '',
       field('enquiry-email') ? `Reply email: ${field('enquiry-email')}` : '',
       '', field('enquiry-message')
     ].filter((line, index) => line || index === 3).join('\n');
+    draft.value = body;
     output.hidden = false;
-    status.textContent = 'Draft ready to copy. Nothing has been sent. No delivery address is configured yet.';
-    draft.focus();
-    draft.select();
+    status.textContent = 'Opening your email app to send to support@everyrealestatecalculator.com. You can also copy the message below.';
+    if (typeof window !== 'undefined' && window.location) {
+      const mailto = `mailto:support@everyrealestatecalculator.com?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailto;
+    }
   });
   if (copyBtn) {
     copyBtn.addEventListener('click', () => {
       if (!draft.value) return;
       if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         navigator.clipboard.writeText(draft.value).then(() => {
-          status.textContent = 'Draft copied to clipboard. Nothing has been sent.';
+          status.textContent = 'Message copied to clipboard. Send it to support@everyrealestatecalculator.com.';
         }).catch(() => {
           draft.focus();
           draft.select();
