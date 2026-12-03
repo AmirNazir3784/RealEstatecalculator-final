@@ -4,14 +4,14 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 
 <CalculatorLayout
   title="Down Payment Calculator: Cash to Close, PMI & Tiers"
-  description="Calculate your down payment, total cash to close and monthly PMI at 3%, 3.5%, 5%, 10%, 15% and 20% down. See how long each tier takes to save. Free, no sign-up."
+  description="Down payment calculator to estimate cash to close, monthly PMI, and savings time across 3% to 20% tiers."
   canonical="https://everyrealestatecalculator.com/down-payment-calculator/"
   stickyLabel="Estimated cash to close"
   stickyId="sticky-value"
   stickyValue="$52,000"
 >
   <section class="page-hero dp-calc-section">
-    <div class="wrap"><h1>Down Payment Calculator</h1></div>
+    <div class="wrap"><h1>Down Payment Calculator</h1><p class="muted">Use this down payment calculator to estimate upfront cash to close, monthly PMI, and savings timelines across common tiers.</p></div>
     <div class="wrap calculator-layout">
       <div class="panel">
         <h2>Enter your purchase details</h2>
@@ -150,6 +150,9 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   <section class="section">
     <div class="wrap dp-editorial">
       <div class="dp-main content">
+        <h2>Reading the Results: What You Get Back</h2>
+        <p>The calculator returns five numbers, and each one answers a different question. Estimated cash to close is the cash you must bring on closing day, $52,000 at the sample values. Loan amount is what you borrow after your deposit, $360,000 on a $400,000 home with 10% down.</p>
+        <p>Loan-to-value (LTV) compares the loan with the price, 90% in the sample, and it decides whether mortgage insurance applies. Monthly principal and interest is the loan payment before tax, insurance and HOA dues, $2,275 in the sample. Estimated monthly PMI is the insurance added below 20% down, $180 in the sample, and it falls away once the balance reaches the cancellation range explained below.</p>
         <p class="dp-kicker">The Short Version</p>
         <h2>Down Payment Calculator: The Quick Answer</h2>
         <p class="dp-quick">Use this down payment calculator to estimate your upfront home buying costs, mortgage loan amount, monthly principal and interest, and private mortgage insurance (PMI). Enter your home price, down payment, interest rate, and loan term to see how much you’ll need to buy a home.</p>
@@ -157,7 +160,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
         <div class="note"><strong>How to use:</strong> Enter the home price, set your down payment as dollars or as a percentage, and add your expected rate and term. Open <em>Adjust Closing Costs &amp; PMI</em> to change the closing-cost percentage, override the PMI estimate, or subtract earnest money you have already paid. Select any card in the tier comparison to load that tier into the calculator.</div>
         <p class="dp-kicker">The Formula</p>
         <h2>How a Down Payment Calculator Works: The Formula, Step by Step</h2>
-        <p>A down payment calculator estimates how much you need upfront and how much you’ll borrow based on your home price and down payment percentage.</p>
+        <p>Down payment calculator estimates how much you need upfront and how much you’ll borrow based on your home price and down payment percentage.</p>
         <div class="dp-formula-card">
           <div class="dp-formula-row"><span>Down payment</span><b>Home price × Down payment percentage</b></div>
           <div class="dp-formula-row"><span>Loan amount</span><b>Home price − Down payment</b></div>
@@ -218,7 +221,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
         <p>On a $400,000 home, the down payment alone is: <strong>3% = $12,000 · 3.5% (FHA) = $14,000 · 5% = $20,000 · 10% = $40,000 · 15% = $60,000 · 20% = $80,000</strong>, before closing costs. Smaller tiers get you in sooner but borrow more and add mortgage insurance; larger tiers cost more on day one and less every month after. The tier cards above price all of it, upfront cash, monthly payment, and PMI, on your own price and rate, which is the only comparison that matters.</p>
         <p class="dp-kicker">Choosing a Loan</p>
         <h2>Which Loan Type Fits Your Down Payment?</h2>
-        <p>Not all mortgages are created equal, and the right one depends on your credit score, your service history, where the home is, and how much cash you want to keep in the bank. Different loans come with different rules for down payments, interest rates and mortgage insurance:</p>
+        <p>Not all mortgages are created equal, and a down payment calculator helps you compare how each program's minimum affects your upfront cash. The right one depends on your credit score, your service history, where the home is, and how much cash you want to keep in the bank. Different loans come with different rules for down payments, interest rates and mortgage insurance:</p>
         <ul class="dp-ticks">
           <li><strong>Conventional</strong> fits buyers with stronger credit who want insurance they can cancel, PMI ends at 80% LTV, and 3% down is possible for eligible first-time buyers.</li>
           <li><strong>FHA</strong> fits buyers whose credit score shuts the conventional door, 3.5% down at 580+, in exchange for mortgage insurance that can last the life of the loan.</li>
@@ -250,6 +253,9 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
           <li><strong>78% LTV:</strong> PMI generally ends automatically when the scheduled loan balance reaches 78%, provided you’re current on payments.</li>
         </ul>
         <p>FHA mortgage insurance (MIP) follows different rules. Depending on your down payment, it may remain for the entire loan term.</p>
+        <h2>Buy Now With Less Down, or Wait for 20 Percent?</h2>
+        <p>Waiting buys a lower payment, but the wait itself has a price. At the sample values, buying at 10% down adds $180 a month in PMI, and holding that loan for the years it takes to reach the cancellation range can add roughly $15,000 to $19,000 in insurance. Rent paid during extra saving years is money that builds no equity at all.</p>
+        <p>Buying sooner makes sense when the smaller tier still leaves a 3 to 6 month emergency reserve after closing and the monthly payment fits your budget. Waiting makes sense when the smaller tier would empty your accounts, or when a short delay realistically gets you to a tier with no mortgage insurance. Compare the two paths in the tier cards above with your own price before you decide.</p>
         <p class="dp-kicker">Mortgage Insurance</p>
         <h2>What Is PMI (Private Mortgage Insurance), and When Does It End?</h2>
         <p class="dp-answer">PMI typically costs about <strong>0.2%–1.5% of the loan per year</strong> depending on credit score and down payment. Under Consumer Financial Protection Bureau rules, you can request cancellation when your balance reaches <strong>80% of the home's original value</strong>, and PMI must terminate <strong>automatically at 78%</strong> of the original value if you are current on payments.</p>
@@ -263,7 +269,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
         <p>This calculator prices PMI into every tier below 20% using the rate in the <em>Adjust Closing Costs &amp; PMI</em> panel (0.60% per year by default). It is an estimate, real PMI is tiered by credit score and LTV, and your lender's quote replaces it.</p>
         <p class="dp-kicker">Total Cash</p>
         <h2>Cash to Close: How Much Cash You Need Beyond the Down Payment</h2>
-        <p>Your down payment isn’t the only upfront expense when buying a home. <strong>Cash to close</strong> is the amount you need to complete the purchase.</p>
+        <p>Your down payment isn’t the only upfront expense when buying a home, which is why this down payment calculator also estimates your closing costs. <strong>Cash to close</strong> is the total amount you need to complete the purchase.</p>
         <p>It can include:</p>
         <ul class="dp-ticks">
           <li><strong>Closing costs:</strong> Lender fees, appraisal, title services, and recording fees.</li>
@@ -275,7 +281,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
         <p>Remember that the calculator’s estimate may not include every prepaid expense or adjustment. Review your lender’s closing disclosure for the actual amount due.</p>
         <p class="dp-kicker">Saving Up</p>
         <h2>How Long Does It Take to Save a Down Payment?</h2>
-        <p>Your savings timeline depends on your target cash to close, current savings, and monthly contributions.</p>
+        <p>Your savings timeline in this down payment calculator depends on your target cash to close, current savings, and monthly contributions.</p>
         <p><strong>Formula:</strong></p>
         <div class="dp-formula-card"><div class="dp-formula-row"><span>Months to Save</span><b>(Target Cash to Close − Current Savings) ÷ Monthly Savings</b></div></div>
         <p>For example, if you’re starting with $0 and saving $600 per month:</p>
