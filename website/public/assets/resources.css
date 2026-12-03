@@ -280,6 +280,7 @@
 .article-page .article-example li span:not(.example-label) { color: #405368; font-size: 16px; }
 .article-page .article-example li strong { color: var(--navy); font-size: 17.5px; font-variant-numeric: tabular-nums; }
 .article-page .article-example li.example-result {
+  counter-increment: list-item 0;
   background: var(--white);
   border: 1px solid #B9D2C8;
   border-left: 4px solid var(--teal);

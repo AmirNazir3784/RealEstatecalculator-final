@@ -51,6 +51,7 @@ h3 {letter-spacing:-.025em;}
 /* Small brand taglines need AA contrast on both light and dark surfaces. */
 .brand-name em {font-size:.61rem;font-weight:600;letter-spacing:.055em;color:#677580;margin-top:6px;}
 .nav {gap:29px;}
+.nav a:not(.btn),.header .tools-menu-toggle {white-space:nowrap;}
 .nav a:not(.btn) {color:#4A5968;transition:color .15s ease;}
 .nav a:hover,.nav a.current {color:var(--teal);}
 .nav a.current {position:relative;}
@@ -175,7 +176,8 @@ h3 {letter-spacing:-.025em;}
 .brand {font-weight:600;letter-spacing:.01em;}
 .brand-name em {font-weight:400;letter-spacing:.025em;}
 .header .btn,.footer .btn {font-weight:600;letter-spacing:0;}
-@media(min-width:761px) and (max-width:900px){.head-inner {gap:16px;}.nav {gap:14px;}.brand {font-size:.85rem;}}
+@media(min-width:761px) and (max-width:1340px){.head-inner {gap:16px;}.nav {gap:16px;}.brand {font-size:.86rem;}.nav-buttons .btn {padding-inline:12px;font-size:.84rem;white-space:nowrap;}}
+@media(min-width:761px) and (max-width:900px){.head-inner {gap:14px;}.nav {gap:12px;}.brand {font-size:.82rem;}}
 
 /* P2 standardization: card + footer responsive padding tiers (spec 24/20/16, footer 40/36/32 top, 28/24/24 bottom). */
 @media(max-width:1000px){ .panel{padding:20px} .footer{padding-top:36px;padding-bottom:24px} }

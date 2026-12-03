@@ -227,7 +227,7 @@ check('privacy & terms published', fs.existsSync(path.join(root, 'privacy-policy
 
 // Contact page interactive validation & honest draft disclosure
 const contactHtml = read('contact/index.html');
-check('contact disclosure', contactHtml.replace(/\s+/g, ' ').includes('It does not send or save your enquiry.') && contactHtml.includes('Your draft (not sent)') && !/<form[^>]*action=/.test(contactHtml) && !contactHtml.includes('onsubmit'));
+check('contact disclosure', contactHtml.replace(/\s+/g, ' ').includes('It does not send or save your inquiry.') && contactHtml.includes('Your draft (not sent)') && !/<form[^>]*action=/.test(contactHtml) && !contactHtml.includes('onsubmit'));
 const cIds = Object.fromEntries(['enquiry-form', 'prepare-enquiry', 'enquiry-draft', 'draft-output', 'enquiry-status', 'enquiry-topic', 'enquiry-name', 'enquiry-email', 'enquiry-message'].map((id) => [id, Object.assign(new Element(), { disabled: true, hidden: true })]));
 let formValid = true;
 cIds['enquiry-form'].reportValidity = () => formValid;
