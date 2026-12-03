@@ -21,7 +21,7 @@ body { background: #F6F4EF; color: #14202B; }
 .result-row b { color: #fff; font-weight: 600; }
 /* Qualified with .result so these win over the shared .page-hero p rule,
    which would otherwise render them dark on the navy panel. */
-.result .result-number { font-family: var(--font-display); font-size: clamp(2.125rem, 3vw, 2.625rem); line-height: 1.2; color: #fff; margin: 10px 0 22px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.result .result-number { font-family: var(--font-display); font-size: clamp(2.125rem, 3vw, 2.625rem); line-height: 1.2; color: #fff; margin: 10px 0 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .result .result-label { color: #9FB3C4; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 0; }
 .result .result-hero-sub { color: #C9D6E0; margin-top: 10px; font-size: .95rem; }
 .result .result-hero-sub b { color: #fff; }
@@ -82,7 +82,9 @@ body { background: #F6F4EF; color: #14202B; }
 .breakdown-legend { list-style: none; padding: 10px 12px; margin: 12px 0 0; display: grid; gap: 6px; font-size: .9rem; color: #C9D6E0; background: rgba(255, 255, 255, .04); border-radius: 10px; }
 @media (min-width: 700px) { .breakdown-legend { grid-template-columns: 1fr 1fr; } }
 .breakdown-legend span.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
-.breakdown-legend b { color: #fff; font-weight: 600; }
+.breakdown-legend li { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.breakdown-legend li > span:first-child { flex-shrink: 0; }
+.breakdown-legend b { color: #fff; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .seg-blue { background: #8AB4F8; }
 .seg-teal { background: #2DD4BF; }
 .seg-gold { background: #F2C14E; }
@@ -208,14 +210,14 @@ body { background: #F6F4EF; color: #14202B; }
 @media (max-width: 520px) { .result-tiles.tiles-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .result-tile { background: #16384A; border: 1px solid #254055; border-radius: 12px; padding: 12px 14px; min-width: 0; }
 .result-tile > span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #9FB3C4; margin-bottom: 4px; }
-.result-tile > b { color: #fff; font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }
+.result-tile > b { color: #fff; font-size: clamp(.9rem, 1.3vw, 1.05rem); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Three-across tiles are narrow (~96px of value room in the shared results
    column): the widest 11-character currency values ($233,000.00 — all wide
    digits, unlike $194,670.00 with its narrow 1) only fit at 0.9rem with
    tighter tiles, so they drop a size instead of breaking mid-number. */
 .result-tiles.tiles-3 { gap: 8px; }
 .result-tiles.tiles-3 .result-tile { padding: 10px 12px; }
-.result-tiles.tiles-3 .result-tile > b { font-size: .9rem; }
+.result-tiles.tiles-3 .result-tile > b { font-size: clamp(.8rem, 1.1vw, .9rem); }
 .result-tile > small { display: block; color: #9FB3C4; font-size: .8rem; margin-top: 2px; }
 /* Total rows inside the results panel. */
 .result-row-total { border-top: 2px solid #9FB3C4; }
@@ -302,7 +304,7 @@ body { background: #F6F4EF; color: #14202B; }
 .calc-page .field { font-size: 16px; min-height: 48px; }
 .calc-page .form-group legend { font-weight: 600; }
 .calc-page .result-row { gap: 16px; font-size: 14px; line-height: 1.5; }
-.calc-page .result-row b { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.calc-page .result-row b { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .calc-page .result .result-assumption { color: #C9D6E0; font-size: 13px; line-height: 1.65; margin: 16px 0 0; }
 .calc-page .result .result-next { margin-top: 16px; padding-top: 14px; border-top: 1px solid #E5E2DB; font-size: 13.5px; line-height: 1.5; color: #4B5B6B; }
 .calc-page .result .result-next a { display: inline-flex; align-items: center; gap: 6px; color: #0F766E; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; margin-top: 4px; }
