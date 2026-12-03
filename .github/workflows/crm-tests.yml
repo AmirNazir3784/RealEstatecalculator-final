@@ -54,6 +54,10 @@ jobs:
         working-directory: 'Realtor main CRM/RealtorOS_Project/tests'
         run: npm ci
 
+      - name: Install CRM build dependencies
+        working-directory: 'Realtor main CRM/RealtorOS_Project'
+        run: npm ci
+
       - name: Frontend suite
         working-directory: 'Realtor main CRM/RealtorOS_Project/tests'
         run: npm run test:frontend

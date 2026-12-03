@@ -56,6 +56,9 @@ jobs:
       - name: Install CRM test dependencies
         working-directory: "Realtor main CRM/RealtorOS_Project/tests"
         run: npm ci
+      - name: Install CRM build dependencies
+        working-directory: "Realtor main CRM/RealtorOS_Project"
+        run: npm ci
       - name: Run the CRM test suites
         working-directory: "Realtor main CRM/RealtorOS_Project/tests"
         run: |
@@ -64,9 +67,6 @@ jobs:
           npm run test:sql
           npm run test:edge
           npm run test:security
-      - name: Install CRM build dependencies
-        working-directory: "Realtor main CRM/RealtorOS_Project"
-        run: npm ci
       - name: Build the CRM production package
         run: node deployment/package-crm.mjs
       - name: Validate the deployable output
