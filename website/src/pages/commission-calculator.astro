@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="sticky-result" id="sticky-result"><span id="sticky-label">Total commission</span><b id="sticky-value">—</b></div>
 <section class="page-hero"><div class="wrap">
 <h1>Real Estate Commission Calculator</h1>
-<p class="commission-intro">Calculate commission on any property sale with this free percentage commission calculator — estimate gross real estate commission, brokerage splits, agency fees, and seller net proceeds.</p>
+<p class="commission-intro">Calculate commission on any property sale with this free percentage commission calculator, estimate gross real estate commission, brokerage splits, agency fees, and seller net proceeds.</p>
 <div class="commission-modes" role="group" aria-label="Calculation mode">
 <button id="mode-quick" type="button" aria-pressed="true" aria-controls="commission-form result-panel">Quick Commission</button>
 <button id="mode-agent" type="button" aria-pressed="false" aria-controls="commission-form result-panel">Agent Earnings</button>
@@ -36,8 +36,8 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="form-field"><label for="transaction-fee">Transaction fee (USD)</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="transaction-fee" type="number" min="0" max="1000000000000" step="any" value="295" aria-describedby="transaction-fee-help"></span><small id="transaction-fee-help">$295 is the existing example default. Enter 0 if no fee applies.</small></div>
 </div><p class="field-helper">Referral and franchise fees are each deducted from total commission before the side allocation and agent split. Transaction fee is deducted last.</p></details></fieldset>
 <fieldset id="seller-inputs" class="form-group" hidden><legend>Optional selling costs</legend><div class="form-grid">
-<div class="form-field"><label for="other-closing-costs">Other seller closing costs (% of price) — optional</label><span class="input-unit"><input class="field" id="other-closing-costs" type="number" min="0" max="100" step="any" value="0" aria-describedby="other-closing-costs-help"><span class="unit-affix" aria-hidden="true">%</span></span><small id="other-closing-costs-help">Leave blank or enter 0 if not included.</small></div>
-<div class="form-field"><label for="mortgage-payoff">Mortgage payoff (USD) — optional</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="mortgage-payoff" type="number" min="0" max="1000000000000" step="any" value="0" aria-describedby="mortgage-payoff-help"></span><small id="mortgage-payoff-help">Leave blank or enter 0 if not included.</small></div>
+<div class="form-field"><label for="other-closing-costs">Other seller closing costs (% of price), optional</label><span class="input-unit"><input class="field" id="other-closing-costs" type="number" min="0" max="100" step="any" value="0" aria-describedby="other-closing-costs-help"><span class="unit-affix" aria-hidden="true">%</span></span><small id="other-closing-costs-help">Leave blank or enter 0 if not included.</small></div>
+<div class="form-field"><label for="mortgage-payoff">Mortgage payoff (USD), optional</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="mortgage-payoff" type="number" min="0" max="1000000000000" step="any" value="0" aria-describedby="mortgage-payoff-help"></span><small id="mortgage-payoff-help">Leave blank or enter 0 if not included.</small></div>
 </div></fieldset></form><p class="validation-note" id="validation-note" role="alert"></p>
 <p class="input-footnote">USD estimates · Calculated privately in your browser</p>
 <noscript><p>Enable JavaScript to calculate estimates. The formulas and examples below remain available.</p></noscript></div>

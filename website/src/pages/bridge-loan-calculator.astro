@@ -41,7 +41,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
     ],
   }}
 >
-<section class="page-hero"><div class="wrap"><h1>Bridge Loan Calculator</h1><p>Buying before you sell? Enter your current home's value and mortgage, the new home's price and the bridge terms — we'll work out how much you can borrow, what it costs, and whether it covers your down payment.</p></div>
+<section class="page-hero"><div class="wrap"><h1>Bridge Loan Calculator</h1><p>Buying before you sell? Enter your current home's value and mortgage, the new home's price and the bridge terms, we'll work out how much you can borrow, what it costs, and whether it covers your down payment.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <h2>Enter your figures</h2>
@@ -65,7 +65,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </div>
 </form>
 <p class="validation-note" id="validation-note" role="alert"></p>
-<p class="disclaimer">Bridge loans are short-term and usually interest-only — the full principal comes due when your current home sells or the term ends.</p>
+<p class="disclaimer">Bridge loans are short-term and usually interest-only, the full principal comes due when your current home sells or the term ends.</p>
 <p class="disclaimer">Estimates only. Not a loan offer or financial advice.</p>
 </div>
 <aside class="result" aria-live="polite">
@@ -99,6 +99,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <section class="section"><div class="wrap content">
 <div class="note"><strong>How to use:</strong> Enter the current home value and mortgage, the new home price and down payment, then the bridge rate and months to sale. The bridge amount, monthly cost and cash after the sale update as you type.</div>
 <h2>How a bridge loan works</h2>
+<p>Bridge Loan Calculator estimates show how much equity you can tap from your current home before it sells, along with the monthly interest-only payment and net cash left after closing.</p>
 <div class="formula-box">
 <p><strong>Maximum bridge loan</strong> = (Current home value &times; Bridge limit %) &minus; Existing mortgage</p>
 <p><strong>Monthly interest-only payment</strong> = Maximum bridge loan &times; (Bridge rate % &divide; 12)</p>
@@ -106,19 +107,19 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </div>
 <p>A bridge loan lets you buy the new home before the old one sells, using the equity in your current home as security. In the UK, the same loan is usually called a bridging loan. Payments are interest-only while the loan runs, and the full principal comes due when your current home sells or the term ends, whichever comes first. Rates run higher than a conventional mortgage because the loan is short and the lender carries two properties' worth of risk at once.</p>
 <h2>What moves the answer</h2>
-<p>Two inputs decide almost everything: the loan limit and your existing mortgage. If your mortgage already sits near the limit, little or no bridge loan is available at all — the panel says so plainly instead of showing a negative loan. After that, time is the cost: every extra month until the sale adds one more interest-only payment, so a 12-month sale costs roughly twice the interest of a 6-month one while the fees stay fixed. That is why fees weigh heaviest on small, short bridge loans.</p>
+<p>Two inputs decide almost everything: the loan limit and your existing mortgage. If your mortgage already sits near the limit, little or no bridge loan is available at all, the panel says so plainly instead of showing a negative loan. After that, time is the cost: every extra month until the sale adds one more interest-only payment, so a 12-month sale costs roughly twice the interest of a 6-month one while the fees stay fixed. That is why fees weigh heaviest on small, short bridge loans.</p>
 <h2>How much does a bridge loan cost?</h2>
-<p>The cost has three parts: the interest-only payments for each month the loan runs, the origination fee, and any other closing costs. On the figures already filled in above — a $160,000 loan at 9% for 6 months — the interest is $1,200 a month and $7,200 over the term, the 1% origination fee is $1,600, and the other closing costs are $3,000, giving a total bridge cost of $11,800. Only the interest grows with time: the longer your current home takes to sell, the more the loan costs, while the fees stay the same. For typical 2026 rates, fees, and residential vs. commercial terms, read our full <a href="../bridge-loan-cost/">bridge loan cost guide</a>.</p>
+<p>The cost has three parts: the interest-only payments for each month the loan runs, the origination fee, and any other closing costs. On the figures already filled in above, a $160,000 loan at 9% for 6 months, the interest is $1,200 a month and $7,200 over the term, the 1% origination fee is $1,600, and the other closing costs are $3,000, giving a total bridge cost of $11,800. Only the interest grows with time: the longer your current home takes to sell, the more the loan costs, while the fees stay the same. For typical 2026 rates, fees, and residential vs. commercial terms, read our full <a href="../bridge-loan-cost/">bridge loan cost guide</a>.</p>
 <h2>Important note</h2>
-<p>This is an informational estimate, not a loan offer or financial advice. Lender limits, rates and fees vary, and if your current home does not sell within the term you may need an extension or a refinance — both usually cost more. Confirm terms with your lender before relying on a bridge loan to close.</p>
+<p>This is an informational estimate, not a loan offer or financial advice. Lender limits, rates and fees vary, and if your current home does not sell within the term you may need an extension or a refinance, both usually cost more. Confirm terms with your lender before relying on a bridge loan to close.</p>
 <h2>Worked example</h2>
-<p>Buying before selling solves a timing problem, but it creates a short, usually interest-only loan that must be repaid when the old home sells or the term ends. With the values already filled in — a $450,000 current value, a $200,000 mortgage, a $600,000 new price, a 20% down payment, an 80% bridge limit, a 9% rate, 6 months until sale, a 1% origination fee, $3,000 other closing costs and 6% selling costs — equity is $250,000, the maximum bridge loan is $160,000, the interest-only payment is $1,200 a month, and total bridge cost is $11,800, made up of $7,200 interest, $1,600 origination and $3,000 other closing costs. The down payment needed is $120,000, fully covered by the bridge loan, and cash left after the current home sells is $63,000.</p>
+<p>Buying before selling solves a timing problem, but it creates a short, usually interest-only loan that must be repaid when the old home sells or the term ends. With the values already filled in, a $450,000 current value, a $200,000 mortgage, a $600,000 new price, a 20% down payment, an 80% bridge limit, a 9% rate, 6 months until sale, a 1% origination fee, $3,000 other closing costs and 6% selling costs, equity is $250,000, the maximum bridge loan is $160,000, the interest-only payment is $1,200 a month, and total bridge cost is $11,800, made up of $7,200 interest, $1,600 origination and $3,000 other closing costs. The down payment needed is $120,000, fully covered by the bridge loan, and cash left after the current home sells is $63,000.</p>
 <h2>Key takeaways</h2>
 <ul>
 <li>Maximum bridge loan equals current value multiplied by the lender limit, minus your existing mortgage.</li>
 <li>Payments are interest-only, so the principal is still due in full when the old home sells or the term ends.</li>
 <li>Time is the main cost: a 12-month sale costs roughly twice the interest of a 6-month sale, while fees stay fixed.</li>
-<li>If your mortgage already sits near the limit, little or no bridge loan may be available — the calculator says so plainly instead of showing a negative loan.</li>
+<li>If your mortgage already sits near the limit, little or no bridge loan may be available, the calculator says so plainly instead of showing a negative loan.</li>
 </ul>
 <h2>Common mistakes</h2>
 <ul>
@@ -126,13 +127,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <li><strong>Ignoring upfront fees on a short hold:</strong> A 1% origination fee plus $3,000 in closing costs on a 2-month bridge loan often costs more than the interest itself.</li>
 <li><strong>Overestimating your net sale proceeds:</strong> Using an optimistic sale price or forgetting 6%–8% in agent commissions and closing costs can leave less cash after sale than planned.</li>
 </ul>
-<h2>Bridge loan, HELOC, or home-equity loan?</h2><p>All three borrow against the home you already own, but they are built for different jobs:</p><ul><li><strong>Bridge loan</strong> — a short-term loan, commonly 6–24 months, secured on your current home and usually interest-only, designed to be repaid in full when that home sells. Best fit: you have found the next home and need to buy before your sale completes.</li><li><strong>HELOC</strong> — a revolving credit line secured on your home: draw what you need, repay it, and draw again during the draw period. Rates are typically variable. Best fit: ongoing or uncertain costs — renovations, deposits, staged expenses — rather than one fixed purchase.</li><li><strong>Home-equity loan</strong> — a fixed lump sum repaid in set monthly payments of principal and interest over a period of years. Best fit: a known, one-off cost you want to repay steadily, not a purchase you expect a sale to clear within months.</li></ul><p>The practical difference is the exit. A bridge loan is repaid from a sale and priced for speed over a short window; a HELOC gives flexible access but a variable rate and no fixed end date; a home-equity loan is the most predictable but the slowest to clear. Lenders’ criteria, costs and timelines vary, so compare written offers — including fees, and what happens if your sale takes longer than planned.</p><h2>Frequently asked questions</h2>
+<h2>Bridge loan, HELOC, or home-equity loan?</h2><p>All three borrow against the home you already own, but they are built for different jobs:</p><ul><li><strong>Bridge loan</strong>, a short-term loan, commonly 6–24 months, secured on your current home and usually interest-only, designed to be repaid in full when that home sells. Best fit: you have found the next home and need to buy before your sale completes.</li><li><strong>HELOC</strong>, a revolving credit line secured on your home: draw what you need, repay it, and draw again during the draw period. Rates are typically variable. Best fit: ongoing or uncertain costs, renovations, deposits, staged expenses, rather than one fixed purchase.</li><li><strong>Home-equity loan</strong>, a fixed lump sum repaid in set monthly payments of principal and interest over a period of years. Best fit: a known, one-off cost you want to repay steadily, not a purchase you expect a sale to clear within months.</li></ul><p>The practical difference is the exit. A bridge loan is repaid from a sale and priced for speed over a short window; a HELOC gives flexible access but a variable rate and no fixed end date; a home-equity loan is the most predictable but the slowest to clear. Lenders’ criteria, costs and timelines vary, so compare written offers, including fees, and what happens if your sale takes longer than planned.</p><h2>Frequently asked questions</h2>
 <details class="faq"><summary>How does a bridge loan work?</summary>
 <p>You borrow against the equity in your current home to buy the new home before the old one sells. Payments are usually interest-only while the loan runs, and the full principal comes due when the current home sells or the term ends, whichever comes first.</p></details>
 <details class="faq"><summary>How is the maximum bridge loan calculated?</summary>
 <p>Current home value multiplied by the bridge loan limit, minus the existing mortgage balance. In the worked example, $450,000 at 80% is $360,000, minus a $200,000 mortgage, giving $160,000.</p></details>
 <details class="faq"><summary>What does a bridge loan cost?</summary>
-<p>Monthly interest on the loan, plus origination and other closing costs — $11,800 in total on this page’s example figures. See “How much does a bridge loan cost?” above for the full breakdown.</p></details>
+<p>Monthly interest on the loan, plus origination and other closing costs, $11,800 in total on this page’s example figures. See “How much does a bridge loan cost?” above for the full breakdown.</p></details>
 <details class="faq"><summary>Will the bridge loan cover my new down payment?</summary>
 <p>That depends on the loan amount against the down payment needed. Here a $120,000 down payment is fully covered by a $160,000 bridge loan; in other cases cash may still be needed, and the calculator shows that amount.</p></details>
 <details class="faq"><summary>What happens if my current home does not sell in time?</summary>

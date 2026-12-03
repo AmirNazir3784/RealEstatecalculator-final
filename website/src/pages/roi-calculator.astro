@@ -10,7 +10,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyId="sticky-value"
   stickyValue="—"
 >
-<section class="page-hero"><div class="wrap"><h1>ROI Calculator</h1><p>Cash-on-cash tells you one year. This tells you the whole hold: rent collected, value gained, loan paid down, and what you walk away with at the sale — as one total return.</p></div>
+<section class="page-hero"><div class="wrap"><h1>ROI Calculator</h1><p>Cash-on-cash tells you one year. This tells you the whole hold: rent collected, value gained, loan paid down, and what you walk away with at the sale, as one total return.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <h2>Enter your figures</h2>
@@ -38,7 +38,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </details>
 </form>
 <p class="validation-note" id="validation-note" role="alert"></p>
-<p class="disclaimer">Total ROI is measured on the cash you invested (down payment plus closing costs), not the purchase price. Taxes are not included — run the exit gain through the capital gains calculator for the after-tax picture.</p>
+<p class="disclaimer">Total ROI is measured on the cash you invested (down payment plus closing costs), not the purchase price. Taxes are not included, run the exit gain through the capital gains calculator for the after-tax picture.</p>
 <p class="disclaimer">Estimates only. Not a loan offer or financial advice.</p>
 </div>
 <aside class="result" aria-live="polite">
@@ -78,21 +78,21 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </section>
 <section class="section"><div class="wrap content">
 <div class="note"><strong>How to use:</strong> Enter the purchase price, down payment, loan terms, rent and growth assumptions. Total ROI, the profit split and the year-by-year table update as you type.</div>
-<h2>How the return is built</h2>
+<h2>How Real Estate ROI Is Calculated</h2>
 <div class="formula-box">
-<p>Total profit has three parts: all the cash flow collected over the hold, the appreciation gain (sale value minus purchase price), and the loan paydown (the principal you repaid, which becomes equity) — minus the selling costs at exit, with the whole thing measured against the cash you actually put in (down payment plus closing costs). Total ROI is that profit divided by cash invested; annualized ROI is the geometric yearly rate that compounds to the same total over the hold, so a 10-year hold and a 5-year hold can be compared fairly. The year-by-year table shows how the equity and cash flow build up — slowly at first, faster later, because the mortgage payment stays fixed while rents grow.</p>
+<p>Total profit has three parts: all the cash flow collected over the hold, the appreciation gain (sale value minus purchase price), and the loan paydown (the principal you repaid, which becomes equity), minus the selling costs at exit, with the whole thing measured against the cash you actually put in (down payment plus closing costs). Total ROI is that profit divided by cash invested; annualized ROI is the geometric yearly rate that compounds to the same total over the hold, so a 10-year hold and a 5-year hold can be compared fairly. The year-by-year table shows how the equity and cash flow build up, slowly at first, faster later, because the mortgage payment stays fixed while rents grow.</p>
 </div>
 <h2>What moves the answer</h2>
-<p>Leverage dominates: a 20% down payment means every dollar of appreciation or paydown is earned on five dollars of property, which is why total ROI runs far above cash-on-cash. After that, the hold length matters most — appreciation compounds, and the later years contribute disproportionately. Selling costs are the silent reducer: 6% of a grown value is a much bigger number than 6% of the price you paid, so a short hold can lose money even on a property that appreciated.</p>
+<p>Leverage dominates: a 20% down payment means every dollar of appreciation or paydown is earned on five dollars of property, which is why total ROI runs far above cash-on-cash. After that, the hold length matters most, appreciation compounds, and the later years contribute disproportionately. Selling costs are the silent reducer: 6% of a grown value is a much bigger number than 6% of the price you paid, so a short hold can lose money even on a property that appreciated.</p>
 <h2>Important note</h2>
-<p>This is an informational estimate, not investment advice. It ignores taxes, vacancies beyond the allowance, major repairs, refinancing, and rent or expense shocks — and past appreciation is not a promise about the next ten years. Verify rents, costs and growth assumptions with local records before making any buying decision.</p>
+<p>This is an informational estimate, not investment advice. It ignores taxes, vacancies beyond the allowance, major repairs, refinancing, and rent or expense shocks, and past appreciation is not a promise about the next ten years. Verify rents, costs and growth assumptions with local records before making any buying decision.</p>
 </div></section>
 
 <section class="section"><div class="wrap content">
 
-<p>Cash-on-cash return tells you one year. A hold is longer than that, and its return comes from three different places at once. Separating cash flow, appreciation and paydown shows which of the three is actually doing the work, and which is just assumed growth.</p>
+<p>ROI Calculator modeling separates cash flow, appreciation, and loan paydown so you can see which driver actually builds your return. Cash-on-cash return tells you one year, while a multi-year hold combines all three sources of profit.</p>
 <h2>Worked example</h2>
-<p>With the values already filled in — a $300,000 price, $60,000 down plus $9,000 closing costs, 7% over 30 years, $2,500 rent, 5% vacancy, $650 monthly expenses, 3% appreciation, a 10-year hold, 6% selling costs and 2% rent and expense growth — cash invested is $69,000, total cash flow over the hold is $35,052.11, value at sale is $403,174.91, loan balance is $205,949.72, equity is $197,225.19, net sale proceeds are $173,034.70, appreciation is $103,174.91 and loan paydown is $34,050.28. Total profit is $139,086.80, total ROI is 201.58% and annualized ROI is 11.67%. Taxes are not included.</p>
+<p>With the values already filled in, a $300,000 price, $60,000 down plus $9,000 closing costs, 7% over 30 years, $2,500 rent, 5% vacancy, $650 monthly expenses, 3% appreciation, a 10-year hold, 6% selling costs and 2% rent and expense growth, cash invested is $69,000, total cash flow over the hold is $35,052.11, value at sale is $403,174.91, loan balance is $205,949.72, equity is $197,225.19, net sale proceeds are $173,034.70, appreciation is $103,174.91 and loan paydown is $34,050.28. Total profit is $139,086.80, total ROI is 201.58% and annualized ROI is 11.67%. Taxes are not included.</p>
 <h2>Key takeaways</h2>
 <ul>
 <li>Total profit has three parts: cash flow over the hold, appreciation, and loan paydown, minus selling costs at exit.</li>

@@ -98,7 +98,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
           <div class="dp-bd-row" id="dp-bd-earnest-row" hidden><span>Earnest money paid</span><b id="dp-bd-earnest">−$0</b></div>
           <div class="dp-bd-row dp-bd-total"><span>Est. total due at close</span><b id="dp-bd-total">$52,000</b></div>
         </div>
-        <div class="dp-pmi-banner dp-banner-some" id="dp-pmi-banner"><span class="dp-banner-ic" id="dp-pmi-banner-ic" aria-hidden="true">!</span><span id="dp-pmi-banner-text">PMI estimated at $180/mo — it can be cancelled at 80% LTV and ends automatically at 78%.</span></div>
+        <div class="dp-pmi-banner dp-banner-some" id="dp-pmi-banner"><span class="dp-banner-ic" id="dp-pmi-banner-ic" aria-hidden="true">!</span><span id="dp-pmi-banner-text">PMI estimated at $180/mo, it can be cancelled at 80% LTV and ends automatically at 78%.</span></div>
         <div class="dp-metrics">
           <div class="dp-metric"><span>Loan amount</span><b id="dp-loan">$360,000</b></div>
           <div class="dp-metric"><span>LTV</span><b id="dp-ltv">90%</b></div>
@@ -108,13 +108,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
         <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
         <p class="copy-note" id="copy-note"></p>
         <a class="dp-handoff" id="dp-handoff" href="../mortgage-calculator/?price=400000&down=40000&rate=6.5&term=30">See full payment with tax, insurance &amp; HOA <span aria-hidden="true">→</span></a>
-        <p class="muted">Principal, interest and PMI only. Taxes, insurance and HOA dues are not included — see the full payment in the Mortgage Calculator.</p>
+        <p class="muted">Principal, interest and PMI only. Taxes, insurance and HOA dues are not included, see the full payment in the Mortgage Calculator.</p>
       </aside>
     </div>
     <div class="wrap"><a class="realtoros-link" href="../real-estate-crm/">Manage client follow-ups in RealtorCRM ↗</a></div>
     <div class="wrap dp-tiers-wrap">
       <h2>Compare Down Payment Tiers</h2>
-      <p class="muted">Every tier priced on your numbers — the same home price, rate and term as above. Select a card to load that tier into the calculator.</p>
+      <p class="muted">Every tier priced on your numbers, the same home price, rate and term as above. Select a card to load that tier into the calculator.</p>
       <div class="dp-tier-grid" id="dp-tier-cards">
         <button type="button" class="dp-tier-card" data-pct="3" aria-pressed="false"><span class="dp-sel-pill">Selected</span><span class="dp-pct">3%</span><div class="dp-tier-rows"><div class="dp-trow"><span>Down payment</span><b data-f="down">$12,000</b></div><div class="dp-trow"><span>Cash to close</span><b data-f="ctc">$24,000</b></div><div class="dp-trow"><span>Monthly P&amp;I + PMI</span><b data-f="monthly">$2,760</b></div></div></button>
         <button type="button" class="dp-tier-card" data-pct="3.5" data-fha="1" aria-pressed="false"><span class="dp-sel-pill">Selected</span><span class="dp-pct">3.5%</span><span class="dp-tag">FHA</span><div class="dp-tier-rows"><div class="dp-trow"><span>Down payment</span><b data-f="down">$14,000</b></div><div class="dp-trow"><span>Cash to close</span><b data-f="ctc">$26,000</b></div><div class="dp-trow"><span>Monthly P&amp;I + MIP</span><b data-f="monthly">$2,659</b></div></div></button>
@@ -129,7 +129,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
         <p class="dp-notes-title">Notes &amp; assumptions</p>
         <ul class="dp-notes-list">
           <li><strong>The 3.5% (FHA) card</strong> is priced with FHA mortgage insurance (MIP): the 1.75% upfront premium is financed into the loan and the annual premium is billed monthly. It is not directly comparable to the conventional rows.</li>
-          <li><strong>PMI</strong> is an estimate based on your loan-to-value. Your lender's quote — based on your credit score and loan type — replaces it.</li>
+          <li><strong>PMI</strong> is an estimate based on your loan-to-value. Your lender's quote, based on your credit score and loan type, replaces it.</li>
           <li><strong>Closing costs</strong> are estimated as a percentage of the home price, so the dollar figure is the same at every down payment. Only the down payment changes between tiers.</li>
           <li><strong>Cash to close</strong> is an estimate from your inputs. Your lender's Loan Estimate and Closing Disclosure give the exact figures for your loan.</li>
         </ul>
@@ -137,7 +137,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
     </div>
     <div class="wrap dp-formula-wrap">
       <h2>The Math, Visually</h2>
-      <p class="muted">Your live numbers, in one line — this strip updates with the calculator.</p>
+      <p class="muted">Your live numbers, in one line, this strip updates with the calculator.</p>
       <div class="dp-formula-strip">
         <div class="dp-fbox"><span>Home price</span><b id="dp-f-price">$400,000</b></div>
         <div class="dp-farrow" aria-hidden="true">→</div>
@@ -186,13 +186,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
         <p class="dp-src">PMI assumes an annual rate of 0.60%. Actual costs depend on your loan and borrower profile.</p>
         <p class="dp-kicker">Minimums</p>
         <h2>How Much Down Payment Do You Need? Minimums by Loan Type</h2>
-        <p>You need as little as 0–3.5% under the main loan programs — the minimum depends on the loan type and, for some programs, your credit score and income. Lenders can require more than the program minimum. For a first-time homebuyer, the down payment is often far smaller than the 20% figure most people carry in their heads.</p>
+        <p>You need as little as 0–3.5% under the main loan programs, the minimum depends on the loan type and, for some programs, your credit score and income. Lenders can require more than the program minimum. For a first-time homebuyer, the down payment is often far smaller than the 20% figure most people carry in their heads.</p>
         <div class="dp-program-grid">
           <article class="dp-program-card">
             <h3>Conventional Loan Down Payment: As Low As 3%</h3>
             <p class="dp-program-min">3% for eligible first-time buyers (Standard 97, HomeReady, Home Possible); 5% standard</p>
             <p class="dp-program-row"><span>Mortgage insurance &amp; fees</span>PMI below 20% down; cancellable at 80% LTV, automatic at 78%</p>
-            <p class="dp-program-row"><span>Key conditions</span>3% programs carry conditions — first-time status and/or income limits (HomeReady and Home Possible cap income at 80% of area median income)</p>
+            <p class="dp-program-row"><span>Key conditions</span>3% programs carry conditions, first-time status and/or income limits (HomeReady and Home Possible cap income at 80% of area median income)</p>
           </article>
           <article class="dp-program-card">
             <h3>FHA Down Payment: 3.5% With a 580+ Credit Score</h3>
@@ -213,21 +213,21 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
             <p class="dp-program-row"><span>Key conditions</span>Home in an eligible rural area; household income at or below 115% of area median</p>
           </article>
         </div>
-        <p><em>Sources: Consumer Financial Protection Bureau (PMI rules), HUD Mortgagee Letter 2023-05 (FHA premiums), VA.gov (funding fee table). Program rules change — confirm current figures with your lender.</em></p>
+        <p><em>Sources: Consumer Financial Protection Bureau (PMI rules), HUD Mortgagee Letter 2023-05 (FHA premiums), VA.gov (funding fee table). Program rules change, confirm current figures with your lender.</em></p>
         <h3>Down Payment Percentages Compared: 3%, 5%, 10%, 15% and 20%</h3>
-        <p>On a $400,000 home, the down payment alone is: <strong>3% = $12,000 · 3.5% (FHA) = $14,000 · 5% = $20,000 · 10% = $40,000 · 15% = $60,000 · 20% = $80,000</strong> — before closing costs. Smaller tiers get you in sooner but borrow more and add mortgage insurance; larger tiers cost more on day one and less every month after. The tier cards above price all of it — upfront cash, monthly payment, and PMI — on your own price and rate, which is the only comparison that matters.</p>
+        <p>On a $400,000 home, the down payment alone is: <strong>3% = $12,000 · 3.5% (FHA) = $14,000 · 5% = $20,000 · 10% = $40,000 · 15% = $60,000 · 20% = $80,000</strong>, before closing costs. Smaller tiers get you in sooner but borrow more and add mortgage insurance; larger tiers cost more on day one and less every month after. The tier cards above price all of it, upfront cash, monthly payment, and PMI, on your own price and rate, which is the only comparison that matters.</p>
         <p class="dp-kicker">Choosing a Loan</p>
         <h2>Which Loan Type Fits Your Down Payment?</h2>
         <p>Not all mortgages are created equal, and the right one depends on your credit score, your service history, where the home is, and how much cash you want to keep in the bank. Different loans come with different rules for down payments, interest rates and mortgage insurance:</p>
         <ul class="dp-ticks">
-          <li><strong>Conventional</strong> fits buyers with stronger credit who want insurance they can cancel — PMI ends at 80% LTV, and 3% down is possible for eligible first-time buyers.</li>
-          <li><strong>FHA</strong> fits buyers whose credit score shuts the conventional door — 3.5% down at 580+, in exchange for mortgage insurance that can last the life of the loan.</li>
-          <li><strong>VA</strong> fits eligible veterans, service members and surviving spouses — 0% down and no monthly insurance at all, with a one-time funding fee instead.</li>
-          <li><strong>USDA</strong> fits buyers in eligible rural areas within the income limits — 0% down with the lowest annual insurance fee of the four.</li>
+          <li><strong>Conventional</strong> fits buyers with stronger credit who want insurance they can cancel, PMI ends at 80% LTV, and 3% down is possible for eligible first-time buyers.</li>
+          <li><strong>FHA</strong> fits buyers whose credit score shuts the conventional door, 3.5% down at 580+, in exchange for mortgage insurance that can last the life of the loan.</li>
+          <li><strong>VA</strong> fits eligible veterans, service members and surviving spouses, 0% down and no monthly insurance at all, with a one-time funding fee instead.</li>
+          <li><strong>USDA</strong> fits buyers in eligible rural areas within the income limits, 0% down with the lowest annual insurance fee of the four.</li>
         </ul>
         <p>Pick the loan type first and the down payment percentage second: the program decides which tiers are even open to you.</p>
         <h3>How Your Loan Type Changes the Total Cost</h3>
-        <p>Your loan type changes more than the cash you need on day one — it sets the cost baseline for the entire time you hold the loan. A smaller down payment gets you through the door faster, but it borrows more and adds insurance; a larger one costs more upfront and less every month after. On the same $400,000 home at 6.5% over 30 years, this calculator prices the trade-off:</p>
+        <p>Your loan type changes more than the cash you need on day one, it sets the cost baseline for the entire time you hold the loan. A smaller down payment gets you through the door faster, but it borrows more and adds insurance; a larger one costs more upfront and less every month after. On the same $400,000 home at 6.5% over 30 years, this calculator prices the trade-off:</p>
         <div class="table-scroll" tabindex="0">
           <table class="dp-table">
             <thead><tr><th scope="col">Route</th><th scope="col">Down payment</th><th scope="col">Cash to close</th><th scope="col">Monthly P&amp;I + insurance</th></tr></thead>
@@ -238,8 +238,8 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
             </tbody>
           </table>
         </div>
-        <p>Two lessons hide in those rows. First, FHA’s monthly figure can beat conventional at similar down payments — but its insurance may never switch off, while conventional PMI ends at 80% LTV. Second, the 20% route costs $68,000 more on day one than the 3% route and saves $737 a month — whether that trade is worth it depends on how long you keep the loan. Run your own price in the calculator; the tier cards rebuild this comparison on your numbers.</p>
-        <p class="dp-src">Monthly figures are principal, interest and applicable mortgage insurance only — taxes, homeowners insurance and HOA dues are not included, and every figure is an estimate from the stated inputs.</p>
+        <p>Two lessons hide in those rows. First, FHA’s monthly figure can beat conventional at similar down payments, but its insurance may never switch off, while conventional PMI ends at 80% LTV. Second, the 20% route costs $68,000 more on day one than the 3% route and saves $737 a month, whether that trade is worth it depends on how long you keep the loan. Run your own price in the calculator; the tier cards rebuild this comparison on your numbers.</p>
+        <p class="dp-src">Monthly figures are principal, interest and applicable mortgage insurance only, taxes, homeowners insurance and HOA dues are not included, and every figure is an estimate from the stated inputs.</p>
         <p class="dp-kicker">The 20% Question</p>
         <h2>Do You Need a 20% Down Payment on a House?</h2>
         <p class="dp-answer"><strong>No.</strong> You don’t need a 20% down payment to buy a home. Eligible borrowers can qualify for conventional mortgages with much smaller down payments.</p>
@@ -257,10 +257,10 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
         <p>Three things buyers routinely miss:</p>
         <ol class="dp-steps">
           <li><strong>The monthly figure hides the total.</strong> At this calculator's $180/month estimate, PMI held for the 7–9 years a 10%-down loan can take to reach 78% LTV adds up to more than $15,000. Judge PMI by its lifetime cost, not its monthly cost.</li>
-          <li><strong>Extra principal ends it sooner.</strong> Paying down to 80% LTV faster — then requesting cancellation in writing — cuts years of PMI.</li>
+          <li><strong>Extra principal ends it sooner.</strong> Paying down to 80% LTV faster, then requesting cancellation in writing, cuts years of PMI.</li>
           <li><strong>FHA is different.</strong> FHA loans charge MIP instead of PMI: with less than 10% down, MIP lasts the life of the loan, and refinancing into a conventional loan is the usual way out.</li>
         </ol>
-        <p>This calculator prices PMI into every tier below 20% using the rate in the <em>Adjust Closing Costs &amp; PMI</em> panel (0.60% per year by default). It is an estimate — real PMI is tiered by credit score and LTV, and your lender's quote replaces it.</p>
+        <p>This calculator prices PMI into every tier below 20% using the rate in the <em>Adjust Closing Costs &amp; PMI</em> panel (0.60% per year by default). It is an estimate, real PMI is tiered by credit score and LTV, and your lender's quote replaces it.</p>
         <p class="dp-kicker">Total Cash</p>
         <h2>Cash to Close: How Much Cash You Need Beyond the Down Payment</h2>
         <p>Your down payment isn’t the only upfront expense when buying a home. <strong>Cash to close</strong> is the amount you need to complete the purchase.</p>
@@ -294,17 +294,17 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
         <h2>5 Down Payment Mistakes That Cost Buyers Money</h2>
         <p>The same five, repeatedly:</p>
         <ol class="dp-steps">
-          <li><strong>Budgeting for the down payment only</strong> — then discovering closing costs and prepaids at the Loan Estimate stage.</li>
-          <li><strong>Chasing 20% automatically</strong> — spending years saving to avoid a PMI that might have cost less than the rent paid while waiting.</li>
-          <li><strong>Draining every account to close</strong> — leaving no reserve for the repairs, furnishings and surprises of the first year.</li>
-          <li><strong>Ignoring gift-fund paperwork</strong> — large undocumented deposits and missing gift letters are a common, avoidable cause of underwriting delays.</li>
-          <li><strong>Comparing loans on the down payment alone</strong> — FHA's lower down payment can cost more over time than conventional with PMI, because FHA MIP can last the life of the loan. Compare total cash, monthly payment, and insurance duration together.</li>
+          <li><strong>Budgeting for the down payment only</strong>, then discovering closing costs and prepaids at the Loan Estimate stage.</li>
+          <li><strong>Chasing 20% automatically</strong>, spending years saving to avoid a PMI that might have cost less than the rent paid while waiting.</li>
+          <li><strong>Draining every account to close</strong>, leaving no reserve for the repairs, furnishings and surprises of the first year.</li>
+          <li><strong>Ignoring gift-fund paperwork</strong>, large undocumented deposits and missing gift letters are a common, avoidable cause of underwriting delays.</li>
+          <li><strong>Comparing loans on the down payment alone</strong>, FHA's lower down payment can cost more over time than conventional with PMI, because FHA MIP can last the life of the loan. Compare total cash, monthly payment, and insurance duration together.</li>
         </ol>
         <p class="dp-kicker">Fine Print, Up Front</p>
         <h2>Down Payment Calculator Assumptions and Limitations</h2>
         <div class="dp-card">
           <ul class="dp-ticks">
-            <li>Results are estimates from your inputs, for planning only — not a loan quote, an offer, or financial advice. For decisions this size, a lender and, where tax or legal questions arise, a qualified professional are worth consulting.</li>
+            <li>Results are estimates from your inputs, for planning only, not a loan quote, an offer, or financial advice. For decisions this size, a lender and, where tax or legal questions arise, a qualified professional are worth consulting.</li>
             <li>Closing costs are estimated as one percentage of the home price (default 3%; typical range 2–5%). Actual costs vary by state, lender and loan type.</li>
             <li>PMI is estimated from the single annual rate shown in the calculator; real pricing is tiered by credit score and LTV.</li>
             <li>FHA figures follow HUD's published premiums; VA monthly figures exclude the funding fee, which is normally financed into the loan.</li>
@@ -318,26 +318,26 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
           <p class="dp-kicker dp-kicker-light">Remember</p>
           <h2>Key Takeaways</h2>
           <ul>
-            <li>Your real target is <strong>cash to close</strong> — down payment plus closing costs — not the down payment alone.</li>
+            <li>Your real target is <strong>cash to close</strong>, down payment plus closing costs, not the down payment alone.</li>
             <li>Minimum down payments are <strong>0% (VA/USDA), 3% (conventional, with conditions), and 3.5% (FHA)</strong>. Twenty percent is optional.</li>
             <li>On a $400,000 home: 10% down = $40,000, and about <strong>$52,000 total cash</strong> at 3% closing costs.</li>
             <li>PMI ends by request at <strong>80% LTV</strong> and automatically at <strong>78% LTV</strong> on conventional loans; judge it by its lifetime cost, not the monthly figure.</li>
-            <li>FHA MIP with under 10% down lasts the <strong>life of the loan</strong> — a key difference from cancellable PMI.</li>
+            <li>FHA MIP with under 10% down lasts the <strong>life of the loan</strong>, a key difference from cancellable PMI.</li>
             <li>Save toward a tier that still leaves you a <strong>3–6 month emergency reserve</strong> after closing.</li>
-            <li>Compare tiers on <strong>total cash + monthly payment + insurance duration</strong> together — never on the down payment alone.</li>
+            <li>Compare tiers on <strong>total cash + monthly payment + insurance duration</strong> together, never on the down payment alone.</li>
           </ul>
         </div>
         <div class="dp-rail-card dp-faq-card">
           <p class="dp-kicker">Questions</p>
           <h2>Frequently Asked Questions</h2>
           <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-1">How much total cash will I need at closing?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-1" hidden><p>Your down payment plus closing costs, minus earnest money already paid and any seller or lender credits. On a $400,000 home with 10% down and 3% closing costs, that is $40,000 + $12,000 = $52,000. At 5% closing costs the same purchase needs $60,000. Your Closing Disclosure gives the exact figure at least 3 business days before closing.</p></div></div>
-          <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-2">What is the difference between a down payment and cash to close?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-2" hidden><p>The down payment is the part of the price you pay upfront instead of borrowing — it sets your loan amount and LTV. Cash to close is all the cash due on closing day: down payment, closing costs and prepaids, minus deposits and credits. Confusing the two is the most common budgeting mistake buyers make.</p></div></div>
-          <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-3">How much down payment do I need for a $400,000 house?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-3" hidden><p>By tier: 3% = $12,000, 3.5% (FHA) = $14,000, 5% = $20,000, 10% = $40,000, 15% = $60,000, 20% = $80,000 — plus closing costs of roughly 2–5% of the price on top of each. Enter your own price in the calculator to see every tier with its monthly payment, PMI and total cash to close.</p></div></div>
+          <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-2">What is the difference between a down payment and cash to close?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-2" hidden><p>The down payment is the part of the price you pay upfront instead of borrowing, it sets your loan amount and LTV. Cash to close is all the cash due on closing day: down payment, closing costs and prepaids, minus deposits and credits. Confusing the two is the most common budgeting mistake buyers make.</p></div></div>
+          <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-3">How much down payment do I need for a $400,000 house?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-3" hidden><p>By tier: 3% = $12,000, 3.5% (FHA) = $14,000, 5% = $20,000, 10% = $40,000, 15% = $60,000, 20% = $80,000, plus closing costs of roughly 2–5% of the price on top of each. Enter your own price in the calculator to see every tier with its monthly payment, PMI and total cash to close.</p></div></div>
           <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-4">Is a 20% down payment still necessary?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-4" hidden><p>No. Conventional loans start at 3% for eligible first-time buyers, FHA at 3.5%, and VA and USDA at 0% for eligible borrowers. Below 20% on a conventional loan you will usually pay PMI, but for many buyers a few years of PMI costs less than the years of rent spent saving to 20%.</p></div></div>
           <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-5">When can I stop paying PMI?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-5" hidden><p>On a conventional loan, request cancellation when your balance reaches 80% of the home's original value; PMI must terminate automatically at 78% if you are current (CFPB rules). Extra principal payments get you to 80% sooner. FHA MIP is different: 11 years with at least 10% down, otherwise the life of the loan.</p></div></div>
-          <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-7">Can I use gift money for a down payment?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-7" hidden><p>Yes, on most loan programs, provided the money is a genuine gift. Lenders require a signed gift letter confirming no repayment is expected, plus documentation of the transfer. Keep bank records for every large deposit — undocumented deposits are a common cause of underwriting delays.</p></div></div>
+          <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-7">Can I use gift money for a down payment?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-7" hidden><p>Yes, on most loan programs, provided the money is a genuine gift. Lenders require a signed gift letter confirming no repayment is expected, plus documentation of the transfer. Keep bank records for every large deposit, undocumented deposits are a common cause of underwriting delays.</p></div></div>
           <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-8">What down payment assistance is available?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-8" hidden><p>State and local housing finance agencies offer grants, forgivable loans and deferred-payment second loans, mostly for first-time buyers within income and price limits. There is no single national program. Start with your state housing finance agency or a HUD-approved housing counselor, and count any assistance toward your savings goal.</p></div></div>
-          <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-9">Should I empty my savings to reach 20% and avoid PMI?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-9" hidden><p>Usually not. PMI is temporary and cancellable; an empty bank account on moving day is an immediate risk. Keeping a 3–6 month emergency reserve after closing is the safer default — choose the largest tier that leaves the reserve intact, and let the tier comparison show you what that tier costs per month.</p></div></div>
+          <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-9">Should I empty my savings to reach 20% and avoid PMI?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-9" hidden><p>Usually not. PMI is temporary and cancellable; an empty bank account on moving day is an immediate risk. Keeping a 3–6 month emergency reserve after closing is the safer default, choose the largest tier that leaves the reserve intact, and let the tier comparison show you what that tier costs per month.</p></div></div>
           <div class="dp-faq-item"><h3 class="dp-faq-heading"><button type="button" class="dp-faq-toggle" aria-expanded="false" aria-controls="dp-faq-10">Does a larger down payment get me a lower interest rate?<span class="dp-faq-icon" aria-hidden="true">+</span></button></h3><div class="dp-faq-panel" id="dp-faq-10" hidden><p>Generally yes. A larger down payment lowers your LTV, which feeds directly into lender rate pricing, and at 20% it removes PMI altogether. The size of the benefit varies by lender and credit profile, so ask for quotes at two different down payments before you decide.</p></div></div>
         </div>
       </aside>
@@ -347,8 +347,8 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
     <div class="wrap content">
       <p class="dp-kicker">Bottom Line</p>
       <h2>Down Payment Calculator: The Bottom Line</h2>
-      <p>A down payment is not a single number — it is a choice between tiers, each with its own upfront cash, monthly payment, and mortgage-insurance cost. The buyers who get it right plan for the total cash to close, pick the tier that protects their emergency fund, and know exactly when their PMI ends.</p>
-      <p>Run your own numbers in the down payment calculator above, then take the next step: see the <strong>full monthly payment with taxes, insurance and HOA in the <a href="../mortgage-calculator/">Mortgage Calculator</a></strong>, check what your income supports in the <strong><a href="../home-affordability-calculator/">Home Affordability Calculator</a></strong>, or weigh buying against renting in the <strong><a href="../rent-vs-buy-calculator/">Rent vs Buy Calculator</a></strong>. Every tool is free, runs in your browser, and shows its formulas — no sign-up, no sales call.</p>
+      <p>A down payment is not a single number, it is a choice between tiers, each with its own upfront cash, monthly payment, and mortgage-insurance cost. The buyers who get it right plan for the total cash to close, pick the tier that protects their emergency fund, and know exactly when their PMI ends.</p>
+      <p>Run your own numbers in the down payment calculator above, then take the next step: see the <strong>full monthly payment with taxes, insurance and HOA in the <a href="../mortgage-calculator/">Mortgage Calculator</a></strong>, check what your income supports in the <strong><a href="../home-affordability-calculator/">Home Affordability Calculator</a></strong>, or weigh buying against renting in the <strong><a href="../rent-vs-buy-calculator/">Rent vs Buy Calculator</a></strong>. Every tool is free, runs in your browser, and shows its formulas, no sign-up, no sales call.</p>
     </div>
   </section>
   <section class="section">
