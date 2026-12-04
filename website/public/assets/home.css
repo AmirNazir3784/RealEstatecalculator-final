@@ -384,22 +384,22 @@
   .home .home-how-steps>li:not(:last-child):after {content:'';position:absolute;top:38px;right:-17px;width:16px;height:2px;background:var(--hp-gold);}
 }
 
-/* CRM section & card: pure white surface with crisp navy text, standalone rounded preview, centered CTA. */
-.home .home-product {padding:44px 0;background:var(--white);color:var(--hp-navy);border-bottom:1px solid var(--line);}
+/* CRM section & card: navy surface, gold eyebrow, photo card with gold top edge, centered CTA. */
+.home .home-product {padding:44px 0;background:var(--navy);color:white;}
 .home .home-product-grid {grid-template-columns:minmax(0,1.02fr) minmax(0,1.15fr);gap:44px;}
-.home .home-product .eyebrow {display:inline-flex;align-items:center;gap:12px;margin-bottom:14px;color:var(--hp-navy);}
-.home .home-product .eyebrow:before {content:'';width:26px;height:2px;background:var(--hp-gold);flex-shrink:0;}
-.home .home-product h2 {margin-bottom:12px;color:var(--hp-navy);}
-.home .home-product-copy>p {color:var(--hp-body);}
+.home .home-product .eyebrow {display:inline-flex;align-items:center;gap:12px;margin-bottom:14px;color:#D8A244;}
+.home .home-product .eyebrow:before {content:'';width:26px;height:2px;background:#D8A244;flex-shrink:0;}
+.home .home-product h2 {margin-bottom:12px;color:#fff;}
+.home .home-product-copy>p {color:#D1DCE5;}
 .home .home-feature-grid {gap:18px 24px;margin-top:24px;}
-.home .home-feature-ico {width:44px;height:44px;border-radius:11px;background:var(--teal);color:#fff;}
+.home .home-feature-ico {width:44px;height:44px;border-radius:11px;background:var(--teal);color:#A5E8DC;}
 .home .home-feature-ico svg {width:22px;height:22px;}
-.home .home-feature-grid .home-feature-title {font-size:16px;margin-bottom:3px;color:var(--hp-navy);}
-.home .home-feature-grid .home-feature-desc {font-size:14px;color:var(--hp-body);}
-.home .home-product-overview {padding:0;overflow:hidden;background:var(--navy);border:1px solid #243C52;border-top:3px solid #D8A244;border-radius:18px;box-shadow:0 18px 44px rgba(16,33,49,.14);}
-.home .home-crm-preview {margin-top:0;border-radius:0;overflow:hidden;border:0;background:#fff;}
+.home .home-feature-grid .home-feature-title {font-size:16px;margin-bottom:3px;color:#fff;}
+.home .home-feature-grid .home-feature-desc {font-size:14px;color:#D1DCE5;}
+.home .home-product-overview {padding:0;overflow:hidden;background:var(--navy2);border:1px solid #496173;border-top:3px solid #D8A244;border-radius:18px;box-shadow:0 18px 44px rgba(16,33,49,.14);}
+.home .home-crm-preview {margin-top:0;border-radius:0;overflow:hidden;border:0;background:var(--navy2);}
 .home .home-crm-preview img {display:block;width:100%;height:auto;}
-.home .home-overview-bottom {margin-top:0;padding:16px 24px 18px;background:var(--navy);border-top:1px solid rgba(255,255,255,.10);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}
+.home .home-overview-bottom {margin-top:0;padding:16px 24px 18px;background:var(--navy2);border-top:1px solid rgba(255,255,255,.10);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}
 .home .home-product .home-overview-note {font-size:14px;color:#fff;}
 .home .home-product .home-overview-note svg {color:#A5E8DC;}
 .home .home-overview-bottom .btn {color:#fff;min-height:44px;padding:0 18px;font-size:14px;}
