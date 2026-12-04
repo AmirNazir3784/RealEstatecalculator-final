@@ -200,31 +200,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
   </section>
 
-  <section class="section rc-faq" id="faq" aria-labelledby="faq-title">
-    <div class="wrap">
-      <span class="eyebrow">COMMON QUESTIONS</span>
-      <h2 id="faq-title">Quick answers before you jump in.</h2>
-      <dl class="rc-faq-grid">
-        <div class="rc-faq-item">
-          <dt>Is RealtorCRM free during early access?</dt>
-          <dd>Yes. RealtorCRM is free during early access so you can organize contacts, deals, tasks, and automated follow-ups without a credit card.</dd>
-        </div>
-        <div class="rc-faq-item">
-          <dt>Can I import my existing contacts from CSV, Excel, or Google Sheets?</dt>
-          <dd>Yes. Upload CSV or Excel spreadsheets with automatic column mapping, or connect Google Sheets to bring your active buyer and seller list straight in.</dd>
-        </div>
-        <div class="rc-faq-item">
-          <dt>Do automated follow-ups send from my own Gmail or Outlook?</dt>
-          <dd>Yes. Connect your Gmail or Outlook mailbox so replies land directly in your inbox, with built-in fallback delivery if a connected mailbox is unavailable.</dd>
-        </div>
-        <div class="rc-faq-item">
-          <dt>Does it work on my phone without an app-store download?</dt>
-          <dd>Yes. RealtorCRM runs cleanly in any mobile browser and can be installed directly to your home screen as a lightweight web app.</dd>
-        </div>
-      </dl>
-    </div>
-  </section>
-
   <section class="section rc-cta-section" id="access" aria-labelledby="access-title">
     <div class="wrap">
       <div class="rc-cta">
@@ -236,6 +211,54 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
         <p class="rc-access-note">Sign up or log in in the RealtorCRM app, your account and workspace are created there. This website never asks for your password.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section rc-faq" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="rc-faq-head">
+        <span class="eyebrow">COMMON QUESTIONS</span>
+        <h2 id="faq-title">Frequently Asked <strong>Questions</strong></h2>
+      </div>
+      <div class="rc-faq-list">
+        <details class="rc-faq-item">
+          <summary>
+            <span>Is RealtorCRM free during early access?</span>
+            <span class="rc-faq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+          </summary>
+          <div class="rc-faq-body">
+            <p>Free during early access &mdash; organize contacts, deals, tasks, and automated follow-ups with no credit card required.</p>
+          </div>
+        </details>
+        <details class="rc-faq-item">
+          <summary>
+            <span>Can I import my existing contacts from CSV, Excel, or Google Sheets?</span>
+            <span class="rc-faq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+          </summary>
+          <div class="rc-faq-body">
+            <p>Upload CSV or Excel spreadsheets with automatic column mapping, or connect Google Sheets to bring your active buyer and seller list straight in.</p>
+          </div>
+        </details>
+        <details class="rc-faq-item">
+          <summary>
+            <span>Do automated follow-ups send from my own Gmail or Outlook?</span>
+            <span class="rc-faq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+          </summary>
+          <div class="rc-faq-body">
+            <p>Connect your Gmail or Outlook mailbox so replies land directly in your inbox, with built-in fallback delivery if a connected mailbox is unavailable.</p>
+          </div>
+        </details>
+        <details class="rc-faq-item">
+          <summary>
+            <span>Does it work on my phone without an app-store download?</span>
+            <span class="rc-faq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+          </summary>
+          <div class="rc-faq-body">
+            <p>RealtorCRM runs cleanly in any mobile browser and can be installed directly to your home screen as a lightweight web app.</p>
+          </div>
+        </details>
+      </div>
+      <p class="rc-faq-note">Need help migrating a larger contact list or team setup? <a href="../contact/">Send us a message <span aria-hidden="true">&rarr;</span></a></p>
     </div>
   </section>
 </main>

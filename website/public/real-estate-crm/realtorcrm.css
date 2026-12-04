@@ -212,36 +212,111 @@
 
 /* ---------- Compact FAQ ---------- */
 .realtoros-page .rc-faq {
-  background: var(--mist);
+  background: var(--white);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
-.realtoros-page .rc-faq h2 {
-  margin-bottom: 28px;
+.realtoros-page .rc-faq-head {
+  max-width: 740px;
+  margin: 0 auto 30px;
+  text-align: center;
 }
-.realtoros-page .rc-faq-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 36px;
+.realtoros-page .rc-faq-head .eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+}
+.realtoros-page .rc-faq h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
   margin: 0;
+  font-weight: 400;
+}
+.realtoros-page .rc-faq h2 strong {
+  font-weight: 700;
+}
+.realtoros-page .rc-faq h2::before,
+.realtoros-page .rc-faq h2::after {
+  content: "";
+  flex: 1 1 60px;
+  height: 1px;
+  background: var(--line);
+}
+.realtoros-page .rc-faq-list {
+  max-width: 740px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
 }
 .realtoros-page .rc-faq-item {
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(16,33,49,.03);
+  transition: border-color .18s ease, box-shadow .18s ease;
 }
-.realtoros-page .rc-faq-item dt {
+.realtoros-page .rc-faq-item:hover {
+  border-color: #CBD5DC;
+  box-shadow: 0 6px 18px rgba(16,33,49,.05);
+}
+.realtoros-page .rc-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  cursor: pointer;
+  list-style: none;
   font-family: var(--font-sans, 'Inter', sans-serif);
-  font-size: 1.02rem;
-  font-weight: 650;
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--navy);
-  margin: 0 0 8px;
-  line-height: 1.35;
+  line-height: 1.4;
 }
-.realtoros-page .rc-faq-item dd {
-  margin: 0;
-  font-size: .94rem;
-  line-height: 1.58;
+.realtoros-page .rc-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.realtoros-page .rc-faq-chevron {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+  border: 1px solid var(--navy);
+  color: var(--navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .2s ease, background-color .2s ease, color .2s ease;
+}
+.realtoros-page .rc-faq-item[open] .rc-faq-chevron {
+  transform: rotate(180deg);
+  background: var(--navy);
+  color: var(--white);
+}
+.realtoros-page .rc-faq-body {
+  padding: 0 22px 18px;
+  font-size: .95rem;
+  line-height: 1.62;
   color: var(--muted);
+}
+.realtoros-page .rc-faq-body p {
+  margin: 0;
+}
+.realtoros-page .rc-faq-note {
+  max-width: 740px;
+  margin: 22px auto 0;
+  text-align: center;
+  font-size: .95rem;
+  color: var(--muted);
+}
+.realtoros-page .rc-faq-note a {
+  font-weight: 600;
+  color: var(--teal);
+  text-decoration: none;
+}
+.realtoros-page .rc-faq-note a:hover {
+  text-decoration: underline;
 }
 
 /* ---------- Final CTA ---------- */
