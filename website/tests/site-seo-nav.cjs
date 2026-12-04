@@ -24,22 +24,22 @@ const published = registry.filter((t) => t.status === 'published');
 // ---------------------------------------------------------------------------
 const homeHtml = read('index.html');
 const homeCss = read('assets/home.css');
-const fallback = [...homeHtml.matchAll(/data-home-tool="([^"]+)" href="([^"]+)"/g)];
-equal('homepage fallback shows first 2 published tools', fallback.map((m) => [m[1], m[2]]), Array.from(published.slice(0, 2), (t) => [t.slug, t.publicUrl]));
+check('homepage hero search bar & popular pills', homeHtml.includes('id="home-search-form"') && homeHtml.includes('id="home-search"') && homeHtml.includes('id="home-search-results"') && homeHtml.includes('href="mortgage-calculator/"'));
 
 function renderHomeSearch(tools) {
-  const ids = { 'home-search': new Element(), 'home-search-results': new Element(), 'home-search-status': new Element() };
+  const ids = { 'home-search': new Element(), 'home-search-results': new Element(), 'home-search-status': new Element(), 'home-search-form': new Element() };
+  let assignedUrl = null;
   const ctx = {
-    window: { realEstateTools: tools },
+    window: { realEstateTools: tools, location: { assign: (u) => { assignedUrl = u; } } },
     document: { getElementById: (id) => ids[id], createElement: () => new Element() },
   };
   vm.runInNewContext(read('assets/tool-search.js'), ctx);
   vm.runInNewContext(read('assets/home.js'), ctx);
-  return { ids };
+  return { ids, getAssignedUrl: () => assignedUrl };
 }
 
-equal('homepage search excludes drafts', renderHomeSearch([...registry, { slug: 'draft', status: 'draft', publicUrl: 'draft/' }]).ids['home-search-results'].children.map((c) => c.href), Array.from(published.slice(0, 2), (t) => t.publicUrl));
-equal('homepage empty registry', renderHomeSearch([]).ids['home-search-results'].children[0].textContent, 'No tools are published yet.');
+equal('homepage search collapsed when empty', renderHomeSearch([...registry, { slug: 'draft', status: 'draft', publicUrl: 'draft/' }]).ids['home-search-results'].hidden, true);
+equal('homepage empty registry', renderHomeSearch([]).ids['home-search-status'].textContent, 'No tools are published yet.');
 equal('homepage undefined registry', renderHomeSearch(undefined).ids['home-search-results'].children.length, 0);
 
 const liveHome = renderHomeSearch([...registry, { slug: 'draft', title: 'Hidden draft', status: 'draft', publicUrl: 'draft/' }]);
@@ -50,7 +50,7 @@ for (const [q, expectedHrefs, expectedStatus] of [
   [' MORTGAGE ', ['mortgage-calculator/'], null],
   ['transaction fees', ['commission-calculator/'], null],
   ['draft', null, '0 tools found'],
-  ['', null, '2 tools found'],
+  ['', null, '16 tools available'],
   ['Finance & numbers', null, '16 tools found'],
   ['NOI', ['cap-rate-calculator/', 'commercial-real-estate-calculator/', 'noi-calculator/'], null],
   ['cgt', ['capital-gains-tax-calculator/'], null],
@@ -64,6 +64,9 @@ for (const [q, expectedHrefs, expectedStatus] of [
   if (expectedHrefs) equal(`homepage search "${q}"`, hResults.children.map((c) => c.href), expectedHrefs);
   if (expectedStatus) equal(`homepage status "${q}"`, hStatus.textContent, expectedStatus);
 }
+hSearch.value = 'cap rate';
+liveHome.ids['home-search-form'].fire('submit', { preventDefault() {} });
+equal('homepage search submit jumps to top match', liveHome.getAssignedUrl(), 'cap-rate-calculator/');
 
 const howSection = homeHtml.match(/<section class="section home-how"[\s\S]*?<\/section>/)[0];
 check('homepage how steps heading', howSection.includes('From numbers to clarity in seconds.'));
@@ -83,7 +86,7 @@ for (const l of caseLinks) check(`homepage use-case valid: ${l}`, publishedUrls.
 const homeFaq = homeHtml.match(/<section class="section home-faq"[\s\S]*?<\/section>/)[0];
 equal('homepage 4 FAQ details', (homeFaq.match(/<details>/g) || []).length, 4);
 check('homepage FAQ accurate scope', homeFaq.includes('excludes taxes') && homeFaq.includes('No account or signup is required'));
-for (const cap of ['Follow-ups', 'Contacts', 'Deals', 'Next steps']) check(`homepage capability ${cap}`, homeHtml.includes(`<strong class="home-feature-title">${cap}</strong>`));
+for (const cap of ['Automatic follow-ups', 'Sent from your own mailbox', 'Nothing slips', 'Your data, exportable']) check(`homepage capability ${cap}`, homeHtml.includes(`<strong class="home-feature-title">${cap}</strong>`));
 for (const w of [1000, 760, 540]) check(`home CSS breakpoint ${w}px`, homeCss.includes(`max-width:${w}px`));
 check('home CSS touch & menu safeguards', homeCss.includes('grid-template-columns:minmax(0,1fr)') && homeCss.includes('min-height:48px') && homeCss.includes('max-height:calc(100dvh - 68px);overflow-y:auto'));
 check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtml.indexOf('assets/home.js'));

@@ -1,36 +1,146 @@
-// Published registry entries power homepage search.
+// Published registry entries power the centered hero search bar with direct tool navigation.
 (function () {
   const search = document.getElementById('home-search');
   const results = document.getElementById('home-search-results');
   const status = document.getElementById('home-search-status');
+  const form = document.getElementById('home-search-form');
   if (!search || !results || !status || !Array.isArray(window.realEstateTools) || typeof window.toolMatches !== 'function') return;
   const published = window.realEstateTools.filter(tool => tool.status === 'published');
-  // The unfiltered panel stays compact: it shows the first two published
-  // tools. As soon as the visitor types, the search covers every published
-  // tool (shared matching in assets/tool-search.js).
-  const featured = published.slice(0, 2);
+  let currentMatches = [];
+
   function node(tag, className, text) {
     const el = document.createElement(tag);
     el.className = className;
     if (text !== undefined) el.textContent = text;
     return el;
   }
+
+  function setExpanded(open) {
+    results.hidden = !open;
+    if (typeof search.setAttribute === 'function') {
+      search.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+  }
+
   function update() {
     const query = search.value.trim();
-    const matches = query ? published.filter(tool => window.toolMatches(tool, query)) : featured;
-    const links = matches.map(tool => {
-      const link = node('a', 'home-quick-card');
+    if (!query) {
+      currentMatches = [];
+      results.replaceChildren();
+      setExpanded(false);
+      status.textContent = published.length ? `${published.length} tools available` : 'No tools are published yet.';
+      return;
+    }
+    currentMatches = published.filter(tool => window.toolMatches(tool, query));
+    const links = currentMatches.slice(0, 8).map(tool => {
+      const link = node('a', 'home-search-item');
       link.setAttribute('data-home-tool', tool.slug);
       link.href = tool.publicUrl;
       const icon = node('span', 'card-ico', tool.icon || '+');
       icon.setAttribute('aria-hidden', 'true');
-      link.append(icon, node('strong', '', tool.title), node('small', '', tool.description));
+      const copy = node('span', 'home-search-copy');
+      copy.append(node('strong', '', tool.title), node('small', '', tool.description));
+      const arrow = node('span', 'home-search-go', 'Open →');
+      arrow.setAttribute('aria-hidden', 'true');
+      link.append(icon, copy, arrow);
       return link;
     });
-    if (!links.length) links.push(node('p', 'home-search-empty', published.length ? 'No matching tools. Try another search.' : 'No tools are published yet.'));
+    if (!links.length) {
+      links.push(node('p', 'home-search-empty', published.length ? 'No matching tools. Try another search.' : 'No tools are published yet.'));
+    }
     results.replaceChildren(...links);
-    status.textContent = matches.length + (matches.length === 1 ? ' tool found' : ' tools found');
+    setExpanded(true);
+    status.textContent = currentMatches.length + (currentMatches.length === 1 ? ' tool found' : ' tools found');
   }
+
+  function goToTopMatch(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    const query = search.value.trim();
+    if (!query) {
+      search.focus();
+      return;
+    }
+    const matches = published.filter(tool => window.toolMatches(tool, query));
+    if (matches.length && typeof window !== 'undefined' && window.location && typeof window.location.assign === 'function') {
+      window.location.assign(matches[0].publicUrl);
+    } else {
+      update();
+    }
+  }
+
+  if (form) form.addEventListener('submit', goToTopMatch);
   search.addEventListener('input', update);
+  search.addEventListener('focus', () => {
+    if (search.value.trim()) update();
+  });
+  if (typeof document.addEventListener === 'function') {
+    document.addEventListener('click', (event) => {
+      const box = search.closest ? search.closest('.home-search-box') : null;
+      if (box && event.target && !box.contains(event.target)) {
+        setExpanded(false);
+      }
+    });
+  }
   update();
+
+  // Animated typewriter placeholder cycling through popular calculators when idle.
+  const canAnimate = typeof window !== 'undefined' &&
+    typeof setTimeout === 'function' &&
+    typeof search.setAttribute === 'function' &&
+    !(typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (canAnimate && typeof document.hasFocus === 'function') {
+    const prompts = [
+      'Search Mortgage Calculator...',
+      'Search Commission Calculator...',
+      'Search Down Payment Calculator...',
+      'Search Cap Rate Calculator...',
+      'Search Home Affordability Calculator...'
+    ];
+    const staticPlaceholder = search.getAttribute('placeholder') || 'Search 16 calculators...';
+    let pIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    let timer = null;
+
+    function tick() {
+      if (document.activeElement === search || search.value.trim()) {
+        search.setAttribute('placeholder', staticPlaceholder);
+        return;
+      }
+      const full = prompts[pIdx];
+      if (!deleting) {
+        charIdx++;
+        search.setAttribute('placeholder', full.slice(0, charIdx) + (charIdx < full.length ? '|' : ''));
+        if (charIdx >= full.length) {
+          deleting = true;
+          timer = setTimeout(tick, 1700);
+          return;
+        }
+        timer = setTimeout(tick, 55);
+      } else {
+        charIdx--;
+        search.setAttribute('placeholder', full.slice(0, charIdx) + (charIdx > 0 ? '|' : ''));
+        if (charIdx <= 0) {
+          deleting = false;
+          pIdx = (pIdx + 1) % prompts.length;
+          timer = setTimeout(tick, 350);
+          return;
+        }
+        timer = setTimeout(tick, 30);
+      }
+    }
+
+    search.addEventListener('focus', () => {
+      if (timer) clearTimeout(timer);
+      search.setAttribute('placeholder', staticPlaceholder);
+    });
+    search.addEventListener('blur', () => {
+      if (!search.value.trim()) {
+        charIdx = 0;
+        deleting = false;
+        timer = setTimeout(tick, 500);
+      }
+    });
+    timer = setTimeout(tick, 700);
+  }
 })();
