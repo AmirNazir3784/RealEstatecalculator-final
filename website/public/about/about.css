@@ -9,10 +9,10 @@
 .about-page h3 { font-size:32px; line-height:1.2; margin:0 0 20px; }
 .about-page p { color:var(--muted); margin:0 0 22px; }
 .about-page .card-arrow { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:16px; font-weight:600; }
-.about-page .about-hero { padding:0; }
+.about-page .about-hero { padding:0 0 56px; }
 .about-page .about-hero + section { margin-top:0; }
 .about-page .about-hero-grid { display:grid; grid-template-columns:minmax(0,52fr) minmax(0,48fr); align-items:stretch; gap:0; width:100%; max-width:none; }
-.about-page .about-hero-copy { padding:64px 56px 56px max(24px, calc((100% - var(--max)) / 2 + 24px)); align-self:center; }
+.about-page .about-hero-copy { padding:56px 56px 48px max(24px, calc((100% - var(--max)) / 2 + 24px)); align-self:center; }
 .about-page h1 em { font-style:italic; font-weight:600; }
 .about-page .about-hero-copy p { max-width:510px; margin-bottom:22px; }
 .about-page .about-hero-photo { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:10px; }
@@ -47,7 +47,7 @@
   .about-page h1 { max-width:620px; font-size:46px; }
   .about-page h2 { font-size:32px; margin-bottom:28px; }
   .about-page h3 { font-size:30px; }
-  .about-page .about-hero { padding:0; }
+  .about-page .about-hero { padding:0 0 48px; }
   .about-page .about-hero-copy { padding:56px 24px 40px; }
   .about-page .hero-shot { min-height:360px; }
   .about-page .hero-caption { max-width:92%; }
@@ -66,7 +66,7 @@
   .about-page h1 { font-size:38px; line-height:1.12; }
   .about-page h2 { font-size:30px; }
   .about-page h3 { font-size:28px; }
-  .about-page .about-hero { padding:0; }
+  .about-page .about-hero { padding:0 0 40px; }
   .about-page .about-hero-copy { padding-top:44px; }
   .about-page .about-product { gap:24px; }
   .about-page .about-crm { margin-top:56px; }
@@ -85,7 +85,7 @@
 .about-page .hero-shot img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; object-position:center 62%; }
 .about-page .hero-caption { position:absolute; left:0; bottom:0; max-width:82%; margin:0; padding:12px 18px; background:var(--navy); color:#E9E2D2; font-size:.85rem; line-height:1.5; }
 .about-page .hero-caption strong { color:#D8A244; font-weight:600; }
-.about-page .hero-facts { display:flex; max-width:560px; margin-top:44px; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.about-page .hero-facts { display:flex; margin-top:40px; padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
 .about-page .hero-facts > div { flex:1; }
 .about-page .hero-facts > div + div { border-left:1px solid var(--line); padding-left:18px; }
 .about-page .hero-facts strong { display:block; font-family:var(--font-display); font-size:26px; line-height:1.1; color:var(--navy); }
