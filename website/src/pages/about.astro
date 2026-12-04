@@ -14,14 +14,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="wrap about-hero-grid">
       <div class="about-hero-copy">
         <p class="hero-eyebrow"><span class="hero-rule" aria-hidden="true"></span>About us</p>
-        <h1 id="about-title">Free real estate calculators for every deal.</h1>
-        <p>Free real estate calculators for every part of the deal: mortgage and affordability, rental returns, commissions and taxes. Every formula is shown and every result explained, and you never need an account to use them.</p>
+        <h1 id="about-title">Free real estate calculators for <em>every deal.</em></h1>
+        <p>Buying, selling or investing? Run the numbers first. Check the payment, the return and the tax in minutes, with the formula shown on the page, not hidden behind a sign-up.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="../tools/">Explore free tools <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="hero-facts">
+          <div><strong>16</strong><span>free calculators</span></div>
+          <div><strong>6</strong><span>worked-example guides</span></div>
+          <div><strong>0</strong><span>sign-ups needed</span></div>
         </div>
       </div>
       <div class="hero-shot">
         <img src="about-hero.webp" srcset="about-hero-720.webp 720w, about-hero.webp 2280w" sizes="(max-width: 800px) calc(100vw - 48px), (max-width: 1248px) calc((100vw - 96px) * .54), 622px" width="2280" height="1520" alt="A model house on architectural floor plans, with a calculator and pencil beside it." fetchpriority="high">
+        <p class="hero-caption"><strong>Our kind of desk.</strong> Plans, a model house and a calculator: everything this site does starts with these three.</p>
       </div>
     </div>
   </section>
@@ -38,23 +44,32 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <h2 id="products-title">What we offer</h2>
       <article class="about-product" aria-labelledby="calculators-title">
         <img class="about-product-photo" src="property-planning.webp" srcset="property-planning-720.webp 720w, property-planning.webp 1440w" sizes="(max-width: 800px) calc(100vw - 48px), (max-width: 1248px) calc((100vw - 112px) * .55), 625px" alt="Architectural plans, a scale model, drafting tools and a sketchbook on a light desk." width="1440" height="900" loading="lazy" decoding="async">
-        <div class="about-product-copy"><h3 id="calculators-title">Real Estate Calculators</h3><p>Sixteen free calculators covering mortgages, affordability, investment returns, commissions and more. Each tool can be used without creating an account.</p><a class="card-arrow" href="../tools/">Browse calculators <span aria-hidden="true">&rarr;</span></a></div>
+        <div class="about-product-copy">
+          <p class="about-kicker">Free tools &middot; No signup</p>
+          <h3 id="calculators-title">Real Estate Calculators</h3>
+          <p>Sixteen free calculators covering mortgages, affordability, investment returns, commissions and more. Each tool can be used without creating an account.</p>
+          <ul class="about-product-list">
+            <li>Mortgages, affordability &amp; down payments</li>
+            <li>Cap rate, ROI, NOI &amp; IRR analysis</li>
+            <li>Formulas and worked examples shown</li>
+          </ul>
+          <a class="btn btn-outline btn-small" href="../tools/">Browse calculators <span aria-hidden="true">&rarr;</span></a>
+        </div>
       </article>
       <article class="about-product about-crm" aria-labelledby="crm-title">
-        <div class="about-product-copy"><h3 id="crm-title">RealtorCRM</h3><p>A dedicated workspace for real estate professionals to organize contacts, deals, appointments and follow-ups, keeping daily workflows on track.</p><a class="card-arrow" href="../real-estate-crm/">Discover RealtorCRM <span aria-hidden="true">&rarr;</span></a></div>
+        <div class="about-product-copy">
+          <p class="about-kicker">Agent workspace &middot; Early access</p>
+          <h3 id="crm-title">RealtorCRM</h3>
+          <p>A dedicated workspace for real estate professionals to organize contacts, deals, appointments and follow-ups, keeping daily workflows on track.</p>
+          <ul class="about-product-list">
+            <li>Contacts, stages &amp; deal pipelines</li>
+            <li>Automated Gmail &amp; Outlook follow-ups</li>
+            <li>CSV, Excel &amp; Google Sheets imports</li>
+          </ul>
+          <a class="btn btn-outline btn-small" href="../real-estate-crm/">Discover RealtorCRM <span aria-hidden="true">&rarr;</span></a>
+        </div>
         <img class="about-product-photo" src="professional-workspace.webp" srcset="professional-workspace-720.webp 720w, professional-workspace.webp 1440w" sizes="(max-width: 800px) calc(100vw - 48px), (max-width: 1248px) calc((100vw - 112px) * .55), 625px" alt="A laptop, handwritten notepad and coffee on a wooden desk beside a window." width="1440" height="900" loading="lazy" decoding="async">
       </article>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="audience-title">
-    <div class="wrap"><h2 id="audience-title">Who our tools are for</h2>
-      <dl class="about-directory">
-        <div><dt>Homebuyers</dt><dd>Plan a purchase and understand financing.</dd></div>
-        <div><dt>Homeowners &amp; Sellers</dt><dd>Estimate costs associated with selling property.</dd></div>
-        <div><dt>Property Investors</dt><dd>Evaluate income, expenses and investment returns.</dd></div>
-        <div><dt>Real Estate Agents</dt><dd>Calculate commissions and organize client relationships.</dd></div>
-      </dl>
     </div>
   </section>
 
@@ -66,6 +81,64 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   <section class="section" aria-labelledby="closing-title">
     <div class="wrap"><div class="about-closing"><div><h2 id="closing-title">Find the right tool for your next decision.</h2><p>Free calculators and practical real estate guides.</p></div><div class="about-actions"><a class="btn btn-primary" href="../tools/">Explore Free Tools</a><a class="btn btn-outline" href="../resources/">Explore Resources</a></div></div></div>
+  </section>
+
+  <section class="section" aria-labelledby="audience-title">
+    <div class="wrap">
+      <div class="about-audience-head">
+        <h2 id="audience-title">Who our tools <strong>are for</strong></h2>
+      </div>
+      <dl class="about-directory">
+        <div>
+          <details class="about-accordion">
+            <summary>
+              <dt>Homebuyers</dt>
+              <span class="about-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </summary>
+            <dd>
+              <p>Compare mortgage payments, down payments and closing costs before you make an offer.</p>
+              <a class="card-arrow" href="../tools/">Explore buyer tools <span aria-hidden="true">&rarr;</span></a>
+            </dd>
+          </details>
+        </div>
+        <div>
+          <details class="about-accordion">
+            <summary>
+              <dt>Homeowners &amp; Sellers</dt>
+              <span class="about-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </summary>
+            <dd>
+              <p>Estimate net proceeds, commission fees and selling costs before listing your property.</p>
+              <a class="card-arrow" href="../tools/">Explore seller tools <span aria-hidden="true">&rarr;</span></a>
+            </dd>
+          </details>
+        </div>
+        <div>
+          <details class="about-accordion">
+            <summary>
+              <dt>Property Investors</dt>
+              <span class="about-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </summary>
+            <dd>
+              <p>Evaluate cap rate, cash flow, rental yield and long-term investment returns.</p>
+              <a class="card-arrow" href="../tools/">Explore investor tools <span aria-hidden="true">&rarr;</span></a>
+            </dd>
+          </details>
+        </div>
+        <div>
+          <details class="about-accordion">
+            <summary>
+              <dt>Real Estate Agents</dt>
+              <span class="about-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </summary>
+            <dd>
+              <p>Calculate commission splits and manage client follow-ups from one place.</p>
+              <a class="card-arrow" href="../real-estate-crm/">Explore RealtorCRM <span aria-hidden="true">&rarr;</span></a>
+            </dd>
+          </details>
+        </div>
+      </dl>
+    </div>
   </section>
 </main>
 </BaseLayout>
