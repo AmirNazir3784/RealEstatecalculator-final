@@ -190,7 +190,7 @@ const seenDescs = new Set();
 const expectedTitles = new Map([
   ['index.html', 'Every Real Estate Calculator | Tools &amp; Guides'],
   ['real-estate-crm/index.html', 'RealtorCRM | CRM for Real Estate Agents'],
-  ['about/index.html', 'About | Every Real Estate Calculator'],
+  ['about/index.html', 'Free real estate calculators | Every Real Estate Calculator'],
   ['contact/index.html', 'Contact | Every Real Estate Calculator'],
   ['resources/index.html', 'Resources | Every Real Estate Calculator'],
   ['tools/index.html', 'Free Real Estate Calculators | 16 Online Tools'],
