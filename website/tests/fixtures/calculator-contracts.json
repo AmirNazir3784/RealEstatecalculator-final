@@ -214,16 +214,16 @@
         "title": "Real Estate Commission Calculator | Every Real Estate Calculator",
         "viewport": "width=device-width,initial-scale=1",
         "theme-color": "#102131",
-        "description": "Calculate real estate commission by percentage, agent split after referral, franchise and agency fees, and seller net proceeds. Free percentage commission calculator with USD estimates.",
+        "description": "Calculate real estate commission by total rate or agent side, brokerage split after referral or franchise fees, and seller net proceeds. Free percentage commission calculator with USD estimates.",
         "og:type": "website",
         "og:title": "Real Estate Commission Calculator | Every Real Estate Calculator",
-        "og:description": "Calculate real estate commission by percentage, agent split after referral, franchise and agency fees, and seller net proceeds. Free percentage commission calculator with USD estimates.",
+        "og:description": "Calculate real estate commission by total rate or agent side, brokerage split after referral or franchise fees, and seller net proceeds. Free percentage commission calculator with USD estimates.",
         "og:url": "https://everyrealestatecalculator.com/commission-calculator/",
         "og:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:image": "https://everyrealestatecalculator.com/assets/home-architecture.jpg",
         "twitter:card": "summary",
         "twitter:title": "Real Estate Commission Calculator | Every Real Estate Calculator",
-        "twitter:description": "Calculate real estate commission by percentage, agent split after referral, franchise and agency fees, and seller net proceeds. Free percentage commission calculator with USD estimates.",
+        "twitter:description": "Calculate real estate commission by total rate or agent side, brokerage split after referral or franchise fees, and seller net proceeds. Free percentage commission calculator with USD estimates.",
         "canonical": "https://everyrealestatecalculator.com/commission-calculator/"
       },
       "inputs": {
@@ -242,12 +242,7 @@
           "min": "0",
           "max": "100"
         },
-        "referral-fee": {
-          "value": "0",
-          "min": "0",
-          "max": "100"
-        },
-        "franchise-fee": {
+        "referral-franchise-fee": {
           "value": "0",
           "min": "0",
           "max": "100"
@@ -258,7 +253,7 @@
           "max": "100"
         },
         "transaction-fee": {
-          "value": "295",
+          "value": "0",
           "min": "0",
           "max": "1000000000000"
         },
@@ -274,7 +269,7 @@
         }
       },
       "engineHash": "9e3d10af1aa13f1a85854cae22b990c35e72f297e9b5b73dab5728912a946487",
-      "arithmeticHash": "72bb67cc3990a8de50b76596a094cba5b327482a6dc63034a54974df97dff7ff"
+      "arithmeticHash": "47a0be9d01157eb8267f03e31beabcc90f5548d8ae7ba433d35473501738f141"
     },
     "home-affordability-calculator": {
       "metadata": {

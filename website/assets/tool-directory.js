@@ -85,8 +85,12 @@
   const ordered = KNOWN_ORDER.filter(c => counts[c]);
   Object.keys(counts).forEach(c => { if (!ordered.includes(c)) ordered.push(c); });
   [null, ...ordered].forEach(value => {
-    const label = value === null ? `All tools \u00b7 ${tools.length}` : `${value} \u00b7 ${counts[value]}`;
-    const button = element('button', 'pill', label);
+    const categoryName = value === null ? 'All tools' : value;
+    const count = value === null ? tools.length : counts[value];
+    const label = `${categoryName} \u00b7 ${count}`;
+    const button = element('button', 'pill');
+    button.append(element('span', 'pill-name', categoryName), element('span', 'pill-count', ` \u00b7 ${count}`));
+    button.setAttribute('aria-label', label);
     button.type = 'button';
     button.addEventListener('click', () => { category = value; update(); });
     buttons.push({ button, value });

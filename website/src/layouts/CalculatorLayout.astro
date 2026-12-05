@@ -16,6 +16,7 @@ export interface Props {
   extraStyles?: string[];
   extraScripts?: string[];
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
+  calculatorScript?: string;
 }
 
 const {
@@ -33,6 +34,7 @@ const {
   extraStyles = [],
   extraScripts = [],
   structuredData,
+  calculatorScript = 'calculator.js',
 } = Astro.props;
 
 const defaultAppSchema = {
@@ -49,8 +51,18 @@ const defaultAppSchema = {
     priceCurrency: 'USD',
   },
 };
+const suppliedSchemas = structuredData
+  ? (Array.isArray(structuredData) ? structuredData : [structuredData])
+  : [];
+const suppliesWebApplication = suppliedSchemas.some((schema) => {
+  if (schema['@type'] === 'WebApplication') return true;
+  const graph = schema['@graph'];
+  return Array.isArray(graph) && graph.some((item) => (
+    typeof item === 'object' && item !== null && '@type' in item && item['@type'] === 'WebApplication'
+  ));
+});
 const resolvedStructuredData = structuredData
-  ? (Array.isArray(structuredData) ? [defaultAppSchema, ...structuredData] : [defaultAppSchema, structuredData])
+  ? (suppliesWebApplication ? suppliedSchemas : [defaultAppSchema, ...suppliedSchemas])
   : defaultAppSchema;
 
 const styles = [
@@ -58,7 +70,7 @@ const styles = [
   ...(includeCalculatorCss ? ['calculator.css'] : []),
   ...extraStyles,
 ];
-const scripts = ['calculator.js', ...extraScripts];
+const scripts = [calculatorScript, ...extraScripts];
 ---
 
 <BaseLayout

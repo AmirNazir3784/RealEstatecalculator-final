@@ -30,6 +30,10 @@ for (const name of ['commission', 'mortgage', 'home-affordability']) {
   const inputs = [...page.matchAll(/<input[^>]+\bid="([^"]+)"/g)].map((m) => nodes[m[1]]);
   const script = read(`${name}-calculator/calculator.js`);
   if (name === 'home-affordability') nodes['monthly-budget'].value = '2333.33';
+  if (name === 'commission') {
+    nodes['agent-role'].value = 'both';
+    nodes['transaction-fee'].value = '295';
+  }
   vm.runInNewContext(script, {
     Intl,
     document: {
@@ -128,7 +132,7 @@ check('articles cross-link', mortgage.includes('href="../how-much-house-can-i-af
 check('affordability links mortgage guide', affordability.includes('href="../mortgage-payments/"'));
 check('mortgage fix: added when entered', mortgage.includes('plus property tax, homeowner insurance, HOA dues and PMI whenever you enter them'));
 check('mortgage fix: old exclusion removed', !mortgage.includes('The result excludes property taxes') && !mortgage.includes('It does not model rate changes, extra payments'));
-check('commission mode/role accuracy', commission.includes('Choose Agent Earnings and keep your role set to Both sides, with referral and franchise fees at 0%') && commission.includes('Your percentage of the applicable side after referral and franchise fees.'));
+check('commission mode/role accuracy', commission.includes('the entered rate describes your selected side unless you choose Both sides') && commission.includes('Your percentage of the applicable side after the referral / franchise fee.'));
 
 for (const title of [
   'Understanding Mortgage Payments', 'Understanding Real Estate Commission',
@@ -152,10 +156,11 @@ for (const [id, category, minutes] of [
 
 // 4. Sitemap & centralized Resources CSS.
 const sm = read('sitemap.xml');
-equal('sitemap 31 URLs', (sm.match(/<loc>/g) || []).length, 31);
+equal('sitemap 32 URLs', (sm.match(/<loc>/g) || []).length, 32);
 for (const urlPath of [
   'privacy-policy/', 'terms/',
   'mortgage-payments/', 'real-estate-commission/',
+  'tools/commission-calculator/',
   'how-much-house-can-i-afford/', 'what-is-a-good-cap-rate/',
   'should-i-rent-or-buy-a-house/', '70-percent-rule-wholesale-real-estate/',
   'bridge-loan-cost/',

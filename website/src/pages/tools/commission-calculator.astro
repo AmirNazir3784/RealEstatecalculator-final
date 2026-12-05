@@ -1,0 +1,23 @@
+---
+import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import CommissionCalculatorContent from '../../components/CommissionCalculatorContent.astro';
+import { createCommissionCalculatorSchema } from '../../data/commission-calculator-schema';
+
+const title = 'Real Estate Commission Calculator — Splits, Agent Net & Seller Proceeds';
+const description = 'Calculate real estate and Realtor commission, agent-broker splits, referral fees, commission rates, and seller net proceeds with clear formulas and worked examples.';
+const canonical = 'https://everyrealestatecalculator.com/tools/commission-calculator/';
+---
+
+<CalculatorLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  bodyClass="commission-page"
+  includeToolsCss={false}
+  includeCalculatorCss={false}
+  extraStyles={['../../assets/tools.css', '../../commission-calculator/calculator.css']}
+  calculatorScript="../../commission-calculator/calculator.js"
+  structuredData={createCommissionCalculatorSchema(canonical)}
+>
+  <CommissionCalculatorContent rootPrefix="../../" />
+</CalculatorLayout>
