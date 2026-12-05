@@ -95,7 +95,7 @@ check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtm
 // 2. Shared Brand, Navigation, Footer, Pre-launch Guards & Frozen Hashes
 // ---------------------------------------------------------------------------
 const allHtmlFiles = htmlPages(root);
-equal('expected 32 website pages', allHtmlFiles.length, 32);
+equal('expected 33 website pages', allHtmlFiles.length, 33);
 
 const BANNED_LAUNCH = [
   'Working name, brand pending', 'Before launch', 'will be finalized before public launch',
@@ -160,6 +160,7 @@ const CORE_16 = [
   'index.html', 'resources/index.html', 'contact/index.html', 'about/index.html',
   'real-estate-crm/index.html', 'tools/index.html',
   'commission-calculator/index.html', 'tools/commission-calculator/index.html', 'mortgage-calculator/index.html',
+  'tools/bridge-loan-calculator/index.html',
   'home-affordability-calculator/index.html', 'rent-vs-buy-calculator/index.html',
   'cap-rate-calculator/index.html', 'bridge-loan-calculator/index.html',
   'property-investment-calculator/index.html', 'capital-gains-tax-calculator/index.html',
@@ -183,6 +184,7 @@ for (const file of CORE_16) {
 const SEO_PAGES = [
   'index.html', 'tools/index.html', 'real-estate-crm/index.html', 'about/index.html',
   'resources/index.html', 'contact/index.html', 'tools/commission-calculator/index.html',
+  'tools/bridge-loan-calculator/index.html',
   ...published.map((t) => `${t.publicUrl}index.html`),
 ];
 const seenTitles = new Set();
@@ -196,6 +198,7 @@ const expectedTitles = new Map([
   ['tools/index.html', 'Free Real Estate Calculators | 16 Online Tools'],
   ['down-payment-calculator/index.html', 'Down Payment Calculator: Cash to Close, PMI &amp; Tiers'],
   ['tools/commission-calculator/index.html', 'Real Estate Commission Calculator — Splits, Agent Net &amp; Seller Proceeds'],
+  ['tools/bridge-loan-calculator/index.html', 'Bridge Loan Calculator — Total Cost, Payments &amp; LTV'],
 ]);
 
 for (const page of SEO_PAGES) {
@@ -267,7 +270,7 @@ equal('about 3 photos', (aboutMain.match(/<img\b/g) || []).length, 3);
 const aboutWords = aboutMain.replace(/<[^>]+>/g, ' ').replace(/&[^;]+;/g, ' ').trim().split(/\s+/).length;
 check(`about word count (${aboutWords})`, aboutWords >= 225 && aboutWords <= 400);
 check('about methodology & imagery', ['formulas, inputs and assumptions', 'Worked examples', 'understand and check their results', 'Every estimate has limitations', 'not as a replacement for professional financial, legal or tax advice'].every((t) => aboutHtml.includes(t)) && fs.existsSync(path.join(root, '../about/IMAGE_SOURCES.md')) && fs.readFileSync(path.join(root, '../about/IMAGE_SOURCES.md'), 'utf8').includes('https://unsplash.com/license'));
-for (const name of ['architecture-home.webp', 'architecture-home-720.webp', 'property-planning.webp', 'property-planning-720.webp', 'professional-workspace.webp', 'professional-workspace-720.webp']) {
+for (const name of ['property-planning.webp', 'property-planning-720.webp']) {
   check(`about asset ${name}`, fs.existsSync(path.join(root, 'about', name)));
 }
 

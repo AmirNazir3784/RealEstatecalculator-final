@@ -4,42 +4,41 @@
 
 Marketing uses `/real-estate-crm/`; `/realtorcrm/` is reserved for the existing
 CRM subdomain directory. Before publishing, follow
-[the ownership migration runbook](../deployment/REALTORCRM-MIGRATION.md).
+[the deployment ownership rules](../deployment/REALTORCRM-MIGRATION.md).
 Do not upload/mirror the website across that reserved directory or use a
 pre-migration artifact. The build directory alone does not prove Hostinger
 preserves previously tracked or untracked CRM files.
 
 
-The website is a static site. What gets deployed is **not** the `website/`
-folder as it sits in the repository — it is a clean package built from it,
-containing only the files the live site needs.
+The website is built with Astro. What gets deployed is **not** the `website/`
+folder as it sits in the repository: first Astro builds the site into `dist/`,
+then the packaging script creates a clean deployment package from that build.
 
 ## Build the package
 
 ```bash
-node website/scripts/package-deploy.mjs
+cd website
+npm run build
+node scripts/package-deploy.mjs
 ```
 
-- Requires only Node.js (built-in modules; no `npm install`, no network).
+- The Astro build requires the website dependencies. The packaging script uses
+  Node.js built-in modules and requires no additional packages.
 - Output: `website/dist-production/` — a build artifact, gitignored,
   never committed. Rebuild it whenever a website file changes.
 - A different output folder can be chosen with `--out <dir>`.
 
-## What the package contains (56 files)
+## What the package contains
 
-Every page (home, tools index, about, contact, resources, RealtorOS), all
-10 calculators (`index.html` + `calculator.css` + `calculator.js` each),
-the shared assets (CSS, JS, favicon), the subset fonts **with their OFL
-licence texts**, and the hero image. Files are copied byte-for-byte; the
-build never modifies content, so the packaged site is exactly the site
-the test suites ran against.
+The package contains roughly 120 files: the built pages and the assets needed
+by the live site, including stylesheets, scripts, fonts and images.
 
 ## What is excluded, and why
 
 | Excluded | Why |
 |---|---|
-| `tests/` (5 suites) | Development-only; they stay in the repo and run in CI. |
-| `reference/` (1.76 MB mockup) | Design reference of record — kept in the repo, never shipped. |
+| `tests/` | Development-only; they stay in the repo and run in CI. |
+| `reference/` | Design references — kept in the repo, never shipped. |
 | `scripts/` | The packaging tooling itself. |
 | `*.md` documents (incl. this file) | Development documentation. |
 | `.gitignore`, `dist-production/` | Repo/build housekeeping. |
@@ -53,16 +52,15 @@ of these hold for the packaged directory:
 2. **No excluded artifact** is present in the package.
 3. Every relative `href`/`src` in the packaged HTML and every `url()` in
    the packaged CSS **resolves to a file inside the package** (directory
-   links resolve to their `index.html`) — 554 references at the time of
-   writing.
+   links resolve to their `index.html`).
 4. Every packaged JavaScript file **parses**.
 5. No packaged page carries an **inline event-handler attribute**, a
    **javascript: URL**, or an **inline `<script>` block** — the site stays
    compatible with a strict `script-src 'self'` Content Security Policy
    (the header itself is a hosting setting, enabled separately).
 
-The same build runs in CI (`.github/workflows/website-tests.yml`,
-`package` job), which also uploads the verified package as the
+The build and packaging checks run in CI (`.github/workflows/deploy-website.yml`),
+which also uploads the verified package as the
 `website-production` workflow artifact.
 
 ## Deploying
@@ -70,8 +68,5 @@ The same build runs in CI (`.github/workflows/website-tests.yml`,
 Upload the **contents** of `website/dist-production/` as the web root —
 not the folder itself, and not the repository's `website/` folder.
 
-Before the first public deploy, the launch items tracked outside this
-document still apply: production values in `assets/site-config.js` (the
-CRM base URL is a localhost development value), hosting security headers
-/CSP and HTTPS/HSTS, and the legal pages. See the production-readiness
-audit for the full checklist.
+Hosting security headers/CSP, HTTPS/HSTS and reviewed legal pages remain
+deployment considerations. See the deployment runbooks for hosting guidance.

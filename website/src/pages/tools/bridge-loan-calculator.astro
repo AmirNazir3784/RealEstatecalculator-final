@@ -1,0 +1,25 @@
+---
+import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import BridgeLoanCalculatorContent from '../../components/BridgeLoanCalculatorContent.astro';
+import { createBridgeLoanCalculatorSchema } from '../../data/bridge-loan-calculator-schema';
+
+const title = 'Bridge Loan Calculator — Total Cost, Payments & LTV';
+const description = 'Calculate bridge and bridging loan total financing cost, monthly or rolled-up interest, net proceeds, and maximum LTV/CLTV cap in seconds with clear formulas and 2026 benchmarks.';
+const canonical = 'https://everyrealestatecalculator.com/tools/bridge-loan-calculator/';
+---
+
+<CalculatorLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  stickyLabel="Estimated bridge loan"
+  stickyValue="$160,000"
+  bodyClass="bridge-page"
+  includeToolsCss={false}
+  includeCalculatorCss={false}
+  extraStyles={['../../assets/tools.css', '../../bridge-loan-calculator/calculator.css']}
+  calculatorScript="../../bridge-loan-calculator/calculator.js"
+  structuredData={createBridgeLoanCalculatorSchema(canonical)}
+>
+  <BridgeLoanCalculatorContent rootPrefix="../../" />
+</CalculatorLayout>

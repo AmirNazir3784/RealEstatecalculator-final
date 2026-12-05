@@ -145,6 +145,7 @@ const splitTiers = [
     <div class="commission-formula-grid">
       <article class="commission-formula-card">
         <span class="commission-eyebrow">FIND COMMISSION ($)</span>
+        <h3>How to Calculate Gross Commission</h3>
         <p class="commission-equation">Total Commission = Sale Price × (Commission Rate ÷ 100)</p>
         <p class="commission-caption">Example: $450,000 × 3% = $13,500</p>
       </article>
@@ -198,19 +199,20 @@ const splitTiers = [
             <tbody><tr><th scope="row">Property sale price</th><td>$400,000</td></tr><tr><th scope="row">Negotiated total rate</th><td>5%</td></tr><tr class="commission-total-row"><th scope="row">Total gross commission</th><td><strong>$20,000</strong></td></tr><tr><th scope="row">Listing brokerage share (50%)</th><td>$10,000</td></tr><tr><th scope="row">Buyer brokerage share (50%)</th><td>$10,000</td></tr></tbody>
           </table>
         </div>
-        <button id="load-gross-example" class="commission-action-button" type="button" data-calculator-preset="true" data-mode="quick" data-price="400000" data-rate="5">Try this in calculator ↑</button>
+        <div class="commission-example-footer"><button id="load-gross-example" class="commission-action-button" type="button" data-calculator-preset="true" data-mode="quick" data-price="400000" data-rate="5">Try this in calculator ↑</button></div>
       </article>
       <article class="commission-content-card">
         <h3>2. Agent Take-Home Commission (After Split &amp; Fees)</h3>
         <p>Suppose a Realtor represents the seller on a $450,000 sale at a 3% listing-side rate on a 70/30 broker commission split.</p>
         <div class="commission-table-scroll">
           <table class="commission-table commission-mini-table commission-comparison-table">
-            <thead><tr><th scope="col">Line Item</th><th scope="col">No Extra Fees</th><th scope="col">With 10% Ref + $295 Fee</th></tr></thead>
+            <caption>“With Fees” includes a 10% referral and $295 transaction fee.</caption>
+            <thead><tr><th scope="col">Line Item</th><th scope="col">No Fees</th><th scope="col">With Fees</th></tr></thead>
             <tbody><tr><th scope="row">Gross side commission (3%)</th><td>$13,500</td><td>$13,500</td></tr><tr><th scope="row">Referral / franchise fee (10%)</th><td>$0</td><td>−$1,350</td></tr><tr><th scope="row">Commission subject to split</th><td>$13,500</td><td>$12,150</td></tr><tr><th scope="row">Agent share (70%)</th><td>$9,450</td><td>$8,505</td></tr><tr><th scope="row">Brokerage share (30%)</th><td>−$4,050</td><td>−$3,645</td></tr><tr><th scope="row">Flat transaction fee</th><td>$0</td><td>−$295</td></tr><tr class="commission-total-row"><th scope="row">Estimated agent net (before taxes)</th><td><strong>$9,450</strong></td><td><strong>$8,210</strong></td></tr></tbody>
           </table>
         </div>
         <p class="commission-caption">Percentage-based referral and franchise fees are typically deducted from the gross side commission before the brokerage split, while flat transaction fees are subtracted from the agent's share at the end.</p>
-        <button id="load-agent-example" class="commission-action-button" type="button" data-calculator-preset="true" data-mode="agent" data-price="450000" data-rate="3" data-agent-role="listing" data-agent-split="70" data-listing-share="50" data-referral-franchise-fee="10" data-transaction-fee="295" data-open-advanced="true">Load fee example in calculator ↑</button>
+        <div class="commission-example-footer"><button id="load-agent-example" class="commission-action-button" type="button" data-calculator-preset="true" data-mode="agent" data-price="450000" data-rate="3" data-agent-role="listing" data-agent-split="70" data-listing-share="50" data-referral-franchise-fee="10" data-transaction-fee="295" data-open-advanced="true">Load fee example in calculator ↑</button></div>
       </article>
     </div>
   </section>
@@ -237,16 +239,16 @@ const splitTiers = [
         <p id="broker-profile">Common for mid-career agents balancing support with a higher keep rate.</p>
       </div>
     </div>
-    <h3>Common Brokerage Split Models</h3>
+    <h3 class="commission-split-models-heading">Common Brokerage Split Models</h3>
     <div class="commission-table-card">
       <div class="commission-table-scroll" role="region" aria-label="Common brokerage split models" tabindex="0">
-        <table class="commission-table">
+        <table class="commission-table commission-split-model-table">
           <thead><tr><th scope="col">Split Model (Agent / Broker)</th><th scope="col">Typical Agent Profile</th><th scope="col">Agent Share</th><th scope="col">Broker Share</th></tr></thead>
           <tbody><tr><th scope="row">50 / 50</th><td>New agents receiving leads, training, and full office support</td><td>$6,750</td><td>$6,750</td></tr><tr><th scope="row">70 / 30</th><td>Mid-career agents balancing support with a higher keep rate</td><td>$9,450</td><td>$4,050</td></tr><tr><th scope="row">80 / 20</th><td>Established producers with steady repeat and referral business</td><td>$10,800</td><td>$2,700</td></tr><tr><th scope="row">90 / 10</th><td>High-volume producers or agents nearing an annual broker cap</td><td>$12,150</td><td>$1,350</td></tr><tr><th scope="row">100 / 0 (Flat Fee)</th><td>Independent agents paying a fixed per-deal or monthly desk fee</td><td>$13,500*</td><td>$0*</td></tr></tbody>
         </table>
       </div>
     </div>
-    <p class="commission-caption">*Flat-fee brokerages charge a fixed closing fee (often $300–$750 per deal) or a monthly desk fee instead of taking a percentage split.</p>
+    <p class="commission-caption commission-split-model-footnote">*Flat-fee brokerages charge a fixed closing fee (often $300–$750 per deal) or a monthly desk fee instead of taking a percentage split.</p>
   </section>
 
   <section class="commission-section" id="agent-fees">
@@ -257,7 +259,7 @@ const splitTiers = [
       <article class="commission-content-card"><span class="commission-range">Typically 6%–8%</span><h3>Franchise / Royalty Fees</h3><p>Charged by national real estate brands off the top of each deal, often subject to an annual cap.</p></article>
       <article class="commission-content-card"><span class="commission-range">Typically $150–$600+</span><h3>Transaction &amp; E&amp;O Fees</h3><p>Flat per-closing charges deducted from the agent's share for file review, errors-and-omissions coverage, or brokerage administration.</p></article>
     </div>
-    <p class="commission-secondary">These figures reflect pre-tax net commission. Because most real estate agents are paid as independent contractors (1099), remember to budget separately for self-employment taxes, income taxes, marketing, and MLS dues.</p>
+    <p class="commission-secondary commission-fee-footnote">These figures reflect pre-tax net commission. Because most real estate agents are paid as independent contractors (1099), remember to budget separately for self-employment taxes, income taxes, marketing, and MLS dues.</p>
   </section>
 
   <section class="commission-section" id="seller-net">
@@ -295,9 +297,9 @@ const splitTiers = [
   <section class="commission-section" id="related-calculators">
     <h2>Related Real Estate Calculators</h2>
     <div class="commission-related-grid">
-      <a class="commission-related-card" href={`${rootPrefix}capital-gains-tax-calculator/`}><h3>Capital Gains Tax Calculator</h3><p>Estimate federal taxes and depreciation recapture when selling an investment property.</p></a>
-      <a class="commission-related-card" href={`${rootPrefix}down-payment-calculator/`}><h3>Down Payment Calculator</h3><p>Calculate upfront cash needed, closing costs, and loan amounts for your next purchase.</p></a>
-      <a class="commission-related-card" href={`${rootPrefix}rental-yield-calculator/`}><h3>Rental Yield Calculator</h3><p>Compare gross and net rental yield on income properties before making an offer.</p></a>
+      <a class="commission-related-card" href={`${rootPrefix}capital-gains-tax-calculator/`}><h3>Capital Gains Tax Calculator <span class="commission-related-arrow" aria-hidden="true">→</span></h3><p>Estimate federal taxes and depreciation recapture when selling an investment property.</p></a>
+      <a class="commission-related-card" href={`${rootPrefix}down-payment-calculator/`}><h3>Down Payment Calculator <span class="commission-related-arrow" aria-hidden="true">→</span></h3><p>Calculate upfront cash needed, closing costs, and loan amounts for your next purchase.</p></a>
+      <a class="commission-related-card" href={`${rootPrefix}rental-yield-calculator/`}><h3>Rental Yield Calculator <span class="commission-related-arrow" aria-hidden="true">→</span></h3><p>Compare gross and net rental yield on income properties before making an offer.</p></a>
     </div>
   </section>
 

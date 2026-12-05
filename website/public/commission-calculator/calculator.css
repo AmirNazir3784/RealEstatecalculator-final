@@ -106,7 +106,11 @@
    align with clear space at the sides. */
 .calc-page .page-hero { border-bottom: 0; }
 .calc-page .page-hero > .wrap > p { display: none; }
-@media (min-width: 961px) { .calc-page .wrap { width: min(calc(100% - 96px), 1120px); } }
+@media (min-width: 961px) {
+  .calc-page .wrap,
+  .commission-page .header .wrap,
+  .commission-page .footer .wrap { width: min(calc(100% - 96px), 1120px); }
+}
 
 .calc-page .input-unit { overflow: hidden; box-sizing: border-box; }
 .calculator-layout .copy-row .tool-btn { flex: 1; text-align: center; justify-content: center; }
@@ -198,13 +202,28 @@
 .commission-page .commission-table td { padding: 12px 10px; border-bottom: 1px solid #E2E8F0; text-align: right; vertical-align: middle; }
 .commission-page .commission-table thead th { background: #F8FAFC; color: #0F172A; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .commission-page .commission-table tbody th { color: #334155; font-weight: 600; text-align: left; }
+.commission-page .commission-rate-table th:first-child,
+.commission-page .commission-rate-table td:first-child { text-align: left; }
+.commission-page .commission-rate-table th:not(:first-child),
+.commission-page .commission-rate-table td:not(:first-child) { text-align: right; }
+.commission-page .commission-comparison-table th:first-child,
+.commission-page .commission-comparison-table td:first-child { text-align: left; }
+.commission-page .commission-comparison-table th:not(:first-child),
+.commission-page .commission-comparison-table td:not(:first-child) { text-align: right; }
+.commission-page .commission-split-model-table th:first-child,
+.commission-page .commission-split-model-table td:first-child,
+.commission-page .commission-split-model-table th:nth-child(2),
+.commission-page .commission-split-model-table td:nth-child(2) { text-align: left; }
+.commission-page .commission-split-model-table th:nth-child(n+3),
+.commission-page .commission-split-model-table td:nth-child(n+3) { text-align: right; }
 .commission-page .commission-table tbody tr:last-child th,
 .commission-page .commission-table tbody tr:last-child td { border-bottom: 0; }
 .commission-page .commission-table tbody tr:hover { background: #F8FAFC; }
 .commission-page .commission-rate-table { min-width: 720px; }
 .commission-page .commission-rate-emphasis { font-weight: 700; }
-.commission-page .commission-load-button { padding: 5px 8px; border: 0; border-radius: 999px; background: transparent; color: #0F172A; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
-.commission-page .commission-load-button:hover { background: #E6F4F1; color: var(--teal-dark); }
+.commission-page .commission-load-button { padding: 5px 8px; border: 0; border-radius: 999px; background: transparent; color: #0F766E; font: inherit; font-variant-numeric: tabular-nums; text-align: right; text-decoration: underline dotted #86CFC0; text-underline-offset: 3px; cursor: pointer; transition: background-color 150ms ease, color 150ms ease, text-decoration-color 150ms ease; }
+.commission-page .commission-load-button:hover { background: #E6F4F1; color: var(--teal-dark); text-decoration-color: transparent; }
+.commission-page .commission-load-button:focus-visible { background: #E6F4F1; text-decoration-color: transparent; }
 .commission-page .commission-load-button:focus-visible,
 .commission-page .commission-action-button:focus-visible,
 .commission-page .commission-split-options button:focus-visible,
@@ -215,15 +234,21 @@
 .commission-page .commission-content-card > p { margin: 0 0 14px; }
 .commission-page .commission-mini-table { min-width: 420px; }
 .commission-page .commission-comparison-table { min-width: 590px; }
+.commission-page .commission-comparison-table caption { caption-side: top; padding: 6px 8px 10px; color: #475569; font-size: 12px; line-height: 1.4; text-align: left; }
+.commission-page .commission-comparison-table th,
+.commission-page .commission-comparison-table td { padding-right: 8px; padding-left: 8px; }
+.commission-page .commission-example-footer { margin-top: auto; padding-top: 16px; }
+.commission-page .commission-example-footer .commission-action-button { margin-top: 0; }
 .commission-page .commission-total-row { background: #EAF7F4; }
 .commission-page .commission-total-row th,
 .commission-page .commission-total-row td { color: #0F172A; font-weight: 700; }
 .commission-page .commission-action-button { align-self: flex-start; margin-top: auto; padding: 9px 14px; border: 1px solid #B9DED5; border-radius: 8px; background: #EAF7F4; color: #0F5F55; font-size: 13px; font-weight: 700; cursor: pointer; }
 .commission-page .commission-action-button:hover { border-color: var(--teal); background: #DDF2ED; }
-.commission-page .commission-example-grid .commission-action-button { margin-top: 18px; }
+.commission-page .commission-example-grid .commission-action-button { margin-top: 0; }
 .commission-page .commission-split-steps { max-width: 720px; margin: 0 0 20px; padding-left: 24px; color: #334155; }
 .commission-page .commission-split-steps li { padding-left: 4px; margin: 0 0 10px; }
 .commission-page .commission-split-card h3 { margin-bottom: 16px; }
+.commission-page .commission-split-models-heading { margin-top: 32px !important; }
 .commission-page .commission-split-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .commission-page .commission-split-options button { min-height: 38px; padding: 7px 12px; border: 1px solid #CBD5E1; border-radius: 999px; background: #fff; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer; }
 .commission-page .commission-split-options button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal); color: #fff; }
@@ -239,6 +264,8 @@
 .commission-page .commission-fee-grid h3 { margin-bottom: 8px; }
 .commission-page .commission-fee-grid p { margin: 0; font-size: 14px; }
 .commission-page .commission-secondary { margin: 16px 0 0; color: #475569 !important; font-size: 14px !important; }
+.commission-page .commission-split-model-footnote,
+.commission-page .commission-fee-footnote { margin-top: 16px; }
 .commission-page .commission-seller-grid { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); align-items: stretch; gap: 24px; }
 .commission-page .commission-seller-grid > div > p { max-width: 720px; margin: 0 0 16px; }
 .commission-page .commission-callout { padding: 14px 16px; border-left: 3px solid var(--teal); border-radius: 8px; background: #EAF7F4; color: #334155; font-size: 14px; }
@@ -263,7 +290,10 @@
 .commission-page .commission-related-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .commission-page .commission-related-card { display: block; padding: 20px; color: inherit; text-decoration: none; transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
 .commission-page .commission-related-card:hover { transform: translateY(-2px); border-color: #9BCFC3; box-shadow: 0 8px 24px rgba(15, 23, 42, .08); }
-.commission-page .commission-related-card h3 { margin-bottom: 8px; font-size: 17px; }
+.commission-page .commission-related-card h3 { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 17px; }
+.commission-page .commission-related-arrow { flex: 0 0 auto; color: var(--teal); transition: transform 160ms ease; }
+.commission-page .commission-related-card:hover .commission-related-arrow,
+.commission-page .commission-related-card:focus-visible .commission-related-arrow { transform: translateX(4px); }
 .commission-page .commission-related-card p { margin: 0; color: #475569; font-size: 14px; }
 .commission-page .commission-promo { margin-top: 0; }
 @media (max-width: 760px) {
@@ -280,6 +310,17 @@
   .commission-page .commission-rate-table { min-width: 720px; }
   .commission-page .commission-mini-table { min-width: 420px; }
   .commission-page .commission-comparison-table { min-width: 590px; }
+}
+@media (min-width: 1024px) {
+  .commission-page .commission-example-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .commission-page .commission-example-grid > :first-child { grid-column: span 5; }
+  .commission-page .commission-example-grid > :last-child { grid-column: span 7; }
+  .commission-page .commission-mini-table,
+  .commission-page .commission-comparison-table { min-width: 0; table-layout: fixed; }
+  .commission-page .commission-comparison-table th:first-child,
+  .commission-page .commission-comparison-table td:first-child { width: 52%; }
+  .commission-page .commission-comparison-table th:not(:first-child),
+  .commission-page .commission-comparison-table td:not(:first-child) { width: 24%; }
 }
 @media (max-width: 420px) {
   .commission-page .commission-jumps { width: calc(100% - 32px); }

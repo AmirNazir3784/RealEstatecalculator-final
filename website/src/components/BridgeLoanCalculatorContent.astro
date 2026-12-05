@@ -1,0 +1,344 @@
+---
+import { bridgeLoanFaqItems } from '../data/bridge-loan-calculator';
+
+export interface Props {
+  rootPrefix: string;
+}
+
+const { rootPrefix } = Astro.props;
+
+const benchmarks = [
+  { type: 'Residential Buy-Before-Sell (US)', rate: '8.5% – 11.5% APR', ltv: '75% – 80% CLTV', fee: '1.0% – 3.0%', term: '3 – 12 mo', preset: 'buy-9', button: 'Load 9% preset ↑' },
+  { type: 'Commercial / Investor Bridge', rate: '9.5% – 12.5% APR', ltv: '65% – 75% LTV', fee: '1.5% – 3.0%', term: '6 – 24 mo', preset: 'standard-10-5', button: 'Load 10.5% preset ↑' },
+  { type: 'UK-Style Monthly Bridging', rate: '0.55% – 1.15% / mo', ltv: '70% – 75% LTV', fee: '1.5% – 2.0%', term: '3 – 18 mo', preset: 'uk-0-75', button: 'Load 0.75%/mo ↑' },
+];
+
+const interestOptions = [
+  {
+    mode: 'serviced',
+    title: 'Serviced (Monthly)',
+    badge: 'Lowest total interest',
+    monthly: '$1,200/mo',
+    interest: '$7,200',
+    proceeds: '$155,400',
+    cost: '$11,800',
+    payoff: '$160,000',
+    note: 'Best when you have steady cash flow to pay monthly interest out of pocket.',
+    button: 'Test Serviced ↑',
+  },
+  {
+    mode: 'rolled-up',
+    title: 'Rolled-Up (Compounded)',
+    badge: '$0 monthly payment',
+    monthly: '$0/mo',
+    interest: '$7,336',
+    proceeds: '$155,400',
+    cost: '$11,936',
+    payoff: '$167,336',
+    note: 'Interest compounds onto the balance monthly and is repaid in full at exit.',
+    button: 'Test Rolled-Up ↑',
+  },
+  {
+    mode: 'retained',
+    title: 'Retained (Deducted Upfront)',
+    badge: '$0 monthly · No compounding',
+    monthly: '$0/mo',
+    interest: '$7,200',
+    proceeds: '$148,200',
+    cost: '$11,800',
+    payoff: '$160,000',
+    note: 'Lender holds back simple interest upfront, reducing day-1 net cash.',
+    button: 'Test Retained ↑',
+  },
+];
+---
+
+<section class="page-hero bridge-hero">
+  <div class="wrap">
+    <h1>Bridge Loan Calculator</h1>
+    <div class="bridge-tabs" role="group" aria-label="Bridge loan type">
+      <button id="bridge-tab-buy" type="button" data-bridge-tab="buy" aria-pressed="true">Buy-Before-Sell</button>
+      <button id="bridge-tab-standard" type="button" data-bridge-tab="standard" aria-pressed="false">Standard / Commercial Bridge</button>
+    </div>
+  </div>
+
+  <div class="wrap calculator-layout bridge-calculator-layout">
+    <div class="panel bridge-input-panel">
+      <div class="panel-heading-row">
+        <h2 id="bridge-input-title">Buy-Before-Sell estimate</h2>
+        <button class="bridge-reset-link" id="bridge-reset" type="button">Reset</button>
+      </div>
+      <p class="bridge-panel-intro">Adjust the figures to estimate your borrowing limit and total financing cost.</p>
+      <form id="bridge-loan-form" novalidate>
+        <div id="buy-fields" class="bridge-mode-fields">
+          <div class="bridge-field-row">
+            <div class="form-field">
+              <label for="current-value">Current home value ($)</label>
+              <span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="current-value" type="text" inputmode="decimal" value="450000" data-currency-input></span>
+            </div>
+            <div class="form-field">
+              <label for="current-mortgage">Existing mortgage ($)</label>
+              <span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="current-mortgage" type="text" inputmode="decimal" value="200000" data-currency-input></span>
+            </div>
+          </div>
+          <div class="bridge-field-row bridge-ltv-row">
+            <div class="form-field">
+              <label for="bridge-ltv">Max LTV / CLTV cap (%)</label>
+              <span class="input-unit"><input class="field" id="bridge-ltv" type="number" min="50" max="90" step="1" value="80"><span class="unit-affix" aria-hidden="true">%</span></span>
+              <input class="field-slider" id="bridge-ltv-slider" type="range" min="50" max="90" step="1" value="80" aria-label="Maximum LTV / CLTV cap slider">
+              <div class="bridge-chips" role="group" aria-label="Quick LTV caps">
+                <button type="button" data-set-ltv="70" data-ltv-mode="buy">70%</button><button type="button" data-set-ltv="75" data-ltv-mode="buy">75%</button><button type="button" data-set-ltv="80" data-ltv-mode="buy" aria-pressed="true">80%</button>
+              </div>
+            </div>
+            <div class="form-field">
+              <span class="bridge-field-label">Bridge loan amount mode</span>
+              <div class="bridge-choice-pills" role="group" aria-label="Bridge loan amount mode">
+                <button id="loan-mode-max" type="button" data-loan-mode="max" aria-pressed="true">Max eligible (<span id="max-loan-mode-label">$160,000</span>)</button>
+                <button id="loan-mode-down" type="button" data-loan-mode="down" aria-pressed="false">Down payment only (<span id="down-payment-mode-label">$120,000</span>)</button>
+              </div>
+            </div>
+          </div>
+          <div class="bridge-field-row">
+            <div class="form-field">
+              <label for="new-price">New home price ($)</label>
+              <span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="new-price" type="text" inputmode="decimal" value="600000" data-currency-input></span>
+            </div>
+            <div class="form-field">
+              <label for="down-percent">Down payment needed (%)</label>
+              <span class="input-unit"><input class="field" id="down-percent" type="number" min="0" max="100" step="0.1" value="20"><span class="unit-affix" aria-hidden="true">%</span></span>
+            </div>
+          </div>
+          <div class="bridge-status bridge-warning" id="buy-shortfall" role="status" hidden></div>
+        </div>
+
+        <div id="standard-fields" class="bridge-mode-fields" hidden>
+          <div class="bridge-field-row">
+            <div class="form-field">
+              <label for="property-value">Property value ($)</label>
+              <span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="property-value" type="text" inputmode="decimal" value="500000" data-currency-input></span>
+            </div>
+            <div class="form-field">
+              <label for="standard-ltv">Max lender LTV cap (%)</label>
+              <span class="input-unit"><input class="field" id="standard-ltv" type="number" min="50" max="90" step="1" value="75"><span class="unit-affix" aria-hidden="true">%</span></span>
+              <input class="field-slider" id="standard-ltv-slider" type="range" min="50" max="90" step="1" value="75" aria-label="Maximum lender LTV cap slider">
+              <div class="bridge-chips" role="group" aria-label="Quick commercial LTV caps">
+                <button type="button" data-set-ltv="65" data-ltv-mode="standard">65%</button><button type="button" data-set-ltv="70" data-ltv-mode="standard">70%</button><button type="button" data-set-ltv="75" data-ltv-mode="standard" aria-pressed="true">75%</button><button type="button" data-set-ltv="80" data-ltv-mode="standard">80%</button>
+              </div>
+            </div>
+          </div>
+          <div class="bridge-field-row">
+            <div class="form-field">
+              <label for="desired-loan">Desired bridge loan ($)</label>
+              <span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="desired-loan" type="text" inputmode="decimal" value="350000" data-currency-input></span>
+            </div>
+            <div class="form-field">
+              <label for="existing-mortgage">Existing mortgage ($, optional)</label>
+              <span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="existing-mortgage" type="text" inputmode="decimal" value="0" data-currency-input></span>
+            </div>
+          </div>
+          <div class="bridge-status bridge-status-ok" id="standard-ltv-status" role="status" aria-live="polite"></div>
+          <button class="bridge-status-action" id="set-max-eligible" type="button" hidden>Set to max eligible</button>
+        </div>
+
+        <div class="bridge-field-row bridge-rate-row">
+          <div class="form-field">
+            <label for="bridge-rate">Bridge interest rate</label>
+            <div class="input-unit bridge-rate-unit">
+              <input class="field" id="bridge-rate" type="number" min="0" max="100" step="0.01" value="9">
+              <div class="bridge-rate-toggle" role="group" aria-label="Interest rate unit">
+                <button type="button" data-rate-unit="annual" aria-pressed="true">%/yr</button><button type="button" data-rate-unit="monthly" aria-pressed="false">%/mo</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-field">
+            <label id="term-label" for="months-to-sale">Loan term (months)</label>
+            <span class="input-unit"><input class="field" id="months-to-sale" type="number" min="1" max="24" step="1" value="6"><span class="unit-affix" aria-hidden="true">months</span></span>
+            <input class="field-slider" id="months-to-sale-slider" type="range" min="1" max="24" step="1" value="6" aria-label="Loan term in months slider">
+            <div class="slider-limits" aria-hidden="true"><span>1 mo</span><span id="term-max-label">24 mo</span></div>
+          </div>
+        </div>
+
+        <div class="bridge-interest-field">
+          <span class="bridge-field-label">Interest handling</span>
+          <div class="bridge-interest-pills" role="group" aria-label="Bridge interest handling">
+            <button type="button" data-interest-mode="serviced" aria-pressed="true">Serviced (Monthly)</button>
+            <button type="button" data-interest-mode="rolled-up" aria-pressed="false">Rolled-Up (Compounded)</button>
+            <button type="button" data-interest-mode="retained" aria-pressed="false">Retained (Upfront)</button>
+          </div>
+        </div>
+
+        <details class="bridge-advanced" id="advanced-fees">
+          <summary><span id="advanced-title">Advanced fees &amp; selling costs</span><span class="bridge-fee-badge" id="fees-badge">1% orig · $3,000 closing · 6% selling</span></summary>
+          <div class="bridge-field-row bridge-advanced-grid">
+            <div class="form-field"><label id="origination-label" for="origination-rate">Origination fee (% of bridge loan)</label><span class="input-unit"><input class="field" id="origination-rate" type="number" min="0" max="100" step="0.1" value="1"><span class="unit-affix" aria-hidden="true">%</span></span></div>
+            <div class="form-field"><label for="other-closing" id="closing-label">Other closing / exit costs ($)</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="other-closing" type="text" inputmode="decimal" value="3000" data-currency-input></span></div>
+            <div class="form-field" id="selling-cost-field"><label for="selling-rate">Selling costs on current home (%)</label><span class="input-unit"><input class="field" id="selling-rate" type="number" min="0" max="100" step="0.1" value="6"><span class="unit-affix" aria-hidden="true">%</span></span></div>
+          </div>
+        </details>
+      </form>
+      <p class="validation-note" id="validation-note" role="alert"></p>
+      <p class="bridge-private-note">USD estimates · Calculated privately in your browser</p>
+    </div>
+
+    <aside class="result bridge-result" aria-label="Bridge loan estimate" aria-live="polite" aria-atomic="true">
+      <div class="bridge-result-hero">
+        <div><p class="result-label">Total financing cost</p><p class="result-number" id="total-bridge-cost">$11,800</p></div>
+        <div><p class="result-label">Bridge loan amount</p><p class="bridge-amount-value" id="bridge-amount">$160,000</p></div>
+      </div>
+      <div class="bridge-kpis">
+        <div class="bridge-kpi"><span>Monthly payment</span><b id="bridge-monthly">$1,200/mo</b></div>
+        <div class="bridge-kpi"><span id="resulting-ltv-label">Resulting CLTV</span><b><i class="bridge-status-dot" id="ltv-dot" aria-hidden="true"></i><span id="resulting-ltv">80.0%</span></b></div>
+        <div class="bridge-kpi"><span>Net Day-1 Proceeds</span><b id="net-day1">$155,400</b></div>
+      </div>
+      <p class="result-empty" id="result-empty" hidden>Enter valid figures to see your estimate.</p>
+      <div id="result-body">
+        <div class="bridge-cost-composition">
+          <div class="bridge-cost-track" aria-hidden="true"><span id="bar-interest"></span><span id="bar-fees"></span></div>
+          <div class="bridge-cost-legend"><span><i class="bridge-interest-swatch"></i>Interest <b id="lg-interest">$7,200</b></span><span><i class="bridge-fees-swatch"></i>Fees &amp; closing <b id="lg-fees">$4,600</b></span></div>
+        </div>
+        <h3 class="bridge-result-heading">Financing breakdown</h3>
+        <div class="result-row"><span>Total interest over term</span><b id="total-interest">$7,200</b></div>
+        <div class="result-row"><span>Origination fee</span><b id="origination-fee">$1,600</b></div>
+        <div class="result-row"><span>Other closing / exit fees</span><b id="other-closing-out">$3,000</b></div>
+        <div class="result-row bridge-total-row"><span>Total financing cost</span><b id="total-cost-summary">$11,800</b></div>
+        <div class="result-row"><span>Total bridge payoff at exit</span><b id="bridge-payoff-at-exit">$160,000</b></div>
+
+        <section class="bridge-sale-summary" id="home-sale-summary">
+          <h3 class="bridge-result-heading">New home &amp; sale summary</h3>
+          <div class="result-row"><span>Total equity in current home</span><b id="available-equity">$250,000</b></div>
+          <div class="result-row"><span>Down payment needed</span><b id="down-needed">$120,000</b></div>
+          <div class="result-row"><span>Covered by bridge loan</span><b id="covered-by-bridge">$120,000</b></div>
+          <div class="result-row"><span>Existing mortgage + bridge payoff repaid</span><b id="total-debt-repaid">−$360,000</b></div>
+          <div class="result-row"><span>Selling costs</span><b id="selling-costs">$27,000</b></div>
+          <div class="result-row bridge-total-row"><span>Estimated net cash after sale</span><b id="cash-after-sale">$63,000</b></div>
+          <p class="bridge-summary-note">After repaying existing mortgage, bridge payoff, and selling costs; upfront fees &amp; serviced payments are shown separately in Total Financing Cost.</p>
+        </section>
+        <div class="copy-row bridge-copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+        <p class="copy-note" id="copy-note" role="status"></p>
+        <pre class="bridge-print-report" id="print-report"></pre>
+      </div>
+      <a class="bridge-mortgage-link" id="bridge-mortgage-cta" href={`${rootPrefix}mortgage-calculator/`}>See the payment on the mortgage calculator ↗</a>
+    </aside>
+  </div>
+</section>
+
+<nav class="wrap bridge-jumps" aria-label="Bridge loan calculator topics">
+  <a href="#formulas">Formulas</a><a href="#rates-ltv">2026 Rates &amp; LTV</a><a href="#interest-options">Interest Options</a><a href="#worked-example">Worked Example</a><a href="#faq">FAQ</a>
+</nav>
+
+<div class="wrap bridge-guide">
+  <p class="bridge-intro">Estimate your total bridge financing cost, monthly bridge loan payment, maximum LTV or CLTV limit, and net proceeds before requesting a lender or bridging loan quote. Every formula and benchmark below matches the exact math used in the calculator above.</p>
+
+  <section class="bridge-section" id="formulas">
+    <h2>How Bridge Loan Cost and LTV Are Calculated</h2>
+    <p>A bridge loan (often called a bridging loan or bridging mortgage in the UK) provides short-term financing secured by real estate until you sell an existing property or refinance into a permanent mortgage. Lenders evaluate two numbers first: how much equity you can tap under their maximum loan-to-value (LTV or CLTV) cap, and how interest and upfront fees add up over your holding period.</p>
+    <div class="bridge-formula-grid">
+      <article class="bridge-content-card bridge-formula-card">
+        <span class="bridge-eyebrow">MAXIMUM LOAN &amp; CLTV</span>
+        <h3>How to Calculate Max Bridge Loan &amp; CLTV</h3>
+        <p class="bridge-equation">Max Bridge Loan = (Property Value × Max LTV %) − Existing Mortgage</p>
+        <p class="bridge-equation">Resulting CLTV = (Total Debt ÷ Property Value) × 100</p>
+        <p class="bridge-caption">Example: ($450,000 × 80%) − $200,000 = $160,000 (80% CLTV)</p>
+      </article>
+      <article class="bridge-content-card bridge-formula-card">
+        <span class="bridge-eyebrow">TOTAL COST &amp; MONTHLY INTEREST</span>
+        <h3>How to Calculate Bridge Loan Payment &amp; Total Cost</h3>
+        <p class="bridge-equation">Monthly Interest = Bridge Loan × (Annual Rate ÷ 12)</p>
+        <p class="bridge-equation">Total Financing Cost = Total Interest + Origination Fee + Closing Costs</p>
+        <p class="bridge-caption">Example: ($1,200 × 6 mo) + $1,600 + $3,000 = $11,800 total cost</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="bridge-section" id="rates-ltv">
+    <h2>Typical Bridge Loan Rates, LTV Caps &amp; Fees (2026 Benchmarks)</h2>
+    <p>Current bridge loan rates run higher than conventional mortgages because terms are short and lenders carry higher transition risk. Compare typical 2026 ranges across residential, commercial, and UK-style bridging loans—or click a preset to load it directly into the calculator.</p>
+    <div class="bridge-table-card">
+      <div class="bridge-table-scroll" role="region" aria-label="Typical bridge loan rates, LTV caps and fees in 2026" tabindex="0">
+        <table class="bridge-table bridge-benchmark-table">
+          <caption class="visually-hidden">Indicative 2026 bridge loan rates, LTV, fees and term by loan type</caption>
+          <thead><tr><th scope="col">Loan Type</th><th scope="col">Typical Rate</th><th scope="col">Max LTV / CLTV</th><th scope="col">Origination Fee</th><th scope="col">Typical Term</th><th scope="col">Preset</th></tr></thead>
+          <tbody>
+            {benchmarks.map((row) => (
+              <tr><th scope="row">{row.type}</th><td>{row.rate}</td><td>{row.ltv}</td><td>{row.fee}</td><td>{row.term}</td><td><button class="bridge-load-preset" type="button" data-bridge-preset={row.preset}>{row.button}</button></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="bridge-footnote">Indicative market ranges for planning only—not a loan offer. Actual LTV caps, rates, and exit fees vary by borrower credit, property type, and lender. For a deeper breakdown of residential vs. commercial terms, read our full <a href={`${rootPrefix}bridge-loan-cost/`}>bridge loan cost guide</a>.</p>
+  </section>
+
+  <section class="bridge-section" id="interest-options">
+    <h2>Serviced vs. Rolled-Up vs. Retained Bridge Interest</h2>
+    <p>How interest is structured changes both your monthly cash flow and how much cash you receive on day one. Below is the exact difference on a $160,000 bridge loan at 9% APR (0.75%/month) for 6 months with $4,600 in fees ($1,600 origination + $3,000 closing).</p>
+    <div class="bridge-interest-grid">
+      {interestOptions.map((option) => (
+        <article class="bridge-content-card bridge-interest-card">
+          <span class="bridge-badge">{option.badge}</span>
+          <h3>{option.title}</h3>
+          <dl class="bridge-mini-breakdown">
+            <div><dt>Monthly payment</dt><dd>{option.monthly}</dd></div>
+            <div><dt>{option.mode === 'retained' ? 'Interest held upfront' : option.mode === 'rolled-up' ? 'Total interest (compounded)' : 'Total interest (6 mo)'}</dt><dd>{option.interest}</dd></div>
+            <div><dt>Net Day-1 advance</dt><dd>{option.proceeds}</dd></div>
+            <div><dt>Total financing cost</dt><dd>{option.cost}</dd></div>
+            <div><dt>Payoff at exit</dt><dd>{option.payoff}</dd></div>
+          </dl>
+          <p>{option.note}</p>
+          <div class="bridge-card-footer"><button class="bridge-load-preset" type="button" data-interest-preset={option.mode}>{option.button}</button></div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="bridge-section" id="worked-example">
+    <h2>Worked Buy-Before-Sell Bridge Loan Example</h2>
+    <div class="bridge-worked-grid">
+      <div class="bridge-worked-copy">
+        <p>Suppose you own a home worth $450,000 with a $200,000 mortgage ($250,000 in equity) and want to buy a $600,000 home with 20% down ($120,000) before selling. At an 80% CLTV cap, your maximum eligible bridge loan is $160,000.</p>
+        <p>At 9% APR for 6 months (serviced monthly), with a 1% origination fee ($1,600), $3,000 in closing costs, and 6% selling costs ($27,000) on your old home, your total bridge financing cost is $11,800—and if you only borrow the $120,000 needed for the down payment instead of the full $160,000 cap, your CLTV drops from 80.0% to 71.1% and your total cost falls to $9,600.</p>
+        <aside class="bridge-callout"><strong>What moves the cost most: time and LTV.</strong> Doubling the holding period from 6 to 12 months doubles your interest ($7,200 to $14,400), while fixed origination and closing fees stay the same—making fees weigh heaviest on short, small bridge loans.</aside>
+      </div>
+      <aside class="bridge-receipt">
+        <span class="bridge-eyebrow">WORKED BUY-BEFORE-SELL SUMMARY ($160K MAX)</span>
+        <div class="bridge-receipt-row"><span>Current home value</span><b>$450,000</b></div>
+        <div class="bridge-receipt-row"><span>Existing mortgage balance</span><b>−$200,000</b></div>
+        <div class="bridge-receipt-row"><span>Max bridge loan (80.0% CLTV)</span><b>$160,000</b></div>
+        <div class="bridge-receipt-row"><span>Serviced interest (9% × 6 mo)</span><b>$7,200</b></div>
+        <div class="bridge-receipt-row"><span>Origination (1%) + closing costs</span><b>$4,600</b></div>
+        <div class="bridge-receipt-total"><span>Total financing cost</span><strong>$11,800</strong></div>
+        <div class="bridge-receipt-row"><span>Repaid at sale (mortgage + bridge)</span><b>−$360,000</b></div>
+        <div class="bridge-receipt-row"><span>Estimated selling costs (6%)</span><b>−$27,000</b></div>
+        <div class="bridge-receipt-total"><span>Net cash left after sale</span><strong>$63,000</strong></div>
+        <div class="bridge-receipt-actions">
+          <button class="bridge-load-preset" type="button" data-bridge-preset="buy-max">Load $160k Max ↑</button>
+          <button class="bridge-load-preset" type="button" data-bridge-preset="buy-down">Load $120k Needed ↑</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="bridge-section" id="faq">
+    <h2>Frequently Asked Questions</h2>
+    <div class="bridge-faq-card">
+      {bridgeLoanFaqItems.map((item, index) => (
+        <article class="bridge-faq-item">
+          <h3><button id={`bridge-faq-q${index + 1}`} class="bridge-faq-toggle" type="button" aria-expanded={index === 0 ? 'true' : 'false'} aria-controls={`bridge-faq-a${index + 1}`}>{item.question}</button></h3>
+          <div id={`bridge-faq-a${index + 1}`} class="bridge-faq-answer" hidden={index !== 0}><p>{item.answer}</p></div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="bridge-section" id="related-calculators">
+    <h2>Related Real Estate Calculators</h2>
+    <div class="bridge-related-grid">
+      <a class="bridge-related-card" href={`${rootPrefix}mortgage-calculator/`}><h3>Mortgage Calculator <span class="bridge-related-arrow" aria-hidden="true">→</span></h3><p>Estimate monthly principal, interest, taxes, and insurance on your permanent loan.</p></a>
+      <a class="bridge-related-card" href={`${rootPrefix}down-payment-calculator/`}><h3>Down Payment Calculator <span class="bridge-related-arrow" aria-hidden="true">→</span></h3><p>Plan upfront cash needed, closing costs, and loan amounts for your next purchase.</p></a>
+      <a class="bridge-related-card" href={`${rootPrefix}commercial-real-estate-calculator/`}><h3>Commercial Real Estate Calculator <span class="bridge-related-arrow" aria-hidden="true">→</span></h3><p>Model commercial financing, cash flow, DSCR, and cap rate on investment deals.</p></a>
+    </div>
+  </section>
+
+  <div class="bridge-promo"><span>Helping buyers sell and buy at once?</span><a href={`${rootPrefix}real-estate-crm/`}>Track timelines &amp; follow-ups in RealtorCRM →</a></div>
+  <p class="bridge-planning-note">Estimates are for informational and planning purposes only and do not constitute a loan offer or financial advice. Confirm LTV caps, fees, and extension terms with your lender.</p>
+</div>

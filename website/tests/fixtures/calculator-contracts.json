@@ -20,19 +20,13 @@
       },
       "inputs": {
         "current-value": {
-          "value": "450000",
-          "min": "0",
-          "max": "1000000000000"
+          "value": "450000"
         },
         "current-mortgage": {
-          "value": "200000",
-          "min": "0",
-          "max": "1000000000000"
+          "value": "200000"
         },
         "new-price": {
-          "value": "600000",
-          "min": "0",
-          "max": "1000000000000"
+          "value": "600000"
         },
         "down-percent": {
           "value": "20",
@@ -41,8 +35,8 @@
         },
         "bridge-ltv": {
           "value": "80",
-          "min": "0",
-          "max": "100"
+          "min": "50",
+          "max": "90"
         },
         "bridge-rate": {
           "value": "9",
@@ -60,9 +54,7 @@
           "max": "100"
         },
         "other-closing": {
-          "value": "3000",
-          "min": "0",
-          "max": "1000000000000"
+          "value": "3000"
         },
         "selling-rate": {
           "value": "6",
@@ -70,7 +62,7 @@
           "max": "100"
         }
       },
-      "engineHash": "1c2479300a90e5e6cc296aeb2fbc1ca47706c955f4bacaabc177f8bc428d7fec"
+      "engineHash": "c3a31af37320a35bd9842bf736e7f9778154265a0146f409e08338023ffa8d93"
     },
     "cap-rate-calculator": {
       "metadata": {

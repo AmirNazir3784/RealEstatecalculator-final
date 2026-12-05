@@ -72,16 +72,27 @@ check('tools index intro & SVG search & script order', toolsIndexHtml.includes('
 function calculator(name, search) {
   const html = read(`${name}-calculator/index.html`);
   const elements = {};
+  const allElements = [];
   for (const tag of html.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)) {
     const el = new Element();
     el.value = tag[0].match(/\bvalue="([^"]*)"/)?.[1] || '';
     el.id = tag[1];
     const type = tag[0].match(/\btype="([^"]+)"/); if (type) el.type = type[1];
     const years = tag[0].match(/\bdata-years="([^"]+)"/); if (years) el.attributes['data-years'] = years[1];
+    for (const attr of tag[0].matchAll(/\b([\w-]+)="([^"]*)"/g)) el.setAttribute(attr[1], attr[2]);
+    for (const attr of tag[0].matchAll(/\s([\w-]+)(?=\s|\/?>)/g)) if (el.getAttribute(attr[1]) === null) el.setAttribute(attr[1], '');
     elements[tag[1]] = el;
+    allElements.push(el);
   }
   const form = `${name}-form`;
   const inputs = [...html.matchAll(/<input[^>]*\bid="([^"]+)"[^>]*>/g)].map((m) => elements[m[1]]);
+  for (const tag of html.matchAll(/<button\b[^>]*>/g)) {
+    const id = tag[0].match(/\bid="([^"]+)"/)?.[1];
+    const button = id ? elements[id] : new Element();
+    for (const attr of tag[0].matchAll(/\b([\w-]+)="([^"]*)"/g)) button.setAttribute(attr[1], attr[2]);
+    for (const attr of tag[0].matchAll(/\s([\w-]+)(?=\s|\/?>)/g)) if (button.getAttribute(attr[1]) === null) button.setAttribute(attr[1], '');
+    if (!allElements.includes(button)) allElements.push(button);
+  }
   for (const input of inputs) input._bubbleTo = elements[form];
   const buttons = name === 'mortgage'
     ? [...html.matchAll(/<button[^>]*>/g)].map((tag) => {
@@ -90,12 +101,23 @@ function calculator(name, search) {
         const t = tag[0].match(/\bdata-loan-type="([^"]+)"/); if (t) el.attributes['data-loan-type'] = t[1];
         return el;
       })
-    : Object.values(elements).filter((el) => el.attributes['data-years']);
+    : name === 'bridge-loan'
+      ? allElements.filter((el) => ['data-years', 'data-loan-mode', 'data-interest-mode', 'data-bridge-tab', 'data-rate-unit', 'data-bridge-preset', 'data-interest-preset'].some((attr) => el.getAttribute(attr) !== null))
+      : Object.values(elements).filter((el) => el.attributes['data-years']);
   const ctx = {
     Intl,
     document: {
       querySelector: (s) => (s === '#' + form ? elements[form] : null),
-      querySelectorAll: (s) => (s === '#' + form + ' input' ? inputs : s === '.seg-control button' ? buttons : []),
+      querySelectorAll: (s) => {
+        if (s === '#' + form + ' input') return inputs;
+        if (s === '.seg-control button') return buttons;
+        if (name === 'bridge-loan') {
+          const attr = s.match(/^\[([^\]]+)\]$/)?.[1];
+          if (attr) return allElements.filter((el) => el.getAttribute(attr) !== null);
+          if (s === '.bridge-faq-toggle') return allElements.filter((el) => el.id && el.id.startsWith('bridge-faq-q'));
+        }
+        return [];
+      },
       getElementById: (id) => elements[id],
     },
   };
@@ -166,8 +188,35 @@ equal('cap rate default', [k.get('cap-rate'), k.get('noi-annual'), k.get('value-
 k.set('vacancy-rate', 0); equal('cap rate 0% vacancy', k.get('cap-rate'), '4.80%');
 
 const b = calculator('bridge-loan');
-equal('bridge loan default', [b.get('bridge-amount'), b.get('bridge-monthly')], ['$160,000.00', '$1,200.00']);
-b.set('months-to-sale', 12); equal('bridge 12m cost', b.get('total-bridge-cost'), '$19,000.00');
+equal('bridge loan default', [b.get('bridge-amount'), b.get('bridge-monthly'), b.get('total-bridge-cost')], ['$160,000', '$1,200/mo', '$11,800']);
+b.set('months-to-sale', 12); equal('bridge 12m cost', b.get('total-bridge-cost'), '$19,000');
+b.set('months-to-sale', 6);
+b.press('data-loan-mode', 'down');
+equal('bridge down-payment-only output', [b.get('bridge-amount'), b.get('resulting-ltv'), b.get('total-bridge-cost')], ['$120,000', '71.1%', '$9,600']);
+b.press('data-loan-mode', 'max');
+b.press('data-interest-mode', 'rolled-up');
+equal('bridge rolled-up output', [b.get('total-interest'), b.get('bridge-payoff-at-exit'), b.get('total-bridge-cost')], ['$7,336', '$167,336', '$11,936']);
+b.press('data-interest-mode', 'retained');
+equal('bridge retained output', [b.get('bridge-monthly'), b.get('net-day1')], ['$0/mo', '$148,200']);
+b.press('data-bridge-tab', 'standard');
+equal('bridge standard defaults', [b.get('bridge-amount'), b.get('resulting-ltv'), b.get('bridge-monthly'), b.get('total-bridge-cost')], ['$350,000', '70.0%', '$3,063/mo', '$46,250']);
+b.press('data-rate-unit', 'monthly');
+equal('bridge annual-to-monthly rate toggle', b.val('bridge-rate'), '0.88');
+b.press('data-bridge-tab', 'buy');
+b.press('data-bridge-tab', 'standard');
+equal('bridge monthly display survives tab switch', b.val('bridge-rate'), '0.88');
+b.press('data-rate-unit', 'annual');
+equal('bridge monthly-to-annual rate toggle', b.val('bridge-rate'), '10.5');
+equal('bridge mode preserves matching term slider', b.val('months-to-sale-slider'), '12');
+b.set('property-value', '650000');
+equal('bridge currency formatting while typing', b.val('property-value'), '650,000');
+b.set('property-value', '500000');
+b.set('desired-loan', '400000');
+check('bridge over-cap warning exposes max action', !b.hidden('set-max-eligible'));
+b.fire('set-max-eligible', 'click');
+equal('bridge max action caps loan to LTV', [b.val('desired-loan'), b.get('resulting-ltv')], ['375,000', '75.0%']);
+b.press('data-bridge-tab', 'buy');
+equal('bridge mode restores independent defaults', [b.val('bridge-rate'), b.val('months-to-sale'), b.val('months-to-sale-slider')], ['9', '6', '6']);
 
 const v = calculator('property-investment');
 equal('property investment default', [v.get('monthly-cash-flow'), v.get('tile-coc'), v.get('tile-dscr')], ['$177.00', '3.69%', '1.13x']);
@@ -287,6 +336,10 @@ check('seller cost labels and helper copy', commissionHtml.includes('Other closi
 check('default agent role and combined fee control', commissionHtml.includes('<option value="listing" selected>Listing agent (1 side)</option>') && commissionHtml.includes('id="referral-franchise-fee"') && !commissionHtml.includes('id="referral-fee"') && !commissionHtml.includes('id="franchise-fee"'));
 check('below-calculator manual block removed', !commissionHtml.includes('How to Use the Commission Calculator') && !commissionHtml.includes('agency fees') && !commissionHtml.includes('Choose Quick Commission, Agent Earnings, or Seller Proceeds'));
 check('requested tool route metadata', commissionToolHtml.includes('<title>Real Estate Commission Calculator — Splits, Agent Net &amp; Seller Proceeds</title>') && commissionToolHtml.includes('name="description" content="Calculate real estate and Realtor commission, agent-broker splits, referral fees, commission rates, and seller net proceeds with clear formulas and worked examples."') && commissionToolHtml.includes('rel="canonical" href="https://everyrealestatecalculator.com/tools/commission-calculator/"'));
+check('formula cards use matching title lines', commissionToolHtml.includes('How to Calculate Gross Commission') && commissionToolHtml.includes('How to Find the Commission Rate (Reverse Formula)'));
+check('agent comparison table labels and context', commissionToolHtml.includes('“With Fees” includes a 10% referral and $295 transaction fee.') && commissionToolHtml.includes('<th scope="col">No Fees</th><th scope="col">With Fees</th>'));
+check('example actions share footer wrappers', (commissionToolHtml.match(/class="commission-example-footer"/g) || []).length === 2);
+check('related calculator cards show arrows', (commissionToolHtml.match(/class="commission-related-arrow"/g) || []).length === 3);
 const jsonLdScripts = [...commissionToolHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
 equal('commission JSON-LD script count', jsonLdScripts.length, 1);
 const commissionGraph = JSON.parse(jsonLdScripts[0][1])['@graph'];
@@ -396,15 +449,21 @@ for (const slug of DESIGN_SLUGS) {
   check(`${slug}: primary result hook`, slug === 'rent-vs-buy-calculator' ? html.includes('class="rent-verdict"') : html.includes('class="result-number"'));
   const faqCount = slug === 'commission-calculator'
     ? countSub(html, 'class="commission-faq-item"')
+    : slug === 'bridge-loan-calculator'
+      ? countSub(html, 'class="bridge-faq-item"')
     : (html.match(/<details\b[^>]*class="faq"/g) || []).length;
   equal(`${slug}: FAQ count`, faqCount, 6);
-  equal(`${slug}: related cards count`, countSub(html, slug === 'commission-calculator' ? 'class="commission-related-card"' : 'class="related-card"'), 3);
+  equal(`${slug}: related cards count`, countSub(html, slug === 'commission-calculator' ? 'class="commission-related-card"' : slug === 'bridge-loan-calculator' ? 'class="bridge-related-card"' : 'class="related-card"'), 3);
   check(`${slug}: content guidance`, slug === 'commission-calculator'
     ? html.includes('commission-jumps') && html.includes('id="formulas"')
+    : slug === 'bridge-loan-calculator'
+      ? html.includes('bridge-jumps') && html.includes('id="formulas"')
     : html.includes('How to use:') || (slug === 'mortgage-calculator' && html.includes('<h2>How to Use the Mortgage Calculator</h2>')));
   if (!['mortgage-calculator', 'property-investment-calculator', 'capital-gains-tax-calculator'].includes(slug)) {
     check(`${slug}: formula box`, slug === 'commission-calculator'
       ? html.includes('class="commission-formula-card"') && html.includes('id="formulas"')
+      : slug === 'bridge-loan-calculator'
+        ? html.includes('bridge-formula-card') && html.includes('id="formulas"')
       : html.includes('class="formula-box"'));
   }
 }
@@ -416,6 +475,9 @@ for (const tok of ['.calculator-layout > *', '.result-number', '.result-tiles', 
 check('tools.css mobile single-col & 3-tile & slider alignment guards', toolsCss.includes('@media (max-width: 760px)') && toolsCss.includes('grid-template-columns: minmax(0, 1fr)') && toolsCss.includes('.result-tiles.tiles-3 .result-tile > b') && toolsCss.includes('font-family: var(--font-display)') && !toolsCss.includes('@import'));
 const commissionCss = read('commission-calculator/calculator.css');
 check('commission guide grid prevents narrow-screen intrinsic overflow', commissionCss.includes('.commission-guide { display: grid; grid-template-columns: minmax(0, 1fr)') && commissionCss.includes('.commission-guide > * { min-width: 0; }'));
+check('commission tables align labels and values by column', commissionCss.includes('.commission-rate-table th:first-child') && commissionCss.includes('.commission-comparison-table th:not(:first-child)') && commissionCss.includes('.commission-split-model-table td:nth-child(2)'));
+check('desktop examples reserve seven of twelve columns for fee comparison', commissionCss.includes('@media (min-width: 1024px)') && commissionCss.includes('grid-template-columns: repeat(12, minmax(0, 1fr))') && commissionCss.includes('grid-column: span 7'));
+check('commission header and footer align with main wrapper', commissionCss.includes('.commission-page .header .wrap') && commissionCss.includes('.commission-page .footer .wrap'));
 check('w7 calculator narrative checks (CGT sources, Cap Rate, NOI, Bridge, Mistakes)', (() => {
   const cgtH = read('capital-gains-tax-calculator/index.html');
   const capH = read('cap-rate-calculator/index.html');
@@ -424,8 +486,25 @@ check('w7 calculator narrative checks (CGT sources, Cap Rate, NOI, Bridge, Mista
   return ['irs.gov/publications/p523', 'irs.gov/taxtopics/tc409', 'irs.gov/publications/p544', 'irs.gov/publications/p946', 'net-investment-income-tax'].every((u) => cgtH.includes(u))
     && capH.includes('<h2>The cap rate formula</h2>') && capH.includes('5.66%')
     && noiH.includes('why the mortgage stays out') && noiH.includes('absorbs 37.90%')
-    && brH.includes('Bridge loan, HELOC, or home-equity loan?');
+    && brH.includes('How Bridge Loan Cost and LTV Are Calculated') && brH.includes('Total Financing Cost = Total Interest + Origination Fee + Closing Costs');
 })());
+const bridgePage = read('bridge-loan-calculator/index.html');
+const bridgeCss = stripComments(read('bridge-loan-calculator/calculator.css'));
+check('bridge Search Console copy and result deduction sign', [
+  'Estimate your total bridge financing cost, monthly bridge loan payment, maximum LTV or CLTV limit, and net proceeds before requesting a lender or bridging loan quote.',
+  'A bridge loan (often called a bridging loan or bridging mortgage in the UK)',
+  'Resulting CLTV = (Total Debt ÷ Property Value) × 100',
+  'How to Calculate Bridge Loan Payment &amp; Total Cost',
+  'Current bridge loan rates run higher than conventional mortgages because terms are short',
+  '−$360,000',
+  '−$27,000',
+].every((text) => bridgePage.includes(text)));
+check('bridge final polish preserves white band, pills, accordion, table and footer alignment', [
+  'background: #FFFFFF;', 'border-bottom: 1px solid #E2E8F0;',
+  'background: #0F766E;', "content: '+';", "content: '\\2212';",
+  '.bridge-benchmark-table th:nth-child(n+3)',
+  'body.bridge-page .footer .wrap { width: min(calc(100% - 64px), 1100px); }',
+].every((text) => bridgeCss.includes(text)));
 check('kept CSS hooks present', read('mortgage-calculator/calculator.css').includes('.mortgage-current-term') && read('property-investment-calculator/index.html').includes('class="inv-verdict"') && read('capital-gains-tax-calculator/calculator.css').includes('.cgt-row[hidden]') && read('noi-calculator/calculator.css').includes('.panel-heading') && !read('noi-calculator/calculator.css').includes('var(--noi-') && !read('commission-calculator/calculator.css').includes('.guide-section'));
 for (const [slug, dead] of Object.entries({
   'mortgage-calculator': ['.mortgage-breakdown', '.mortgage-total-row', '.mortgage-saved-row'],

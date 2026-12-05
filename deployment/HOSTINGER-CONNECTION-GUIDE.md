@@ -27,8 +27,10 @@ current documentation and hPanel behaviour):
   GitHub → Settings → Webhooks; every later push to that branch then
   deploys automatically).
 
-Nothing below has been done yet — each connection is created by the
-owner during the launch sequence.
+## Historical first-connection setup guidance
+
+Both deployments already exist. The initial connection, empty-directory and
+first-deploy steps below are historical setup guidance; do not repeat them.
 
 ---
 
