@@ -94,4 +94,66 @@
   });
   search.addEventListener('input', update);
   update();
+
+  // Animated typewriter placeholder cycling through popular calculators when idle.
+  const canAnimate = typeof window !== 'undefined' &&
+    typeof setTimeout === 'function' &&
+    typeof search.setAttribute === 'function' &&
+    !(typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (canAnimate && typeof document.hasFocus === 'function') {
+    const prompts = [
+      'Search Mortgage Calculator...',
+      'Search Commission Calculator...',
+      'Search Down Payment Calculator...',
+      'Search Cap Rate Calculator...',
+      'Search Home Affordability Calculator...'
+    ];
+    const staticPlaceholder = search.getAttribute('placeholder') || 'Search 16 calculators...';
+    let pIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    let timer = null;
+
+    function tick() {
+      if (document.activeElement === search || search.value.trim()) {
+        search.setAttribute('placeholder', staticPlaceholder);
+        return;
+      }
+      const full = prompts[pIdx];
+      if (!deleting) {
+        charIdx++;
+        search.setAttribute('placeholder', full.slice(0, charIdx) + (charIdx < full.length ? '|' : ''));
+        if (charIdx >= full.length) {
+          deleting = true;
+          timer = setTimeout(tick, 1700);
+          return;
+        }
+        timer = setTimeout(tick, 70);
+      } else {
+        charIdx--;
+        search.setAttribute('placeholder', full.slice(0, charIdx) + (charIdx > 0 ? '|' : ''));
+        if (charIdx <= 0) {
+          deleting = false;
+          pIdx = (pIdx + 1) % prompts.length;
+          timer = setTimeout(tick, 350);
+          return;
+        }
+        timer = setTimeout(tick, 38);
+      }
+    }
+
+    search.addEventListener('focus', () => {
+      if (timer) clearTimeout(timer);
+      search.setAttribute('placeholder', staticPlaceholder);
+    });
+    search.addEventListener('blur', () => {
+      if (!search.value.trim()) {
+        charIdx = 0;
+        deleting = false;
+        timer = setTimeout(tick, 500);
+      }
+    });
+
+    timer = setTimeout(tick, 600);
+  }
 })();

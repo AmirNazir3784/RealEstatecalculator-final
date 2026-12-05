@@ -7,14 +7,14 @@
 .about-page h1 { font-size:58px; line-height:1.08; margin:0 0 24px; }
 .about-page h2 { font-size:34px; line-height:1.2; margin:0 0 32px; }
 .about-page h3 { font-size:32px; line-height:1.2; margin:0 0 20px; }
-.about-page p { color:var(--muted); margin:0 0 22px; }
+.about-page p { color:#475569; margin:0 0 22px; }
 .about-page .card-arrow { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:16px; font-weight:600; }
-.about-page .about-hero { padding:0 0 56px; }
-.about-page .about-hero + section { margin-top:0; }
-.about-page .about-hero-grid { display:grid; grid-template-columns:minmax(0,52fr) minmax(0,48fr); align-items:stretch; gap:0; width:100%; max-width:none; }
-.about-page .about-hero-copy { padding:56px 56px 48px max(24px, calc((100% - var(--max)) / 2 + 24px)); align-self:center; }
-.about-page h1 em { font-style:italic; font-weight:600; }
-.about-page .about-hero-copy p { max-width:510px; margin-bottom:22px; }
+.about-page .about-hero { padding:64px 0 56px; background:var(--white); }
+.about-page .about-hero + section { margin-top:48px; }
+.about-page .about-hero-grid { display:grid; grid-template-columns:minmax(0,48fr) minmax(0,52fr); align-items:center; gap:48px; }
+.about-page .about-hero-copy { padding:0; }
+.about-page .about-hero h1 { font-size:clamp(38px, 3.6vw, 48px); line-height:1.22; letter-spacing:-.02em; color:#0b1926; font-weight:600; margin:0 0 20px; }
+.about-page .about-hero-copy p { max-width:500px; margin-bottom:26px; color:#334155; font-size:17px; line-height:1.75; }
 .about-page .about-hero-photo { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:10px; }
 .about-page .about-editorial-split { display:grid; grid-template-columns:minmax(0,34fr) minmax(0,66fr); gap:40px; align-items:start; }
 .about-page .about-editorial-split h2 { max-width:340px; margin:0; }
@@ -38,7 +38,7 @@
 @media(max-width:1100px) {
   .about-page h1 { font-size:50px; }
   .about-page .about-product { gap:36px; }
-  .about-page .about-hero-copy { padding-right:40px; }
+  .about-page .about-hero-grid { gap:36px; }
   .about-page .about-editorial-split { gap:32px; }
   .about-page .about-closing { grid-template-columns:minmax(0,1fr) minmax(0,.8fr); gap:28px; padding:36px; }
 }
@@ -47,10 +47,8 @@
   .about-page h1 { max-width:620px; font-size:46px; }
   .about-page h2 { font-size:32px; margin-bottom:28px; }
   .about-page h3 { font-size:30px; }
-  .about-page .about-hero { padding:0 0 48px; }
-  .about-page .about-hero-copy { padding:56px 24px 40px; }
-  .about-page .hero-shot { min-height:360px; }
-  .about-page .hero-caption { max-width:92%; }
+  .about-page .about-hero { padding:48px 0; }
+  .about-page .about-hero-copy { padding:0; }
   .about-page .about-hero-grid { grid-template-columns:1fr; gap:32px; }
   .about-page .about-hero-copy p { max-width:510px; }
   .about-page .about-editorial-split { grid-template-columns:1fr; gap:24px; }
@@ -66,8 +64,8 @@
   .about-page h1 { font-size:38px; line-height:1.12; }
   .about-page h2 { font-size:30px; }
   .about-page h3 { font-size:28px; }
-  .about-page .about-hero { padding:0 0 40px; }
-  .about-page .about-hero-copy { padding-top:44px; }
+  .about-page .about-hero { padding:36px 0 40px; }
+  .about-page .about-hero-copy { padding-top:0; }
   .about-page .about-product { gap:24px; }
   .about-page .about-crm { margin-top:56px; }
   .about-page .about-directory > div { grid-template-columns:1fr; gap:4px; padding:18px 0; }
@@ -78,13 +76,11 @@
 }
 
 /* Hero redesign (2026-11-25): eyebrow, dual actions, product-screenshot panel. Hero only; other sections unchanged. */
-.about-page .about-hero-copy .hero-eyebrow { display:flex; align-items:center; gap:12px; text-transform:uppercase; letter-spacing:.14em; font-size:.75rem; font-weight:850; color:var(--teal); margin:0 0 22px; max-width:none; }
-.about-page .hero-rule { width:34px; height:3px; background:var(--teal); border-radius:2px; flex:0 0 34px; }
+.about-page .about-hero-copy .hero-eyebrow { display:inline-flex; align-items:center; gap:10px; text-transform:uppercase; letter-spacing:.12em; font-size:12px; font-weight:700; color:var(--teal); margin:0 0 14px; max-width:none; }
+.about-page .about-hero-copy .hero-eyebrow::before { content:""; width:22px; height:2px; background:var(--gold); flex-shrink:0; }
 .about-page .hero-actions { display:flex; gap:12px; flex-wrap:wrap; }
-.about-page .hero-shot { position:relative; min-height:520px; overflow:hidden; }
-.about-page .hero-shot img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; object-position:center 62%; }
-.about-page .hero-caption { position:absolute; left:0; bottom:0; max-width:82%; margin:0; padding:12px 18px; background:var(--navy); color:#E9E2D2; font-size:.85rem; line-height:1.5; }
-.about-page .hero-caption strong { color:#D8A244; font-weight:600; }
+.about-page .hero-shot { position:relative; }
+.about-page .hero-shot img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; object-position:center 60%; border-radius:16px; box-shadow:0 18px 42px rgba(16,33,49,.10); }
 .about-page .hero-facts { display:flex; margin-top:40px; padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
 .about-page .hero-facts > div { flex:1; }
 .about-page .hero-facts > div + div { border-left:1px solid var(--line); padding-left:18px; }
@@ -135,4 +131,25 @@
   .about-page .about-directory > div { padding:0; }
   .about-page .about-accordion summary { padding:16px 18px; }
   .about-page .about-directory dd { padding:0 18px 16px; }
+}
+
+/* "Why we built this platform" ledger card & gold divider. */
+.about-page .about-purpose-head .about-kicker { display:inline-flex; align-items:center; gap:10px; font-size:12px; font-weight:700; letter-spacing:.11em; text-transform:uppercase; color:var(--teal); margin:0 0 12px; }
+.about-page .about-purpose-head .about-kicker::before { content:""; width:22px; height:2px; background:var(--gold); flex-shrink:0; }
+.about-page .about-purpose-head h2 { color:#0b1926; }
+.about-page .about-purpose .about-prose p { color:#475569; }
+.about-page .about-purpose .about-prose strong { color:#0b1926; font-weight:700; }
+.about-page .about-numbers-card { margin:36px 0 0; background:var(--white); border:1px solid var(--line); border-radius:14px; padding:20px 26px; box-shadow:0 8px 24px rgba(16,33,49,.04); }
+.about-page .about-numbers-label { margin:0 0 8px; font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#475569; }
+.about-page .about-numbers-list { list-style:none; margin:0; padding:0; }
+.about-page .about-numbers-list li { display:flex; align-items:baseline; gap:14px; padding:10px 0; border-bottom:1px solid var(--line); }
+.about-page .about-numbers-list li:last-child { border-bottom:0; padding-bottom:2px; }
+.about-page .about-numbers-list strong { font-family:var(--font-display); font-size:16.5px; font-weight:600; color:#0b1926; flex-shrink:0; }
+.about-page .about-dots { flex:1 1 auto; border-bottom:1.5px dotted #cbd5dc; min-width:20px; }
+.about-page .about-numbers-list span:last-child { font-size:14.5px; color:#475569; text-align:right; flex-shrink:0; }
+@media (max-width:600px) {
+  .about-page .about-numbers-card { padding:20px; }
+  .about-page .about-numbers-list li { flex-wrap:wrap; justify-content:space-between; gap:4px 12px; }
+  .about-page .about-dots { display:none; }
+  .about-page .about-numbers-list span:last-child { text-align:left; }
 }

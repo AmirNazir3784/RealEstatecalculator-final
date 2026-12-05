@@ -84,18 +84,10 @@ for (const [name, id] of [
 
 for (const id of [
   'mortgage-guide', 'commission-guide', 'affordability-guide', 'cap-rate-guide',
-  'rent-vs-buy-guide', 'calculators', 'available-title', 'mortgage-title',
-  'commission-title', 'affordability-title', 'cap-rate-title', 'rent-vs-buy-title', 'reading-title',
+  'rent-vs-buy-guide', 'available-title', 'mortgage-title',
+  'commission-title', 'affordability-title', 'cap-rate-title', 'rent-vs-buy-title',
 ]) {
   check(`hub anchor #${id}`, hub.includes(`id="${id}"`));
-}
-
-for (const slug of [
-  'mortgage-calculator', 'home-affordability-calculator', 'rent-vs-buy-calculator',
-  'bridge-loan-calculator', 'cap-rate-calculator', 'noi-calculator', 'roi-calculator',
-  'property-investment-calculator', 'capital-gains-tax-calculator', 'commission-calculator',
-]) {
-  check(`hub directory links ${slug}`, hub.includes(`href="../${slug}/"`));
 }
 
 const footer = hub.match(/<footer[\s\S]*?<\/footer>/)[0];

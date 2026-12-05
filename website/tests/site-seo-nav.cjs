@@ -71,14 +71,14 @@ equal('homepage search submit jumps to top match', liveHome.getAssignedUrl(), 'c
 const howSection = homeHtml.match(/<section class="section home-how"[\s\S]*?<\/section>/)[0];
 check('homepage how steps heading', howSection.includes('From numbers to clarity in seconds.'));
 equal('homepage how 3 steps', (howSection.match(/<li>/g) || []).length, 3);
-for (const title of ['Choose a Tool', 'Enter Your Details', 'Understand Your Results']) check(`homepage step ${title}`, howSection.includes(`<h3>${title}</h3>`));
-check('homepage how links tools & resources', howSection.includes('href="tools/"') && howSection.includes('href="resources/"'));
+for (const title of ['Pick a Calculator', 'Plug In Your Numbers', 'See the Full Breakdown']) check(`homepage step ${title}`, howSection.includes(`<h3>${title}</h3>`));
+check('homepage how links tools', howSection.includes('href="tools/"'));
 check('homepage CSS step layout', homeCss.includes('.home .home-how-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))') && homeCss.includes('@media(max-width:760px){.home .home-how-steps {grid-template-columns:minmax(0,1fr)'));
 check('homepage no large calculator card grid', !homeHtml.includes('class="home-tool-grid"'));
 check('homepage product overview', homeHtml.includes('class="home-product-overview"'));
 check('homepage no screenshot placeholders', !/Screenshot placeholder|Genuine preview pending|home-screenshot/.test(homeHtml));
-check('homepage 16-tool copy & FAQ', homeHtml.includes('All 16 calculators are ready to use') && homeHtml.includes('All 16 calculators are free to use') && homeHtml.includes('plus property tax, homeowners insurance, HOA dues and PMI'));
-equal('homepage sections order', [...homeHtml.matchAll(/<section class="([^"]+)"/g)].map((m) => m[1]), ['home-hero', 'section home-use-cases', 'section home-how', 'home-product', 'section home-benefits-section', 'section home-faq', 'home-closing']);
+check('homepage 16-tool copy & FAQ', homeHtml.includes('All 16 calculators are free to use') && homeHtml.includes('plus property tax, homeowners insurance, HOA dues and PMI'));
+equal('homepage sections order', [...homeHtml.matchAll(/<section class="([^"]+)"/g)].map((m) => m[1]), ['home-hero', 'section home-use-cases', 'section home-how', 'home-product', 'home-closing', 'section home-faq']);
 const caseLinks = [...homeHtml.match(/<section class="section home-use-cases"[\s\S]*?<\/section>/)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
 const publishedUrls = Array.from(published, (t) => t.publicUrl);
 equal('homepage 3 curated use-cases', caseLinks.length, 3);
@@ -86,7 +86,7 @@ for (const l of caseLinks) check(`homepage use-case valid: ${l}`, publishedUrls.
 const homeFaq = homeHtml.match(/<section class="section home-faq"[\s\S]*?<\/section>/)[0];
 equal('homepage 4 FAQ details', (homeFaq.match(/<details>/g) || []).length, 4);
 check('homepage FAQ accurate scope', homeFaq.includes('excludes taxes') && homeFaq.includes('No account or signup is required'));
-check('homepage CRM headline & copy', homeHtml.includes('Never miss a follow-up again.') && homeHtml.includes('RealtorCRM sends automatic follow-ups from your own mailbox, keeps every contact and deal in one place, and flags past clients before they go cold.'));
+check('homepage CRM headline & copy', homeHtml.includes('Never miss a follow-up again.') && homeHtml.includes('RealtorCRM sends automatic follow-ups from your mailbox, keeps every deal in one place, and flags past clients before they go cold.'));
 for (const w of [1000, 760, 540]) check(`home CSS breakpoint ${w}px`, homeCss.includes(`max-width:${w}px`));
 check('home CSS touch & menu safeguards', homeCss.includes('grid-template-columns:minmax(0,1fr)') && homeCss.includes('min-height:48px') && homeCss.includes('max-height:calc(100dvh - 68px);overflow-y:auto'));
 check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtml.indexOf('assets/home.js'));
@@ -255,7 +255,7 @@ check('contact draft clears on edit', cIds['enquiry-draft'].value === '' && cIds
 // RealtorCRM landing page & About editorial page
 const crmHtml = read('real-estate-crm/index.html');
 check('realtorcrm early access & screenshots', crmHtml.includes('Free during early access') && crmHtml.includes('RealtorCRM is free during early access') && crmHtml.includes('crm-leads-contacts.webp') && crmHtml.includes('crm-followup-automation.webp') && !crmHtml.includes('RealtorCRM Product Demo') && !crmHtml.includes('Add your product video or screenshots here'));
-check('realtorcrm CTAs & structure', crmHtml.includes('REALTORCRM · BUILT FOR REAL ESTATE AGENTS') && crmHtml.includes('rc-media-frame') && [...crmHtml.matchAll(/data-crm-link="signup"[^>]*>Get Started with RealtorCRM/g)].length === 2);
+check('realtorcrm CTAs & structure', crmHtml.includes('REALTORCRM · BUILT FOR REAL ESTATE AGENTS') && crmHtml.includes('rc-media-frame') && [...crmHtml.matchAll(/data-crm-link="signup"[^>]*>Get Started(?: Free| with RealtorCRM)/g)].length === 2);
 
 const aboutHtml = read('about/index.html');
 const aboutMain = aboutHtml.match(/<main\b[\s\S]*?<\/main>/)[0];

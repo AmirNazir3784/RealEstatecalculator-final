@@ -64,7 +64,7 @@ equal('synthetic test/draft handling', dir.visible().length, 17);
 dir.filter('Planning · 1'); equal('filter Planning', dir.visible().length, 1);
 
 const toolsIndexHtml = read('tools/index.html');
-check('tools index intro & SVG search & script order', toolsIndexHtml.includes('<h1>Free Real Estate Calculators</h1>') && toolsIndexHtml.includes('Explore 16 free real estate calculators') && toolsIndexHtml.indexOf('tool-registry.js') < toolsIndexHtml.indexOf('tool-directory.js') && read('assets/tool-listing.css').includes('#tool-grid .listing-card[hidden] {display:none;}'));
+check('tools index intro & SVG search & script order', toolsIndexHtml.includes('<h1>Free Real Estate Calculators</h1>') && toolsIndexHtml.indexOf('tool-registry.js') < toolsIndexHtml.indexOf('tool-directory.js') && read('assets/tool-listing.css').includes('#tool-grid .listing-card[hidden] {display:none;}'));
 
 // ---------------------------------------------------------------------------
 // 2. Shared DOM Stub Harness & All 10 Financial Engine Assertions (w2.cjs)

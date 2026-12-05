@@ -13,31 +13,41 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <section class="about-hero" aria-labelledby="about-title">
     <div class="wrap about-hero-grid">
       <div class="about-hero-copy">
-        <p class="hero-eyebrow"><span class="hero-rule" aria-hidden="true"></span>About us</p>
-        <h1 id="about-title">Free real estate calculators for <em>every deal.</em></h1>
-        <p>Buying, selling or investing? Run the numbers first. Check the payment, the return and the tax in minutes, with the formula shown on the page, not hidden behind a sign-up.</p>
+        <p class="hero-eyebrow">About us</p>
+        <h1 id="about-title">Free real estate calculators for every deal.</h1>
+        <p>Built for homebuyers, investors and agents who want to run the numbers before committing to a property. Estimate payments, returns, commissions and taxes in minutes, with every formula and assumption shown on the page.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="../tools/">Explore free tools <span aria-hidden="true">&rarr;</span></a>
         </div>
       </div>
       <div class="hero-shot">
         <img src="about-hero.webp" srcset="about-hero-720.webp 720w, about-hero.webp 2280w" sizes="(max-width: 800px) calc(100vw - 48px), (max-width: 1248px) calc((100vw - 96px) * .54), 622px" width="2280" height="1520" alt="A model house on architectural floor plans, with a calculator and pencil beside it." fetchpriority="high">
-        <p class="hero-caption"><strong>Our kind of desk.</strong> Plans, a model house and a calculator: everything this site does starts with these three.</p>
-      </div>
-    </div>
-    <div class="wrap">
-      <div class="hero-facts">
-        <div><strong>16</strong><span>free calculators</span></div>
-        <div><strong>6</strong><span>worked-example guides</span></div>
-        <div><strong>0</strong><span>sign-ups needed</span></div>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="purpose-title">
-    <div class="wrap about-editorial-split">
-      <h2 id="purpose-title">Why we built this platform.</h2>
-      <div class="about-prose"><p>Real estate decisions involve more than property prices. Financing, expenses, taxes and investment returns all play a role.</p><p>We bring these calculations together in one place, with clear formulas and free access to our tools. Our aim is to help people understand their options before making important property decisions.</p></div>
+  <section class="section about-purpose" aria-labelledby="purpose-title">
+    <div class="wrap">
+      <div class="about-editorial-split">
+        <div class="about-purpose-head">
+          <p class="about-kicker">Our mission</p>
+          <h2 id="purpose-title">Why we built this platform.</h2>
+        </div>
+        <div class="about-prose">
+          <p>Should you buy it? The answer usually hides in four core numbers: the monthly payment, the down payment, the cap rate and the tax. Most sites make you hunt for each one separately, then hide how it was worked out.</p>
+          <p>Here they sit side by side. <strong>Every formula on the page, every result explained with a worked example</strong> &mdash; so the number in front of you is one you can check, not one you have to trust.</p>
+        </div>
+      </div>
+
+      <div class="about-numbers-card">
+        <p class="about-numbers-label">The numbers that decide a deal</p>
+        <ul class="about-numbers-list">
+          <li><strong>Monthly payment</strong><span class="about-dots" aria-hidden="true"></span><span>Can I actually afford this?</span></li>
+          <li><strong>Down payment</strong><span class="about-dots" aria-hidden="true"></span><span>How much do I need upfront?</span></li>
+          <li><strong>Cap rate &amp; ROI</strong><span class="about-dots" aria-hidden="true"></span><span>Is this deal any good?</span></li>
+          <li><strong>Capital gains tax</strong><span class="about-dots" aria-hidden="true"></span><span>What do I keep when I sell?</span></li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -70,7 +80,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </ul>
           <a class="btn btn-outline btn-small" href="../real-estate-crm/">Discover RealtorCRM <span aria-hidden="true">&rarr;</span></a>
         </div>
-        <img class="about-product-photo" src="professional-workspace.webp" srcset="professional-workspace-720.webp 720w, professional-workspace.webp 1440w" sizes="(max-width: 800px) calc(100vw - 48px), (max-width: 1248px) calc((100vw - 112px) * .55), 625px" alt="A laptop, handwritten notepad and coffee on a wooden desk beside a window." width="1440" height="900" loading="lazy" decoding="async">
+        <img class="about-product-photo" src="../real-estate-crm/crm-homepage-photo.jpg" alt="Real estate agent typing on a laptop with follow-up status cards floating above" width="1920" height="1280" loading="lazy" decoding="async">
       </article>
     </div>
   </section>
