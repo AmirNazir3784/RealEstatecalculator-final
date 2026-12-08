@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeBrowseCalculators from '../components/HomeBrowseCalculators.astro';
+import HomeRealtorCrm from '../components/HomeRealtorCrm.astro';
 ---
 
 <BaseLayout
@@ -10,7 +11,7 @@ import HomeBrowseCalculators from '../components/HomeBrowseCalculators.astro';
   googleSiteVerification="G3uhzeBmAKVtoRPXvPkKxeJy89D655mWD8GItkJBThE"
   bodyClass="home"
   extraStyles={["assets/home.css"]}
-  extraScripts={["assets/tool-registry.js","assets/tool-search.js","assets/home.js","assets/home-browse-tabs.js"]}
+  extraScripts={["assets/tool-registry.js","assets/tool-search.js","assets/home.js","assets/home-browse-tabs.js","assets/home-crm-access.js"]}
   structuredData={[
     {
       '@context': 'https://schema.org',
@@ -158,30 +159,7 @@ import HomeBrowseCalculators from '../components/HomeBrowseCalculators.astro';
   </div>
 </section>
 
-<section class="home-product" aria-labelledby="crm-title">
-  <div class="wrap home-product-grid">
-    <div class="home-product-copy">
-      <span class="eyebrow">Built for real estate agents</span>
-      <h2 id="crm-title">Never miss a follow-up again.</h2>
-      <p>RealtorCRM sends automatic follow-ups from your mailbox, keeps every deal in one place, and flags past clients before they go cold.</p>
-      <a class="btn btn-primary" href="real-estate-crm/">See RealtorCRM in action <span aria-hidden="true">&rarr;</span></a>
-    </div>
-    <div class="home-product-overview">
-      <img src="real-estate-crm/crm-homepage-photo.jpg" alt="Real estate agent typing on a laptop with three frosted-glass follow-up status cards floating above" width="1920" height="1280" loading="lazy" decoding="async" />
-    </div>
-  </div>
-</section>
-
-<section class="home-closing" aria-labelledby="closing-title">
-  <div class="wrap home-closing-inner">
-    <div>
-      <span class="eyebrow">Free tools &middot; No signup</span>
-      <h2 id="closing-title">Choose a scenario. See the estimate.</h2>
-      <p>Open a published calculator and compare the inputs that matter to you.</p>
-    </div>
-    <a class="btn btn-primary" href="tools/">Explore the calculators <span aria-hidden="true">&rarr;</span></a>
-  </div>
-</section>
+<HomeRealtorCrm />
 
 <section class="section home-faq" aria-labelledby="faq-title">
   <div class="wrap home-faq-layout">
