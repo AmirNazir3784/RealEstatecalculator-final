@@ -449,3 +449,72 @@
 /* Compact, balanced footer proportions on homepage. */
 @media(min-width:1001px){.home .footer-top {grid-template-columns:minmax(0,1.25fr) minmax(0,1.45fr) minmax(0,.75fr) minmax(0,.75fr);gap:24px;}}
 .home .footer a:not(.brand) {padding:5px 0;}
+
+/* Browse all calculators — tabbed section (homepage). Tokens only; the
+   background is a lighter tint of --mist (#EAF2EF), scoped to this section
+   so it stays distinct from the cream "How it works" section below it. */
+.home .home-browse {background:#F2F7F4;padding:88px 0;}
+.home .home-browse-head {text-align:center;max-width:680px;margin:0 auto;}
+.home .home-browse-eyebrow {display:inline-flex;align-items:center;gap:10px;color:var(--hp-gold);font-size:12.5px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;}
+.home .home-browse-eyebrow:before {content:'';width:26px;height:2px;background:var(--hp-gold);}
+.home .home-browse-head h2 {font-family:var(--font-display);font-size:40px;line-height:1.15;font-weight:600;color:var(--hp-navy);text-wrap:balance;margin:14px 0 12px;}
+.home .home-browse-head p {font-size:17px;line-height:1.55;color:var(--hp-body);}
+.home .home-browse-tabwrap {display:flex;justify-content:center;margin:34px 0 40px;}
+.home .home-browse-tabs {display:inline-flex;gap:4px;background:var(--mist);border-radius:999px;padding:6px;max-width:100%;overflow-x:auto;scrollbar-width:none;}
+.home .home-browse-tabs::-webkit-scrollbar {display:none;}
+.home .home-browse-tab {appearance:none;border:none;background:transparent;font-family:inherit;font-size:15px;font-weight:500;color:var(--hp-navy);padding:10px 24px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:44px;transition:background .15s ease,color .15s ease;}
+.home .home-browse-tab:hover {background:#DCEAE4;}
+.home .home-browse-tab[aria-selected="true"] {background:var(--hp-teal);color:#fff;font-weight:600;}
+.home .home-browse-tab:focus-visible {outline:3px solid var(--hp-teal);outline-offset:2px;}
+.home .home-browse-panel {animation:homeBrowseFade .18s ease;}
+.home .home-browse-panel:focus-visible {outline:3px solid var(--hp-teal);outline-offset:4px;}
+@keyframes homeBrowseFade {from {opacity:0;} to {opacity:1;}}
+.home .home-browse-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}
+.home .home-browse-card {background:#fff;border:1px solid var(--hp-border);border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(16,37,53,.05);display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;}
+.home .home-browse-card:hover {transform:translateY(-5px);border-color:var(--hp-teal);box-shadow:0 20px 40px rgba(16,37,53,.12);}
+.home .home-browse-card-top {display:block;}
+.home .home-browse-ico {width:46px;height:46px;border-radius:12px;background:var(--mist);display:grid;place-items:center;margin-bottom:18px;color:var(--hp-teal);}
+.home .home-browse-card h3 {font-family:var(--font-display);font-size:21px;font-weight:600;color:var(--hp-navy);line-height:1.25;}
+.home .home-browse-hl {display:block;color:var(--hp-teal);font-size:15px;line-height:1.45;margin-top:8px;}
+.home .home-browse-hl strong {font-weight:700;}
+.home .home-browse-div {display:block;height:1px;background:var(--hp-divider);margin:16px 0;}
+.home .home-browse-desc {display:block;font-size:14.5px;line-height:1.55;color:var(--hp-body);flex:1;}
+.home .home-browse-open {display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:20px;border:1px solid var(--hp-teal);color:var(--hp-teal);font-size:14px;font-weight:600;padding:9px 16px;border-radius:10px;}
+.home .home-browse-arr {font-weight:700;}
+.home .home-browse-all {background:var(--mist);border-color:#D8E4DE;justify-content:center;}
+.home .home-browse-all-title {font-family:var(--font-display);font-size:21px;font-weight:600;color:var(--hp-navy);}
+.home .home-browse-all-title .home-browse-arr {color:var(--hp-teal);}
+.home .home-browse-all-sub {display:block;margin-top:8px;font-size:14.5px;line-height:1.55;color:var(--hp-body);}
+.home .home-browse-all.span-d2 {grid-column:span 2;}
+.home .home-browse-all.below-only {display:none;}
+@media(max-width:1000px){
+  .home .home-browse-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .home .home-browse-all.span-t2 {grid-column:span 2;}
+  .home .home-browse-all.span-t1 {grid-column:span 1;}
+  .home .home-browse-all.below-only {display:flex;}
+}
+@media(max-width:760px){
+  .home .home-browse {padding:52px 0;}
+  .home .home-browse-head h2 {font-size:32px;}
+  .home .home-browse-head p {font-size:16px;}
+  .home .home-browse-tabwrap {justify-content:flex-start;margin:28px -16px 32px;padding:0 16px;}
+  .home .home-browse-tabs {-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent);}
+}
+@media(max-width:540px){
+  .home .home-browse-grid {grid-template-columns:minmax(0,1fr);gap:16px;}
+  .home .home-browse-all.span-d2,.home .home-browse-all.span-t2,.home .home-browse-all.span-t1 {grid-column:span 1;}
+  .home .home-browse-card {padding:18px 20px;}
+  .home .home-browse-card-top {display:flex;align-items:center;gap:14px;}
+  .home .home-browse-ico {width:40px;height:40px;margin-bottom:0;flex-shrink:0;}
+  .home .home-browse-card h3 {font-size:19px;}
+  .home .home-browse-hl {margin-top:12px;}
+  .home .home-browse-div {margin:12px 0;}
+  .home .home-browse-open {margin-top:16px;padding:8px 14px;}
+  .home .home-browse-all {align-items:flex-start;}
+}
+@media (prefers-reduced-motion: reduce){
+  .home .home-browse-card {transition:border-color .18s ease,box-shadow .18s ease;}
+  .home .home-browse-card:hover {transform:none;}
+  .home .home-browse-panel {animation:none;}
+  .home .home-browse-tab {transition:none;}
+}

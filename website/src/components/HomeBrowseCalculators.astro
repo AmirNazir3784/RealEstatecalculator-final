@@ -1,0 +1,141 @@
+---
+import { browseCategories, type BrowseIcon } from '../data/home-browse-tools';
+
+// Teal line icons (1.75px stroke, 24px grid), drawn to match the small
+// icons in the "How it works" step cards. Inner SVG markup only; the
+// <svg> element itself is rendered below with the shared attributes.
+const icons: Record<BrowseIcon, string> = {
+  house:
+    '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M9.5 19.5v-5h5v5"/>',
+  'coin-house':
+    '<path d="M3.2 11.2 10 4.8l6.8 6.4"/><path d="M5.4 9.6v8.9h4.6"/><circle cx="16.6" cy="16.6" r="4.9"/><path d="M16.6 13.9v5.4"/><path d="M15.1 15.2c.4-.5.9-.7 1.5-.7.9 0 1.6.5 1.6 1.3 0 1.9-3.2 1.1-3.2 2.6 0 .8.7 1.3 1.6 1.3.6 0 1.2-.3 1.6-.8"/>',
+  key: '<circle cx="8" cy="14.5" r="4.5"/><path d="M11.2 11.3 20 2.5M17 5.5l3 3M14.5 8l2.5 2.5"/>',
+  swap: '<path d="M4 7.5h13M13.5 3.5 17.5 7.5l-4 4"/><path d="M20 16.5H7M10.5 12.5l-4 4 4 4"/>',
+  percent:
+    '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/>',
+  tag: '<path d="M3.5 3.5H12L20.5 12 12 20.5 3.5 12z"/><circle cx="8" cy="8" r="1.7"/>',
+  bridge:
+    '<path d="M2.5 18.5h19"/><path d="M5.5 18.5V7.2M18.5 18.5V7.2"/><path d="M5.5 8c2.8 3.1 10.2 3.1 13 0"/><path d="M8.7 10v8.5M12 10.8v7.7M15.3 10v8.5"/><path d="M4.5 21.2h4M10.2 21.2h4M16.8 21.2h3.7"/>',
+  chart:
+    '<path d="M4 4v15.5h16"/><path d="M7.5 15.5 11 10l3.5 3L19 6.5"/><path d="M15.8 6.5H19v3.2"/>',
+  'key-house':
+    '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><circle cx="12" cy="13.2" r="1.8"/><path d="M12 15v2.3"/>',
+  calculator:
+    '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9.2 7.3h5.6"/><path d="M9.5 12h.4M12 12h.4M14.5 12h.4M9.5 15.3h.4M12 15.3h.4M14.5 15.3h.4"/>',
+  trend: '<path d="M3.5 17.5 9 11l4 3.5 7.5-8"/><path d="M15.5 6.5h5v5"/>',
+  cycle: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20.6 3.4v4.2h-4.2"/>',
+  building:
+    '<path d="M5 20.5v-17h10v17"/><path d="M15 10h4.5v10.5"/><path d="M3.5 20.5h17"/><path d="M8 7h1.6M11 7h1.6M8 10.5h1.6M11 10.5h1.6M8 14h1.6M11 14h1.6"/>',
+  layers:
+    '<path d="M12 3.5 21 8.3 12 13.1 3 8.3z"/><path d="M3.8 12.7 12 17l8.2-4.3"/><path d="M3.8 16.7 12 21l8.2-4.3"/>',
+  'doc-down':
+    '<path d="M6 3.5h7.5L18.5 8.5v12H6z"/><path d="M13.5 3.5v5h5"/><path d="M12 11.5v5M9.9 14.4 12 16.5l2.1-2.1"/>',
+  receipt:
+    '<path d="M6 3.5 8 5l2-1.5L12 5l2-1.5L16 5l2-1.5v17L16 19l-2 1.5L12 19l-2 1.5L8 19l-2 1.5z"/><path d="M9.2 9h5.6M9.2 13h5.6"/>',
+};
+---
+
+<section class="section home-browse" aria-labelledby="browse-title">
+  <div class="wrap">
+    <div class="home-browse-head">
+      <span class="home-browse-eyebrow">All 16 tools</span>
+      <h2 id="browse-title">Find the right calculator for your goal.</h2>
+      <p>Pick what you're trying to do and see the tools built for it. All free, no signup.</p>
+    </div>
+
+    <div class="home-browse-tabwrap">
+      <div class="home-browse-tabs" role="tablist" aria-label="Calculator categories">
+        {
+          browseCategories.map((category, i) => (
+            <button
+              type="button"
+              class="home-browse-tab"
+              role="tab"
+              id={`browse-tab-${category.id}`}
+              aria-controls={`browse-panel-${category.id}`}
+              aria-selected={i === 0}
+              tabindex={i === 0 ? 0 : -1}
+              data-browse-tab={category.id}
+            >
+              {category.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="home-browse-panels">
+      {
+        browseCategories.map((category, i) => (
+          <div
+            class="home-browse-panel"
+            role="tabpanel"
+            id={`browse-panel-${category.id}`}
+            aria-labelledby={`browse-tab-${category.id}`}
+            tabindex="0"
+            hidden={i !== 0}
+            data-browse-panel={category.id}
+          >
+            <div class="home-browse-grid">
+              {category.tools.map((tool) => (
+                <a class="home-browse-card" href={tool.href} aria-label={`Open ${tool.name}`}>
+                  <span class="home-browse-card-top">
+                    <span class="home-browse-ico">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                        set:html={icons[tool.icon]}
+                      />
+                    </span>
+                    <h3>{tool.name}</h3>
+                  </span>
+                  <span class="home-browse-hl">
+                    <strong>{tool.highlightBold}</strong>
+                    {tool.highlightRest}
+                  </span>
+                  <span class="home-browse-div" aria-hidden="true" />
+                  <span class="home-browse-desc">{tool.description}</span>
+                  <span class="home-browse-open">
+                    Open calculator{' '}
+                    <span class="home-browse-arr" aria-hidden="true">
+                      →
+                    </span>
+                  </span>
+                </a>
+              ))}
+              {(category.seeAll.desktopSpan > 0 || category.seeAll.belowDesktopOnly) && (
+                <a
+                  class:list={[
+                    'home-browse-card',
+                    'home-browse-all',
+                    `span-d${category.seeAll.desktopSpan}`,
+                    `span-t${category.seeAll.tabletSpan}`,
+                    { 'below-only': category.seeAll.belowDesktopOnly },
+                  ]}
+                  href="tools/"
+                  aria-label="See all 16 calculators on the All Tools page"
+                >
+                  <span class="home-browse-all-title">
+                    See all 16 calculators{' '}
+                    <span class="home-browse-arr" aria-hidden="true">
+                      →
+                    </span>
+                  </span>
+                  <span class="home-browse-all-sub">Mortgage, investing, tax and more. All free.</span>
+                </a>
+              )}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
