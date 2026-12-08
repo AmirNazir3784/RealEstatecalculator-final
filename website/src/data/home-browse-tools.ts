@@ -23,6 +23,8 @@ export type BrowseIcon =
   | 'receipt';
 
 export interface BrowseTool {
+  /** Shown as a card when the category is featuredOnly. */
+  featured?: boolean;
   name: string;
   href: string;
   icon: BrowseIcon;
@@ -43,6 +45,10 @@ export interface BrowseCategory {
     /** Render the card but only show it below the desktop breakpoint. */
     belowDesktopOnly?: boolean;
   };
+  /** Show only the featured tools as cards, plus an explore button. */
+  featuredOnly?: boolean;
+  /** Button under the grid when featuredOnly is on. */
+  exploreLabel?: string;
 }
 
 export const browseCategories: BrowseCategory[] = [
@@ -127,9 +133,15 @@ export const browseCategories: BrowseCategory[] = [
   {
     id: 'investing',
     label: 'Investing',
-    seeAll: { desktopSpan: 2, tabletSpan: 1 },
+    // 7 tools made this panel three rows tall, so the homepage shows the
+    // 3 most-used tools and links the rest from the explore button.
+    // seeAll is unused while featuredOnly is on.
+    featuredOnly: true,
+    exploreLabel: 'Explore the remaining investing calculators',
+    seeAll: { desktopSpan: 0, tabletSpan: 1 },
     tools: [
       {
+        featured: true,
         name: 'Cap Rate Calculator',
         href: 'cap-rate-calculator/',
         icon: 'chart',
@@ -138,6 +150,7 @@ export const browseCategories: BrowseCategory[] = [
         description: "Compare a property's income to what it costs.",
       },
       {
+        featured: true,
         name: 'Rental Yield Calculator',
         href: 'rental-yield-calculator/',
         icon: 'key-house',
@@ -154,6 +167,7 @@ export const browseCategories: BrowseCategory[] = [
         description: "See a property's income after operating expenses.",
       },
       {
+        featured: true,
         name: 'ROI Calculator',
         href: 'roi-calculator/',
         icon: 'trend',

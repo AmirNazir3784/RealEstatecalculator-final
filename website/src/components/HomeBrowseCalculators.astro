@@ -77,7 +77,7 @@ const icons: Record<BrowseIcon, string> = {
             data-browse-panel={category.id}
           >
             <div class="home-browse-grid">
-              {category.tools.map((tool) => (
+              {(category.featuredOnly ? category.tools.filter((tool) => tool.featured) : category.tools).map((tool) => (
                 <a class="home-browse-card" href={tool.href} aria-label={`Open ${tool.name}`}>
                   <span class="home-browse-card-top">
                     <span class="home-browse-ico">
@@ -111,7 +111,7 @@ const icons: Record<BrowseIcon, string> = {
                   </span>
                 </a>
               ))}
-              {(category.seeAll.desktopSpan > 0 || category.seeAll.belowDesktopOnly) && (
+              {!category.featuredOnly && (category.seeAll.desktopSpan > 0 || category.seeAll.belowDesktopOnly) && (
                 <a
                   class:list={[
                     'home-browse-card',
@@ -133,6 +133,16 @@ const icons: Record<BrowseIcon, string> = {
                 </a>
               )}
             </div>
+            {category.featuredOnly && category.exploreLabel && (
+              <div class="home-browse-explore">
+                <a class="btn btn-outline" href="tools/">
+                  {category.exploreLabel}{' '}
+                  <span class="home-browse-arr" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </div>
+            )}
           </div>
         ))
       }
