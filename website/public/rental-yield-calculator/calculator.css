@@ -180,3 +180,18 @@
   .calc-page .calculator-layout .result .result-number { font-size: 36px; margin-bottom: 2px; }
   .calc-page .calculator-layout .result .copy-row { margin-top: auto; padding-top: 10px; }
 }
+
+/* Quick Yield / Full Breakdown modes + expense presets (2026-12): mirrors
+   the Commission Calculator's .commission-modes segmented control. Quick
+   mode shows preset chips that fill the itemised expense fields; Full
+   Breakdown reveals them. The essentials and the engine are unchanged. */
+.yield-modes { display: inline-flex; max-width: 100%; gap: 4px; padding: 4px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
+.yield-modes button { min-height: 42px; padding: 8px 18px; border: 0; border-radius: 8px; background: var(--white); color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.4; cursor: pointer; transition: background-color 150ms, color 150ms; }
+.yield-modes button[aria-pressed="true"] { background: var(--teal); color: var(--white); }
+.yield-modes button:focus-visible, .preset-chip:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.preset-chip { min-height: 40px; padding: 8px 14px; border: 1px solid #D9DEDB; border-radius: 999px; background: #fff; color: #14202B; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease; }
+.preset-chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.preset-summary { margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: #475569; }
+#expenses-quick[hidden], #expenses-full[hidden] { display: none; }
+@media (max-width: 480px) { .yield-modes { display: flex; } .yield-modes button { flex: 1; } }

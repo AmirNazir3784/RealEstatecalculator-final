@@ -147,5 +147,100 @@
       if (typeof window !== 'undefined' && window.print) window.print();
     });
   }
-  run();
+  /* Quick Yield / Full Breakdown modes + expense presets (2026-12): the
+     essentials (price, rent, vacancy) are shared by both modes; the modes
+     only switch the expense area. Quick shows one-tap presets that write
+     typical rates into the same itemised fields Full Breakdown edits, so
+     there is one engine and one source of truth. Preset rates scale with
+     the property price; "typical" reproduces this page's long-standing
+     defaults at the sample price ($3,000 tax / $1,800 insurance / $1,500
+     maintenance / 8% management on $300,000). */
+  var mode = 'quick';
+  var activePreset = 'typical';
+  var PRESETS = {
+    typical: { label: 'Typical preset', tax: 0.010, ins: 0.006, maint: 0.005, mgmt: 8, hoa: 0 },
+    low: { label: 'Low-cost preset', tax: 0.007, ins: 0.004, maint: 0.0025, mgmt: 0, hoa: 0 },
+    high: { label: 'High-cost / HOA preset', tax: 0.013, ins: 0.008, maint: 0.010, mgmt: 10, hoa: 2400 },
+    none: { label: 'No expenses', tax: 0, ins: 0, maint: 0, mgmt: 0, hoa: 0 }
+  };
+  var PRESET_NAMES = ['typical', 'low', 'high', 'none'];
+  function setInput(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.value = String(value);
+  }
+  function press(id, on) {
+    var button = document.getElementById(id);
+    if (button && button.setAttribute) button.setAttribute('aria-pressed', String(!!on));
+  }
+  function expenseTotal() {
+    var gross = num('monthly-rent') * 12;
+    var effective = gross - gross * num('vacancy-rate') / 100 + num('other-income');
+    return num('property-tax') + num('home-insurance') + num('maintenance-cost') +
+      num('hoa-other') + effective * num('management-rate') / 100;
+  }
+  function updateSummary() {
+    var label = activePreset === 'custom' ? 'Custom expenses' : PRESETS[activePreset].label;
+    set('preset-summary', label + ': ' + usd(expenseTotal()) + ' per year — switch to Full Breakdown to itemise every cost.');
+  }
+  function applyPreset(name) {
+    var preset = PRESETS[name];
+    if (!preset) return;
+    activePreset = name;
+    var price = num('property-price');
+    setInput('property-tax', Math.round(price * preset.tax));
+    setInput('home-insurance', Math.round(price * preset.ins));
+    setInput('maintenance-cost', Math.round(price * preset.maint));
+    setInput('management-rate', preset.mgmt);
+    setInput('hoa-other', preset.hoa);
+    PRESET_NAMES.forEach(function (n) { press('preset-' + n, n === name); });
+    updateSummary();
+  }
+  function setMode(next) {
+    mode = next;
+    press('mode-quick', mode === 'quick');
+    press('mode-full', mode === 'full');
+    hideRow('expenses-quick', mode !== 'quick');
+    hideRow('expenses-full', mode !== 'full');
+    set('mode-helper', mode === 'quick'
+      ? 'Essentials plus typical expenses — the fast answer.'
+      : 'Itemised expenses — the exact net yield.');
+    if (mode === 'quick' && activePreset !== 'custom') applyPreset(activePreset);
+    run();
+  }
+  [['mode-quick', 'quick'], ['mode-full', 'full']].forEach(function (pair) {
+    var button = document.getElementById(pair[0]);
+    if (button && button.addEventListener) {
+      button.addEventListener('click', function () { setMode(pair[1]); });
+    }
+  });
+  PRESET_NAMES.forEach(function (name) {
+    var button = document.getElementById('preset-' + name);
+    if (button && button.addEventListener) {
+      button.addEventListener('click', function () { applyPreset(name); run(); });
+    }
+  });
+  var priceInput = document.getElementById('property-price');
+  if (priceInput && priceInput.addEventListener) {
+    priceInput.addEventListener('input', function () {
+      if (mode === 'quick' && activePreset !== 'custom') { applyPreset(activePreset); run(); }
+    });
+  }
+  ['monthly-rent', 'vacancy-rate', 'other-income'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && el.addEventListener) el.addEventListener('input', updateSummary);
+  });
+  ['property-tax', 'home-insurance', 'maintenance-cost', 'management-rate', 'hoa-other'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && el.addEventListener) {
+      el.addEventListener('input', function () {
+        if (activePreset !== 'custom') {
+          activePreset = 'custom';
+          PRESET_NAMES.forEach(function (n) { press('preset-' + n, false); });
+        }
+        updateSummary();
+      });
+    }
+  });
+  applyPreset('typical');
+  setMode('quick');
 })();
