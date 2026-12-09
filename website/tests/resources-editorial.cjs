@@ -18,6 +18,7 @@ const caprate = read('what-is-a-good-cap-rate/index.html');
 const rentvsbuy = read('should-i-rent-or-buy-a-house/index.html');
 const wholesale = read('70-percent-rule-wholesale-real-estate/index.html');
 const bridgeloan = read('bridge-loan-cost/index.html');
+const howto = read('how-to-calculate-real-estate-commission/index.html');
 const articles = { commission, mortgage, affordability };
 
 // 1. Live calculator verification of the nine worked-example outputs in guide articles.
@@ -55,9 +56,10 @@ check('hub H1', hub.includes('<h1>Real Estate Resources</h1>'));
 check('hub no eyebrow', !hub.includes('<span class="eyebrow">Resources</span>'));
 check('hub intro copy', hub.includes('Practical guides to buying, selling, financing and investing in real estate.'));
 check('hub no pre-launch notice', !/No standalone guides|Before launch|Working name|Static demonstration/.test(hub));
-equal('exactly seven article cards', (hub.match(/class="article-card"/g) || []).length, 7);
+equal('exactly eight article cards', (hub.match(/class="article-card"/g) || []).length, 8);
 check('mortgage card', hub.includes('<h2 id="mortgage-title">Understanding Mortgage Payments</h2>') && hub.includes('href="../mortgage-payments/"'));
 check('commission card', hub.includes('<h2 id="commission-title">Understanding Real Estate Commission</h2>') && hub.includes('href="../real-estate-commission/"'));
+check('how to calculate card', hub.includes('<h2 id="calculate-commission-title">How to Calculate Real Estate Commission</h2>') && hub.includes('href="../how-to-calculate-real-estate-commission/"'));
 check('affordability card', hub.includes('<h2 id="affordability-title">How Much House Can I Afford?</h2>') && hub.includes('href="../how-much-house-can-i-afford/"'));
 check('cap rate card', hub.includes('<h2 id="cap-rate-title">What Is a Good Cap Rate?</h2>') && hub.includes('href="../what-is-a-good-cap-rate/"'));
 check('rent vs buy card', hub.includes('<h2 id="rent-vs-buy-title">Should I Rent or Buy a House?</h2>') && hub.includes('href="../should-i-rent-or-buy-a-house/"'));
@@ -74,6 +76,7 @@ for (const [name, id] of [
   ['rent vs buy', 'rent-vs-buy-guide'],
   ['wholesale', 'wholesale-guide'],
   ['bridge loan', 'bridge-loan-guide'],
+  ['how to calculate commission', 'calculate-commission-guide'],
 ]) {
   const card = hub.match(new RegExp(`<article class="article-card" id="${id}">[\\s\\S]*?</article>`))[0];
   const desc = card.match(/<p class="article-card-desc">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, '');
@@ -110,6 +113,7 @@ for (const [name, page, slug, title] of [
   ['rent vs buy', rentvsbuy, 'should-i-rent-or-buy-a-house', 'Should I Rent or Buy a House?'],
   ['wholesale', wholesale, '70-percent-rule-wholesale-real-estate', 'The 70% Rule in Wholesale Real Estate: Formula, Example, and Maximum Allowable Offer'],
   ['bridge loan', bridgeloan, 'bridge-loan-cost', 'How Much Does a Bridge Loan Cost?'],
+  ['how to calculate', howto, 'how-to-calculate-real-estate-commission', 'How to Calculate Real Estate Commission'],
 ]) {
   equal(`${name} exactly one H1`, (page.match(/<h1>/g) || []).length, 1);
   check(`${name} H1 text`, page.includes(`<h1>${title}</h1>`));
@@ -130,6 +134,7 @@ check('cap rate article links its calculator', caprate.includes('href="../cap-ra
 check('rent vs buy article links its calculator', rentvsbuy.includes('href="../rent-vs-buy-calculator/"'));
 check('wholesale article links its calculator', wholesale.includes('href="../wholesale-calculator/"'));
 check('bridge loan article links its calculator', bridgeloan.includes('href="../bridge-loan-calculator/"'));
+check('how to article links its calculator', howto.includes('href="../commission-calculator/"'));
 check('rent vs buy links affordability guide', rentvsbuy.includes('href="../how-much-house-can-i-afford/"'));
 check('cap rate links affordability guide', caprate.includes('href="../how-much-house-can-i-afford/"'));
 check('articles cross-link', mortgage.includes('href="../how-much-house-can-i-afford/"') && commission.includes('href="../mortgage-payments/"'));
@@ -142,7 +147,7 @@ for (const title of [
   'Understanding Mortgage Payments', 'Understanding Real Estate Commission',
   'How Much House Can I Afford?', 'What Is a Good Cap Rate?',
   'Should I Rent or Buy a House?', 'The 70% Rule in Wholesale Real Estate',
-  'How Much Does a Bridge Loan Cost?',
+  'How Much Does a Bridge Loan Cost?', 'How to Calculate Real Estate Commission',
 ]) {
   check(`${title} distinct aria-label`, hub.includes(`aria-label="Read article: ${title}"`));
 }
@@ -151,7 +156,7 @@ for (const [id, category, minutes] of [
   ['mortgage-guide', 'Mortgage', '3'], ['commission-guide', 'For agents', '2'],
   ['affordability-guide', 'Buying', '8'], ['cap-rate-guide', 'Investing', '10'],
   ['rent-vs-buy-guide', 'Buying', '15'], ['wholesale-guide', 'Investing', '9'],
-  ['bridge-loan-guide', 'Buying', '7'],
+  ['bridge-loan-guide', 'Buying', '7'], ['calculate-commission-guide', 'For agents', '10'],
 ]) {
   const card = hub.match(new RegExp(`<article class="article-card" id="${id}">[\\s\\S]*?</article>`))[0];
   check(`${id} card badge`, card.includes(`<span class="chip">${category}</span>`));
@@ -160,13 +165,13 @@ for (const [id, category, minutes] of [
 
 // 4. Sitemap & centralized Resources CSS.
 const sm = read('sitemap.xml');
-equal('sitemap 31 URLs', (sm.match(/<loc>/g) || []).length, 31);
+equal('sitemap 32 URLs', (sm.match(/<loc>/g) || []).length, 32);
 for (const urlPath of [
   'privacy-policy/', 'terms/',
   'mortgage-payments/', 'real-estate-commission/',
   'how-much-house-can-i-afford/', 'what-is-a-good-cap-rate/',
   'should-i-rent-or-buy-a-house/', '70-percent-rule-wholesale-real-estate/',
-  'bridge-loan-cost/',
+  'bridge-loan-cost/', 'how-to-calculate-real-estate-commission/',
 ]) {
   check(`sitemap includes ${urlPath}`, sm.includes(`<loc>https://everyrealestatecalculator.com/${urlPath}</loc>`));
 }

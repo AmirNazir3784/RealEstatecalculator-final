@@ -95,7 +95,7 @@ check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtm
 // 2. Shared Brand, Navigation, Footer, Pre-launch Guards & Frozen Hashes
 // ---------------------------------------------------------------------------
 const allHtmlFiles = htmlPages(root);
-equal('expected 31 website pages', allHtmlFiles.length, 31);
+equal('expected 32 website pages', allHtmlFiles.length, 32);
 
 const BANNED_LAUNCH = [
   'Working name, brand pending', 'Before launch', 'will be finalized before public launch',
