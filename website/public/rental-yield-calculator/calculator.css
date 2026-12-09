@@ -195,3 +195,25 @@
 .preset-summary { margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: #475569; }
 #expenses-quick[hidden], #expenses-full[hidden] { display: none; }
 @media (max-width: 480px) { .yield-modes { display: flex; } .yield-modes button { flex: 1; } }
+
+/* Sharp text pass (2026-12-09, user request): darker ink, heavier weights
+   and larger input text so figures read crisply on Windows displays. Same
+   site fonts (Inter / Source Serif 4) — no new typefaces. Scoped to this
+   page via its own stylesheet and .calc-page prefixes. */
+.calc-page { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.calc-page .calculator-layout .form-group legend { color: var(--navy); font-size: 14px; font-weight: 700; }
+.calc-page .calculator-layout .form-field label { color: var(--navy); font-size: 14px; font-weight: 700; }
+.calc-page .calculator-layout .form-field input { color: var(--navy); font-size: 15px; font-weight: 600; }
+.calc-page .calculator-layout .unit-affix { color: #33475C; font-weight: 600; }
+.calc-page .calculator-layout .field-helper { color: #3D5064; }
+.calc-page .calculator-layout .preset-summary { color: #2E4256; font-weight: 500; }
+.calc-page .calculator-layout .preset-chip { color: var(--navy); }
+.calc-page .calculator-layout .result .result-label { color: #33475C; }
+.calc-page .calculator-layout .result-row span { color: #2E4256; }
+.calc-page .calculator-layout .result .result-hero-sub { color: #2E4256; }
+.calc-page .calculator-layout .result-tile > span { color: #33475C; font-weight: 600; }
+.calc-page .calc-left .note { color: #22374A; }
+@media (min-width: 761px) {
+  .calc-page .calculator-layout .form-field input { font-size: 15px; }
+  .calc-page .calculator-layout .form-group legend { font-size: 14px; }
+}
