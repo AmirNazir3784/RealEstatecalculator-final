@@ -15,14 +15,19 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="calc-left">
 <div class="panel">
 <h2>Enter your figures</h2>
-<p class="muted">Adjust the sample values below to calculate an estimate instantly.</p>
+<p class="muted" id="mode-helper">Essentials plus typical expenses — the fast answer.</p>
+<div class="yield-modes" role="group" aria-label="Calculation mode"><button id="mode-quick" type="button" aria-pressed="true">Quick Yield</button><button id="mode-full" type="button" aria-pressed="false">Full Breakdown</button></div>
 <form id="rental-yield-form">
-<fieldset class="form-group"><legend>Property &amp; rent</legend><div class="form-grid">
+<fieldset class="form-group"><legend>The essentials</legend><div class="form-grid">
 <div class="form-field"><label for="property-price">Property price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="property-price" type="number" min="0" max="1000000000000" step="1000" value="300000"></span></div>
 <div class="form-field"><label for="monthly-rent">Monthly rent</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="monthly-rent" type="number" min="0" max="1000000000000" step="10" value="2500"><span class="unit-affix" aria-hidden="true">/ month</span></span></div>
 <div class="form-field"><label for="vacancy-rate">Vacancy rate</label><span class="input-unit"><input class="field" id="vacancy-rate" type="number" min="0" max="100" step="0.5" value="5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of the year the property sits empty.</small></div>
 </div></fieldset>
-<fieldset class="form-group"><legend>Income &amp; expenses (per year)</legend><div class="form-grid">
+<fieldset class="form-group" id="expenses-quick"><legend>Expenses — quick preset</legend>
+<div class="preset-row" role="group" aria-label="Expense presets"><button class="preset-chip" id="preset-typical" type="button" aria-pressed="true">Typical</button><button class="preset-chip" id="preset-low" type="button" aria-pressed="false">Low-cost</button><button class="preset-chip" id="preset-high" type="button" aria-pressed="false">High-cost / HOA</button><button class="preset-chip" id="preset-none" type="button" aria-pressed="false">No expenses</button></div>
+<p class="preset-summary" id="preset-summary">—</p>
+</fieldset>
+<fieldset class="form-group" id="expenses-full" hidden><legend>Income &amp; expenses (per year)</legend><div class="form-grid">
 <div class="form-field"><label for="other-income">Other income</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="other-income" type="number" min="0" max="1000000000000" step="100" value="0"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Parking, laundry, storage, pet fees and similar.</small></div>
 <div class="form-field"><label for="property-tax">Property tax</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="property-tax" type="number" min="0" max="1000000000000" step="100" value="3000"><span class="unit-affix" aria-hidden="true">/ year</span></span></div>
 <div class="form-field"><label for="home-insurance">Insurance</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="home-insurance" type="number" min="0" max="1000000000000" step="100" value="1800"><span class="unit-affix" aria-hidden="true">/ year</span></span></div>
