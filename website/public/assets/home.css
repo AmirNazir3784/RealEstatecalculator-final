@@ -568,7 +568,7 @@
 .home .home-crm-ui-title strong {font-size:15px;color:var(--hp-navy);}
 .home .home-crm-ui-title span {font-size:12px;color:var(--hp-secondary);}
 .home .home-crm-cols {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
-.home .home-crm-col h4 {font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--hp-secondary);margin-bottom:10px;}
+.home .home-crm-col .home-crm-col-title {display:block;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--hp-secondary);margin-bottom:10px;}
 .home .home-crm-deal {background:#fff;border:1px solid var(--hp-border);border-radius:12px;padding:12px;margin-bottom:10px;}
 .home .home-crm-bar {height:8px;border-radius:4px;background:#E3EAE6;margin-bottom:7px;}
 .home .home-crm-bar.short {width:55%;}
