@@ -180,3 +180,40 @@
   .calc-page .calculator-layout .result .result-number { font-size: 36px; margin-bottom: 2px; }
   .calc-page .calculator-layout .result .copy-row { margin-top: auto; padding-top: 10px; }
 }
+
+/* Quick Yield / Full Breakdown modes + expense presets (2026-12): mirrors
+   the Commission Calculator's .commission-modes segmented control. Quick
+   mode shows preset chips that fill the itemised expense fields; Full
+   Breakdown reveals them. The essentials and the engine are unchanged. */
+.yield-modes { display: inline-flex; max-width: 100%; gap: 4px; padding: 4px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
+.yield-modes button { min-height: 42px; padding: 8px 18px; border: 0; border-radius: 8px; background: var(--white); color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.4; cursor: pointer; transition: background-color 150ms, color 150ms; }
+.yield-modes button[aria-pressed="true"] { background: var(--teal); color: var(--white); }
+.yield-modes button:focus-visible, .preset-chip:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.preset-chip { min-height: 40px; padding: 8px 14px; border: 1px solid #D9DEDB; border-radius: 999px; background: #fff; color: #14202B; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease; }
+.preset-chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.preset-summary { margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: #475569; }
+#expenses-quick[hidden], #expenses-full[hidden] { display: none; }
+@media (max-width: 480px) { .yield-modes { display: flex; } .yield-modes button { flex: 1; } }
+
+/* Sharp text pass (2026-12-09, user request): darker ink, heavier weights
+   and larger input text so figures read crisply on Windows displays. Same
+   site fonts (Inter / Source Serif 4) — no new typefaces. Scoped to this
+   page via its own stylesheet and .calc-page prefixes. */
+.calc-page { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.calc-page .calculator-layout .form-group legend { color: var(--navy); font-size: 14px; font-weight: 700; }
+.calc-page .calculator-layout .form-field label { color: var(--navy); font-size: 14px; font-weight: 700; }
+.calc-page .calculator-layout .form-field input { color: var(--navy); font-size: 15px; font-weight: 600; }
+.calc-page .calculator-layout .unit-affix { color: #33475C; font-weight: 600; }
+.calc-page .calculator-layout .field-helper { color: #3D5064; }
+.calc-page .calculator-layout .preset-summary { color: #2E4256; font-weight: 500; }
+.calc-page .calculator-layout .preset-chip { color: var(--navy); }
+.calc-page .calculator-layout .result .result-label { color: #33475C; }
+.calc-page .calculator-layout .result-row span { color: #2E4256; }
+.calc-page .calculator-layout .result .result-hero-sub { color: #2E4256; }
+.calc-page .calculator-layout .result-tile > span { color: #33475C; font-weight: 600; }
+.calc-page .calc-left .note { color: #22374A; }
+@media (min-width: 761px) {
+  .calc-page .calculator-layout .form-field input { font-size: 15px; }
+  .calc-page .calculator-layout .form-group legend { font-size: 14px; }
+}
