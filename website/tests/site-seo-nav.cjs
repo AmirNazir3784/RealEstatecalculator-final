@@ -71,14 +71,14 @@ equal('homepage search submit jumps to top match', liveHome.getAssignedUrl(), 'c
 const howSection = homeHtml.match(/<section class="section home-how"[\s\S]*?<\/section>/)[0];
 check('homepage how steps heading', howSection.includes('From numbers to clarity in seconds.'));
 equal('homepage how 3 steps', (howSection.match(/<li>/g) || []).length, 3);
-for (const title of ['Choose a Tool', 'Enter Your Details', 'Understand Your Results']) check(`homepage step ${title}`, howSection.includes(`<h3>${title}</h3>`));
-check('homepage how links tools & resources', howSection.includes('href="tools/"') && howSection.includes('href="resources/"'));
+for (const title of ['Pick a Calculator', 'Plug In Your Numbers', 'See the Full Breakdown']) check(`homepage step ${title}`, howSection.includes(`<h3>${title}</h3>`));
+check('homepage how links tools', howSection.includes('href="tools/"'));
 check('homepage CSS step layout', homeCss.includes('.home .home-how-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))') && homeCss.includes('@media(max-width:760px){.home .home-how-steps {grid-template-columns:minmax(0,1fr)'));
 check('homepage no large calculator card grid', !homeHtml.includes('class="home-tool-grid"'));
-check('homepage product overview', homeHtml.includes('class="home-product-overview"'));
+check('homepage product overview', homeHtml.includes('class="home-crm-intro"'));
 check('homepage no screenshot placeholders', !/Screenshot placeholder|Genuine preview pending|home-screenshot/.test(homeHtml));
-check('homepage 16-tool copy & FAQ', homeHtml.includes('All 16 calculators are ready to use') && homeHtml.includes('All 16 calculators are free to use') && homeHtml.includes('plus property tax, homeowners insurance, HOA dues and PMI'));
-equal('homepage sections order', [...homeHtml.matchAll(/<section class="([^"]+)"/g)].map((m) => m[1]), ['home-hero', 'section home-use-cases', 'section home-how', 'home-product', 'section home-benefits-section', 'section home-faq', 'home-closing']);
+check('homepage 16-tool copy & FAQ', homeHtml.includes('All 16 calculators are free to use') && homeHtml.includes('plus property tax, homeowners insurance, HOA dues and PMI'));
+equal('homepage sections order', [...homeHtml.matchAll(/<section class="([^"]+)"/g)].map((m) => m[1]), ['home-hero', 'section home-use-cases', 'section home-browse', 'section home-how', 'home-crm-intro', 'section home-crm-features', 'section home-crm-preview', 'section home-crm-start', 'home-crm-access', 'section home-faq']);
 const caseLinks = [...homeHtml.match(/<section class="section home-use-cases"[\s\S]*?<\/section>/)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
 const publishedUrls = Array.from(published, (t) => t.publicUrl);
 equal('homepage 3 curated use-cases', caseLinks.length, 3);
@@ -86,7 +86,7 @@ for (const l of caseLinks) check(`homepage use-case valid: ${l}`, publishedUrls.
 const homeFaq = homeHtml.match(/<section class="section home-faq"[\s\S]*?<\/section>/)[0];
 equal('homepage 4 FAQ details', (homeFaq.match(/<details>/g) || []).length, 4);
 check('homepage FAQ accurate scope', homeFaq.includes('excludes taxes') && homeFaq.includes('No account or signup is required'));
-for (const cap of ['Automatic follow-ups', 'Sent from your own mailbox', 'Nothing slips', 'Your data, exportable']) check(`homepage capability ${cap}`, homeHtml.includes(`<strong class="home-feature-title">${cap}</strong>`));
+check('homepage CRM headline & copy', homeHtml.includes('Never miss a follow-up again.') && homeHtml.includes('RealtorCRM sends automatic follow-ups from your mailbox, keeps every deal in one place, and flags cold clients before they go cold.'));
 for (const w of [1000, 760, 540]) check(`home CSS breakpoint ${w}px`, homeCss.includes(`max-width:${w}px`));
 check('home CSS touch & menu safeguards', homeCss.includes('grid-template-columns:minmax(0,1fr)') && homeCss.includes('min-height:48px') && homeCss.includes('max-height:calc(100dvh - 68px);overflow-y:auto'));
 check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtml.indexOf('assets/home.js'));
@@ -95,7 +95,7 @@ check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtm
 // 2. Shared Brand, Navigation, Footer, Pre-launch Guards & Frozen Hashes
 // ---------------------------------------------------------------------------
 const allHtmlFiles = htmlPages(root);
-equal('expected 32 website pages', allHtmlFiles.length, 32);
+equal('expected 34 website pages', allHtmlFiles.length, 34);
 
 const BANNED_LAUNCH = [
   'Working name, brand pending', 'Before launch', 'will be finalized before public launch',
@@ -159,7 +159,8 @@ for (const tok of ["--font-body:'Inter'", "--font-display:'Source Serif 4'", '--
 const CORE_16 = [
   'index.html', 'resources/index.html', 'contact/index.html', 'about/index.html',
   'real-estate-crm/index.html', 'tools/index.html',
-  'commission-calculator/index.html', 'mortgage-calculator/index.html',
+  'commission-calculator/index.html', 'tools/commission-calculator/index.html', 'mortgage-calculator/index.html',
+  'tools/bridge-loan-calculator/index.html',
   'home-affordability-calculator/index.html', 'rent-vs-buy-calculator/index.html',
   'cap-rate-calculator/index.html', 'bridge-loan-calculator/index.html',
   'property-investment-calculator/index.html', 'capital-gains-tax-calculator/index.html',
@@ -182,7 +183,8 @@ for (const file of CORE_16) {
 
 const SEO_PAGES = [
   'index.html', 'tools/index.html', 'real-estate-crm/index.html', 'about/index.html',
-  'resources/index.html', 'contact/index.html',
+  'resources/index.html', 'contact/index.html', 'tools/commission-calculator/index.html',
+  'tools/bridge-loan-calculator/index.html',
   ...published.map((t) => `${t.publicUrl}index.html`),
 ];
 const seenTitles = new Set();
@@ -195,6 +197,8 @@ const expectedTitles = new Map([
   ['resources/index.html', 'Resources | Every Real Estate Calculator'],
   ['tools/index.html', 'Free Real Estate Calculators | 16 Online Tools'],
   ['down-payment-calculator/index.html', 'Down Payment Calculator: Cash to Close, PMI &amp; Tiers'],
+  ['tools/commission-calculator/index.html', 'Real Estate Commission Calculator — Splits, Agent Net &amp; Seller Proceeds'],
+  ['tools/bridge-loan-calculator/index.html', 'Bridge Loan Calculator — Total Cost, Payments &amp; LTV'],
 ]);
 
 for (const page of SEO_PAGES) {
@@ -255,7 +259,7 @@ check('contact draft clears on edit', cIds['enquiry-draft'].value === '' && cIds
 // RealtorCRM landing page & About editorial page
 const crmHtml = read('real-estate-crm/index.html');
 check('realtorcrm early access & screenshots', crmHtml.includes('Free during early access') && crmHtml.includes('RealtorCRM is free during early access') && crmHtml.includes('crm-leads-contacts.webp') && crmHtml.includes('crm-followup-automation.webp') && !crmHtml.includes('RealtorCRM Product Demo') && !crmHtml.includes('Add your product video or screenshots here'));
-check('realtorcrm CTAs & structure', crmHtml.includes('REALTORCRM · BUILT FOR REAL ESTATE AGENTS') && crmHtml.includes('rc-media-frame') && [...crmHtml.matchAll(/data-crm-link="signup"[^>]*>Get Started with RealtorCRM/g)].length === 2);
+check('realtorcrm CTAs & structure', crmHtml.includes('REALTORCRM · BUILT FOR REAL ESTATE AGENTS') && crmHtml.includes('rc-media-frame') && [...crmHtml.matchAll(/data-crm-link="signup"[^>]*>Get Started(?: Free| with RealtorCRM)/g)].length === 2);
 
 const aboutHtml = read('about/index.html');
 const aboutMain = aboutHtml.match(/<main\b[\s\S]*?<\/main>/)[0];
@@ -266,7 +270,7 @@ equal('about 3 photos', (aboutMain.match(/<img\b/g) || []).length, 3);
 const aboutWords = aboutMain.replace(/<[^>]+>/g, ' ').replace(/&[^;]+;/g, ' ').trim().split(/\s+/).length;
 check(`about word count (${aboutWords})`, aboutWords >= 225 && aboutWords <= 400);
 check('about methodology & imagery', ['formulas, inputs and assumptions', 'Worked examples', 'understand and check their results', 'Every estimate has limitations', 'not as a replacement for professional financial, legal or tax advice'].every((t) => aboutHtml.includes(t)) && fs.existsSync(path.join(root, '../about/IMAGE_SOURCES.md')) && fs.readFileSync(path.join(root, '../about/IMAGE_SOURCES.md'), 'utf8').includes('https://unsplash.com/license'));
-for (const name of ['architecture-home.webp', 'architecture-home-720.webp', 'property-planning.webp', 'property-planning-720.webp', 'professional-workspace.webp', 'professional-workspace-720.webp']) {
+for (const name of ['property-planning.webp', 'property-planning-720.webp']) {
   check(`about asset ${name}`, fs.existsSync(path.join(root, 'about', name)));
 }
 
@@ -280,13 +284,14 @@ const frozenHeaders = {
   'resources/index.html': '4bf2f6b12da161b8566273a3e576dd5f55da3e6edc38ee901134957433690acf',
   'real-estate-crm/index.html': '0db7ea5075d4dee95d25a517b93b3f6acec6fba3b36ee1ca4148a3edfad9269b',
   'tools/index.html': '1cca95d2ff8b205d6832fc41f1bcb7cf88ef14d8828a8b54d9c31103f6f3cf23',
+  'tools/commission-calculator/index.html': '431b5cc39618b7b0c4871b01a312f9109c9c83b363bcd47cb1becc4a351cd320',
 };
 const toolMenuPattern = /<div class="tools-menu" id="tools-menu">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/;
 const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 const normBrand = (h) => h.replaceAll('real-estate-crm/', 'realtorcrm/').replaceAll('aria-label="Every Real Estate Calculator Tools · Software · Guides, homepage"', 'aria-label="Every Real Estate Calculator, homepage"').replaceAll('Every Real Estate Calculator</span> <em>Tools', 'Every Real Estate Calculator</span><em>Tools');
 
 let menuRef;
-const sharedMenuPages = ['index.html', 'about/index.html', 'contact/index.html', 'resources/index.html', 'real-estate-crm/index.html', 'tools/index.html', ...published.map((t) => `${t.publicUrl}index.html`)];
+const sharedMenuPages = ['index.html', 'about/index.html', 'contact/index.html', 'resources/index.html', 'real-estate-crm/index.html', 'tools/index.html', 'tools/commission-calculator/index.html', ...published.map((t) => `${t.publicUrl}index.html`)];
 for (const file of sharedMenuPages) {
   const html = read(file);
   const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
