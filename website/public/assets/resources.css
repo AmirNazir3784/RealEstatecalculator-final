@@ -220,6 +220,15 @@
 .article-page .article-toc a { color: var(--navy); font-weight: 600; text-decoration: none; }
 .article-page .article-toc a:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
 
+  /* Numbered TOC variant (commission guide, 2026-12-10): a two-column
+     numbered list instead of wrapped bare links — easier to scan. Opt-in
+     via .article-toc-numbered; other guides keep the style above. */
+  .article-page .article-toc-numbered ol { list-style: none; counter-reset: toc-item; margin: 2px 0 0; padding: 0; columns: 2; column-gap: 44px; }
+  .article-page .article-toc-numbered li { counter-increment: toc-item; break-inside: avoid; margin: 0 0 10px; }
+  .article-page .article-toc-numbered a { display: flex; align-items: baseline; gap: 10px; }
+  .article-page .article-toc-numbered a::before { content: counter(toc-item, decimal-leading-zero); color: var(--teal); font-size: 12.5px; font-weight: 800; letter-spacing: .05em; flex: none; }
+  @media (max-width: 640px) { .article-page .article-toc-numbered ol { columns: 1; } }
+
 .article-page .article-body { font-size: 17px; line-height: 1.75; color: #25394A; }
 .article-page .article-body h2 {
   font-family:var(--font-display);
