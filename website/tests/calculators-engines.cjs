@@ -51,20 +51,20 @@ function directory(data) {
 }
 
 let dir = directory(registry);
-equal('16 published tools in directory', dir.visible().length, 16);
+equal('17 published tools in directory', dir.visible().length, 17);
 dir.search('  MORTGAGE  '); equal('search mortgage', dir.visible().length, 1);
 dir.search('transaction fees'); equal('search commission', dir.visible()[0].href, '../commission-calculator/');
 dir.search('NOI'); equal('search NOI', dir.visible().map((c) => c.href), ['../cap-rate-calculator/', '../commercial-real-estate-calculator/', '../noi-calculator/']);
 dir.search('cgt'); equal('search CGT', dir.visible().map((c) => c.href), ['../capital-gains-tax-calculator/']);
 dir.search('not-a-tool'); check('empty search state', dir.visible().length === 0 && dir.ids['no-results'].style.display === 'block');
-dir.search(''); equal('reset search restores 16', dir.visible().length, 16);
-equal('category filters counts', dir.ids['tool-filters'].children.map((b) => b.textContent), ['All tools · 16', 'Buying · 4', 'Investing · 8', 'Selling · 1', 'Tax · 2', 'For agents · 1']);
+dir.search(''); equal('reset search restores 17', dir.visible().length, 17);
+equal('category filters counts', dir.ids['tool-filters'].children.map((b) => b.textContent), ['All tools · 17', 'Buying · 4', 'Investing · 9', 'Selling · 1', 'Tax · 2', 'For agents · 1']);
 dir = directory([...registry, { slug: 'test', title: 'Test', category: 'Planning', description: 'Schedule', status: 'published', publicUrl: 'test/' }, { slug: 'draft', title: 'Secret draft', category: 'Draft category', description: '', status: 'draft', publicUrl: 'draft/' }]);
-equal('synthetic test/draft handling', dir.visible().length, 17);
+equal('synthetic test/draft handling', dir.visible().length, 18);
 dir.filter('Planning · 1'); equal('filter Planning', dir.visible().length, 1);
 
 const toolsIndexHtml = read('tools/index.html');
-check('tools index intro & SVG search & script order', toolsIndexHtml.includes('<h1>Free Real Estate Calculators</h1>') && toolsIndexHtml.includes('Explore 16 free real estate calculators') && toolsIndexHtml.indexOf('tool-registry.js') < toolsIndexHtml.indexOf('tool-directory.js') && read('assets/tool-listing.css').includes('#tool-grid .listing-card[hidden] {display:none;}'));
+check('tools index intro & SVG search & script order', toolsIndexHtml.includes('<h1>Free Real Estate Calculators</h1>') && toolsIndexHtml.includes('Explore 17 free real estate calculators') && toolsIndexHtml.indexOf('tool-registry.js') < toolsIndexHtml.indexOf('tool-directory.js') && read('assets/tool-listing.css').includes('#tool-grid .listing-card[hidden] {display:none;}'));
 
 // ---------------------------------------------------------------------------
 // 2. Shared DOM Stub Harness & All 10 Financial Engine Assertions (w2.cjs)

@@ -24,6 +24,7 @@
     'rent-vs-buy-calculator': { category: 'Buying', youGet: 'Breakeven year · Total cost', isNew: false },
     'cap-rate-calculator': { category: 'Investing', youGet: 'Cap rate · NOI', isNew: false },
     'rental-yield-calculator': { category: 'Investing', youGet: 'Gross yield · Net yield', isNew: true },
+    'cash-flow-calculator': { category: 'Investing', youGet: 'Monthly cash flow · Cash-on-cash', isNew: true },
     'commercial-real-estate-calculator': { category: 'Investing', youGet: 'DSCR · Cash-on-cash', isNew: true },
     'irr-calculator': { category: 'Investing', youGet: 'IRR · Equity multiple', isNew: true },
     'depreciation-calculator': { category: 'Tax', youGet: 'Annual deduction · Full schedule', isNew: true },

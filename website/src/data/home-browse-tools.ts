@@ -167,6 +167,14 @@ export const browseCategories: BrowseCategory[] = [
         description: "See a property's income after operating expenses.",
       },
       {
+        name: 'Cash Flow Calculator',
+        href: 'cash-flow-calculator/',
+        icon: 'calculator',
+        highlightBold: 'Cash left',
+        highlightRest: ' each month.',
+        description: 'See what a rental leaves after every cost and the loan.',
+      },
+      {
         featured: true,
         name: 'ROI Calculator',
         href: 'roi-calculator/',
