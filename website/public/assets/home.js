@@ -132,7 +132,7 @@
       'Search Cap Rate Calculator...',
       'Search Home Affordability Calculator...'
     ];
-    const staticPlaceholder = search.getAttribute('placeholder') || 'Search 17 calculators...';
+    const staticPlaceholder = search.getAttribute('placeholder') || 'Search 18 calculators...';
     let pIdx = 0;
     let charIdx = 0;
     let deleting = false;

@@ -122,6 +122,16 @@ window.realEstateTools = Object.freeze([
     icon: '⇌'
   }),
   Object.freeze({
+    slug: 'arv-calculator',
+    title: 'ARV Calculator',
+    category: 'Finance & numbers',
+    description: 'Estimate the after repair value from comparable renovated sales nearby, then the maximum offer the 70% rule allows after repairs.',
+    keywords: 'arv after repair value comps comparable sales price per square foot maximum offer flip',
+    status: 'published',
+    publicUrl: 'arv-calculator/',
+    icon: '⌂'
+  }),
+  Object.freeze({
     slug: 'bridge-loan-calculator',
     title: 'Bridge Loan Calculator',
     category: 'Finance & numbers',

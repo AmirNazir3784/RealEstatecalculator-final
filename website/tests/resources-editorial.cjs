@@ -164,7 +164,7 @@ for (const [id, category, minutes] of [
 
 // 4. Sitemap & centralized Resources CSS.
 const sm = read('sitemap.xml');
-equal('sitemap 36 URLs', (sm.match(/<loc>/g) || []).length, 36);
+equal('sitemap 37 URLs', (sm.match(/<loc>/g) || []).length, 37);
 for (const urlPath of [
   'privacy-policy/', 'terms/',
   'mortgage-payments/', 'real-estate-commission/',
@@ -173,7 +173,7 @@ for (const urlPath of [
   'how-much-house-can-i-afford/', 'what-is-a-good-cap-rate/',
   'should-i-rent-or-buy-a-house/', '70-percent-rule-wholesale-real-estate/',
   'bridge-loan-cost/', 'how-to-calculate-real-estate-commission/',
-  'cash-flow-calculator/', 'how-to-calculate-cash-flow-on-a-rental-property/',
+  'cash-flow-calculator/', 'how-to-calculate-cash-flow-on-a-rental-property/', 'arv-calculator/',
 ]) {
   check(`sitemap includes ${urlPath}`, sm.includes(`<loc>https://everyrealestatecalculator.com/${urlPath}</loc>`));
 }

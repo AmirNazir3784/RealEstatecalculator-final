@@ -51,20 +51,20 @@ function directory(data) {
 }
 
 let dir = directory(registry);
-equal('17 published tools in directory', dir.visible().length, 17);
+equal('18 published tools in directory', dir.visible().length, 18);
 dir.search('  MORTGAGE  '); equal('search mortgage', dir.visible().length, 1);
 dir.search('transaction fees'); equal('search commission', dir.visible()[0].href, '../commission-calculator/');
 dir.search('NOI'); equal('search NOI', dir.visible().map((c) => c.href), ['../cap-rate-calculator/', '../commercial-real-estate-calculator/', '../noi-calculator/']);
 dir.search('cgt'); equal('search CGT', dir.visible().map((c) => c.href), ['../capital-gains-tax-calculator/']);
 dir.search('not-a-tool'); check('empty search state', dir.visible().length === 0 && dir.ids['no-results'].style.display === 'block');
-dir.search(''); equal('reset search restores 17', dir.visible().length, 17);
-equal('category filters counts', dir.ids['tool-filters'].children.map((b) => b.textContent), ['All tools · 17', 'Buying · 4', 'Investing · 9', 'Selling · 1', 'Tax · 2', 'For agents · 1']);
+dir.search(''); equal('reset search restores 18', dir.visible().length, 18);
+equal('category filters counts', dir.ids['tool-filters'].children.map((b) => b.textContent), ['All tools · 18', 'Buying · 4', 'Investing · 10', 'Selling · 1', 'Tax · 2', 'For agents · 1']);
 dir = directory([...registry, { slug: 'test', title: 'Test', category: 'Planning', description: 'Schedule', status: 'published', publicUrl: 'test/' }, { slug: 'draft', title: 'Secret draft', category: 'Draft category', description: '', status: 'draft', publicUrl: 'draft/' }]);
-equal('synthetic test/draft handling', dir.visible().length, 18);
+equal('synthetic test/draft handling', dir.visible().length, 19);
 dir.filter('Planning · 1'); equal('filter Planning', dir.visible().length, 1);
 
 const toolsIndexHtml = read('tools/index.html');
-check('tools index intro & SVG search & script order', toolsIndexHtml.includes('<h1>Free Real Estate Calculators</h1>') && toolsIndexHtml.includes('Explore 17 free real estate calculators') && toolsIndexHtml.indexOf('tool-registry.js') < toolsIndexHtml.indexOf('tool-directory.js') && read('assets/tool-listing.css').includes('#tool-grid .listing-card[hidden] {display:none;}'));
+check('tools index intro & SVG search & script order', toolsIndexHtml.includes('<h1>Free Real Estate Calculators</h1>') && toolsIndexHtml.includes('Explore 18 free real estate calculators') && toolsIndexHtml.indexOf('tool-registry.js') < toolsIndexHtml.indexOf('tool-directory.js') && read('assets/tool-listing.css').includes('#tool-grid .listing-card[hidden] {display:none;}'));
 
 // ---------------------------------------------------------------------------
 // 2. Shared DOM Stub Harness & All 10 Financial Engine Assertions (w2.cjs)
@@ -171,6 +171,16 @@ b.set('months-to-sale', 12); equal('bridge 12m cost', b.get('total-bridge-cost')
 const v = calculator('property-investment');
 equal('property investment default', [v.get('monthly-cash-flow'), v.get('tile-coc'), v.get('tile-dscr')], ['$177.00', '3.69%', '1.13x']);
 v.set('monthly-rent', 2000); equal('property investment low rent', v.get('monthly-cash-flow'), '−$132.60');
+
+// ARV from comps: defaults must match the worked example in the content
+const arv = calculator('arv');
+equal('arv default estimate', arv.get('arv-value'), '$305,400');
+equal('arv default verdict', arv.get('arv-verdict'), 'Maximum offer at the 70% rule: $173,780');
+equal('arv default tiles', [arv.get('tile-ppsf'), arv.get('tile-offer-pct')], ['$210.61', '56.9%']);
+equal('arv default rows', [arv.get('row-offer'), arv.get('row-repairs'), arv.get('row-margin')], ['$173,780', '$40,000', '$91,620']);
+arv.set('discount-pct', 80); equal('arv 80% rule offer', arv.get('row-offer'), '$204,320');
+arv.set('discount-pct', 70); arv.set('comp1-price', ''); arv.set('comp2-price', ''); arv.set('comp3-price', '');
+equal('arv no comps empty state', arv.get('arv-value'), '—');
 
 const g = calculator('capital-gains-tax');
 equal('CGT default', [g.get('total-tax'), g.get('net-proceeds'), g.get('tile-effective')], ['$59,654.00', '$551,346.00', '25.60%']);
@@ -350,4 +360,4 @@ for (const [slug, dead] of Object.entries({
   for (const d of dead) check(`${slug} CSS free of dead ${d}`, !css.includes(d));
 }
 
-console.log(`PASS calculators-engines: ${passed} assertions verified across 16 tools & 10 contracts.`);
+console.log(`PASS calculators-engines: ${passed} assertions verified across 18 tools & 10 contracts.`);

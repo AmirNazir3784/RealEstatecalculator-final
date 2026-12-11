@@ -175,6 +175,14 @@ export const browseCategories: BrowseCategory[] = [
         description: 'See what a rental leaves after every cost and the loan.',
       },
       {
+        name: 'ARV Calculator',
+        href: 'arv-calculator/',
+        icon: 'calculator',
+        highlightBold: 'Finished value',
+        highlightRest: ' from comps.',
+        description: 'Estimate after repair value from comparable renovated sales.',
+      },
+      {
         featured: true,
         name: 'ROI Calculator',
         href: 'roi-calculator/',
