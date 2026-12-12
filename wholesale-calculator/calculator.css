@@ -86,7 +86,7 @@
    so the whole form fits the first screen on desktop. Two columns return
    below 1100px, one column on mobile as before. */
 @media (min-width: 1100px) {
-  .calculator-layout .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .calculator-layout .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 }
 .calculator-layout .form-field input { padding-top: 10px; padding-bottom: 10px; }
 

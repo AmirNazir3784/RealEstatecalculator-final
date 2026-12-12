@@ -108,3 +108,6 @@
 .comp-row .unit-affix { padding: 0 4px; font-size: 12px; }
 .comp-row input { font-size: 15px; }
 .comp-name { white-space: nowrap; }
+
+/* Subject living area: single field spans the row */
+.calculator-layout .form-group:first-of-type .form-grid { grid-template-columns: minmax(0, 1fr); }
