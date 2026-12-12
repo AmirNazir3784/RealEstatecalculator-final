@@ -24,7 +24,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="form-field"><label for="rule-pct">Percentage of ARV</label><span class="input-unit"><input class="field" id="rule-pct" type="number" min="0" max="100" step="1" value="70"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">70% is the classic rule; lower it in slow or cheap markets.</small></div>
 <div class="form-field form-field-wide"><span class="seg-label" id="rule-chips-label">Rule presets</span><div class="preset-chips" role="group" aria-labelledby="rule-chips-label"><button class="preset-chip" id="rule-chip-65" type="button" aria-pressed="false">65%</button><button class="preset-chip" id="rule-chip-70" type="button" aria-pressed="true">70%</button><button class="preset-chip" id="rule-chip-75" type="button" aria-pressed="false">75%</button></div><small class="field-helper">Tap a preset or type your own percentage.</small></div>
 </div></fieldset>
-<details class="advanced"><summary>Adjust closing costs</summary><div class="form-grid">
+<details class="advanced" open><summary>Adjust closing costs</summary><div class="form-grid">
 <div class="form-field"><label for="closing-costs">Closing costs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="closing-costs" type="number" min="0" max="1000000000000" step="100" value="0"></span><small class="field-helper">Buying or assignment closing costs you will cover, deducted from your offer ceiling.</small></div>
 </div></details>
 </form>

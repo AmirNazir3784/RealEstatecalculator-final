@@ -25,7 +25,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </div>
 <p class="preset-label">Loan term presets</p><div class="preset-row" role="group" aria-label="Loan term presets"><button class="preset-chip" id="term-5" type="button" aria-pressed="false">5 years</button><button class="preset-chip" id="term-7" type="button" aria-pressed="false">7 years</button><button class="preset-chip" id="term-10" type="button" aria-pressed="true">10 years</button></div>
 </fieldset>
-<details class="advanced"><summary>Adjust lender limits</summary><div class="form-grid">
+<details class="advanced" open><summary>Adjust lender limits</summary><div class="form-grid">
 <div class="form-field"><label for="min-dscr">Minimum DSCR</label><span class="input-unit"><input class="field" id="min-dscr" type="number" min="0" max="10" step="0.05" value="1.25"><span class="unit-affix" aria-hidden="true">×</span></span><small class="field-helper">Lowest debt service coverage the lender accepts.</small></div>
 <div class="form-field"><label for="max-ltv">Maximum LTV</label><span class="input-unit"><input class="field" id="max-ltv" type="number" min="0" max="100" step="0.5" value="75"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Highest loan-to-value the lender allows.</small></div>
 </div></details>

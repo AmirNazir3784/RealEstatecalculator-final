@@ -20,7 +20,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="form-field"><label for="initial-repairs">Initial repairs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="initial-repairs" type="number" min="0" max="1000000000000" step="500" value="10000"></span><small class="field-helper">Work needed before it can be rented.</small></div>
 <div class="form-field"><label for="monthly-rent">Monthly rent</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="monthly-rent" type="number" min="0" max="1000000000000" step="10" value="2200"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Gross rent you expect to collect.</small></div>
 </div></fieldset>
-<details class="advanced"><summary>Adjust target ratio</summary><div class="form-grid">
+<details class="advanced" open><summary>Adjust target ratio</summary><div class="form-grid">
 <div class="form-field"><label for="target-ratio">Target ratio</label><span class="input-unit"><input class="field" id="target-ratio" type="number" min="0" max="100" step="0.1" value="1"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">The classic rule uses 1%; some markets screen at 0.8% or 1.2%.</small></div>
 </div></details>
 </form>

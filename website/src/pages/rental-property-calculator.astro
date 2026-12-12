@@ -33,7 +33,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="form-field"><label for="maintenance-pct">Maintenance</label><span class="input-unit"><input class="field" id="maintenance-pct" type="number" min="0" max="100" step="0.5" value="5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of rent set aside for repairs.</small></div>
 <div class="form-field"><label for="management-pct">Management fee</label><span class="input-unit"><input class="field" id="management-pct" type="number" min="0" max="100" step="0.5" value="8"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of rent paid to a manager.</small></div>
 </div></fieldset>
-<details class="advanced"><summary>Adjust HOA and other expenses</summary><div class="form-grid">
+<details class="advanced" open><summary>Adjust HOA and other expenses</summary><div class="form-grid">
 <div class="form-field"><label for="hoa">HOA dues</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="hoa" type="number" min="0" max="1000000000000" step="10" value="0"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Per month.</small></div>
 <div class="form-field"><label for="other-expenses">Other expenses</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="other-expenses" type="number" min="0" max="1000000000000" step="10" value="0"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Per month, anything not listed above.</small></div>
 </div></details>

@@ -28,7 +28,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <button class="add-comp-btn" id="add-comp" type="button">+ Add comp</button>
 <p class="field-helper">Use homes that sold nearby in the last 3–6 months, similar in size and condition. Add up to 6 comps; the average price per square foot sets the estimate.</p>
 </fieldset>
-<details class="advanced"><summary>Adjust for condition</summary><div class="form-grid">
+<details class="advanced" open><summary>Adjust for condition</summary><div class="form-grid">
 <div class="form-field"><label for="condition-adj-pct">Condition adjustment</label><span class="input-unit"><input class="field" id="condition-adj-pct" type="number" min="-50" max="50" step="0.5" value="0"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Raise or lower the estimate if your property's condition differs from the comps. 0% leaves it unchanged.</small></div>
 </div></details>
 </form>
