@@ -109,7 +109,7 @@ h3 {letter-spacing:-.025em;}
 .cta-section {background:#E9E5D9;border-top:1px solid #E2DCCF;}
 .cta-section h2 {color:var(--navy);}
 .footer {background:var(--navy);}
-.footer p,.footer a {color:#BAC7CD;}
+.footer p,.footer a {color:#E8EDF2;} .footer a:hover {color:#fff;}
 .footer-top .brand-name {color:#fff;}
 .footer-top .brand-name em {color:#7F8D98;}
 .footer-top .brand-mark {background:var(--paper)!important;border-radius:11px;padding:4px;}
@@ -254,3 +254,9 @@ h3 {letter-spacing:-.025em;}
 .home .header .nav a:not(.btn), .home .header .tools-menu-toggle { color: #102131; font-size: 16px; font-weight: 600; }
 .home .header .nav a:not(.btn):hover, .home .header .tools-menu-toggle:hover { color: var(--teal); }
 @media (min-width: 901px) and (max-width: 1340px) { .home .header .brand { font-size: 17px; } .home .header .nav a:not(.btn), .home .header .tools-menu-toggle { font-size: 15.5px; } }
+
+/* Footer social icons (placeholder links, data-social set later). */
+.footer .footer-social {display:flex;gap:10px;margin-top:18px;}
+.footer .footer-social a {display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0;border:1px solid #304758;border-radius:50%;color:#DCE9E9;background:rgba(255,255,255,.04);transition:background .18s,color .18s,border-color .18s,transform .18s;}
+.footer .footer-social a:hover {background:var(--teal);border-color:var(--teal);color:#fff;transform:translateY(-2px);}
+.footer .footer-social svg {display:block;}
