@@ -1,0 +1,119 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+---
+
+<CalculatorLayout
+  title="Cash Flow Calculator | Every Real Estate Calculator"
+  description="Free Cash Flow Calculator: work out a rental property's monthly and annual cash flow and cash-on-cash return from rent, vacancy, expenses and the mortgage — formula and worked example, no signup."
+  canonical="https://everyrealestatecalculator.com/cash-flow-calculator/"
+  stickyLabel="Monthly cash flow"
+  stickyId="sticky-value"
+  stickyValue="—"
+>
+<section class="page-hero"><div class="wrap"><h1>Cash Flow Calculator</h1><p>Work out what a rental property actually leaves you each month. Quick mode needs just six numbers; Full Breakdown builds the loan and itemises every expense.</p></div>
+<div class="wrap calculator-layout">
+<div class="calc-left">
+<div class="panel">
+<div class="yield-modes" role="group" aria-label="Calculation mode"><button id="mode-quick" type="button" aria-pressed="true">Quick Cash Flow</button><button id="mode-full" type="button" aria-pressed="false">Full Breakdown</button></div>
+<form id="cash-flow-form">
+<fieldset class="form-group" id="cf-quick"><legend class="visually-hidden">Quick cash flow</legend><div class="form-grid">
+<div class="form-field"><label for="q-rent">Monthly rent</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="q-rent" type="number" min="0" max="1000000000000" step="10" value="2400"><span class="unit-affix" aria-hidden="true">/ month</span></span></div>
+<div class="form-field"><label for="q-vacancy">Vacancy rate</label><span class="input-unit"><input class="field" id="q-vacancy" type="number" min="0" max="100" step="0.5" value="5"><span class="unit-affix" aria-hidden="true">%</span></span></div>
+<div class="form-field"><label for="q-mortgage">Mortgage payment (P&amp;I)</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="q-mortgage" type="number" min="0" max="1000000000000" step="10" value="1264"><span class="unit-affix" aria-hidden="true">/ month</span></span></div>
+<div class="form-field"><label for="q-tax">Property tax</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="q-tax" type="number" min="0" max="1000000000000" step="10" value="250"><span class="unit-affix" aria-hidden="true">/ month</span></span></div>
+<div class="form-field"><label for="q-insurance">Insurance</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="q-insurance" type="number" min="0" max="1000000000000" step="10" value="125"><span class="unit-affix" aria-hidden="true">/ month</span></span></div>
+<div class="form-field"><label for="q-other">Other expenses</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="q-other" type="number" min="0" max="1000000000000" step="10" value="307"><span class="unit-affix" aria-hidden="true">/ month</span></span></div>
+</div>
+<p class="preset-summary">Mortgage payment is principal &amp; interest only. Don&rsquo;t know yours? The <a href="../mortgage-calculator/">Mortgage Calculator</a> will work it out.</p>
+</fieldset>
+<div id="cf-full" hidden>
+<fieldset class="form-group"><legend>Property &amp; loan</legend><div class="form-grid">
+<div class="form-field"><label for="f-price">Property price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="f-price" type="number" min="0" max="1000000000000" step="1000" value="250000"></span></div>
+<div class="form-field"><label for="f-down">Down payment</label><span class="input-unit"><input class="field" id="f-down" type="number" min="0" max="100" step="0.5" value="20"><span class="unit-affix" aria-hidden="true">%</span></span></div>
+<div class="form-field"><label for="f-rate">Interest rate</label><span class="input-unit"><input class="field" id="f-rate" type="number" min="0" max="100" step="0.125" value="6.5"><span class="unit-affix" aria-hidden="true">%</span></span></div>
+<div class="form-field"><label for="f-term">Loan term</label><span class="input-unit"><input class="field" id="f-term" type="number" min="0" max="100" step="1" value="30"><span class="unit-affix" aria-hidden="true">yrs</span></span></div>
+<div class="form-field"><label for="f-closing">Closing costs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="f-closing" type="number" min="0" max="1000000000000" step="100" value="5000"></span></div>
+</div></fieldset>
+<fieldset class="form-group"><legend>Rental income</legend><div class="form-grid">
+<div class="form-field"><label for="f-rent">Monthly rent</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="f-rent" type="number" min="0" max="1000000000000" step="10" value="2400"><span class="unit-affix" aria-hidden="true">/ month</span></span></div>
+<div class="form-field"><label for="f-vacancy">Vacancy rate</label><span class="input-unit"><input class="field" id="f-vacancy" type="number" min="0" max="100" step="0.5" value="5"><span class="unit-affix" aria-hidden="true">%</span></span></div>
+</div></fieldset>
+<fieldset class="form-group"><legend>Operating expenses (per year)</legend><div class="form-grid">
+<div class="form-field"><label for="f-tax">Property tax</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="f-tax" type="number" min="0" max="1000000000000" step="100" value="3000"><span class="unit-affix" aria-hidden="true">/ year</span></span></div>
+<div class="form-field"><label for="f-insurance">Insurance</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="f-insurance" type="number" min="0" max="1000000000000" step="100" value="1500"><span class="unit-affix" aria-hidden="true">/ year</span></span></div>
+<div class="form-field"><label for="f-maintenance">Maintenance &amp; repairs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="f-maintenance" type="number" min="0" max="1000000000000" step="100" value="1500"><span class="unit-affix" aria-hidden="true">/ year</span></span></div>
+<div class="form-field"><label for="f-management">Management fee</label><span class="input-unit"><input class="field" id="f-management" type="number" min="0" max="100" step="0.5" value="8"><span class="unit-affix" aria-hidden="true">%</span></span></div>
+<div class="form-field"><label for="f-hoa">HOA &amp; other costs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="f-hoa" type="number" min="0" max="1000000000000" step="100" value="0"><span class="unit-affix" aria-hidden="true">/ year</span></span></div>
+</div></fieldset>
+</div>
+</form>
+<p class="validation-note" id="validation-note" role="alert"></p>
+</div>
+<div class="note"><strong>How to use:</strong> Quick mode: rent, mortgage payment and monthly costs. Full Breakdown: build the loan and itemise expenses for cash-on-cash return.</div>
+</div>
+<aside class="result" id="cash-flow-results" aria-live="polite">
+<p class="result-label">Monthly cash flow</p>
+<p class="result-number" id="monthly-cash-flow" aria-live="polite">—</p>
+<p class="cf-verdict" id="cf-verdict">—</p>
+<p class="result-hero-sub" id="cf-annual-sub">—</p>
+<p class="result-empty" id="result-empty" hidden>Enter your details to see your estimate.</p>
+<div id="result-body">
+<p class="result-group">Where the rent goes</p>
+<div class="breakdown-track" role="img" aria-label="Effective rent split between mortgage, operating expenses and cash flow"><div class="seg-blue" id="seg-mortgage"></div><div class="seg-gold" id="seg-expenses"></div><div class="seg-teal" id="seg-cashflow"></div></div>
+<div class="result-row"><span>Effective monthly rent</span><b id="row-rent">—</b></div>
+<div class="result-row"><span>Mortgage (principal &amp; interest)</span><b id="row-mortgage">—</b></div>
+<div class="result-row"><span>Operating expenses</span><b id="row-expenses">—</b></div>
+<div class="result-row"><span>Net operating income</span><b id="row-noi">—</b></div>
+<div class="result-row result-row-total"><span>Monthly cash flow</span><b id="row-cf">—</b></div>
+<div class="result-tiles tiles-3" id="tiles-quick">
+<div class="result-tile"><span>Annual cash flow</span><b id="tile-annual">—</b></div>
+<div class="result-tile"><span>Break-even rent</span><b id="tile-breakeven">—</b></div>
+<div class="result-tile"><span>Cash flow margin</span><b id="tile-margin">—</b></div>
+</div>
+<div class="result-tiles tiles-3" id="tiles-full" hidden>
+<div class="result-tile"><span>Annual cash flow</span><b id="tile-annual-full">—</b></div>
+<div class="result-tile"><span>Cash-on-cash return</span><b id="tile-coc">—</b></div>
+<div class="result-tile"><span>Cash invested</span><b id="tile-invested">—</b></div>
+</div>
+<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+<a class="tool-btn tool-btn-outline result-cta" href="../how-to-calculate-cash-flow-on-a-rental-property/">Read the full cash flow guide &rarr;</a>
+<p class="copy-note" id="copy-note"></p>
+</div>
+</aside>
+</div></section>
+<section class="section"><div class="wrap content">
+
+<h2>The cash flow formula</h2><div class="formula-box">
+<p><strong>Cash flow = Net operating income − Debt service.</strong> Net operating income is the rent actually collected, after the vacancy allowance, minus the year's operating expenses: tax, insurance, maintenance, management and HOA costs. Debt service is the mortgage principal and interest. The mortgage never sits inside operating expenses; it is deducted afterwards, which is what makes cash flow a financed figure, unlike yield or cap rate.</p>
+</div>
+<h2>Worked example</h2>
+<p>With the values already filled in, a $250,000 property bought with 20% down leaves a $200,000 loan at 6.5% over 30 years, a payment of <strong>$1,264 a month</strong>. Rent of $2,400 at 5% vacancy gives effective rent of $2,280. Operating expenses (tax $250, insurance $125, maintenance $125 and management at 8% of effective rent, $182) come to $682 a month, so NOI is $1,598 and the <strong>monthly cash flow is +$333, or $4,002 a year</strong>. Against $55,000 of cash invested (the down payment plus $5,000 closing costs), that is a <strong>cash-on-cash return of 7.28%</strong>. Switch to Full Breakdown to see every one of those figures built up.</p>
+<h2>What is a good cash flow?</h2>
+<p>There is no universal figure, because the right target depends on price, financing, market and how much cash went in. A common screening benchmark is <strong>$100–$200 per unit per month</strong>: below it, one repair or a short vacancy can erase a year's margin. Treat it as a rule of thumb, not a standard. A property keeping $300 a month on a large cash investment can be a worse deal than one keeping $150 on very little cash, which is why the cash-on-cash return sits next to cash flow in Full Breakdown.</p>
+<h2>Cash flow vs cap rate</h2>
+<p>They start from the same NOI and then part ways. <strong>Cap rate = NOI ÷ price</strong> and ignores the loan entirely, so it compares properties. <strong>Cash flow = NOI − mortgage payments</strong>, so it grades the deal you personally strike, loan included. The example property's cap rate is 7.67% no matter who buys it; its cash flow changes with every buyer's down payment and rate. Our <a href="../cap-rate-calculator/">Cap Rate Calculator</a> isolates the property side of that comparison.</p>
+<h2>Key takeaways</h2>
+<ul>
+<li>Cash flow is what is left after vacancy, every operating expense and the mortgage, in that order.</li>
+<li>Quick mode answers "does it pay?" in six numbers; Full Breakdown answers "how well does my cash work?" with cash-on-cash return.</li>
+<li>Appreciation is not cash flow. A property can gain value while costing you money every month.</li>
+</ul>
+<p>Go deeper with the full method, including how to increase cash flow and what negative cash flow really means, in our guide on <a href="../how-to-calculate-cash-flow-on-a-rental-property/">how to calculate cash flow on a rental property</a>.</p>
+<h2>Common mistakes</h2><ul><li><strong>Judging the deal on rent minus mortgage alone.</strong> That gap ignores tax, insurance, maintenance and vacancy, and it is where most "profitable" rentals quietly turn negative.</li><li><strong>Assuming the property is always let.</strong> Skipping the vacancy allowance flatters every month by the vacancy rate itself.</li><li><strong>Setting the management fee to zero because you self-manage.</strong> Your time is a real cost, and the next buyer will price management in. Keeping a market fee makes deals comparable.</li><li><strong>Counting appreciation as income.</strong> A rising value is not money in the bank until a sale or refinance; it cannot cover this month's shortfall.</li><li><strong>Leaving nothing for the lumpy costs.</strong> Roofs and heating systems do not arrive monthly, but they do arrive. A maintenance line that only covers call-outs understates the true cost of owning the property.</li></ul><h2>Frequently asked questions</h2>
+<details class="faq"><summary>How do you calculate cash flow on a rental property?</summary><p>Start with the rent, subtract the vacancy allowance and the operating expenses to get net operating income, then subtract the mortgage principal and interest. What remains is the cash flow, monthly or multiplied up to a year.</p></details>
+<details class="faq"><summary>What is a good cash flow for a rental property?</summary><p>There is no fixed amount. A widely used screening target is $100–$200 per unit per month, but the right figure depends on the cash invested, the market and the risk. Judge it alongside the cash-on-cash return, not on its own.</p></details>
+<details class="faq"><summary>Does cash flow include the mortgage principal?</summary><p>Yes. The full mortgage payment, principal and interest, is deducted from NOI. The principal part is not lost money: it pays down the loan balance and builds equity every month.</p></details>
+<details class="faq"><summary>What is the difference between cash flow and cash-on-cash return?</summary><p>Cash flow is the money left over, in dollars. Cash-on-cash return expresses a year's cash flow as a percentage of the cash you actually invested, the down payment plus closing costs, so deals needing different amounts of cash can be compared fairly.</p></details>
+<details class="faq"><summary>Can cash flow be negative?</summary><p>Yes. When expenses and the mortgage exceed the effective rent, the owner covers the shortfall each month. That can still suit an investor counting on appreciation or principal paydown, but the monthly cost is real and should be planned for.</p></details>
+<details class="faq"><summary>Is cash flow the same as rental income?</summary><p>No. Rental income is what tenants pay. Cash flow is what remains of it after vacancy, operating expenses and the mortgage have all been accounted for.</p></details>
+
+</div></section>
+<section class="section"><div class="wrap content">
+<h2>Related calculators</h2>
+<div class="related-cards">
+<a class="related-card" href="../property-investment-calculator/"><h3>Property Investment Calculator</h3><p>The full financed model: cash flow, DSCR, cap rate and projections.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../rental-yield-calculator/"><h3>Rental Yield Calculator</h3><p>Gross and net yield from price and rent, before financing.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../noi-calculator/"><h3>NOI Calculator</h3><p>Operating income before mortgage and tax.</p><span class="open">Open calculator ↗</span></a>
+</div>
+</div></section>
+</CalculatorLayout>

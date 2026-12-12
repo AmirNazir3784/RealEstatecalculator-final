@@ -28,9 +28,11 @@ export const MENU_GROUPS: MenuGroup[] = [
     tools: [
       { slug: 'cap-rate-calculator', name: 'Cap Rate Calculator', icon: '÷' },
       { slug: 'rental-yield-calculator', name: 'Rental Yield Calculator', icon: '◉' },
+      { slug: 'cash-flow-calculator', name: 'Cash Flow Calculator', icon: '◐' },
       { slug: 'commercial-real-estate-calculator', name: 'Commercial Real Estate Calculator', icon: '▦' },
       { slug: 'irr-calculator', name: 'IRR Calculator', icon: '↗' },
       { slug: 'wholesale-calculator', name: 'Wholesale Calculator', icon: '⇌' },
+      { slug: 'arv-calculator', name: 'ARV Calculator', icon: '⌂' },
       { slug: 'noi-calculator', name: 'NOI Calculator', icon: '∑' },
       { slug: 'roi-calculator', name: 'ROI Calculator', icon: '▲' },
       { slug: 'property-investment-calculator', name: 'Property Investment Calculator', icon: '◈' },
@@ -55,6 +57,7 @@ export const FOOTER_COL_1: MenuTool[] = [
   { slug: 'bridge-loan-calculator', name: 'Bridge Loan Calculator', icon: '⇋' },
   { slug: 'cap-rate-calculator', name: 'Cap Rate Calculator', icon: '÷' },
   { slug: 'rental-yield-calculator', name: 'Rental Yield Calculator', icon: '◉' },
+  { slug: 'cash-flow-calculator', name: 'Cash Flow Calculator', icon: '◐' },
 ];
 
 export const FOOTER_COL_2: MenuTool[] = [
@@ -62,6 +65,7 @@ export const FOOTER_COL_2: MenuTool[] = [
   { slug: 'irr-calculator', name: 'IRR Calculator', icon: '↗' },
   { slug: 'depreciation-calculator', name: 'Depreciation Calculator', icon: '↘' },
   { slug: 'wholesale-calculator', name: 'Wholesale Calculator', icon: '⇌' },
+  { slug: 'arv-calculator', name: 'ARV Calculator', icon: '⌂' },
   { slug: 'noi-calculator', name: 'NOI Calculator', icon: '∑' },
   { slug: 'roi-calculator', name: 'ROI Calculator', icon: '▲' },
   { slug: 'property-investment-calculator', name: 'Property Investment Calculator', icon: '◈' },
