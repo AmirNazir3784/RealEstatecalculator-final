@@ -95,3 +95,6 @@
 .calculator-layout .panel form { flex: 1; }
 .calculator-layout .panel .form-group { flex: 1; display: flex; flex-direction: column; }
 .calculator-layout .panel .form-grid { flex: 1; align-content: space-evenly; }
+
+/* Subtitle Option 1 (2026-12-12): larger, darker, keyword-first, one line */
+.calc-page .page-hero > .wrap > p { font-size: 17.5px; color: #2E4356; font-weight: 500; line-height: 1.5; max-width: 900px; }

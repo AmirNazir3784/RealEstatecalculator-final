@@ -48,8 +48,7 @@
 
 /* Mortgage-template redesign (2026-11-24): this page adopts the Mortgage
    Calculator's light-card system — white result card, navy ink, one brand
-   palette for the breakdown bar, compact hero, richer article type. The
-   calculator engine and markup are unchanged. */
+   palette for the breakdown bar, compact hero, richer article type. */
 .calc-page .page-hero { padding: 10px 0 16px; }
 .calc-page .page-hero h1 { margin: 0 0 4px; }
 .calculator-layout .result { background: #fff; color: #243442; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 16px 40px rgba(16, 33, 49, .09); padding: 16px 22px 14px; }
@@ -107,7 +106,11 @@
    align with clear space at the sides. */
 .calc-page .page-hero { border-bottom: 0; }
 .calc-page .page-hero > .wrap > p { display: none; }
-@media (min-width: 961px) { .calc-page .wrap { width: min(calc(100% - 96px), 1120px); } }
+@media (min-width: 961px) {
+  .calc-page .wrap,
+  .commission-page .header .wrap,
+  .commission-page .footer .wrap { width: min(calc(100% - 96px), 1120px); }
+}
 
 .calc-page .input-unit { overflow: hidden; box-sizing: border-box; }
 .calculator-layout .copy-row .tool-btn { flex: 1; text-align: center; justify-content: center; }
@@ -128,3 +131,207 @@
   .calc-page .calculator-layout .result-row { padding: 7px 0; }
   .calc-page .calculator-layout .copy-row { margin-top: auto; padding-top: 12px; }
 }
+
+.commission-page .page-hero { padding: 20px 0 12px; }
+.commission-page .commission-modes { margin-bottom: 10px; }
+.commission-page .input-footnote { border-top: 0; padding-top: 0; margin-top: 12px; color: #475569; }
+.commission-page .commission-intro,
+.commission-page .panel-intro,
+.commission-page .form-field small,
+.commission-page .field-helper,
+.commission-page .validation-note,
+.commission-page .calculator-disclaimers,
+.commission-page .calculator-disclaimers p,
+.commission-page .result .result-assumption,
+.commission-page .result .copy-note,
+.commission-page .result .result-empty { color: #475569; }
+.commission-page .panel-heading-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.commission-page .panel-heading-row h2 { flex: 1; }
+.commission-page .reset-link { flex: 0 0 auto; border: 0; padding: 2px 0; background: transparent; color: #475569; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.commission-page .reset-link:hover { color: var(--teal-dark); }
+.commission-page .reset-link:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 3px; }
+.commission-page .input-footnote { font-size: 12px; }
+.commission-page .slider-limits { display: flex; justify-content: space-between; margin-top: -6px; color: #475569; font-size: 11px; line-height: 1.3; }
+.commission-page .quick-rate-options { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.commission-page .quick-rate-options button { min-height: 30px; padding: 4px 9px; border: 1px solid #CBD5E1; border-radius: 999px; background: #fff; color: #334155; font-size: 12px; font-weight: 600; }
+.commission-page .quick-rate-options button:hover,
+.commission-page .quick-rate-options button[aria-pressed="true"] { border-color: var(--teal); background: var(--mist); color: var(--teal-dark); }
+.commission-page .calculator-layout.quick-mode .shared-inputs { grid-template-columns: minmax(0, 1fr); }
+.commission-page .commission-promo { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 14px; padding: 12px 16px; border: 1px solid #D5E6DF; border-radius: 12px; background: #EAF2EF; color: #334155; font-size: 13px; }
+.commission-page .commission-promo a { color: var(--teal-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.commission-page .commission-promo a:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 3px; }
+@media (max-width: 640px) {
+  .commission-page .commission-promo { align-items: flex-start; flex-direction: column; }
+}
+
+.commission-page .commission-jumps { display: flex; gap: 8px; overflow-x: auto; margin: 4px auto 0; padding: 10px 0 4px; white-space: nowrap; scrollbar-width: thin; }
+.commission-page .commission-jumps a { flex: 0 0 auto; padding: 8px 13px; border: 1px solid #E2E8F0; border-radius: 999px; background: #fff; color: #334155; font-size: 13px; font-weight: 600; text-decoration: none; }
+.commission-page .commission-jumps a:hover { border-color: var(--teal); color: var(--teal-dark); }
+.commission-page .commission-guide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 60px; padding-top: 24px; padding-bottom: 64px; color: #334155; font-size: 16px; line-height: 1.65; }
+.commission-page .commission-guide > * { min-width: 0; }
+.commission-page .commission-guide p { color: #334155; font-size: 16px; line-height: 1.65; }
+.commission-page .commission-guide .commission-intro,
+.commission-page .commission-guide .commission-section > p,
+.commission-page .commission-guide .commission-secondary { max-width: 720px; }
+.commission-page .commission-guide .commission-intro { margin: 0; font-size: 17px; }
+.commission-page .commission-section { scroll-margin-top: 100px; }
+.commission-page .commission-section h2,
+.commission-page .commission-section h3 { color: #0F172A; font-family: var(--font-display); }
+.commission-page .commission-section h2 { margin: 0 0 14px; font-size: clamp(24px, 2.4vw, 30px); line-height: 1.2; }
+.commission-page .commission-section h3 { margin: 0 0 12px; font-size: 20px; line-height: 1.3; }
+.commission-page .commission-section > p { margin: 0 0 20px; }
+.commission-page .commission-formula-grid,
+.commission-page .commission-example-grid,
+.commission-page .commission-fee-grid,
+.commission-page .commission-related-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.commission-page .commission-formula-card,
+.commission-page .commission-content-card,
+.commission-page .commission-table-card,
+.commission-page .commission-faq-card,
+.commission-page .commission-receipt,
+.commission-page .commission-related-card { min-width: 0; border: 1px solid #E2E8F0; border-radius: 14px; background: #fff; }
+.commission-page .commission-formula-card { padding: 22px 24px; border-left: 3px solid var(--teal); }
+.commission-page .commission-eyebrow { display: block; margin-bottom: 10px; color: #64748B; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.commission-page .commission-formula-card h3 { font-family: var(--font-body); font-size: 16px; }
+.commission-page .commission-equation { margin: 4px 0 12px; color: #0F172A !important; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px !important; font-weight: 700; overflow-wrap: anywhere; }
+.commission-page .commission-caption { margin: 12px 0 0; color: #475569 !important; font-size: 14px !important; }
+.commission-page .commission-table-card { overflow: hidden; padding: 4px 16px; }
+.commission-page .commission-table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.commission-page .commission-table { width: 100%; border-collapse: collapse; color: #334155; font-size: 14px; font-variant-numeric: tabular-nums; }
+.commission-page .commission-table th,
+.commission-page .commission-table td { padding: 12px 10px; border-bottom: 1px solid #E2E8F0; text-align: right; vertical-align: middle; }
+.commission-page .commission-table thead th { background: #F8FAFC; color: #0F172A; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.commission-page .commission-table tbody th { color: #334155; font-weight: 600; text-align: left; }
+.commission-page .commission-rate-table th:first-child,
+.commission-page .commission-rate-table td:first-child { text-align: left; }
+.commission-page .commission-rate-table th:not(:first-child),
+.commission-page .commission-rate-table td:not(:first-child) { text-align: right; }
+.commission-page .commission-comparison-table th:first-child,
+.commission-page .commission-comparison-table td:first-child { text-align: left; }
+.commission-page .commission-comparison-table th:not(:first-child),
+.commission-page .commission-comparison-table td:not(:first-child) { text-align: right; }
+.commission-page .commission-split-model-table th:first-child,
+.commission-page .commission-split-model-table td:first-child,
+.commission-page .commission-split-model-table th:nth-child(2),
+.commission-page .commission-split-model-table td:nth-child(2) { text-align: left; }
+.commission-page .commission-split-model-table th:nth-child(n+3),
+.commission-page .commission-split-model-table td:nth-child(n+3) { text-align: right; }
+.commission-page .commission-table tbody tr:last-child th,
+.commission-page .commission-table tbody tr:last-child td { border-bottom: 0; }
+.commission-page .commission-table tbody tr:hover { background: #F8FAFC; }
+.commission-page .commission-rate-table { min-width: 720px; }
+.commission-page .commission-rate-emphasis { font-weight: 700; }
+.commission-page .commission-load-button { padding: 5px 8px; border: 0; border-radius: 999px; background: transparent; color: #0F766E; font: inherit; font-variant-numeric: tabular-nums; text-align: right; text-decoration: underline dotted #86CFC0; text-underline-offset: 3px; cursor: pointer; transition: background-color 150ms ease, color 150ms ease, text-decoration-color 150ms ease; }
+.commission-page .commission-load-button:hover { background: #E6F4F1; color: var(--teal-dark); text-decoration-color: transparent; }
+.commission-page .commission-load-button:focus-visible { background: #E6F4F1; text-decoration-color: transparent; }
+.commission-page .commission-load-button:focus-visible,
+.commission-page .commission-action-button:focus-visible,
+.commission-page .commission-split-options button:focus-visible,
+.commission-page .commission-faq-toggle:focus-visible,
+.commission-page .commission-related-card:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+.commission-page .commission-example-grid { align-items: stretch; }
+.commission-page .commission-content-card { display: flex; flex-direction: column; padding: 22px; }
+.commission-page .commission-content-card > p { margin: 0 0 14px; }
+.commission-page .commission-mini-table { min-width: 420px; }
+.commission-page .commission-comparison-table { min-width: 590px; }
+.commission-page .commission-comparison-table caption { caption-side: top; padding: 6px 8px 10px; color: #475569; font-size: 12px; line-height: 1.4; text-align: left; }
+.commission-page .commission-comparison-table th,
+.commission-page .commission-comparison-table td { padding-right: 8px; padding-left: 8px; }
+.commission-page .commission-example-footer { margin-top: auto; padding-top: 16px; }
+.commission-page .commission-example-footer .commission-action-button { margin-top: 0; }
+.commission-page .commission-total-row { background: #EAF7F4; }
+.commission-page .commission-total-row th,
+.commission-page .commission-total-row td { color: #0F172A; font-weight: 700; }
+.commission-page .commission-action-button { align-self: flex-start; margin-top: auto; padding: 9px 14px; border: 1px solid #B9DED5; border-radius: 8px; background: #EAF7F4; color: #0F5F55; font-size: 13px; font-weight: 700; cursor: pointer; }
+.commission-page .commission-action-button:hover { border-color: var(--teal); background: #DDF2ED; }
+.commission-page .commission-example-grid .commission-action-button { margin-top: 0; }
+.commission-page .commission-split-steps { max-width: 720px; margin: 0 0 20px; padding-left: 24px; color: #334155; }
+.commission-page .commission-split-steps li { padding-left: 4px; margin: 0 0 10px; }
+.commission-page .commission-split-card h3 { margin-bottom: 16px; }
+.commission-page .commission-split-models-heading { margin-top: 32px !important; }
+.commission-page .commission-split-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.commission-page .commission-split-options button { min-height: 38px; padding: 7px 12px; border: 1px solid #CBD5E1; border-radius: 999px; background: #fff; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer; }
+.commission-page .commission-split-options button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal); color: #fff; }
+.commission-page .commission-split-track { display: flex; width: 100%; height: 22px; overflow: hidden; border-radius: 999px; background: #E2E8F0; }
+.commission-page .commission-split-agent { width: 70%; background: var(--teal); transition: width 300ms ease; }
+.commission-page .commission-split-broker { width: 30%; background: #0F172A; transition: width 300ms ease; }
+.commission-page .commission-split-readout { margin-top: 14px; }
+.commission-page .commission-split-readout p { margin: 0 0 6px; }
+.commission-page .commission-split-readout strong { color: #0F172A; }
+.commission-page #broker-profile { color: #475569; font-size: 14px; }
+.commission-page .commission-fee-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+.commission-page .commission-range { align-self: flex-start; margin-bottom: 12px; padding: 5px 9px; border-radius: 999px; background: #EAF7F4; color: #0F5F55; font-size: 12px; font-weight: 700; }
+.commission-page .commission-fee-grid h3 { margin-bottom: 8px; }
+.commission-page .commission-fee-grid p { margin: 0; font-size: 14px; }
+.commission-page .commission-secondary { margin: 16px 0 0; color: #475569 !important; font-size: 14px !important; }
+.commission-page .commission-split-model-footnote,
+.commission-page .commission-fee-footnote { margin-top: 16px; }
+.commission-page .commission-seller-grid { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); align-items: stretch; gap: 24px; }
+.commission-page .commission-seller-grid > div > p { max-width: 720px; margin: 0 0 16px; }
+.commission-page .commission-callout { padding: 14px 16px; border-left: 3px solid var(--teal); border-radius: 8px; background: #EAF7F4; color: #334155; font-size: 14px; }
+.commission-page .commission-callout a { color: #0F5F55; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.commission-page .commission-receipt { padding: 20px; }
+.commission-page .commission-receipt .commission-eyebrow { margin-bottom: 8px; }
+.commission-page .commission-receipt-row,
+.commission-page .commission-receipt-total { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #E2E8F0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.commission-page .commission-receipt-row b,
+.commission-page .commission-receipt-total strong { color: #0F172A; text-align: right; white-space: nowrap; }
+.commission-page .commission-receipt-total { margin: 12px 0 16px; padding: 14px; border: 0; border-radius: 8px; background: #EAF7F4; font-weight: 700; }
+.commission-page .commission-receipt .commission-action-button { margin-top: 0; }
+.commission-page .commission-faq-card { padding: 0 20px; }
+.commission-page .commission-faq-item + .commission-faq-item { border-top: 1px solid #E2E8F0; }
+.commission-page .commission-faq-item h3 { margin: 0; }
+.commission-page .commission-faq-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; border: 0; background: transparent; color: #0F172A; font: 600 16px/1.45 var(--font-body); text-align: left; cursor: pointer; }
+.commission-page .commission-faq-toggle::after { flex: 0 0 auto; color: var(--teal-dark); content: '+'; font-size: 22px; font-weight: 400; }
+.commission-page .commission-faq-toggle[aria-expanded="true"]::after { content: '−'; }
+.commission-page .commission-faq-answer { max-width: 720px; padding: 0 0 18px; }
+.commission-page .commission-faq-answer[hidden] { display: none; }
+.commission-page .commission-faq-answer p { margin: 0; color: #475569; font-size: 15px; }
+.commission-page .commission-related-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.commission-page .commission-related-card { display: block; padding: 20px; color: inherit; text-decoration: none; transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+.commission-page .commission-related-card:hover { transform: translateY(-2px); border-color: #9BCFC3; box-shadow: 0 8px 24px rgba(15, 23, 42, .08); }
+.commission-page .commission-related-card h3 { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 17px; }
+.commission-page .commission-related-arrow { flex: 0 0 auto; color: var(--teal); transition: transform 160ms ease; }
+.commission-page .commission-related-card:hover .commission-related-arrow,
+.commission-page .commission-related-card:focus-visible .commission-related-arrow { transform: translateX(4px); }
+.commission-page .commission-related-card p { margin: 0; color: #475569; font-size: 14px; }
+.commission-page .commission-promo { margin-top: 0; }
+@media (max-width: 760px) {
+  .commission-page .commission-guide { gap: 48px; padding-top: 20px; }
+  .commission-page .commission-formula-grid,
+  .commission-page .commission-example-grid,
+  .commission-page .commission-fee-grid,
+  .commission-page .commission-seller-grid,
+  .commission-page .commission-related-grid { grid-template-columns: minmax(0, 1fr); }
+  .commission-page .commission-formula-card,
+  .commission-page .commission-content-card { padding: 18px; }
+  .commission-page .commission-table-card { padding: 4px 10px; }
+  .commission-page .commission-table { min-width: 640px; }
+  .commission-page .commission-rate-table { min-width: 720px; }
+  .commission-page .commission-mini-table { min-width: 420px; }
+  .commission-page .commission-comparison-table { min-width: 590px; }
+}
+@media (min-width: 1024px) {
+  .commission-page .commission-example-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .commission-page .commission-example-grid > :first-child { grid-column: span 5; }
+  .commission-page .commission-example-grid > :last-child { grid-column: span 7; }
+  .commission-page .commission-mini-table,
+  .commission-page .commission-comparison-table { min-width: 0; table-layout: fixed; }
+  .commission-page .commission-comparison-table th:first-child,
+  .commission-page .commission-comparison-table td:first-child { width: 52%; }
+  .commission-page .commission-comparison-table th:not(:first-child),
+  .commission-page .commission-comparison-table td:not(:first-child) { width: 24%; }
+}
+@media (max-width: 420px) {
+  .commission-page .commission-jumps { width: calc(100% - 32px); }
+  .commission-page .commission-faq-card { padding: 0 14px; }
+  .commission-page .commission-receipt { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .commission-page .commission-split-agent,
+  .commission-page .commission-split-broker,
+  .commission-page .commission-related-card { transition: none; }
+}
+
+/* Subtitle Option 1 (2026-12-12): larger, darker, keyword-first, one line */
+.calc-page .page-hero > .wrap > p { font-size: 17.5px; color: #2E4356; font-weight: 500; line-height: 1.5; max-width: 900px; }
