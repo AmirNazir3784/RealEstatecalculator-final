@@ -116,3 +116,29 @@
 @media (min-width: 1024px) {
   .calculator-layout .result { position: sticky; top: 92px; align-self: start; }
 }
+
+/* Extra compact (2026-12-12): fit 1280x700 with browser chrome */
+.calc-page .page-hero { padding: 8px 0 12px; }
+.calc-page .page-hero > .wrap > h1 { font-size: 32px; margin: 0 0 2px; }
+.calc-page .page-hero > .wrap > p { margin: 0 auto 8px; font-size: 16px; }
+.calculator-layout .panel, .calculator-layout .result { padding: 12px 14px; }
+.calculator-layout .form-group { padding: 8px 12px 10px; margin: 0 0 8px; }
+.calculator-layout .form-grid { gap: 8px 14px; }
+.calculator-layout .form-field label { font-size: 14px; margin-bottom: 2px; }
+.calculator-layout .input-unit .field { min-height: 36px; padding: 5px 10px; }
+.calculator-layout .field-helper { font-size: 12.5px; margin-top: 2px; }
+.preset-label { margin: 0 0 4px; font-size: 14px; }
+.preset-row { margin: 0 0 8px; }
+.preset-chip { min-height: 34px; padding: 5px 14px; }
+.calculator-layout .advanced { padding: 4px 12px 10px; }
+.calculator-layout .advanced summary { min-height: 30px; }
+.calculator-layout .advanced .form-grid { margin-top: 6px; }
+#result-card .result-number { font-size: 34px; }
+#result-card .result-row { padding: 3px 0; }
+#result-card .result-tiles { margin-top: 8px; gap: 6px; }
+#result-card .result-tile { padding: 7px 10px; }
+#result-card .result-tile > b { font-size: 19px; }
+#result-card .result-group { margin: 6px 0 4px; padding-top: 6px; }
+.calculator-layout .copy-row { margin-top: 8px; }
+.calculator-layout .result .result-cta { margin-top: 6px; }
+.calculator-layout .copy-row .tool-btn, .calculator-layout .result .result-cta { padding-top: 8px; padding-bottom: 8px; }
