@@ -205,3 +205,6 @@
 
 /* No empty gap above Copy/Print after tile removal */
 .calc-page .calculator-layout .copy-row { margin-top: 12px; }
+
+/* Result card ends with its content, no empty right-side box */
+.calc-page .calculator-layout { align-items: start; }
