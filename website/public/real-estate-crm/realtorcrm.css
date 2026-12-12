@@ -19,13 +19,14 @@
   gap: 52px;
   align-items: center;
 }
-.realtoros-page .rc-hero h1 { font-size: clamp(2.37rem, 4.19vw, 3.82rem); max-width: 12.5em; }
-.realtoros-page .rc-lede { font-size: 1.13rem; color: #475569; max-width: 33rem; }
-.realtoros-page .rc-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.realtoros-page .rc-hero h1 { font-size: clamp(2.25rem, 3.5vw, 3.05rem); line-height: 1.22; letter-spacing: -.02em; color: #0b1926; max-width: 14.5em; margin: 10px 0 18px; }
+.realtoros-page .rc-hero h1 .nowrap { white-space: nowrap; }
+.realtoros-page .rc-lede { font-size: 1.08rem; line-height: 1.7; color: #243444; max-width: 34rem; margin: 0; }
+.realtoros-page .rc-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .realtoros-page .rc-actions .btn { min-height: 44px; }
 .realtoros-page .rc-trust {
-  list-style: none; margin: 22px 0 0; padding: 0;
-  display: flex; flex-wrap: wrap; gap: 10px 24px;
+  list-style: none; margin: 24px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 12px 24px;
 }
 .realtoros-page .rc-trust li {
   display: inline-flex; align-items: center; gap: 8px;
@@ -46,10 +47,31 @@
 .realtoros-page figcaption { font-size: .82rem; color: var(--muted); margin-top: 12px; }
 
 /* ---------- Section 2: essential tools ---------- */
-.realtoros-page .rc-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 34px; }
+.realtoros-page .rc-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 34px; }
 .realtoros-page .rc-card {
+  position: relative;
   background: var(--white); border: 1px solid var(--line); border-radius: var(--round);
   box-shadow: 0 6px 22px rgba(26, 58, 70, .035); padding: 26px;
+}
+.realtoros-page .rc-card-link:not(:last-child)::after {
+  content: "\2192";
+  position: absolute;
+  right: -28px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--teal);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(16, 33, 49, .06);
+  pointer-events: none;
 }
 .realtoros-page .rc-card-link {
   display: flex;
@@ -85,30 +107,42 @@
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
+.realtoros-page .rc-spotlight-followup {
+  background: var(--white);
+}
 .realtoros-page .rc-spotlight-grid {
   display: grid;
   grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
-  gap: 44px;
+  gap: 48px;
   align-items: center;
 }
 .realtoros-page .rc-spotlight-grid-flip {
   grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
 }
+.realtoros-page .rc-spotlight-copy {
+  -webkit-font-smoothing: antialiased;
+}
 .realtoros-page .rc-spotlight-copy h2 {
   font-size: clamp(1.75rem, 2.7vw, 2.35rem);
   line-height: 1.14;
   letter-spacing: -.02em;
+  color: #0b1926;
   margin-bottom: 12px;
+}
+.realtoros-page .rc-spotlight-copy .rc-section-intro {
+  color: #243444;
+  font-size: 1.02rem;
+  line-height: 1.62;
 }
 
 .realtoros-page .rc-editorial-list {
   list-style: none;
-  margin: 24px 0 0;
+  margin: 18px 0 0;
   padding: 0;
   border-top: 1px solid var(--line);
 }
 .realtoros-page .rc-editorial-item {
-  padding: 16px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
 .realtoros-page .rc-editorial-item h3 {
@@ -177,29 +211,29 @@
 }
 .realtoros-page .rc-timeline-item h3 {
   font-family: var(--font-sans, 'Inter', sans-serif);
-  font-size: 1.02rem;
-  font-weight: 650;
+  font-size: 1.03rem;
+  font-weight: 700;
   letter-spacing: -.01em;
   margin: 0 0 5px;
-  color: var(--navy);
+  color: #0b1926;
 }
-.realtoros-page .rc-timeline-item p { font-size: .95rem; line-height: 1.58; color: var(--muted); margin: 0; }
+.realtoros-page .rc-timeline-item p { font-size: .96rem; line-height: 1.6; color: #243444; margin: 0; }
 
 /* Screenshot frame */
 .realtoros-page .rc-shot {
   min-width: 0;
   margin: 0;
-  padding: 8px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 .realtoros-page .rc-shot-frame {
-  border-radius: 10px;
+  border-radius: 14px;
   overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--paper);
+  border: 1px solid #cbd5dc;
+  background: var(--white);
+  box-shadow: 0 22px 48px rgba(16,33,49,.14);
 }
 .realtoros-page .rc-shot-frame img {
   display: block;
@@ -208,59 +242,136 @@
   aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: top left;
+  image-rendering: -webkit-optimize-contrast;
 }
 
 /* ---------- Compact FAQ ---------- */
 .realtoros-page .rc-faq {
-  background: var(--mist);
+  background: var(--white);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
-.realtoros-page .rc-faq h2 {
-  margin-bottom: 28px;
+.realtoros-page .rc-faq-head {
+  max-width: 740px;
+  margin: 0 auto 30px;
+  text-align: center;
 }
-.realtoros-page .rc-faq-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 36px;
+.realtoros-page .rc-faq-head .eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+}
+.realtoros-page .rc-faq h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
   margin: 0;
+  font-weight: 400;
+}
+.realtoros-page .rc-faq h2 strong {
+  font-weight: 700;
+}
+.realtoros-page .rc-faq h2::before,
+.realtoros-page .rc-faq h2::after {
+  content: "";
+  flex: 1 1 60px;
+  height: 1px;
+  background: var(--line);
+}
+.realtoros-page .rc-faq-list {
+  max-width: 740px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
 }
 .realtoros-page .rc-faq-item {
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(16,33,49,.03);
+  transition: border-color .18s ease, box-shadow .18s ease;
 }
-.realtoros-page .rc-faq-item dt {
+.realtoros-page .rc-faq-item:hover {
+  border-color: #CBD5DC;
+  box-shadow: 0 6px 18px rgba(16,33,49,.05);
+}
+.realtoros-page .rc-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  cursor: pointer;
+  list-style: none;
   font-family: var(--font-sans, 'Inter', sans-serif);
-  font-size: 1.02rem;
-  font-weight: 650;
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--navy);
-  margin: 0 0 8px;
-  line-height: 1.35;
+  line-height: 1.4;
 }
-.realtoros-page .rc-faq-item dd {
-  margin: 0;
-  font-size: .94rem;
-  line-height: 1.58;
+.realtoros-page .rc-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.realtoros-page .rc-faq-chevron {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+  border: 1px solid var(--navy);
+  color: var(--navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .2s ease, background-color .2s ease, color .2s ease;
+}
+.realtoros-page .rc-faq-item[open] .rc-faq-chevron {
+  transform: rotate(180deg);
+  background: var(--navy);
+  color: var(--white);
+}
+.realtoros-page .rc-faq-body {
+  padding: 0 22px 18px;
+  font-size: .95rem;
+  line-height: 1.62;
   color: var(--muted);
+}
+.realtoros-page .rc-faq-body p {
+  margin: 0;
+}
+.realtoros-page .rc-faq-note {
+  max-width: 740px;
+  margin: 22px auto 0;
+  text-align: center;
+  font-size: .95rem;
+  color: var(--muted);
+}
+.realtoros-page .rc-faq-note a {
+  font-weight: 600;
+  color: var(--teal);
+  text-decoration: none;
+}
+.realtoros-page .rc-faq-note a:hover {
+  text-decoration: underline;
 }
 
 /* ---------- Final CTA ---------- */
 .realtoros-page .rc-cta {
-  background: var(--teal-dark); border-radius: 24px;
-  padding: 56px 48px; text-align: center; color: #fff;
+  background: #fff; border: 1px solid var(--line); border-radius: 24px;
+  box-shadow: 0 18px 45px rgba(16, 33, 49, .07);
+  padding: 56px 48px; text-align: center; color: var(--navy);
 }
-.realtoros-page .rc-cta h2 { color: #fff; max-width: 22em; margin-inline: auto; }
-.realtoros-page .rc-cta p { color: #cfe6e3; max-width: 36rem; margin-inline: auto; }
+.realtoros-page .rc-cta h2 { color: var(--navy); max-width: 22em; margin-inline: auto; }
+.realtoros-page .rc-cta p { color: var(--muted); max-width: 36rem; margin-inline: auto; }
 .realtoros-page .rc-cta-actions { justify-content: center; margin-top: 30px; }
-.realtoros-page .rc-btn-light { background: #fff; color: var(--teal-dark); border-color: #fff; }
-.realtoros-page .rc-btn-light:hover { background: #e9f5f3; }
-.realtoros-page .rc-btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .65); }
-.realtoros-page .rc-btn-ghost:hover { border-color: #fff; }
-.realtoros-page .rc-access-note { font-size: .85rem; color: #a9cfcb !important; margin: 22px auto 0; }
+.realtoros-page .rc-btn-light { background: var(--teal); color: #fff; border-color: var(--teal); }
+.realtoros-page .rc-btn-light:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+.realtoros-page .rc-btn-ghost { background: transparent; color: var(--navy); border-color: #CBD5DC; }
+.realtoros-page .rc-btn-ghost:hover { border-color: var(--navy); }
+.realtoros-page .rc-access-note { font-size: .85rem; color: var(--muted) !important; margin: 22px auto 0; }
 
 /* Focus stays visible on light and dark sections alike. */
 .realtoros-page a:focus-visible { outline: 3px solid var(--navy); outline-offset: 4px; }
-.realtoros-page .rc-cta a:focus-visible { outline-color: #fff; }
+.realtoros-page .rc-cta a:focus-visible { outline-color: var(--navy); }
 
 /* Desktop: the three hero benefit items stay on one row. */
 @media (min-width: 1200px) {
@@ -270,7 +381,8 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
-  .realtoros-page .rc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .realtoros-page .rc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .realtoros-page .rc-card-link::after { display: none; }
 }
 @media (max-width: 1000px) {
   .realtoros-page .section { padding: 48px 0; }
@@ -285,6 +397,11 @@
   .realtoros-page .section { padding: 36px 0; }
   .realtoros-page .rc-hero { padding: 32px 0 30px; }
   .realtoros-page .rc-faq-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  /* The flex heading squeezed each word into its own column at narrow
+     widths ("Question s"); stack it as plain centered text instead. */
+  .realtoros-page .rc-faq h2 { display: block; text-align: center; }
+  .realtoros-page .rc-faq h2::before,
+  .realtoros-page .rc-faq h2::after { display: none; }
   .realtoros-page .rc-cta { padding: 40px 24px; }
 }
 @media (max-width: 620px) {
@@ -294,8 +411,7 @@
 }
 @media (max-width: 520px) {
   .realtoros-page .rc-actions .btn { width: 100%; }
-  .realtoros-page .rc-media,
-  .realtoros-page .rc-shot { padding: 12px; }
+  .realtoros-page .rc-media { padding: 12px; }
 }
 
 /* Reduced motion: no smooth-scroll or hover transitions on this page. */
