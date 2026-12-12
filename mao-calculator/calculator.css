@@ -106,3 +106,6 @@
 /* Closing costs: single field spans the row so it does not look stretched */
 .calculator-layout .advanced .form-grid { grid-template-columns: minmax(0, 1fr); }
 .calculator-layout .advanced .form-field .field-helper { max-width: 520px; }
+
+/* Subtitle Option 1 (2026-12-12): larger, darker, keyword-first, one line */
+.calc-page .page-hero > .wrap > p { font-size: 17.5px; color: #2E4356; font-weight: 500; line-height: 1.5; max-width: 900px; }
