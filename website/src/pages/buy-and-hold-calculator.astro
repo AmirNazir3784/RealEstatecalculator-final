@@ -1,0 +1,69 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+---
+
+<CalculatorLayout
+  title="Buy and Hold Calculator | Every Real Estate Calculator"
+  description="Buy and hold calculator: estimate total profit, total ROI and annualised return from cash flow, loan paydown and appreciation over your hold — free, no signup."
+  canonical="https://everyrealestatecalculator.com/buy-and-hold-calculator/"
+  stickyLabel="Estimated total profit"
+  stickyId="sticky-value"
+  stickyValue="$131,907"
+>
+<section class="page-hero"><div class="wrap"><h1>Buy and Hold Calculator</h1><p class="muted">Estimate the total profit from holding a rental — cash flow, loan paydown and appreciation, after selling costs.</p></div>
+<div class="wrap calculator-layout">
+<div class="panel">
+<form id="buy-and-hold-form" novalidate>
+<fieldset class="form-group"><legend>Purchase</legend><div class="form-grid">
+<div class="form-field"><label for="purchase-price">Purchase price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="purchase-price" type="number" min="0" max="1000000000000" step="1000" value="300000"></span><small class="field-helper">Price you pay for the property.</small></div>
+<div class="form-field"><label for="down-pct">Down payment</label><span class="input-unit"><input class="field" id="down-pct" type="number" min="0" max="100" step="0.5" value="25"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of the price paid in cash.</small></div>
+<div class="form-field"><label for="closing-repairs">Closing costs + repairs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="closing-repairs" type="number" min="0" max="1000000000000" step="100" value="9000"></span><small class="field-helper">Upfront cash on top of the down payment.</small></div>
+</div></fieldset>
+<fieldset class="form-group"><legend>Loan and income</legend><div class="form-grid">
+<div class="form-field"><label for="interest-rate">Interest rate</label><span class="input-unit"><input class="field" id="interest-rate" type="number" min="0" max="100" step="0.125" value="7"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Fixed annual rate for the whole term.</small></div>
+<div class="form-field"><label for="loan-term">Loan term</label><span class="input-unit"><input class="field" id="loan-term" type="number" min="0" max="100" step="1" value="30"><span class="unit-affix" aria-hidden="true">yrs</span></span><small class="field-helper">Amortisation period of the loan.</small></div>
+<div class="form-field"><label for="monthly-cash-flow">Net monthly cash flow</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="monthly-cash-flow" type="number" min="-1000000000000" max="1000000000000" step="10" value="250"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">After vacancy, expenses and the mortgage. Held flat.</small></div>
+</div></fieldset>
+<fieldset class="form-group"><legend>Hold and exit</legend><div class="form-grid">
+<div class="form-field"><label for="appreciation-pct">Appreciation</label><span class="input-unit"><input class="field" id="appreciation-pct" type="number" min="-20" max="100" step="0.25" value="3"><span class="unit-affix" aria-hidden="true">%/yr</span></span><small class="field-helper">Assumed yearly rise in property value.</small></div>
+<div class="form-field"><label for="years-held">Years held</label><span class="input-unit"><input class="field" id="years-held" type="number" min="0" max="100" step="1" value="10"><span class="unit-affix" aria-hidden="true">yrs</span></span><small class="field-helper">How long before you sell.</small></div>
+<div class="form-field"><label for="selling-costs-pct">Selling costs</label><span class="input-unit"><input class="field" id="selling-costs-pct" type="number" min="0" max="100" step="0.5" value="6"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Agent commission and closing costs at sale.</small></div>
+</div></fieldset>
+</form>
+<p class="validation-note" id="validation-note" role="alert"></p>
+</div>
+<aside class="result" id="result-card" aria-live="polite">
+<p class="result-label">Estimated total profit over the hold</p>
+<p class="result-number" id="profit-value">$131,907</p>
+<p class="result-verdict" id="profit-verdict">157.03% total ROI · 9.90% a year on $84,000 invested</p>
+<p class="result-hero-sub" id="profit-sub">$30,000 cash flow + $185,907 net sale proceeds − $84,000 cash invested.</p>
+<p class="result-group">Profit build-up</p>
+<div class="breakdown-track" role="img" aria-label="Profit split between cash flow, loan paydown and appreciation after costs"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="result-row"><span>Cumulative cash flow</span><b id="row-cash-flow">$30,000</b></div>
+<div class="result-row"><span>Net sale proceeds</span><b id="row-proceeds">$185,907</b></div>
+<div class="result-row"><span>Cash invested</span><b id="row-invested">−$84,000</b></div>
+<div class="result-row result-row-total"><span>Total profit</span><b id="row-profit">$131,907</b></div>
+<div class="warning-banner" id="warning-banner" hidden>Appreciation above 5% a year is a strong assumption, and small changes here move the profit a lot. Test a lower rate before relying on this figure.</div>
+<div class="result-tiles">
+<div class="result-tile"><span>Total ROI</span><b id="tile-total-roi">157.03%</b></div>
+<div class="result-tile"><span>Annualised return</span><b id="tile-annualised">9.90%</b></div>
+<div class="result-tile"><span>Equity at sale</span><b id="tile-equity">$210,097</b></div>
+<div class="result-tile"><span>Value at sale</span><b id="tile-value">$403,175</b></div>
+</div>
+<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+<a class="tool-btn tool-btn-outline result-cta" href="../rental-property-calculator/">Model the rental in the Rental Property Calculator &rarr;</a>
+<p class="copy-note" id="copy-note"></p>
+<p class="estimate-note">Estimate only — appreciation is an assumption, not a promise. Cash flow is held flat, and tax, refinancing and major repairs are not included.</p>
+</aside>
+</div></section>
+<!-- CONTENT PLACEHOLDER: article content to be added by user -->
+<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<h2>Related calculators</h2>
+<div class="related-cards">
+<a class="related-card" href="../rental-property-calculator/"><h3>Rental Property Calculator</h3><p>Rent, expenses, financing and returns in one rental model.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../roi-calculator/"><h3>ROI Calculator</h3><p>Return on investment over the whole hold.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../irr-calculator/"><h3>IRR Calculator</h3><p>Annualised return that accounts for the timing of cash flows.</p><span class="open">Open calculator ↗</span></a>
+</div>
+</div></section>
+</CalculatorLayout>

@@ -1,0 +1,60 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+---
+
+<CalculatorLayout
+  title="Absorption Rate Calculator | Every Real Estate Calculator"
+  description="Absorption Rate Calculator: work out how fast homes are selling from active listings and closed sales, with months of supply and whether it is a buyer's, balanced or seller's market — no signup."
+  canonical="https://everyrealestatecalculator.com/absorption-rate-calculator/"
+  stickyLabel="Absorption rate per month"
+  stickyId="sticky-value"
+  stickyValue="20.00%"
+>
+<section class="page-hero"><div class="wrap"><h1>Absorption Rate Calculator</h1><p>See how fast homes are selling, how many months of supply are on the market, and who holds the pricing power.</p></div>
+<div class="wrap calculator-layout">
+<div class="panel">
+<form id="absorption-rate-form" novalidate>
+<fieldset class="form-group"><legend>Market activity</legend><div class="form-grid form-grid-single">
+<div class="form-field"><label for="active-listings">Active listings</label><span class="input-unit"><input class="field" id="active-listings" type="number" min="0" max="100000000" step="1" value="240"></span><small class="field-helper">Homes currently listed for sale in the area.</small></div>
+<div class="form-field"><label for="closed-sales">Closed sales in period</label><span class="input-unit"><input class="field" id="closed-sales" type="number" min="0" max="100000000" step="1" value="144"></span><small class="field-helper">Sales that closed during the period below.</small></div>
+<div class="form-field"><label for="period-months">Period length</label><span class="input-unit"><input class="field" id="period-months" type="number" min="0" max="120" step="0.5" value="3"><span class="unit-affix" aria-hidden="true">months</span></span><small class="field-helper">Length of the sales period, in months.</small></div>
+</div></fieldset>
+</form>
+<div class="note-box panel-formula-note"><p><strong>The formula:</strong> absorption rate = (closed sales ÷ months) ÷ active listings × 100. Months of supply is the inverse: active listings ÷ sales per month. Above about 20% a month favours sellers; below 15% favours buyers.</p></div>
+<p class="validation-note" id="validation-note" role="alert"></p>
+</div>
+<aside class="result" id="result-card" aria-live="polite">
+<p class="result-label">Absorption rate per month</p>
+<p class="result-number" id="absorption-value">20.00%</p>
+<p class="result-verdict" id="absorption-verdict">At the seller's-market threshold (about 20% / 5 months of supply)</p>
+<p class="result-hero-sub" id="absorption-sub">144 closed sales over 3 months = 48 sales a month against 240 active listings.</p>
+<p class="result-group">Sales pace against supply</p>
+<div class="breakdown-track" role="img" aria-label="Absorption rate against the 20 percent seller's-market threshold"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="result-row"><span><i class="dot dot-teal" aria-hidden="true"></i>Sales pace</span><b id="row-pace">48/month</b></div>
+<div class="result-row"><span><i class="dot dot-gold" aria-hidden="true"></i>Months of supply</span><b id="row-supply">5.0</b></div>
+<div class="result-row"><span><i class="dot dot-blue" aria-hidden="true"></i>Sales needed for 20%</span><b id="row-needed-20">48/month</b></div>
+<div class="result-row result-row-total"><span>Months of supply</span><b id="row-supply-total">5.0</b></div>
+<div class="warning-banner" id="warning-banner" hidden>Buyer's market: pricing power sits with buyers — expect longer selling times, more negotiation, and price reductions to move a listing.</div>
+<div class="result-tiles">
+<div class="result-tile"><span>Months of supply</span><b id="tile-supply">5.0</b></div>
+<div class="result-tile"><span>Sales pace</span><b id="tile-pace">48/mo</b></div>
+<div class="result-tile"><span>Balanced floor (15%)</span><b id="tile-balanced-floor">36/mo</b></div>
+<div class="result-tile"><span>Market type</span><b id="tile-market-type">Seller's edge</b></div>
+</div>
+<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+<a class="tool-btn tool-btn-outline result-cta" href="../commission-calculator/">Price the sale in the Commission Calculator &rarr;</a>
+<p class="copy-note" id="copy-note"></p>
+<p class="estimate-note">Estimate only, based on the listings and closed sales you enter. Around 15–20% a month (about 5–6.7 months of supply) is generally read as balanced.</p>
+</aside>
+</div></section>
+<!-- CONTENT PLACEHOLDER: article content to be added by user -->
+<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<h2>Related calculators</h2>
+<div class="related-cards">
+<a class="related-card" href="../commission-calculator/"><h3>Commission Calculator</h3><p>Agent commission and net proceeds on the sale price.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../arv-calculator/"><h3>ARV Calculator</h3><p>After repair value from renovated comps, plus the maximum offer.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../home-affordability-calculator/"><h3>Home Affordability Calculator</h3><p>The price a monthly housing budget can actually support.</p><span class="open">Open calculator ↗</span></a>
+</div>
+</div></section>
+</CalculatorLayout>

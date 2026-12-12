@@ -1,0 +1,63 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+---
+
+<CalculatorLayout
+  title="1% Rule Calculator | Every Real Estate Calculator"
+  description="1% Rule Calculator: check a rental property's rent-to-price ratio against the 1% rule, with the rent needed, the monthly shortfall and the maximum all-in price — no signup."
+  canonical="https://everyrealestatecalculator.com/1-percent-rule-calculator/"
+  stickyLabel="Rent-to-price ratio (all-in)"
+  stickyId="sticky-value"
+  stickyValue="0.85%"
+>
+<section class="page-hero"><div class="wrap"><h1>1% Rule Calculator</h1><p>Screen a rental deal in seconds: does the monthly rent reach 1% of the all-in cost?</p></div>
+<div class="wrap calculator-layout">
+<div class="panel">
+<form id="1-percent-rule-form" novalidate>
+<fieldset class="form-group"><legend>Purchase &amp; rent</legend><div class="form-grid">
+<div class="form-field"><label for="purchase-price">Purchase price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="purchase-price" type="number" min="0" max="1000000000000" step="1000" value="250000"></span><small class="field-helper">Price you would pay for the property.</small></div>
+<div class="form-field"><label for="initial-repairs">Initial repairs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="initial-repairs" type="number" min="0" max="1000000000000" step="500" value="10000"></span><small class="field-helper">Work needed before it can be rented.</small></div>
+<div class="form-field"><label for="monthly-rent">Monthly rent</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="monthly-rent" type="number" min="0" max="1000000000000" step="10" value="2200"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Gross rent you expect to collect.</small></div>
+</div></fieldset>
+<details class="advanced"><summary>Adjust target ratio</summary><div class="form-grid">
+<div class="form-field"><label for="target-ratio">Target ratio</label><span class="input-unit"><input class="field" id="target-ratio" type="number" min="0" max="100" step="0.1" value="1"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">The classic rule uses 1%; some markets screen at 0.8% or 1.2%.</small></div>
+</div></details>
+</form>
+<div class="note-box panel-formula-note"><p><strong>The formula:</strong> rent-to-price ratio = monthly rent ÷ all-in cost (price + repairs) × 100. At 1%, rent needed = all-in cost × 1%, and the maximum all-in price = monthly rent × 100.</p></div>
+<p class="validation-note" id="validation-note" role="alert"></p>
+</div>
+<aside class="result" id="result-card" aria-live="polite">
+<p class="result-label">Rent-to-price ratio (all-in)</p>
+<p class="result-number" id="rule-value">0.85%</p>
+<p class="result-verdict" id="rule-verdict">Near miss — below the 1% rule, run the full numbers</p>
+<p class="result-hero-sub" id="rule-sub">$2,200 a month on a $260,000 all-in cost ($250,000 price + $10,000 repairs).</p>
+<p class="result-group">Where the all-in cost sits</p>
+<div class="breakdown-track" role="img" aria-label="All-in cost split between purchase price and initial repairs"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="result-row"><span><i class="dot dot-teal" aria-hidden="true"></i>All-in cost</span><b id="row-all-in">$260,000</b></div>
+<div class="result-row"><span><i class="dot dot-gold" aria-hidden="true"></i>Rent needed for 1%</span><b id="row-rent-needed">$2,600</b></div>
+<div class="result-row"><span><i class="dot dot-blue" aria-hidden="true"></i>Monthly shortfall</span><b id="row-shortfall">$400</b></div>
+<div class="result-row result-row-total"><span>Max all-in price at this rent</span><b id="row-max-price">$220,000</b></div>
+<div class="warning-banner" id="warning-banner">Below target: the 1% rule is a screen only — it ignores taxes, insurance, vacancy and financing. Run the full rental numbers before deciding.</div>
+<div class="result-tiles">
+<div class="result-tile"><span>Price-only ratio</span><b id="tile-price-only">0.88%</b></div>
+<div class="result-tile"><span>Gross annual yield</span><b id="tile-gross-yield">10.15%</b></div>
+<div class="result-tile"><span>Gross rent multiplier (GRM)</span><b id="tile-grm">9.85</b></div>
+<div class="result-tile"><span>Rent needed</span><b id="tile-rent-needed">$2,600</b></div>
+</div>
+<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+<a class="tool-btn tool-btn-outline result-cta" href="../rental-property-calculator/">Run the full deal in the Rental Property Calculator &rarr;</a>
+<p class="copy-note" id="copy-note"></p>
+<p class="estimate-note">Screening estimate only. Passing or missing the 1% rule says nothing about expenses, financing or appreciation.</p>
+</aside>
+</div></section>
+<!-- CONTENT PLACEHOLDER: article content to be added by user -->
+<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<h2>Related calculators</h2>
+<div class="related-cards">
+<a class="related-card" href="../rental-property-calculator/"><h3>Rental Property Calculator</h3><p>The full rental model: income, expenses, financing and returns.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../cash-flow-calculator/"><h3>Cash Flow Calculator</h3><p>Monthly and annual cash flow after vacancy, expenses and the mortgage.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../rental-yield-calculator/"><h3>Rental Yield Calculator</h3><p>Gross and net yield from price and rent, before financing.</p><span class="open">Open calculator ↗</span></a>
+</div>
+</div></section>
+</CalculatorLayout>

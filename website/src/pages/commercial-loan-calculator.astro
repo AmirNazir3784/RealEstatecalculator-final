@@ -1,0 +1,71 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+---
+
+<CalculatorLayout
+  title="Commercial Loan Calculator | Every Real Estate Calculator"
+  description="Commercial loan calculator: monthly payment, balloon due, DSCR and LTV, plus the maximum loan a lender's DSCR and LTV limits allow — free, no signup."
+  canonical="https://everyrealestatecalculator.com/commercial-loan-calculator/"
+  stickyLabel="Monthly payment"
+  stickyId="sticky-value"
+  stickyValue="$5,542"
+>
+<section class="page-hero"><div class="wrap"><h1>Commercial Loan Calculator</h1><p>Work out the payment, balloon and lender ratios on a commercial property loan.</p></div>
+<div class="wrap calculator-layout">
+<div class="panel">
+<form id="commercial-loan-form" novalidate>
+<fieldset class="form-group"><legend>Property &amp; loan</legend><div class="form-grid">
+<div class="form-field"><label for="price">Property price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="price" type="number" min="0" max="1000000000000" step="1000" value="1000000"></span><small class="field-helper">Price of the commercial property.</small></div>
+<div class="form-field"><label for="down-pct">Down payment</label><span class="input-unit"><input class="field" id="down-pct" type="number" min="0" max="100" step="0.5" value="25"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of the price paid upfront.</small></div>
+<div class="form-field"><label for="rate">Interest rate</label><span class="input-unit"><input class="field" id="rate" type="number" min="0" max="100" step="0.125" value="7.5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Annual rate on the loan.</small></div>
+<div class="form-field"><label for="amort-years">Amortization</label><span class="input-unit"><input class="field" id="amort-years" type="number" min="0" max="100" step="1" value="25"><span class="unit-affix" aria-hidden="true">yrs</span></span><small class="field-helper">Years the payment is spread over.</small></div>
+<div class="form-field"><label for="term-years">Loan term</label><span class="input-unit"><input class="field" id="term-years" type="number" min="0" max="100" step="1" value="10"><span class="unit-affix" aria-hidden="true">yrs</span></span><small class="field-helper">Years until the balloon is due.</small></div>
+<div class="form-field"><label for="noi">Annual NOI</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="noi" type="number" min="0" max="1000000000000" step="1000" value="95000"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Net operating income per year.</small></div>
+</div>
+<p class="preset-label">Loan term presets</p><div class="preset-row" role="group" aria-label="Loan term presets"><button class="preset-chip" id="term-5" type="button" aria-pressed="false">5 years</button><button class="preset-chip" id="term-7" type="button" aria-pressed="false">7 years</button><button class="preset-chip" id="term-10" type="button" aria-pressed="true">10 years</button></div>
+</fieldset>
+<details class="advanced"><summary>Adjust lender limits</summary><div class="form-grid">
+<div class="form-field"><label for="min-dscr">Minimum DSCR</label><span class="input-unit"><input class="field" id="min-dscr" type="number" min="0" max="10" step="0.05" value="1.25"><span class="unit-affix" aria-hidden="true">×</span></span><small class="field-helper">Lowest debt service coverage the lender accepts.</small></div>
+<div class="form-field"><label for="max-ltv">Maximum LTV</label><span class="input-unit"><input class="field" id="max-ltv" type="number" min="0" max="100" step="0.5" value="75"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Highest loan-to-value the lender allows.</small></div>
+</div></details>
+</form>
+<p class="validation-note" id="validation-note" role="alert"></p>
+</div>
+<aside class="result" id="result-card" aria-live="polite">
+<p class="result-label">Monthly payment</p>
+<p class="result-number" id="headline-value">$5,542</p>
+<p class="result-verdict" id="result-verdict">Balloon of $597,881 due at the end of year 10</p>
+<p class="result-hero-sub" id="result-sub">Loan $750,000 at 7.5% over 25-year amortization, 10-year term</p>
+<p class="result-empty" id="result-empty" hidden>Add your details to see your estimate.</p>
+<div id="result-body">
+<p class="result-group">Annual NOI vs debt service</p>
+<div class="breakdown-track" role="img" aria-label="Annual net operating income split between debt service and headroom"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="result-row"><span>Loan amount</span><b id="row-loan">$750,000</b></div>
+<div class="result-row"><span><i class="dot dot-navy" aria-hidden="true"></i>Annual debt service</span><b id="row-debt-service">$66,509</b></div>
+<div class="result-row"><span id="row-balloon-label">Balloon due</span><b id="row-balloon">$597,881</b></div>
+<div class="result-row result-row-total"><span>Interest paid in term</span><b id="row-interest">$512,973</b></div>
+<div class="warning-banner" id="warning-banner" role="alert" hidden></div>
+<div class="result-tiles">
+<div class="result-tile"><span>DSCR</span><b id="tile-dscr">1.43×</b></div>
+<div class="result-tile"><span>LTV</span><b id="tile-ltv">75%</b></div>
+<div class="result-tile"><span>Max loan</span><b id="tile-max-loan">$750,000</b></div>
+<div class="result-tile"><span>NOI needed</span><b id="tile-noi-needed">$83,137</b></div>
+</div>
+<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+<p class="copy-note" id="copy-note"></p>
+<a class="tool-btn tool-btn-outline result-cta" href="../commercial-real-estate-calculator/">Check the deal in the Commercial Real Estate Calculator &rarr;</a>
+</div>
+<p class="result-note" id="result-note">Commercial loans usually run a shorter term than the amortization, so the remaining balance falls due as a balloon. Estimate only — lender terms vary.</p>
+</aside>
+</div></section>
+<!-- CONTENT PLACEHOLDER: article content to be added by user -->
+<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<h2>Related calculators</h2>
+<div class="related-cards">
+<a class="related-card" href="../commercial-real-estate-calculator/"><h3>Commercial Real Estate Calculator</h3><p>Value, cap rate and returns on a commercial property.</p><span class="open">Open calculator &#8599;</span></a>
+<a class="related-card" href="../noi-calculator/"><h3>NOI Calculator</h3><p>Net operating income from rent and operating expenses.</p><span class="open">Open calculator &#8599;</span></a>
+<a class="related-card" href="../bridge-loan-calculator/"><h3>Bridge Loan Calculator</h3><p>Short-term loan cost until long-term finance lands.</p><span class="open">Open calculator &#8599;</span></a>
+</div>
+</div></section>
+</CalculatorLayout>

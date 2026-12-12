@@ -50,13 +50,13 @@ for (const [q, expectedHrefs, expectedStatus] of [
   [' MORTGAGE ', ['mortgage-calculator/'], null],
   ['transaction fees', ['commission-calculator/'], null],
   ['draft', null, '0 tools found'],
-  ['', null, '18 tools available'],
-  ['Finance & numbers', null, '18 tools found'],
+  ['', null, '30 tools available'],
+  ['Finance & numbers', null, '30 tools found'],
   ['NOI', ['cap-rate-calculator/', 'commercial-real-estate-calculator/', 'noi-calculator/'], null],
   ['cgt', ['capital-gains-tax-calculator/'], null],
   ['net operating', ['cap-rate-calculator/', 'noi-calculator/'], null],
   ['vacancy', ['cap-rate-calculator/', 'rental-yield-calculator/', 'noi-calculator/'], null],
-  ['mort', ['mortgage-calculator/'], null],
+  ['mort', ['mortgage-calculator/', 'commercial-loan-calculator/'], null],
   ['how much house', ['down-payment-calculator/', 'home-affordability-calculator/'], null],
 ]) {
   hSearch.value = q;
@@ -77,7 +77,7 @@ check('homepage CSS step layout', homeCss.includes('.home .home-how-steps {displ
 check('homepage no large calculator card grid', !homeHtml.includes('class="home-tool-grid"'));
 check('homepage product overview', homeHtml.includes('class="home-crm-intro"'));
 check('homepage no screenshot placeholders', !/Screenshot placeholder|Genuine preview pending|home-screenshot/.test(homeHtml));
-check('homepage 16-tool copy & FAQ', homeHtml.includes('All 18 calculators are free to use') && homeHtml.includes('plus property tax, homeowners insurance, HOA dues and PMI'));
+check('homepage 16-tool copy & FAQ', homeHtml.includes('All 30 calculators are free to use') && homeHtml.includes('plus property tax, homeowners insurance, HOA dues and PMI'));
 equal('homepage sections order', [...homeHtml.matchAll(/<section class="([^"]+)"/g)].map((m) => m[1]), ['home-hero', 'home-crm-intro', 'section home-crm-features', 'section home-crm-preview', 'section home-use-cases', 'section home-browse', 'section home-how', 'section home-faq']);
 const caseLinks = [...homeHtml.match(/<section class="section home-use-cases"[\s\S]*?<\/section>/)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
 const publishedUrls = Array.from(published, (t) => t.publicUrl);
@@ -95,7 +95,7 @@ check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtm
 // 2. Shared Brand, Navigation, Footer, Pre-launch Guards & Frozen Hashes
 // ---------------------------------------------------------------------------
 const allHtmlFiles = htmlPages(root);
-equal('expected 37 website pages', allHtmlFiles.length, 37);
+equal('expected 49 website pages', allHtmlFiles.length, 49);
 
 const BANNED_LAUNCH = [
   'Working name, brand pending', 'Before launch', 'will be finalized before public launch',
@@ -195,7 +195,7 @@ const expectedTitles = new Map([
   ['about/index.html', 'Free real estate calculators | Every Real Estate Calculator'],
   ['contact/index.html', 'Contact | Every Real Estate Calculator'],
   ['resources/index.html', 'Resources | Every Real Estate Calculator'],
-  ['tools/index.html', 'Free Real Estate Calculators | 18 Online Tools'],
+  ['tools/index.html', 'Free Real Estate Calculators | 30 Online Tools'],
   ['arv-calculator/index.html', 'ARV Real Estate Calculator: How to Calculate After Repair Value'],
   ['down-payment-calculator/index.html', 'Down Payment Calculator: Cash to Close, PMI &amp; Tiers'],
   ['tools/commission-calculator/index.html', 'Real Estate Commission Calculator — Splits, Agent Net &amp; Seller Proceeds'],
@@ -298,7 +298,7 @@ for (const file of sharedMenuPages) {
   const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
   const menu = header.match(toolMenuPattern)?.[0];
   check(`${file} mega-menu present`, Boolean(menu));
-  equal(`${file} 18 menu links`, (menu.match(/data-menu-tool=/g) || []).length, 18);
+  equal(`${file} 30 menu links`, (menu.match(/data-menu-tool=/g) || []).length, 30);
   check(`${file} menu initially hidden + overlay`, /id="tools-mega-menu" hidden/.test(menu) && html.includes('<div class="tools-menu-overlay" id="tools-menu-overlay" hidden aria-hidden="true"></div>'));
   const prefix = '../'.repeat(file.split('/').length - 1);
   const norm = menu.replaceAll(`href="${prefix}`, 'href="TOOLS/').replaceAll('\r\n', '\n');
@@ -307,9 +307,9 @@ for (const file of sharedMenuPages) {
   for (const [idx, cat] of ['Buying & Financing', 'Property Investment', 'Selling, Tax & Agent Tools'].entries()) {
     const grp = menu.match(new RegExp(`<div class="tools-menu-group" aria-labelledby="tools-group-${idx}">[\\s\\S]*?</ul>`))[0];
     equal(`${file} menu group ${cat}`, Array.from(grp.matchAll(/data-menu-tool="([^"]+)"/g), (m) => m[1]), [
-      ['mortgage-calculator', 'down-payment-calculator', 'home-affordability-calculator', 'rent-vs-buy-calculator', 'bridge-loan-calculator'],
-      ['cap-rate-calculator', 'rental-yield-calculator', 'cash-flow-calculator', 'commercial-real-estate-calculator', 'irr-calculator', 'wholesale-calculator', 'arv-calculator', 'noi-calculator', 'roi-calculator', 'property-investment-calculator'],
-      ['commission-calculator', 'capital-gains-tax-calculator', 'depreciation-calculator'],
+      ['mortgage-calculator', 'down-payment-calculator', 'home-affordability-calculator', 'rent-vs-buy-calculator', 'bridge-loan-calculator', 'commercial-loan-calculator'],
+      ['cap-rate-calculator', 'rental-yield-calculator', 'cash-flow-calculator', 'commercial-real-estate-calculator', 'irr-calculator', 'wholesale-calculator', 'arv-calculator', 'noi-calculator', 'roi-calculator', 'property-investment-calculator', 'rental-property-calculator', '1-percent-rule-calculator', 'mao-calculator', 'buy-and-hold-calculator', 'carrying-costs-calculator', 'value-add-calculator'],
+      ['commission-calculator', 'capital-gains-tax-calculator', 'depreciation-calculator', 'cma-calculator', 'fair-market-value-calculator', 'avm-calculator', 'absorption-rate-calculator', 'cost-segregation-calculator'],
     ][idx]);
   }
   const hHash = hash(normBrand(header).replace(toolMenuPattern, 'MENU').replace(/\s+/g, ' ').trim());

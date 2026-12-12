@@ -1,0 +1,65 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+---
+
+<CalculatorLayout
+  title="Fair Market Value Calculator | Every Real Estate Calculator"
+  description="Fair Market Value Calculator: estimate a property's fair market value from the comparable sales price per square foot, adjusted for condition and location, with a value range — no signup."
+  canonical="https://everyrealestatecalculator.com/fair-market-value-calculator/"
+  stickyLabel="Estimated fair market value"
+  stickyId="sticky-value"
+  stickyValue="$445,230"
+>
+<section class="page-hero"><div class="wrap"><h1>Fair Market Value Calculator</h1><p>Estimate what a property is worth today from comparable sales, adjusted for condition and location.</p></div>
+<div class="wrap calculator-layout">
+<div class="panel">
+<form id="fair-market-value-form" novalidate>
+<fieldset class="form-group"><legend>Comparable sales &amp; adjustments</legend><div class="form-grid form-grid-single">
+<div class="form-field"><label for="living-area">Living area</label><span class="input-unit"><input class="field" id="living-area" type="number" min="0" max="1000000" step="10" value="2000"><span class="unit-affix" aria-hidden="true">sq ft</span></span><small class="field-helper">Finished living area of the property.</small></div>
+<div class="form-field"><label for="comp-price-per-sqft">Average comp price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp-price-per-sqft" type="number" min="0" max="100000" step="1" value="225"><span class="unit-affix" aria-hidden="true">/ sq ft</span></span><small class="field-helper">Average sold price per sq ft of comparable homes nearby.</small></div>
+<div class="form-field"><label for="condition-adjustment">Condition adjustment</label><span class="input-unit"><input class="field" id="condition-adjustment" type="number" min="-50" max="50" step="0.5" value="-3"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Negative if the property is in worse condition than the comps.</small></div>
+<div class="form-field"><label for="location-adjustment">Location adjustment</label><span class="input-unit"><input class="field" id="location-adjustment" type="number" min="-50" max="50" step="0.5" value="2"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Positive for a better street or position than the comps.</small></div>
+</div></fieldset>
+<details class="advanced"><summary>Adjust income cross-check (optional)</summary><div class="form-grid form-grid-single">
+<div class="form-field"><label for="annual-noi">Annual NOI</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="annual-noi" type="number" min="0" max="1000000000000" step="100" value="0"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Net operating income, if the property is rented. Leave at $0 to skip.</small></div>
+<div class="form-field"><label for="cap-rate">Cap rate</label><span class="input-unit"><input class="field" id="cap-rate" type="number" min="0" max="100" step="0.1" value="6.5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Market cap rate for the income-approach cross-check.</small></div>
+</div></details>
+</form>
+<div class="note-box panel-formula-note"><p><strong>The formula:</strong> base value = living area × average comp price per square foot, then condition and location adjustments apply in turn. The range shown is ±5% around the estimate.</p></div>
+<p class="validation-note" id="validation-note" role="alert"></p>
+</div>
+<aside class="result" id="result-card" aria-live="polite">
+<p class="result-label">Estimated fair market value</p>
+<p class="result-number" id="fmv-value">$445,230</p>
+<p class="result-verdict" id="fmv-verdict">Estimate range $422,969 – $467,492</p>
+<p class="result-hero-sub" id="fmv-sub">2,000 sq ft × $225/sq ft, adjusted −3% for condition and +2% for location.</p>
+<p class="result-group">How the estimate builds up</p>
+<div class="breakdown-track" role="img" aria-label="Estimate split between base value, condition adjustment and location adjustment"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="result-row"><span><i class="dot dot-teal" aria-hidden="true"></i>Base value (sq ft × $/sq ft)</span><b id="row-base">$450,000</b></div>
+<div class="result-row"><span><i class="dot dot-gold" aria-hidden="true"></i>After condition adjustment</span><b id="row-condition">$436,500</b></div>
+<div class="result-row result-row-total"><span><i class="dot dot-blue" aria-hidden="true"></i>After location adjustment</span><b id="row-location">$445,230</b></div>
+<div class="result-row" id="row-income-wrap" hidden><span>Income-approach value (NOI ÷ cap rate)</span><b id="row-income">—</b></div>
+<div class="warning-banner" id="warning-banner">This is an estimate from comparable sales, not an appraisal. For tax, estate or legal use, a qualified appraisal is the accepted evidence.</div>
+<div class="result-tiles">
+<div class="result-tile"><span>Base value</span><b id="tile-base">$450,000</b></div>
+<div class="result-tile"><span>Implied price per sq ft</span><b id="tile-implied">$222.62/sq ft</b></div>
+<div class="result-tile"><span>Range low (−5%)</span><b id="tile-range-low">$422,969</b></div>
+<div class="result-tile"><span>Range high (+5%)</span><b id="tile-range-high">$467,492</b></div>
+</div>
+<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+<a class="tool-btn tool-btn-outline result-cta" href="../cma-calculator/">Build the comp set in the CMA Calculator &rarr;</a>
+<p class="copy-note" id="copy-note"></p>
+<p class="estimate-note">Estimate only, based on the comparable price per square foot and the adjustments you enter. Real value depends on the actual comparable sales chosen.</p>
+</aside>
+</div></section>
+<!-- CONTENT PLACEHOLDER: article content to be added by user -->
+<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<h2>Related calculators</h2>
+<div class="related-cards">
+<a class="related-card" href="../cma-calculator/"><h3>CMA Calculator</h3><p>Comparative market analysis from individual comparable sales.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../arv-calculator/"><h3>ARV Calculator</h3><p>After repair value from renovated comps, plus the maximum offer.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../cap-rate-calculator/"><h3>Cap Rate Calculator</h3><p>Value and return from net operating income, before financing.</p><span class="open">Open calculator ↗</span></a>
+</div>
+</div></section>
+</CalculatorLayout>

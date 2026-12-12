@@ -1,0 +1,79 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+---
+
+<CalculatorLayout
+  title="Rental Property Calculator | Every Real Estate Calculator"
+  description="Rental property calculator: estimate monthly cash flow, cap rate, cash-on-cash return and DSCR from purchase price, rent, expenses and loan terms — free, no signup."
+  canonical="https://everyrealestatecalculator.com/rental-property-calculator/"
+  stickyLabel="Monthly cash flow"
+  stickyId="sticky-value"
+  stickyValue="+$182"
+>
+<section class="page-hero"><div class="wrap"><h1>Rental Property Calculator</h1><p>See what a rental property leaves you each month after expenses and the mortgage.</p></div>
+<div class="wrap calculator-layout">
+<div class="panel">
+<form id="rental-property-form" novalidate>
+<fieldset class="form-group"><legend>Purchase &amp; loan</legend><div class="form-grid">
+<div class="form-field"><label for="price">Purchase price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="price" type="number" min="0" max="1000000000000" step="1000" value="250000"></span><small class="field-helper">Price you pay for the property.</small></div>
+<div class="form-field"><label for="down-pct">Down payment</label><span class="input-unit"><input class="field" id="down-pct" type="number" min="0" max="100" step="0.5" value="25"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of the price paid upfront.</small></div>
+<div class="form-field"><label for="rate">Interest rate</label><span class="input-unit"><input class="field" id="rate" type="number" min="0" max="100" step="0.125" value="7"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Annual rate on the loan.</small></div>
+<div class="form-field"><label for="term-years">Loan term</label><span class="input-unit"><input class="field" id="term-years" type="number" min="0" max="100" step="1" value="30"><span class="unit-affix" aria-hidden="true">yrs</span></span><small class="field-helper">Years to repay the loan.</small></div>
+<div class="form-field"><label for="closing-costs">Closing costs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="closing-costs" type="number" min="0" max="1000000000000" step="100" value="5000"></span><small class="field-helper">Fees paid at purchase.</small></div>
+<div class="form-field"><label for="cash-invested">Cash invested</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="cash-invested" type="number" readonly min="0" max="1000000000000" step="100" value="67500"></span><small class="field-helper">Down payment plus closing costs.</small></div>
+</div></fieldset>
+<fieldset class="form-group"><legend>Income &amp; expenses</legend>
+<p class="preset-label">Expense presets</p><div class="preset-row" role="group" aria-label="Expense presets"><button class="preset-chip" id="preset-typical" type="button" aria-pressed="true">Typical</button><button class="preset-chip" id="preset-low" type="button" aria-pressed="false">Low-cost</button><button class="preset-chip" id="preset-high" type="button" aria-pressed="false">High-cost / HOA</button><button class="preset-chip" id="preset-none" type="button" aria-pressed="false">No expenses</button></div>
+<div class="form-grid">
+<div class="form-field"><label for="rent">Monthly rent</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="rent" type="number" min="0" max="1000000000000" step="10" value="2200"></span><small class="field-helper">Rent charged per month.</small></div>
+<div class="form-field"><label for="vacancy-pct">Vacancy rate</label><span class="input-unit"><input class="field" id="vacancy-pct" type="number" min="0" max="100" step="0.5" value="5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of rent lost to empty months.</small></div>
+<div class="form-field"><label for="property-tax">Property tax</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="property-tax" type="number" min="0" max="1000000000000" step="100" value="3000"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Per year.</small></div>
+<div class="form-field"><label for="insurance">Insurance</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="insurance" type="number" min="0" max="1000000000000" step="100" value="1500"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Per year.</small></div>
+<div class="form-field"><label for="maintenance-pct">Maintenance</label><span class="input-unit"><input class="field" id="maintenance-pct" type="number" min="0" max="100" step="0.5" value="5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of rent set aside for repairs.</small></div>
+<div class="form-field"><label for="management-pct">Management fee</label><span class="input-unit"><input class="field" id="management-pct" type="number" min="0" max="100" step="0.5" value="8"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of rent paid to a manager.</small></div>
+</div></fieldset>
+<details class="advanced"><summary>Adjust HOA and other expenses</summary><div class="form-grid">
+<div class="form-field"><label for="hoa">HOA dues</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="hoa" type="number" min="0" max="1000000000000" step="10" value="0"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Per month.</small></div>
+<div class="form-field"><label for="other-expenses">Other expenses</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="other-expenses" type="number" min="0" max="1000000000000" step="10" value="0"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Per month, anything not listed above.</small></div>
+</div></details>
+</form>
+<p class="validation-note" id="validation-note" role="alert"></p>
+</div>
+<aside class="result" id="result-card" aria-live="polite">
+<p class="result-label">Estimated monthly cash flow</p>
+<p class="result-number" id="headline-value">+$182</p>
+<p class="result-verdict" id="result-verdict">$2,179 a year after expenses and the mortgage</p>
+<p class="result-hero-sub" id="result-sub">Rent $2,200 − expenses $771 − mortgage $1,247</p>
+<p class="result-empty" id="result-empty" hidden>Add your details to see your estimate.</p>
+<div id="result-body">
+<p class="result-group">Where the rent goes</p>
+<div class="breakdown-track" role="img" aria-label="Monthly rent split between operating expenses, mortgage payment and cash flow"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="result-row"><span><i class="dot dot-teal" aria-hidden="true"></i>Monthly rent</span><b id="row-rent">$2,200</b></div>
+<div class="result-row"><span><i class="dot dot-gold" aria-hidden="true"></i>Operating expenses</span><b id="row-expenses">−$771</b></div>
+<div class="result-row"><span><i class="dot dot-navy" aria-hidden="true"></i>Mortgage payment (P&amp;I)</span><b id="row-mortgage">−$1,247</b></div>
+<div class="result-row result-row-total"><span>Monthly cash flow</span><b id="row-cashflow">+$182</b></div>
+<div class="warning-banner" id="warning-banner" role="alert">DSCR is 1.15× — most lenders want 1.20× or higher for rental loans.</div>
+<div class="result-tiles">
+<div class="result-tile"><span>Cap rate</span><b id="tile-cap-rate">6.86%</b></div>
+<div class="result-tile"><span>Cash-on-cash return</span><b id="tile-cash-on-cash">3.23%</b></div>
+<div class="result-tile"><span>NOI / year</span><b id="tile-noi">$17,148</b></div>
+<div class="result-tile"><span>Gross rent multiplier</span><b id="tile-grm">9.5</b></div>
+</div>
+<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+<p class="copy-note" id="copy-note"></p>
+<a class="tool-btn tool-btn-outline result-cta" href="../cash-flow-calculator/">Run the full breakdown in the Cash Flow Calculator &rarr;</a>
+</div>
+<p class="result-note" id="result-note">Rent is 0.88% of the price, so the 1% rule is not met. Estimates only — vacancy, repairs and management vary by property.</p>
+</aside>
+</div></section>
+<!-- CONTENT PLACEHOLDER: article content to be added by user -->
+<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<h2>Related calculators</h2>
+<div class="related-cards">
+<a class="related-card" href="../cash-flow-calculator/"><h3>Cash Flow Calculator</h3><p>Monthly and annual cash flow with a full expense breakdown.</p><span class="open">Open calculator &#8599;</span></a>
+<a class="related-card" href="../cap-rate-calculator/"><h3>Cap Rate Calculator</h3><p>Net operating income as a percentage of the price.</p><span class="open">Open calculator &#8599;</span></a>
+<a class="related-card" href="../rental-yield-calculator/"><h3>Rental Yield Calculator</h3><p>Gross and net rental yield from rent and expenses.</p><span class="open">Open calculator &#8599;</span></a>
+</div>
+</div></section>
+</CalculatorLayout>

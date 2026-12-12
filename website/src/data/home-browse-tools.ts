@@ -101,16 +101,27 @@ export const browseCategories: BrowseCategory[] = [
         description:
           'Compare the long-term cost of renting with the cost of owning.',
       },
+      {
+        name: 'Commercial Loan Calculator',
+        href: 'commercial-loan-calculator/',
+        icon: 'building',
+        highlightBold: 'Payment, balloon',
+        highlightRest: ' and DSCR.',
+        description: 'Price a commercial loan the way lenders quote it.',
+      },
     ],
   },
   {
     id: 'selling',
     label: 'Selling & Agents',
-    // 3 cards already fill the desktop row; the card appears on tablet and
-    // mobile so the 2-column and 1-column grids still end cleanly.
-    seeAll: { desktopSpan: 0, tabletSpan: 1, belowDesktopOnly: true },
+    // 3 featured cards fill the desktop row; the rest sit behind the
+    // explore button, like Buying and Investing.
+    featuredOnly: true,
+    exploreLabel: 'Explore the remaining selling calculators',
+    seeAll: { desktopSpan: 0, tabletSpan: 1 },
     tools: [
       {
+        featured: true,
         name: 'Commission Calculator',
         href: 'commission-calculator/',
         icon: 'percent',
@@ -119,6 +130,7 @@ export const browseCategories: BrowseCategory[] = [
         description: 'See your net payout after commission and brokerage split.',
       },
       {
+        featured: true,
         name: 'Wholesale Calculator',
         href: 'wholesale-calculator/',
         icon: 'tag',
@@ -128,6 +140,7 @@ export const browseCategories: BrowseCategory[] = [
           'Work out your maximum offer and assignment profit on a wholesale deal.',
       },
       {
+        featured: true,
         name: 'Bridge Loan Calculator',
         href: 'bridge-loan-calculator/',
         icon: 'bridge',
@@ -135,6 +148,38 @@ export const browseCategories: BrowseCategory[] = [
         highlightRest: ' bridging.',
         description:
           'Estimate the cost of borrowing against your current home while you buy the next one.',
+      },
+      {
+        name: 'CMA Calculator',
+        href: 'cma-calculator/',
+        icon: 'calculator',
+        highlightBold: 'Adjusted comps,',
+        highlightRest: ' honest range.',
+        description: 'Estimate market value from comparable sold homes.',
+      },
+      {
+        name: 'Fair Market Value Calculator',
+        href: 'fair-market-value-calculator/',
+        icon: 'calculator',
+        highlightBold: 'Value from',
+        highlightRest: ' comparable sales.',
+        description: 'Estimate fair market value per square foot.',
+      },
+      {
+        name: 'AVM Calculator',
+        href: 'avm-calculator/',
+        icon: 'calculator',
+        highlightBold: 'Comp estimate,',
+        highlightRest: ' maths shown.',
+        description: 'Estimate value from sales you enter.',
+      },
+      {
+        name: 'Absorption Rate Calculator',
+        href: 'absorption-rate-calculator/',
+        icon: 'trend',
+        highlightBold: 'Months of',
+        highlightRest: ' supply.',
+        description: 'See whether buyers or sellers hold the power.',
       },
     ],
   },
@@ -224,12 +269,60 @@ export const browseCategories: BrowseCategory[] = [
         highlightRest: ' and return.',
         description: 'Project the performance of a rental purchase.',
       },
+      {
+        name: 'Rental Property Calculator',
+        href: 'rental-property-calculator/',
+        icon: 'key-house',
+        highlightBold: 'The whole deal,',
+        highlightRest: ' one screen.',
+        description: 'Cash flow, cap rate and cash-on-cash together.',
+      },
+      {
+        name: '1% Rule Calculator',
+        href: '1-percent-rule-calculator/',
+        icon: 'percent',
+        highlightBold: 'Screen in',
+        highlightRest: ' seconds.',
+        description: 'Rent-to-price ratio on the all-in cost.',
+      },
+      {
+        name: 'MAO Calculator',
+        href: 'mao-calculator/',
+        icon: 'tag',
+        highlightBold: 'Your ceiling',
+        highlightRest: ' offer.',
+        description: 'Maximum allowable offer after repairs and fee.',
+      },
+      {
+        name: 'Buy and Hold Calculator',
+        href: 'buy-and-hold-calculator/',
+        icon: 'trend',
+        highlightBold: 'Total return',
+        highlightRest: ' over the hold.',
+        description: 'Cash flow, appreciation and paydown combined.',
+      },
+      {
+        name: 'Carrying Costs Calculator',
+        href: 'carrying-costs-calculator/',
+        icon: 'calculator',
+        highlightBold: 'Cost per',
+        highlightRest: ' month and day.',
+        description: 'What holding the property really costs.',
+      },
+      {
+        name: 'Value-Add Calculator',
+        href: 'value-add-calculator/',
+        icon: 'layers',
+        highlightBold: 'Forced',
+        highlightRest: ' appreciation.',
+        description: 'Value created by raising the income.',
+      },
     ],
   },
   {
     id: 'tax',
     label: 'Tax',
-    seeAll: { desktopSpan: 1, tabletSpan: 2 },
+    seeAll: { desktopSpan: 0, tabletSpan: 1, belowDesktopOnly: true },
     tools: [
       {
         name: 'Depreciation Calculator',
@@ -246,6 +339,14 @@ export const browseCategories: BrowseCategory[] = [
         highlightBold: 'Tax on',
         highlightRest: ' your profit.',
         description: 'Estimate the tax owed when you sell a property.',
+      },
+      {
+        name: 'Cost Segregation Calculator',
+        href: 'cost-segregation-calculator/',
+        icon: 'doc-down',
+        highlightBold: 'Year-one tax',
+        highlightRest: ' saving.',
+        description: 'Estimate the benefit of reclassifying property.',
       },
     ],
   },
