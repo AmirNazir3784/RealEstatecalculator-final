@@ -1,0 +1,77 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+---
+
+<CalculatorLayout
+  title="Carrying Costs Calculator | Every Real Estate Calculator"
+  description="Carrying Costs Calculator: work out the monthly, daily and total holding costs of a property — loan interest, taxes, insurance, utilities, HOA and maintenance — while you hold it, no signup."
+  canonical="https://everyrealestatecalculator.com/carrying-costs-calculator/"
+  stickyLabel="Monthly carrying cost"
+  stickyId="sticky-value"
+  stickyValue="$2,500"
+>
+<section class="page-hero"><div class="wrap"><h1>Carrying Costs Calculator</h1><p>Add up the holding costs of owning a property while you renovate, list it, or wait to sell.</p></div>
+<div class="wrap calculator-layout">
+<div class="panel">
+<form id="carrying-costs-form" novalidate>
+<fieldset class="form-group"><legend>Loan (interest-only)</legend><div class="form-grid">
+<div class="form-field"><label for="loan-amount">Loan amount</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="loan-amount" type="number" min="0" max="1000000000000" step="1000" value="180000"></span><small class="field-helper">Cash buyers enter $0.</small></div>
+<div class="form-field"><label for="interest-rate">Interest rate</label><span class="input-unit"><input class="field" id="interest-rate" type="number" min="0" max="100" step="0.1" value="11"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Annual rate; interest-only, no principal.</small></div>
+</div></fieldset>
+<fieldset class="form-group"><legend>Monthly holding costs</legend>
+<span class="preset-label" id="hold-period-label">Hold period</span>
+<div class="preset-row" role="group" aria-labelledby="hold-period-label">
+<button class="preset-chip" id="chip-3-months" type="button" aria-pressed="false">3 months</button>
+<button class="preset-chip" id="chip-6-months" type="button" aria-pressed="true">6 months</button>
+<button class="preset-chip" id="chip-9-months" type="button" aria-pressed="false">9 months</button>
+<button class="preset-chip" id="chip-12-months" type="button" aria-pressed="false">12 months</button>
+</div>
+<div class="form-grid">
+<div class="form-field"><label for="property-taxes">Property taxes</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="property-taxes" type="number" min="0" max="1000000000000" step="10" value="350"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Annual tax bill divided by 12.</small></div>
+<div class="form-field"><label for="insurance">Insurance</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="insurance" type="number" min="0" max="1000000000000" step="10" value="175"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Vacant or builder's-risk cover while held.</small></div>
+<div class="form-field"><label for="utilities">Utilities</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="utilities" type="number" min="0" max="1000000000000" step="10" value="200"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Power, water and heating to keep it running.</small></div>
+<div class="form-field"><label for="hoa">HOA</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="hoa" type="number" min="0" max="1000000000000" step="10" value="0"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Homeowners association dues, if any.</small></div>
+<div class="form-field"><label for="maintenance-other">Maintenance &amp; other</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="maintenance-other" type="number" min="0" max="1000000000000" step="10" value="125"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Lawn, security, minor repairs and the rest.</small></div>
+<div class="form-field"><label for="months-held">Months held</label><span class="input-unit"><input class="field" id="months-held" type="number" min="0" max="600" step="0.5" value="6"><span class="unit-affix" aria-hidden="true">months</span></span><small class="field-helper">Expected hold, from purchase to sale.</small></div>
+</div></fieldset>
+</form>
+<p class="validation-note" id="validation-note" role="alert"></p>
+</div>
+<aside class="result" id="result-card" aria-live="polite">
+<p class="result-label">Monthly carrying cost</p>
+<p class="result-number" id="carrying-value">$2,500</p>
+<p class="result-verdict" id="carrying-verdict">$82.19 a day · $15,000 over 6 months</p>
+<p class="result-hero-sub" id="carrying-sub">$1,650 interest + $850 other costs each month.</p>
+<p class="result-group">Where the monthly cost goes</p>
+<div class="breakdown-track" role="img" aria-label="Monthly carrying cost split between loan interest, taxes and insurance, and other holding costs"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="result-row"><span><i class="dot dot-teal" aria-hidden="true"></i>Loan interest</span><b id="row-interest">$1,650</b></div>
+<div class="result-row"><span><i class="dot dot-gold" aria-hidden="true"></i>Other monthly costs</span><b id="row-other">$850</b></div>
+<div class="result-row result-row-total"><span>Monthly total</span><b id="row-monthly-total">$2,500</b></div>
+<div class="result-row"><span>Daily cost</span><b id="row-daily">$82.19</b></div>
+<div class="result-row"><span>Total over 3 months</span><b id="row-total-3">$7,500</b></div>
+<div class="result-row"><span>Total over 9 months</span><b id="row-total-9">$22,500</b></div>
+<div class="result-row"><span>Total over 12 months</span><b id="row-total-12">$30,000</b></div>
+<div class="warning-banner" id="warning-banner" hidden>Long hold: each extra month costs $2,500 — delays eat the margin fast.</div>
+<div class="result-tiles">
+<div class="result-tile"><span>Daily cost</span><b id="tile-daily">$82.19</b></div>
+<div class="result-tile"><span>Total for hold</span><b id="tile-total">$15,000</b></div>
+<div class="result-tile"><span>Interest share</span><b id="tile-interest-share">66%</b></div>
+<div class="result-tile"><span>Each extra month</span><b id="tile-extra-month">$2,500</b></div>
+</div>
+<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+<a class="tool-btn tool-btn-outline result-cta" href="../wholesale-calculator/">Price the deal in the Wholesale Calculator &rarr;</a>
+<p class="copy-note" id="copy-note"></p>
+<p class="estimate-note">Estimate only, on an interest-only assumption: principal payments are not counted. Cash buyers enter a loan amount of $0.</p>
+</aside>
+</div></section>
+<!-- CONTENT PLACEHOLDER: article content to be added by user -->
+<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<h2>Related calculators</h2>
+<div class="related-cards">
+<a class="related-card" href="../wholesale-calculator/"><h3>Wholesale Calculator</h3><p>Price the full deal: fee, asking price and closing costs inside the spread.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../bridge-loan-calculator/"><h3>Bridge Loan Calculator</h3><p>Short-term loan payments, fees and total cost to exit.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../arv-calculator/"><h3>ARV Calculator</h3><p>After repair value from renovated comps, plus the maximum offer.</p><span class="open">Open calculator ↗</span></a>
+</div>
+</div></section>
+</CalculatorLayout>

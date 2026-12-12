@@ -1,0 +1,73 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+---
+
+<CalculatorLayout
+  title="CMA Calculator | Every Real Estate Calculator"
+  description="CMA calculator: estimate market value from comparable sales with dollar adjustments for differences, plus a price-per-square-foot cross-check — free, no signup."
+  canonical="https://everyrealestatecalculator.com/cma-calculator/"
+  stickyLabel="Estimated market value"
+  stickyId="sticky-value"
+  stickyValue="$450,000"
+>
+<section class="page-hero"><div class="wrap"><h1>CMA Calculator</h1><p>Estimate market value from comparable sales, adjusted for differences from your property.</p></div>
+<div class="wrap calculator-layout">
+<div class="panel">
+<form id="cma-form" novalidate>
+<fieldset class="form-group"><legend>Subject property</legend><div class="form-grid">
+<div class="form-field"><label for="subject-sqft">Living area</label><span class="input-unit"><input class="field" id="subject-sqft" type="number" min="0" max="1000000" step="10" value="2000"><span class="unit-affix" aria-hidden="true">sq ft</span></span><small class="field-helper">Size of the property you are valuing.</small></div>
+</div></fieldset>
+<fieldset class="form-group"><legend>Comparable sales</legend>
+<div class="comp-row" id="comp-row-1"><div class="comp-name">Comp 1</div><div class="form-field"><label for="comp1-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp1-price" type="number" min="0" max="1000000000000" step="1000" value="440000"></span></div><div class="form-field"><label for="comp1-sqft">Living area</label><span class="input-unit"><input class="field" id="comp1-sqft" type="number" min="0" max="1000000" step="10" value="1900"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="form-field"><label for="comp1-adjustment">Net adjustment</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp1-adjustment" type="number" min="-1000000000" max="1000000000000" step="500" value="10000"></span></div><div class="comp-adjusted">Adjusted<b id="comp1-adjusted">$450,000</b></div><button class="comp-remove" id="comp1-remove" type="button" aria-label="Remove comp 1">×</button></div>
+<div class="comp-row" id="comp-row-2"><div class="comp-name">Comp 2</div><div class="form-field"><label for="comp2-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp2-price" type="number" min="0" max="1000000000000" step="1000" value="465000"></span></div><div class="form-field"><label for="comp2-sqft">Living area</label><span class="input-unit"><input class="field" id="comp2-sqft" type="number" min="0" max="1000000" step="10" value="2100"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="form-field"><label for="comp2-adjustment">Net adjustment</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp2-adjustment" type="number" min="-1000000000" max="1000000000000" step="500" value="-10000"></span></div><div class="comp-adjusted">Adjusted<b id="comp2-adjusted">$455,000</b></div><button class="comp-remove" id="comp2-remove" type="button" aria-label="Remove comp 2">×</button></div>
+<div class="comp-row" id="comp-row-3"><div class="comp-name">Comp 3</div><div class="form-field"><label for="comp3-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp3-price" type="number" min="0" max="1000000000000" step="1000" value="430000"></span></div><div class="form-field"><label for="comp3-sqft">Living area</label><span class="input-unit"><input class="field" id="comp3-sqft" type="number" min="0" max="1000000" step="10" value="1850"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="form-field"><label for="comp3-adjustment">Net adjustment</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp3-adjustment" type="number" min="-1000000000" max="1000000000000" step="500" value="15000"></span></div><div class="comp-adjusted">Adjusted<b id="comp3-adjusted">$445,000</b></div><button class="comp-remove" id="comp3-remove" type="button" aria-label="Remove comp 3">×</button></div>
+<div class="comp-row" id="comp-row-4" hidden><div class="comp-name">Comp 4</div><div class="form-field"><label for="comp4-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp4-price" type="number" min="0" max="1000000000000" step="1000"></span></div><div class="form-field"><label for="comp4-sqft">Living area</label><span class="input-unit"><input class="field" id="comp4-sqft" type="number" min="0" max="1000000" step="10"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="form-field"><label for="comp4-adjustment">Net adjustment</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp4-adjustment" type="number" min="-1000000000" max="1000000000000" step="500"></span></div><div class="comp-adjusted">Adjusted<b id="comp4-adjusted">—</b></div><button class="comp-remove" id="comp4-remove" type="button" aria-label="Remove comp 4">×</button></div>
+<div class="comp-row" id="comp-row-5" hidden><div class="comp-name">Comp 5</div><div class="form-field"><label for="comp5-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp5-price" type="number" min="0" max="1000000000000" step="1000"></span></div><div class="form-field"><label for="comp5-sqft">Living area</label><span class="input-unit"><input class="field" id="comp5-sqft" type="number" min="0" max="1000000" step="10"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="form-field"><label for="comp5-adjustment">Net adjustment</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp5-adjustment" type="number" min="-1000000000" max="1000000000000" step="500"></span></div><div class="comp-adjusted">Adjusted<b id="comp5-adjusted">—</b></div><button class="comp-remove" id="comp5-remove" type="button" aria-label="Remove comp 5">×</button></div>
+<div class="comp-row" id="comp-row-6" hidden><div class="comp-name">Comp 6</div><div class="form-field"><label for="comp6-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp6-price" type="number" min="0" max="1000000000000" step="1000"></span></div><div class="form-field"><label for="comp6-sqft">Living area</label><span class="input-unit"><input class="field" id="comp6-sqft" type="number" min="0" max="1000000" step="10"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="form-field"><label for="comp6-adjustment">Net adjustment</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp6-adjustment" type="number" min="-1000000000" max="1000000000000" step="500"></span></div><div class="comp-adjusted">Adjusted<b id="comp6-adjusted">—</b></div><button class="comp-remove" id="comp6-remove" type="button" aria-label="Remove comp 6">×</button></div>
+<button class="add-comp-btn" id="add-comp" type="button">+ Add comp</button>
+<p class="field-helper">Enter recently sold comparables. Net adjustment is the dollar value of differences from your property: add when the comp is inferior, subtract when it is superior.</p>
+</fieldset>
+</form>
+<p class="validation-note" id="validation-note" role="alert"></p>
+</div>
+<aside class="result" id="result-card" aria-live="polite">
+<p class="result-label">Estimated market value</p>
+<p class="result-number" id="headline-value">$450,000</p>
+<p class="result-verdict" id="result-verdict">Adjusted comp range $445,000 – $455,000</p>
+<p class="result-hero-sub" id="result-sub">Average of 3 adjusted comps on 2,000 sq ft</p>
+<p class="result-empty" id="result-empty" hidden>Add your details to see your estimate.</p>
+<div id="result-body">
+<p class="result-group">Average vs $/sq ft cross-check</p>
+<div class="breakdown-track" role="img" aria-label="Average adjusted price compared with the price-per-square-foot cross-check"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="result-row" id="result-row-comp1"><span>Comp 1 adjusted price</span><b id="row-comp1">$450,000</b></div>
+<div class="result-row" id="result-row-comp2"><span>Comp 2 adjusted price</span><b id="row-comp2">$455,000</b></div>
+<div class="result-row" id="result-row-comp3"><span>Comp 3 adjusted price</span><b id="row-comp3">$445,000</b></div>
+<div class="result-row" id="result-row-comp4" hidden><span>Comp 4 adjusted price</span><b id="row-comp4">—</b></div>
+<div class="result-row" id="result-row-comp5" hidden><span>Comp 5 adjusted price</span><b id="row-comp5">—</b></div>
+<div class="result-row" id="result-row-comp6" hidden><span>Comp 6 adjusted price</span><b id="row-comp6">—</b></div>
+<div class="result-row result-row-total"><span><i class="dot dot-teal" aria-hidden="true"></i>Average adjusted price</span><b id="row-average">$450,000</b></div>
+<div class="warning-banner" id="warning-banner" role="alert" hidden></div>
+<div class="result-tiles">
+<div class="result-tile"><span>Median adjusted price</span><b id="tile-median">$450,000</b></div>
+<div class="result-tile"><span>Implied price per sq ft</span><b id="tile-implied">$225.00/sq ft</b></div>
+<div class="result-tile"><span>$/sq ft cross-check</span><b id="tile-crosscheck">$456,960</b></div>
+<div class="result-tile"><span>Comps used</span><b id="tile-comps">3</b></div>
+</div>
+<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+<p class="copy-note" id="copy-note"></p>
+<a class="tool-btn tool-btn-outline result-cta" href="../commission-calculator/">Price the sale in the Commission Calculator &rarr;</a>
+</div>
+<p class="result-note" id="result-note">An estimate from your comps and adjustments, not an appraisal. A lender will rely on a licensed appraiser.</p>
+</aside>
+</div></section>
+<!-- CONTENT PLACEHOLDER: article content to be added by user -->
+<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<h2>Related calculators</h2>
+<div class="related-cards">
+<a class="related-card" href="../arv-calculator/"><h3>ARV Calculator</h3><p>After repair value from renovated comparable sales.</p><span class="open">Open calculator &#8599;</span></a>
+<a class="related-card" href="../commission-calculator/"><h3>Commission Calculator</h3><p>Agent commission and net proceeds on a sale.</p><span class="open">Open calculator &#8599;</span></a>
+<a class="related-card" href="../fair-market-value-calculator/"><h3>Fair Market Value Calculator</h3><p>What the property is worth in its current condition.</p><span class="open">Open calculator &#8599;</span></a>
+</div>
+</div></section>
+</CalculatorLayout>

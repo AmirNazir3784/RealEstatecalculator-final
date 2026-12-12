@@ -51,16 +51,16 @@ function directory(data) {
 }
 
 let dir = directory(registry);
-equal('18 published tools in directory', dir.visible().length, 18);
+equal('30 published tools in directory', dir.visible().length, 30);
 dir.search('  MORTGAGE  '); equal('search mortgage', dir.visible().length, 1);
 dir.search('transaction fees'); equal('search commission', dir.visible()[0].href, '../commission-calculator/');
 dir.search('NOI'); equal('search NOI', dir.visible().map((c) => c.href), ['../cap-rate-calculator/', '../commercial-real-estate-calculator/', '../noi-calculator/']);
 dir.search('cgt'); equal('search CGT', dir.visible().map((c) => c.href), ['../capital-gains-tax-calculator/']);
 dir.search('not-a-tool'); check('empty search state', dir.visible().length === 0 && dir.ids['no-results'].style.display === 'block');
-dir.search(''); equal('reset search restores 18', dir.visible().length, 18);
-equal('category filters counts', dir.ids['tool-filters'].children.map((b) => b.getAttribute('aria-label')), ['All tools · 18', 'Buying · 4', 'Investing · 10', 'Selling · 1', 'Tax · 2', 'For agents · 1']);
+dir.search(''); equal('reset search restores 30', dir.visible().length, 30);
+equal('category filters counts', dir.ids['tool-filters'].children.map((b) => b.getAttribute('aria-label')), ['All tools · 30', 'Buying · 4', 'Investing · 17', 'Selling · 5', 'Tax · 3', 'For agents · 1']);
 dir = directory([...registry, { slug: 'test', title: 'Test', category: 'Planning', description: 'Schedule', status: 'published', publicUrl: 'test/' }, { slug: 'draft', title: 'Secret draft', category: 'Draft category', description: '', status: 'draft', publicUrl: 'draft/' }]);
-equal('synthetic test/draft handling', dir.visible().length, 19);
+equal('synthetic test/draft handling', dir.visible().length, 31);
 dir.filter('Planning · 1'); equal('filter Planning', dir.visible().length, 1);
 
 const toolsIndexHtml = read('tools/index.html');
@@ -243,6 +243,35 @@ roi.set('hold-years', 5); equal('ROI 5yr profit', roi.get('tile-profit'), '$43,9
 const n = calculator('noi');
 equal('NOI default', [n.get('noi-annual'), n.get('noi-monthly'), n.get('tile-ratio')], ['$15,573.60', '$1,297.80', '37.90%']);
 n.set('monthly-rent', 3000); equal('NOI 3000 rent', n.get('noi-annual'), '$23,964.00');
+
+// New tools (12): verified default examples from research
+const rp = calculator('rental-property');
+equal('rental property default', [rp.get('headline-value'), rp.get('tile-cap-rate'), rp.get('tile-cash-on-cash'), rp.get('tile-noi'), rp.get('tile-grm')], ['+$182', '6.86%', '3.23%', '$17,148', '9.5']);
+equal('rental property rows', [rp.get('row-rent'), rp.get('row-expenses'), rp.get('row-mortgage'), rp.get('row-cashflow')], ['$2,200', '−$771', '−$1,247', '+$182']);
+const cl = calculator('commercial-loan');
+equal('commercial loan default', [cl.get('headline-value'), cl.get('tile-dscr'), cl.get('tile-ltv'), cl.get('tile-max-loan')], ['$5,542', '1.43×', '75%', '$750,000']);
+equal('commercial loan balloon', cl.get('row-balloon'), '$597,881');
+const cs = calculator('cost-segregation');
+equal('cost segregation default', [cs.get('headline-value'), cs.get('tile-basis'), cs.get('tile-reclassified'), cs.get('tile-return')], ['$49,338', '$640,000', '$160,000', '6.58×']);
+const cma = calculator('cma');
+equal('cma default', [cma.get('headline-value'), cma.get('tile-median'), cma.get('tile-implied'), cma.get('tile-crosscheck')], ['$450,000', '$450,000', '$225.00/sq ft', '$456,960']);
+const fmv = calculator('fair-market-value');
+equal('fmv default', [fmv.get('fmv-value'), fmv.get('tile-base'), fmv.get('tile-range-low'), fmv.get('tile-range-high')], ['$445,230', '$450,000', '$422,969', '$467,492']);
+const ab = calculator('absorption-rate');
+equal('absorption default', [ab.get('absorption-value'), ab.get('tile-supply'), ab.get('tile-pace')], ['20.00%', '5.0', '48/mo']);
+ab.set('closed-sales', 0); equal('absorption zero sales supply', ab.get('tile-supply'), '—');
+const rule = calculator('1-percent-rule');
+equal('1% rule default', [rule.get('rule-value'), rule.get('tile-price-only'), rule.get('tile-gross-yield'), rule.get('tile-grm'), rule.get('row-max-price')], ['0.85%', '0.88%', '10.15%', '9.85', '$220,000']);
+const cc = calculator('carrying-costs');
+equal('carrying costs default', [cc.get('carrying-value'), cc.get('tile-daily'), cc.get('tile-total'), cc.get('tile-interest-share')], ['$2,500', '$82.19', '$15,000', '66%']);
+const mao = calculator('mao');
+equal('mao default', [mao.get('mao-value'), mao.get('tile-mao-65'), mao.get('tile-mao-75'), mao.get('tile-offer-pct')], ['$150,000', '$135,000', '$165,000', '50.00%']);
+const bh = calculator('buy-and-hold');
+equal('buy and hold default', [bh.get('profit-value'), bh.get('tile-total-roi'), bh.get('tile-annualised'), bh.get('tile-equity')], ['$131,907', '157.03%', '9.90%', '$210,097']);
+const avm = calculator('avm');
+equal('avm default', [avm.get('avm-value'), avm.get('tile-avg-ppsf'), avm.get('tile-low'), avm.get('tile-high')], ['$366,000', '$203.33/sq ft', '$339,575', '$392,425']);
+const va = calculator('value-add');
+equal('value-add default', [va.get('value-created-value'), va.get('tile-yield-on-cost'), va.get('tile-spread'), va.get('tile-entry-cap')], ['$200,000', '7.66%', '166 bps', '6.00%']);
 
 // ---------------------------------------------------------------------------
 // 3. Dedicated 250-Assertion Commission Parity & Edge-Case Suite (commission.cjs)
@@ -530,4 +559,4 @@ for (const [slug, dead] of Object.entries({
   for (const d of dead) check(`${slug} CSS free of dead ${d}`, !css.includes(d));
 }
 
-console.log(`PASS calculators-engines: ${passed} assertions verified across 18 tools & 10 contracts.`);
+console.log(`PASS calculators-engines: ${passed} assertions verified across 30 tools & 10 contracts.`);

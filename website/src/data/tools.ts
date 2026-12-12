@@ -20,6 +20,7 @@ export const MENU_GROUPS: MenuGroup[] = [
       { slug: 'home-affordability-calculator', name: 'Home Affordability Calculator', icon: '⌂' },
       { slug: 'rent-vs-buy-calculator', name: 'Rent vs Buy Calculator', icon: '⇄' },
       { slug: 'bridge-loan-calculator', name: 'Bridge Loan Calculator', icon: '⇋' },
+      { slug: 'commercial-loan-calculator', name: 'Commercial Loan Calculator', icon: '▦' },
     ],
   },
   {
@@ -36,6 +37,12 @@ export const MENU_GROUPS: MenuGroup[] = [
       { slug: 'noi-calculator', name: 'NOI Calculator', icon: '∑' },
       { slug: 'roi-calculator', name: 'ROI Calculator', icon: '▲' },
       { slug: 'property-investment-calculator', name: 'Property Investment Calculator', icon: '◈' },
+      { slug: 'rental-property-calculator', name: 'Rental Property Calculator', icon: '◐' },
+      { slug: '1-percent-rule-calculator', name: '1% Rule Calculator', icon: '%' },
+      { slug: 'mao-calculator', name: 'MAO Calculator', icon: '⇌' },
+      { slug: 'buy-and-hold-calculator', name: 'Buy and Hold Calculator', icon: '▲' },
+      { slug: 'carrying-costs-calculator', name: 'Carrying Costs Calculator', icon: '◐' },
+      { slug: 'value-add-calculator', name: 'Value-Add Calculator', icon: '◈' },
     ],
   },
   {
@@ -45,6 +52,11 @@ export const MENU_GROUPS: MenuGroup[] = [
       { slug: 'commission-calculator', name: 'Commission Calculator', icon: '%' },
       { slug: 'capital-gains-tax-calculator', name: 'Capital Gains Tax Calculator', icon: '§' },
       { slug: 'depreciation-calculator', name: 'Depreciation Calculator', icon: '↘' },
+      { slug: 'cma-calculator', name: 'CMA Calculator', icon: '⌂' },
+      { slug: 'fair-market-value-calculator', name: 'Fair Market Value Calculator', icon: '⌂' },
+      { slug: 'avm-calculator', name: 'AVM Calculator', icon: '⌂' },
+      { slug: 'absorption-rate-calculator', name: 'Absorption Rate Calculator', icon: '↗' },
+      { slug: 'cost-segregation-calculator', name: 'Cost Segregation Calculator', icon: '§' },
     ],
   },
 ];

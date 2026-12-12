@@ -1,0 +1,74 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+---
+
+<CalculatorLayout
+  title="AVM Calculator | Every Real Estate Calculator"
+  description="AVM calculator alternative: estimate a home's value from comparable sales you enter, with the maths shown — not a data model and not an appraisal. Free, no signup."
+  canonical="https://everyrealestatecalculator.com/avm-calculator/"
+  stickyLabel="Estimated value"
+  stickyId="sticky-value"
+  stickyValue="$366,000"
+>
+<section class="page-hero"><div class="wrap"><h1>AVM Calculator</h1><p class="muted">Estimate value from comparable sales you enter — a transparent comp-based estimate, not an automated valuation model.</p></div>
+<div class="wrap calculator-layout">
+<div class="panel">
+<form id="avm-form" novalidate>
+<fieldset class="form-group"><legend>Your property</legend><div class="form-grid">
+<div class="form-field"><label for="subject-sqft">Living area</label><span class="input-unit"><input class="field" id="subject-sqft" type="number" min="0" max="1000000" step="10" value="1800"><span class="unit-affix" aria-hidden="true">sq ft</span></span><small class="field-helper">Size of the property you are valuing.</small></div>
+</div></fieldset>
+<fieldset class="form-group"><legend>Comparable sales nearby</legend>
+<div class="comp-row" id="comp-row-1"><div class="comp-name">Comp 1</div><div class="form-field"><label for="comp1-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp1-price" type="number" min="0" max="1000000000000" step="1000" value="340000"></span></div><div class="form-field"><label for="comp1-sqft">Living area</label><span class="input-unit"><input class="field" id="comp1-sqft" type="number" min="0" max="1000000" step="10" value="1700"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="comp-ppsf" id="comp1-ppsf">$200.00 /sq ft</div><button class="comp-remove" id="comp1-remove" type="button" aria-label="Remove comp 1">×</button></div>
+<div class="comp-row" id="comp-row-2"><div class="comp-name">Comp 2</div><div class="form-field"><label for="comp2-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp2-price" type="number" min="0" max="1000000000000" step="1000" value="399000"></span></div><div class="form-field"><label for="comp2-sqft">Living area</label><span class="input-unit"><input class="field" id="comp2-sqft" type="number" min="0" max="1000000" step="10" value="1900"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="comp-ppsf" id="comp2-ppsf">$210.00 /sq ft</div><button class="comp-remove" id="comp2-remove" type="button" aria-label="Remove comp 2">×</button></div>
+<div class="comp-row" id="comp-row-3"><div class="comp-name">Comp 3</div><div class="form-field"><label for="comp3-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp3-price" type="number" min="0" max="1000000000000" step="1000" value="350000"></span></div><div class="form-field"><label for="comp3-sqft">Living area</label><span class="input-unit"><input class="field" id="comp3-sqft" type="number" min="0" max="1000000" step="10" value="1750"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="comp-ppsf" id="comp3-ppsf">$200.00 /sq ft</div><button class="comp-remove" id="comp3-remove" type="button" aria-label="Remove comp 3">×</button></div>
+<div class="comp-row" id="comp-row-4" hidden><div class="comp-name">Comp 4</div><div class="form-field"><label for="comp4-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp4-price" type="number" min="0" max="1000000000000" step="1000"></span></div><div class="form-field"><label for="comp4-sqft">Living area</label><span class="input-unit"><input class="field" id="comp4-sqft" type="number" min="0" max="1000000" step="10"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="comp-ppsf" id="comp4-ppsf">— /sq ft</div><button class="comp-remove" id="comp4-remove" type="button" aria-label="Remove comp 4">×</button></div>
+<div class="comp-row" id="comp-row-5" hidden><div class="comp-name">Comp 5</div><div class="form-field"><label for="comp5-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp5-price" type="number" min="0" max="1000000000000" step="1000"></span></div><div class="form-field"><label for="comp5-sqft">Living area</label><span class="input-unit"><input class="field" id="comp5-sqft" type="number" min="0" max="1000000" step="10"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="comp-ppsf" id="comp5-ppsf">— /sq ft</div><button class="comp-remove" id="comp5-remove" type="button" aria-label="Remove comp 5">×</button></div>
+<div class="comp-row" id="comp-row-6" hidden><div class="comp-name">Comp 6</div><div class="form-field"><label for="comp6-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp6-price" type="number" min="0" max="1000000000000" step="1000"></span></div><div class="form-field"><label for="comp6-sqft">Living area</label><span class="input-unit"><input class="field" id="comp6-sqft" type="number" min="0" max="1000000" step="10"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="comp-ppsf" id="comp6-ppsf">— /sq ft</div><button class="comp-remove" id="comp6-remove" type="button" aria-label="Remove comp 6">×</button></div>
+<button class="add-comp-btn" id="add-comp" type="button">+ Add comp</button>
+<p class="field-helper">Use homes that sold nearby in the last 3–6 months, similar in size and condition. Add up to 6 comps; the average price per square foot sets the estimate.</p>
+</fieldset>
+<details class="advanced"><summary>Adjust for condition</summary><div class="form-grid">
+<div class="form-field"><label for="condition-adj-pct">Condition adjustment</label><span class="input-unit"><input class="field" id="condition-adj-pct" type="number" min="-50" max="50" step="0.5" value="0"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Raise or lower the estimate if your property's condition differs from the comps. 0% leaves it unchanged.</small></div>
+</div></details>
+</form>
+<p class="validation-note" id="validation-note" role="alert"></p>
+</div>
+<aside class="result" id="result-card" aria-live="polite">
+<p class="result-label">Estimated value from your comps</p>
+<p class="result-number" id="avm-value">$366,000</p>
+<p class="result-verdict" id="avm-verdict">Average $203.33/sq ft from 3 comparable sales</p>
+<p class="result-hero-sub" id="avm-sub">1,800 sq ft × $203.33/sq ft average, with an illustrative ±7.22% band.</p>
+<p class="result-group">Comparable sales</p>
+<div class="breakdown-track" role="img" aria-label="Illustrative value range: low end, estimate and high end"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="result-row" id="row-comp1-wrap"><span>Comp 1 — price per sq ft</span><b id="row-comp1">$200.00/sq ft</b></div>
+<div class="result-row" id="row-comp2-wrap"><span>Comp 2 — price per sq ft</span><b id="row-comp2">$210.00/sq ft</b></div>
+<div class="result-row" id="row-comp3-wrap"><span>Comp 3 — price per sq ft</span><b id="row-comp3">$200.00/sq ft</b></div>
+<div class="result-row" id="row-comp4-wrap" hidden><span>Comp 4 — price per sq ft</span><b id="row-comp4">—</b></div>
+<div class="result-row" id="row-comp5-wrap" hidden><span>Comp 5 — price per sq ft</span><b id="row-comp5">—</b></div>
+<div class="result-row" id="row-comp6-wrap" hidden><span>Comp 6 — price per sq ft</span><b id="row-comp6">—</b></div>
+<div class="result-row"><span>Average price per sq ft</span><b id="row-average">$203.33/sq ft</b></div>
+<div class="result-row result-row-total"><span>Estimated value</span><b id="row-estimate">$366,000</b></div>
+<div class="warning-banner" id="warning-banner">This is a comp-based estimate from sales you enter — not an automated valuation model (AVM) and not an appraisal. Portal AVMs use property databases; this tool shows its maths.</div>
+<div class="result-tiles">
+<div class="result-tile"><span>Average price per sq ft</span><b id="tile-avg-ppsf">$203.33/sq ft</b></div>
+<div class="result-tile"><span>Low end of range</span><b id="tile-low">$339,575</b></div>
+<div class="result-tile"><span>High end of range</span><b id="tile-high">$392,425</b></div>
+<div class="result-tile"><span>Comps used</span><b id="tile-comps">3</b></div>
+</div>
+<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+<a class="tool-btn tool-btn-outline result-cta" href="../cma-calculator/">Build a fuller comparison in the CMA Calculator &rarr;</a>
+<p class="copy-note" id="copy-note"></p>
+<p class="estimate-note">Estimate only — based solely on the comparable sales and adjustment you enter, with an illustrative ±7.22% range. It is not an appraisal or a lender valuation.</p>
+</aside>
+</div></section>
+<!-- CONTENT PLACEHOLDER: article content to be added by user -->
+<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<h2>Related calculators</h2>
+<div class="related-cards">
+<a class="related-card" href="../cma-calculator/"><h3>CMA Calculator</h3><p>Compare nearby sales with adjustments for differences.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../fair-market-value-calculator/"><h3>Fair Market Value Calculator</h3><p>What a property is worth in its current condition.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../arv-calculator/"><h3>ARV Calculator</h3><p>Finished value after repairs, from renovated comps.</p><span class="open">Open calculator ↗</span></a>
+</div>
+</div></section>
+</CalculatorLayout>

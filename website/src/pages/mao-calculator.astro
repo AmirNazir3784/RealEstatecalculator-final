@@ -1,0 +1,68 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+---
+
+<CalculatorLayout
+  title="MAO Calculator | Every Real Estate Calculator"
+  description="MAO calculator: find your maximum allowable offer from the ARV, repairs, assignment fee and your percentage rule — free, no signup."
+  canonical="https://everyrealestatecalculator.com/mao-calculator/"
+  stickyLabel="Maximum allowable offer"
+  stickyId="sticky-value"
+  stickyValue="$150,000"
+>
+<section class="page-hero"><div class="wrap"><h1>MAO Calculator</h1><p class="muted">Work out your maximum allowable offer (MAO) — the most you can pay a seller after repairs and your assignment fee.</p></div>
+<div class="wrap calculator-layout">
+<div class="panel">
+<form id="mao-form" novalidate>
+<fieldset class="form-group"><legend>The deal</legend><div class="form-grid">
+<div class="form-field"><label for="arv">After repair value (ARV)</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="arv" type="number" min="0" max="1000000000000" step="1000" value="300000"></span><small class="field-helper">Finished value after repairs, from comparable renovated sales.</small></div>
+<div class="form-field"><label for="repairs">Estimated repairs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="repairs" type="number" min="0" max="1000000000000" step="500" value="50000"></span><small class="field-helper">Full rehab budget to renovated condition.</small></div>
+<div class="form-field"><label for="assignment-fee">Assignment fee</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="assignment-fee" type="number" min="0" max="1000000000000" step="500" value="10000"></span><small class="field-helper">Your wholesale fee, taken out of the end buyer's ceiling.</small></div>
+</div></fieldset>
+<fieldset class="form-group"><legend>Your rule</legend><div class="form-grid">
+<div class="form-field"><label for="rule-pct">Percentage of ARV</label><span class="input-unit"><input class="field" id="rule-pct" type="number" min="0" max="100" step="1" value="70"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">70% is the classic rule; lower it in slow or cheap markets.</small></div>
+<div class="form-field form-field-wide"><span class="seg-label" id="rule-chips-label">Rule presets</span><div class="preset-chips" role="group" aria-labelledby="rule-chips-label"><button class="preset-chip" id="rule-chip-65" type="button" aria-pressed="false">65%</button><button class="preset-chip" id="rule-chip-70" type="button" aria-pressed="true">70%</button><button class="preset-chip" id="rule-chip-75" type="button" aria-pressed="false">75%</button></div><small class="field-helper">Tap a preset or type your own percentage.</small></div>
+</div></fieldset>
+<details class="advanced"><summary>Adjust closing costs</summary><div class="form-grid">
+<div class="form-field"><label for="closing-costs">Closing costs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="closing-costs" type="number" min="0" max="1000000000000" step="100" value="0"></span><small class="field-helper">Buying or assignment closing costs you will cover, deducted from your offer ceiling.</small></div>
+</div></details>
+</form>
+<div class="note-box panel-formula-note"><p><strong>The formula:</strong> MAO = ARV × rule % − repairs − closing costs − assignment fee. The share held back covers the end buyer's costs and profit.</p></div>
+<p class="validation-note" id="validation-note" role="alert"></p>
+</div>
+<aside class="result" id="result-card" aria-live="polite">
+<p class="result-label">Maximum allowable offer (MAO)</p>
+<p class="result-number" id="mao-value">$150,000</p>
+<p class="result-verdict" id="mao-verdict">50.00% of ARV after repairs and your fee</p>
+<p class="result-hero-sub" id="mao-sub">$300,000 ARV × 70% − $50,000 repairs − $10,000 fee − $0 closing costs.</p>
+<p class="result-group">How the offer is built</p>
+<div class="breakdown-track" role="img" aria-label="ARV split between your maximum offer, repairs and fee, and the amount held back"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="result-row"><span id="row-rule-label">ARV × 70% rule</span><b id="row-rule-value">$210,000</b></div>
+<div class="result-row"><span>End buyer's maximum price</span><b id="row-buyer-max">$160,000</b></div>
+<div class="result-row"><span>Assignment fee</span><b id="row-fee">−$10,000</b></div>
+<div class="result-row" id="row-closing-wrap" hidden><span>Closing costs</span><b id="row-closing">−$0</b></div>
+<div class="result-row result-row-total"><span>Your maximum offer</span><b id="row-mao">$150,000</b></div>
+<div class="warning-banner" id="warning-banner" hidden>This deal does not work at these numbers: repairs, your fee and closing costs use up the whole discounted value, so there is no positive offer to make. Lower the fee, check the repair estimate, or walk away.</div>
+<div class="result-tiles">
+<div class="result-tile"><span>MAO at 65% rule</span><b id="tile-mao-65">$135,000</b></div>
+<div class="result-tile"><span>MAO at 75% rule</span><b id="tile-mao-75">$165,000</b></div>
+<div class="result-tile"><span>Offer as % of ARV</span><b id="tile-offer-pct">50.00%</b></div>
+<div class="result-tile"><span>Held back for costs &amp; profit</span><b id="tile-held-back">$150,000</b></div>
+</div>
+<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+<a class="tool-btn tool-btn-outline result-cta" href="../wholesale-calculator/">Price the full deal in the Wholesale Calculator &rarr;</a>
+<p class="copy-note" id="copy-note"></p>
+<p class="estimate-note">Estimate only — your offer ceiling moves with the ARV, repairs and rule you enter. Verify the repair budget and closing costs before offering.</p>
+</aside>
+</div></section>
+<!-- CONTENT PLACEHOLDER: article content to be added by user -->
+<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<h2>Related calculators</h2>
+<div class="related-cards">
+<a class="related-card" href="../wholesale-calculator/"><h3>Wholesale Calculator</h3><p>Assignment fee, asking price and closing costs inside the spread.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../arv-calculator/"><h3>ARV Calculator</h3><p>Estimate after repair value from comparable renovated sales.</p><span class="open">Open calculator ↗</span></a>
+<a class="related-card" href="../carrying-costs-calculator/"><h3>Carrying Costs Calculator</h3><p>Holding costs while a property sits before sale or rental.</p><span class="open">Open calculator ↗</span></a>
+</div>
+</div></section>
+</CalculatorLayout>

@@ -1,0 +1,71 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+---
+
+<CalculatorLayout
+  title="Cost Segregation Calculator | Every Real Estate Calculator"
+  description="Cost segregation calculator: estimate the year-one tax saving from reclassifying part of a property's basis into bonus depreciation, net of the study cost."
+  canonical="https://everyrealestatecalculator.com/cost-segregation-calculator/"
+  stickyLabel="Year-one tax saving"
+  stickyId="sticky-value"
+  stickyValue="$49,338"
+>
+<section class="page-hero"><div class="wrap"><h1>Cost Segregation Calculator</h1><p>Estimate the first-year tax saving from a cost segregation study, net of its cost.</p></div>
+<div class="wrap calculator-layout">
+<div class="panel">
+<form id="cost-segregation-form" novalidate>
+<fieldset class="form-group"><legend>Property &amp; study</legend>
+<p class="preset-label">Property type</p><div class="preset-row" role="group" aria-label="Property type"><button class="preset-chip" id="type-residential" type="button" aria-pressed="true">Residential rental</button><button class="preset-chip" id="type-commercial" type="button" aria-pressed="false">Commercial</button></div>
+<div class="form-grid">
+<div class="form-field"><label for="price">Purchase price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="price" type="number" min="0" max="1000000000000" step="1000" value="800000"></span><small class="field-helper">Price paid for the property.</small></div>
+<div class="form-field"><label for="land-pct">Land value</label><span class="input-unit"><input class="field" id="land-pct" type="number" min="0" max="100" step="0.5" value="20"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of price that is land, not depreciable.</small></div>
+<div class="form-field"><label for="reclassified-pct">Reclassified</label><span class="input-unit"><input class="field" id="reclassified-pct" type="number" min="0" max="100" step="0.5" value="25"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of basis moved to short-life property.</small></div>
+<div class="form-field"><label for="bonus-pct">Bonus depreciation</label><span class="input-unit"><input class="field" id="bonus-pct" type="number" min="0" max="100" step="0.5" value="100"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">First-year bonus rate on reclassified property.</small></div>
+<div class="form-field"><label for="tax-rate">Marginal tax rate</label><span class="input-unit"><input class="field" id="tax-rate" type="number" min="0" max="100" step="1" value="32"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Your federal marginal rate.</small></div>
+<div class="form-field"><label for="study-cost">Study cost</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="study-cost" type="number" min="0" max="1000000000000" step="100" value="7500"></span><small class="field-helper">Fee for the cost segregation study.</small></div>
+</div></fieldset>
+<details class="advanced"><summary>Adjust building life and state tax</summary><div class="form-grid">
+<div class="form-field"><label for="building-life">Building life</label><span class="input-unit"><input class="field" id="building-life" type="number" min="0" max="100" step="0.5" value="27.5"><span class="unit-affix" aria-hidden="true">yrs</span></span><small class="field-helper">27.5 years residential, 39 commercial.</small></div>
+<div class="form-field"><label for="state-tax-rate">State tax rate</label><span class="input-unit"><input class="field" id="state-tax-rate" type="number" min="0" max="100" step="0.5" value="0"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Added to the federal rate if your state taxes it.</small></div>
+</div></details>
+</form>
+<p class="validation-note" id="validation-note" role="alert"></p>
+</div>
+<aside class="result" id="result-card" aria-live="polite">
+<p class="result-label">Estimated year-one tax saving</p>
+<p class="result-number" id="headline-value">$49,338</p>
+<p class="result-verdict" id="result-verdict">Net benefit $41,838 after a $7,500 study</p>
+<p class="result-hero-sub" id="result-sub">Extra $154,182 of year-one deduction at a 32% marginal rate</p>
+<p class="result-empty" id="result-empty" hidden>Add your details to see your estimate.</p>
+<div id="result-body">
+<p class="result-group">Year-one deduction with a study</p>
+<div class="breakdown-track" role="img" aria-label="Year-one deduction split between bonus depreciation and straight-line depreciation"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="result-row"><span><i class="dot dot-teal" aria-hidden="true"></i>Year-1 deduction with study</span><b id="row-with">$177,455</b></div>
+<div class="result-row"><span>Year-1 deduction without study</span><b id="row-without">$23,273</b></div>
+<div class="result-row"><span>Extra deduction</span><b id="row-extra">$154,182</b></div>
+<div class="result-row result-row-total"><span>Estimated tax saving</span><b id="row-saving">$49,338</b></div>
+<div class="warning-banner" id="warning-banner" role="alert" hidden></div>
+<div class="result-tiles">
+<div class="result-tile"><span>Depreciable basis</span><b id="tile-basis">$640,000</b></div>
+<div class="result-tile"><span>Reclassified</span><b id="tile-reclassified">$160,000</b></div>
+<div class="result-tile"><span>Extra deduction</span><b id="tile-extra">$154,182</b></div>
+<div class="result-tile"><span>Return on study cost</span><b id="tile-return">6.58×</b></div>
+</div>
+<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
+<p class="copy-note" id="copy-note"></p>
+<a class="tool-btn tool-btn-outline result-cta" href="../depreciation-calculator/">See straight-line schedules in the Depreciation Calculator &rarr;</a>
+</div>
+<p class="result-note" id="result-note">Assumes 100% bonus depreciation eligibility and that the extra deduction is usable this year. Estimate only, not tax advice.</p>
+</aside>
+</div></section>
+<!-- CONTENT PLACEHOLDER: article content to be added by user -->
+<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<h2>Related calculators</h2>
+<div class="related-cards">
+<a class="related-card" href="../depreciation-calculator/"><h3>Depreciation Calculator</h3><p>Straight-line depreciation over 27.5 or 39 years.</p><span class="open">Open calculator &#8599;</span></a>
+<a class="related-card" href="../capital-gains-tax-calculator/"><h3>Capital Gains Tax Calculator</h3><p>Tax due when you sell, including depreciation recapture.</p><span class="open">Open calculator &#8599;</span></a>
+<a class="related-card" href="../rental-property-calculator/"><h3>Rental Property Calculator</h3><p>Cash flow, cap rate and cash-on-cash on a rental.</p><span class="open">Open calculator &#8599;</span></a>
+</div>
+</div></section>
+</CalculatorLayout>

@@ -180,5 +180,125 @@ window.realEstateTools = Object.freeze([
     status: 'published',
     publicUrl: 'noi-calculator/',
     icon: '∑'
+  }),
+  Object.freeze({
+    slug: 'rental-property-calculator',
+    title: 'Rental Property Calculator',
+    category: 'Finance & numbers',
+    description: 'Estimate a rental deal in one screen: monthly cash flow, cap rate, cash-on-cash return, DSCR and GRM from price, loan, rent and expenses.',
+    keywords: 'rental property landlord cash flow cap rate cash on cash dscr grm rent',
+    status: 'published',
+    publicUrl: 'rental-property-calculator/',
+    icon: '◐'
+  }),
+  Object.freeze({
+    slug: 'commercial-loan-calculator',
+    title: 'Commercial Loan Calculator',
+    category: 'Finance & numbers',
+    description: 'Price a commercial loan the way lenders quote it: monthly payment, balloon balance, DSCR, LTV and the maximum loan the property supports.',
+    keywords: 'commercial loan balloon payment dscr ltv amortization lender',
+    status: 'published',
+    publicUrl: 'commercial-loan-calculator/',
+    icon: '▦'
+  }),
+  Object.freeze({
+    slug: 'cost-segregation-calculator',
+    title: 'Cost Segregation Calculator',
+    category: 'Finance & numbers',
+    description: 'Estimate the year-one tax saving from a cost segregation study: reclassified property, bonus depreciation and net benefit after the study cost.',
+    keywords: 'cost segregation bonus depreciation tax saving study reclassify',
+    status: 'published',
+    publicUrl: 'cost-segregation-calculator/',
+    icon: '§'
+  }),
+  Object.freeze({
+    slug: 'cma-calculator',
+    title: 'CMA Calculator',
+    category: 'Finance & numbers',
+    description: 'Estimate market value from comparable sold homes with editable adjustments: adjusted comp values, value range and price per square foot.',
+    keywords: 'cma comparative market analysis comps comparable sales list price adjusted value',
+    status: 'published',
+    publicUrl: 'cma-calculator/',
+    icon: '⌂'
+  }),
+  Object.freeze({
+    slug: 'fair-market-value-calculator',
+    title: 'Fair Market Value Calculator',
+    category: 'Finance & numbers',
+    description: 'Estimate fair market value from comparable sales per square foot with condition and location adjustments, plus an income cross-check.',
+    keywords: 'fair market value fmv market value estimate comps price per square foot',
+    status: 'published',
+    publicUrl: 'fair-market-value-calculator/',
+    icon: '⌂'
+  }),
+  Object.freeze({
+    slug: 'absorption-rate-calculator',
+    title: 'Absorption Rate Calculator',
+    category: 'Finance & numbers',
+    description: 'Work out the absorption rate and months of supply from active listings and closed sales, and whether it is a buyer, balanced or seller market.',
+    keywords: 'absorption rate months of supply months of inventory seller market buyer market listings',
+    status: 'published',
+    publicUrl: 'absorption-rate-calculator/',
+    icon: '↗'
+  }),
+  Object.freeze({
+    slug: '1-percent-rule-calculator',
+    title: '1% Rule Calculator',
+    category: 'Finance & numbers',
+    description: 'Screen a rental in seconds: rent-to-price ratio on the all-in cost, rent needed to clear 1%, and the maximum price at your rent.',
+    keywords: '1% rule one percent rule rent to price ratio screening rental',
+    status: 'published',
+    publicUrl: '1-percent-rule-calculator/',
+    icon: '%'
+  }),
+  Object.freeze({
+    slug: 'carrying-costs-calculator',
+    title: 'Carrying Costs Calculator',
+    category: 'Finance & numbers',
+    description: 'Work out monthly and daily carrying costs while you hold a property: loan interest, taxes, insurance, utilities and the total for your hold.',
+    keywords: 'carrying costs holding costs cost of carry daily burn flip hold',
+    status: 'published',
+    publicUrl: 'carrying-costs-calculator/',
+    icon: '◐'
+  }),
+  Object.freeze({
+    slug: 'mao-calculator',
+    title: 'MAO Calculator',
+    category: 'Finance & numbers',
+    description: 'Work out the maximum allowable offer on a wholesale deal: ARV at the investor discount, minus repairs, closing costs and your assignment fee.',
+    keywords: 'mao maximum allowable offer wholesale 70% rule assignment fee offer price',
+    status: 'published',
+    publicUrl: 'mao-calculator/',
+    icon: '⇌'
+  }),
+  Object.freeze({
+    slug: 'buy-and-hold-calculator',
+    title: 'Buy and Hold Calculator',
+    category: 'Finance & numbers',
+    description: 'Estimate total profit over a rental hold: cumulative cash flow, appreciation, loan paydown, equity at sale and annualised return.',
+    keywords: 'buy and hold total return appreciation paydown equity holding period landlord',
+    status: 'published',
+    publicUrl: 'buy-and-hold-calculator/',
+    icon: '▲'
+  }),
+  Object.freeze({
+    slug: 'avm-calculator',
+    title: 'AVM Calculator',
+    category: 'Finance & numbers',
+    description: 'Estimate value from comparable sales you enter, with the maths shown: average price per square foot and an illustrative value range. Not a data model.',
+    keywords: 'avm automated valuation estimate comps comparable sales home value',
+    status: 'published',
+    publicUrl: 'avm-calculator/',
+    icon: '⌂'
+  }),
+  Object.freeze({
+    slug: 'value-add-calculator',
+    title: 'Value-Add Calculator',
+    category: 'Finance & numbers',
+    description: 'Estimate forced appreciation from raising income: value created, stabilised value, profit, yield on cost and spread over the market cap rate.',
+    keywords: 'value add forced appreciation yield on cost stabilised income renovation',
+    status: 'published',
+    publicUrl: 'value-add-calculator/',
+    icon: '◈'
   })
 ]);

@@ -34,7 +34,19 @@
     'property-investment-calculator': { category: 'Investing', youGet: 'Cash flow · Cash-on-cash', isNew: false },
     'capital-gains-tax-calculator': { category: 'Tax', youGet: 'Tax due · Net proceeds', isNew: true },
     'roi-calculator': { category: 'Investing', youGet: 'Annualized ROI · Total return', isNew: true },
-    'noi-calculator': { category: 'Investing', youGet: 'Annual NOI · Monthly NOI', isNew: true }
+    'noi-calculator': { category: 'Investing', youGet: 'Annual NOI · Monthly NOI', isNew: true },
+    'rental-property-calculator': { category: 'Investing', youGet: 'Cash flow · Cap rate · Cash-on-cash', isNew: true },
+    'commercial-loan-calculator': { category: 'Investing', youGet: 'Payment · Balloon · DSCR', isNew: true },
+    'cost-segregation-calculator': { category: 'Tax', youGet: 'Year-one saving · Net benefit', isNew: true },
+    'cma-calculator': { category: 'Selling', youGet: 'Adjusted value · Range', isNew: true },
+    'fair-market-value-calculator': { category: 'Selling', youGet: 'Estimated value · Range', isNew: true },
+    'absorption-rate-calculator': { category: 'Selling', youGet: 'Absorption % · Months of supply', isNew: true },
+    '1-percent-rule-calculator': { category: 'Investing', youGet: 'Rent-to-price % · Max price', isNew: true },
+    'carrying-costs-calculator': { category: 'Investing', youGet: 'Monthly cost · Daily cost', isNew: true },
+    'mao-calculator': { category: 'Investing', youGet: 'Maximum offer · % of ARV', isNew: true },
+    'buy-and-hold-calculator': { category: 'Investing', youGet: 'Total profit · Annualised return', isNew: true },
+    'avm-calculator': { category: 'Selling', youGet: 'Comp estimate · Value range', isNew: true },
+    'value-add-calculator': { category: 'Investing', youGet: 'Value created · Yield on cost', isNew: true }
   };
   const KNOWN_ORDER = ['Buying', 'Investing', 'Selling', 'Tax', 'For agents'];
   function displayCategory(tool) { return (DISPLAY[tool.slug] && DISPLAY[tool.slug].category) || tool.category; }
@@ -87,8 +99,12 @@
   const ordered = KNOWN_ORDER.filter(c => counts[c]);
   Object.keys(counts).forEach(c => { if (!ordered.includes(c)) ordered.push(c); });
   [null, ...ordered].forEach(value => {
-    const label = value === null ? `All tools \u00b7 ${tools.length}` : `${value} \u00b7 ${counts[value]}`;
-    const button = element('button', 'pill', label);
+    const categoryName = value === null ? 'All tools' : value;
+    const count = value === null ? tools.length : counts[value];
+    const label = `${categoryName} \u00b7 ${count}`;
+    const button = element('button', 'pill');
+    button.append(element('span', 'pill-name', categoryName), element('span', 'pill-count', ` \u00b7 ${count}`));
+    button.setAttribute('aria-label', label);
     button.type = 'button';
     button.addEventListener('click', () => { category = value; update(); });
     buttons.push({ button, value });
@@ -96,4 +112,66 @@
   });
   search.addEventListener('input', update);
   update();
+
+  // Animated typewriter placeholder cycling through popular calculators when idle.
+  const canAnimate = typeof window !== 'undefined' &&
+    typeof setTimeout === 'function' &&
+    typeof search.setAttribute === 'function' &&
+    !(typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (canAnimate && typeof document.hasFocus === 'function') {
+    const prompts = [
+      'Search Mortgage Calculator...',
+      'Search Commission Calculator...',
+      'Search Down Payment Calculator...',
+      'Search Cap Rate Calculator...',
+      'Search Home Affordability Calculator...'
+    ];
+    const staticPlaceholder = search.getAttribute('placeholder') || 'Search 16 calculators...';
+    let pIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    let timer = null;
+
+    function tick() {
+      if (document.activeElement === search || search.value.trim()) {
+        search.setAttribute('placeholder', staticPlaceholder);
+        return;
+      }
+      const full = prompts[pIdx];
+      if (!deleting) {
+        charIdx++;
+        search.setAttribute('placeholder', full.slice(0, charIdx) + (charIdx < full.length ? '|' : ''));
+        if (charIdx >= full.length) {
+          deleting = true;
+          timer = setTimeout(tick, 1700);
+          return;
+        }
+        timer = setTimeout(tick, 70);
+      } else {
+        charIdx--;
+        search.setAttribute('placeholder', full.slice(0, charIdx) + (charIdx > 0 ? '|' : ''));
+        if (charIdx <= 0) {
+          deleting = false;
+          pIdx = (pIdx + 1) % prompts.length;
+          timer = setTimeout(tick, 350);
+          return;
+        }
+        timer = setTimeout(tick, 38);
+      }
+    }
+
+    search.addEventListener('focus', () => {
+      if (timer) clearTimeout(timer);
+      search.setAttribute('placeholder', staticPlaceholder);
+    });
+    search.addEventListener('blur', () => {
+      if (!search.value.trim()) {
+        charIdx = 0;
+        deleting = false;
+        timer = setTimeout(tick, 500);
+      }
+    });
+
+    timer = setTimeout(tick, 600);
+  }
 })();
