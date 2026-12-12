@@ -43,7 +43,6 @@
   function run() {
     var r = compute();
     syncChips(r.rule);
-    var banner = el('warning-banner');
     if (!r.valid) {
       set('mao-value', '—');
       set('sticky-value', '—');
@@ -53,7 +52,6 @@
       ['row-rule-value', 'row-buyer-max', 'row-fee', 'row-closing', 'row-mao',
        'tile-mao-65', 'tile-mao-75', 'tile-offer-pct', 'tile-held-back'].forEach(function (id) { set(id, '—'); });
       seg('seg-1', 0, 0); seg('seg-2', 0, 0); seg('seg-3', 0, 0);
-      if (banner) banner.hidden = true;
       set('validation-note', 'Enter an after repair value above zero to see your estimate.');
       return;
     }
@@ -75,7 +73,6 @@
     seg('seg-1', r.mao, r.arv);
     seg('seg-2', r.repairs + r.fee + r.closing, r.arv);
     seg('seg-3', r.arv - r.ruleValue, r.arv);
-    if (banner) banner.hidden = r.mao > 0;
     set('tile-mao-65', usd(r.mao65));
     set('tile-mao-75', usd(r.mao75));
     set('tile-offer-pct', pct(r.offerPct));

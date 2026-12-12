@@ -41,7 +41,6 @@
   }
   function run() {
     var r = compute();
-    var banner = el('warning-banner');
     syncChips(r.months);
     if (!r.valid) {
       set('carrying-value', '—');
@@ -49,7 +48,6 @@
       set('carrying-verdict', 'Enter your loan and monthly holding costs');
       set('carrying-sub', 'The monthly carrying cost appears once months held is above zero.');
       ['row-interest', 'row-other', 'row-monthly-total', 'row-daily', 'row-total-3', 'row-total-9', 'row-total-12', 'tile-daily', 'tile-total', 'tile-interest-share', 'tile-extra-month'].forEach(function (id) { set(id, '—'); });
-      if (banner) banner.hidden = true;
       seg('seg-1', 0); seg('seg-2', 0); seg('seg-3', 0);
       set('validation-note', 'All costs must be zero or more, and months held must be above zero.');
       return;
@@ -66,10 +64,6 @@
     set('row-total-3', usd(r.monthly * 3));
     set('row-total-9', usd(r.monthly * 9));
     set('row-total-12', usd(r.monthly * 12));
-    if (banner) {
-      banner.hidden = !(r.months > 9);
-      banner.textContent = 'Long hold: each extra month costs ' + usd(r.monthly) + ' — delays eat the margin fast.';
-    }
     seg('seg-1', r.monthly > 0 ? r.interest / r.monthly * 100 : 0);
     seg('seg-2', r.monthly > 0 ? r.taxesInsurance / r.monthly * 100 : 0);
     seg('seg-3', r.monthly > 0 ? r.rest / r.monthly * 100 : 0);

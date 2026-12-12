@@ -29,14 +29,12 @@
   function seg(id, share) { var e = el(id); if (e && e.style) e.style.width = Math.max(0, Math.min(100, share)) + '%'; }
   function run() {
     var r = compute();
-    var banner = el('warning-banner');
     if (!r.valid) {
       set('rule-value', '—');
       set('sticky-value', '—');
       set('rule-verdict', 'Enter the purchase price and monthly rent');
       set('rule-sub', 'The rent-to-price ratio appears once the price is above zero.');
       ['row-all-in', 'row-rent-needed', 'row-shortfall', 'row-max-price', 'tile-price-only', 'tile-gross-yield', 'tile-grm', 'tile-rent-needed'].forEach(function (id) { set(id, '—'); });
-      if (banner) banner.hidden = true;
       seg('seg-1', 0); seg('seg-2', 0); seg('seg-3', 0);
       set('validation-note', 'Purchase price and target ratio must be above zero.');
       return;
@@ -59,7 +57,6 @@
     set('row-rent-needed', usd(r.rentNeeded));
     set('row-shortfall', usd(r.shortfall));
     set('row-max-price', usd(r.maxPrice));
-    if (banner) banner.hidden = !(r.ratio < r.target);
     seg('seg-1', r.price / r.allIn * 100);
     seg('seg-2', r.repairs / r.allIn * 100);
     seg('seg-3', 0);
