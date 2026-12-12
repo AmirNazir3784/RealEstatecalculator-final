@@ -446,3 +446,10 @@ body { background: #F6F4EF; color: #14202B; }
   .sidebar-toc.toc-open nav { display: block; margin-top: 8px; }
   .sidebar-toc.toc-open h3 { margin-bottom: 10px; }
 }
+
+/* Gap fix (2026-12-12): Related calculators follows .article-layout only
+   on the 12 new tools; stacked section padding + H2 margin made an
+   ~86px empty gap. Normalise to ~40px total. */
+.article-layout .article-main-col > .section:last-child { padding-bottom: 0; }
+.article-layout + .section { padding-top: 28px; }
+.article-layout + .section .content > h2:first-child { margin-top: 0; }
