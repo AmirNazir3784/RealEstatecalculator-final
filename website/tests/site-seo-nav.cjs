@@ -316,12 +316,13 @@ for (const file of sharedMenuPages) {
   const norm = menu.replaceAll(`href="${prefix}`, 'href="TOOLS/').replaceAll('\r\n', '\n');
   if (menuRef) equal(`${file} normalized mega-menu matches`, norm, menuRef);
   else menuRef = norm;
-  for (const [idx, cat] of ['Buying & Financing', 'Property Investment', 'Selling, Tax & Agent Tools'].entries()) {
+  for (const [idx, cat] of ['Buying & Financing', 'Property Investment', 'Investor Deals', 'Selling, Valuation & Tax'].entries()) {
     const grp = menu.match(new RegExp(`<div class="tools-menu-group" aria-labelledby="tools-group-${idx}">[\\s\\S]*?</ul>`))[0];
     equal(`${file} menu group ${cat}`, Array.from(grp.matchAll(/data-menu-tool="([^"]+)"/g), (m) => m[1]), [
       ['mortgage-calculator', 'down-payment-calculator', 'home-affordability-calculator', 'rent-vs-buy-calculator', 'bridge-loan-calculator', 'commercial-loan-calculator'],
-      ['cap-rate-calculator', 'rental-yield-calculator', 'cash-flow-calculator', 'commercial-real-estate-calculator', 'irr-calculator', 'wholesale-calculator', 'arv-calculator', 'noi-calculator', 'roi-calculator', 'property-investment-calculator', 'rental-property-calculator', '1-percent-rule-calculator', 'mao-calculator', 'buy-and-hold-calculator', 'carrying-costs-calculator', 'value-add-calculator'],
-      ['commission-calculator', 'capital-gains-tax-calculator', 'depreciation-calculator', 'cma-calculator', 'fair-market-value-calculator', 'avm-calculator', 'absorption-rate-calculator', 'cost-segregation-calculator'],
+      ['cap-rate-calculator', 'rental-yield-calculator', 'cash-flow-calculator', 'commercial-real-estate-calculator', 'irr-calculator', 'noi-calculator', 'roi-calculator', 'property-investment-calculator', 'rental-property-calculator'],
+      ['wholesale-calculator', 'arv-calculator', '1-percent-rule-calculator', 'mao-calculator', 'buy-and-hold-calculator', 'carrying-costs-calculator', 'value-add-calculator'],
+      ['commission-calculator', 'cma-calculator', 'fair-market-value-calculator', 'avm-calculator', 'absorption-rate-calculator', 'capital-gains-tax-calculator', 'depreciation-calculator', 'cost-segregation-calculator'],
     ][idx]);
   }
   const hHash = hash(normBrand(header).replace(toolMenuPattern, 'MENU').replace(/\s+/g, ' ').trim());
