@@ -72,6 +72,16 @@ window.realEstateTools = Object.freeze([
     icon: '◉'
   }),
   Object.freeze({
+    slug: 'cash-flow-calculator',
+    title: 'Cash Flow Calculator',
+    category: 'Finance & numbers',
+    description: 'See what a rental property leaves you each month once running costs and the loan payment come out of the rent: monthly and annual cash flow, break-even rent and cash-on-cash return.',
+    keywords: 'cash flow cash-on-cash rental income landlord break-even rent monthly profit',
+    status: 'published',
+    publicUrl: 'cash-flow-calculator/',
+    icon: '◐'
+  }),
+  Object.freeze({
     slug: 'commercial-real-estate-calculator',
     title: 'Commercial Real Estate Calculator',
     category: 'Finance & numbers',
@@ -110,6 +120,16 @@ window.realEstateTools = Object.freeze([
     status: 'published',
     publicUrl: 'wholesale-calculator/',
     icon: '⇌'
+  }),
+  Object.freeze({
+    slug: 'arv-calculator',
+    title: 'ARV Calculator',
+    category: 'Finance & numbers',
+    description: 'Estimate the after repair value from comparable renovated sales nearby, then the maximum offer the 70% rule allows after repairs.',
+    keywords: 'arv after repair value comps comparable sales price per square foot maximum offer flip',
+    status: 'published',
+    publicUrl: 'arv-calculator/',
+    icon: '⌂'
   }),
   Object.freeze({
     slug: 'bridge-loan-calculator',
