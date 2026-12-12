@@ -3,12 +3,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="Carrying Costs Calculator | Every Real Estate Calculator"
-  description="Carrying Costs Calculator: work out the monthly, daily and total holding costs of a property — loan interest, taxes, insurance, utilities, HOA and maintenance — while you hold it, no signup."
+  title="Carrying Costs Calculator: Monthly Holding Costs in Real Estate"
+  description="Carrying costs calculator: monthly and daily holding costs in real estate, total over your hold, formula shown."
   canonical="https://everyrealestatecalculator.com/carrying-costs-calculator/"
   stickyLabel="Monthly carrying cost"
   stickyId="sticky-value"
   stickyValue="$2,500"
+  structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are carrying costs in real estate?", "acceptedAnswer": {"@type": "Answer", "text": "Recurring ownership costs while you hold: interest, taxes, insurance, utilities, HOA dues and upkeep. Holding costs means the same."}}, {"@type": "Question", "name": "How do carrying costs vs closing costs differ?", "acceptedAnswer": {"@type": "Answer", "text": "Closing costs are one-time charges at purchase or sale; carrying costs repeat monthly. Budget both, separately, so a time delay only inflates the monthly side of the deal and never quietly doubles the one-time charges."}}, {"@type": "Question", "name": "Are loan points a holding cost?", "acceptedAnswer": {"@type": "Answer", "text": "Loan points are a one-time financing charge, not a monthly carrying cost. Add them to project cost once only."}}, {"@type": "Question", "name": "How many months should I budget?", "acceptedAnswer": {"@type": "Answer", "text": "Budget renovation, marketing and closing, plus a buffer month. Test three, six and nine months; if profit vanishes at nine, the offer needs room."}}]}}
 >
 <section class="page-hero"><div class="wrap"><h1>Carrying Costs Calculator</h1><p>Add up the holding costs of owning a property while you renovate, list it, or wait to sell.</p></div>
 <div class="wrap calculator-layout">
@@ -64,8 +65,36 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="estimate-note">Estimate only, on an interest-only assumption: principal payments are not counted. Cash buyers enter a loan amount of $0.</p>
 </aside>
 </div></section>
-<!-- CONTENT PLACEHOLDER: article content to be added by user -->
-<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<p>A carrying costs calculator prices the months between buying a property and selling or renting it, when holding costs run whether income arrives or not. It adds interest, taxes, insurance, utilities, HOA dues and upkeep into a monthly figure, plus daily cost and hold total.</p>
+<p>Flippers, wholesalers, bridge loan borrowers and landlords with a vacant unit all use that number to budget time, because every month of delay is a month of bills with no income against them. Enter your loan and monthly bills first, then check the breakdown: <a href="#how-to-use">jump to inputs</a>.</p>
+<h2 id="what-counts">Holding costs: what counts and what does not</h2>
+<p>Carrying costs are recurring ownership costs that continue during renovation, marketing and closing delays.</p>
+<ul><li>Counts: interest, taxes, insurance, utilities, HOA dues, upkeep and other monthly bills.</li><li>Does not count: down payment, purchase closing costs, renovation budget and selling commission.</li><li>Loan points are a one-time financing charge, not part of the monthly figure.</li></ul>
+<p>Principal repaid on an amortizing loan builds equity, so only the interest part is a carrying cost. Budget principal separately as cash out.</p>
+<h2 id="how-to-use">How to use the inputs</h2>
+<p>You need loan amount, rate, five monthly cost lines and months held. Enter loan amount and rate and the interest is worked out for you; cash buyers enter zero. Price short-term loans first with the <a href="../bridge-loan-calculator/">bridge loan calculator</a>.</p>
+<ol><li>Enter the loan amount and annual interest rate.</li><li>Add monthly property taxes, using the annual bill divided by 12.</li><li>Add insurance, utilities, HOA dues and maintenance.</li><li>Enter months held from purchase closing to sale closing.</li><li>Read the monthly total, daily cost, hold total and interest share.</li></ol>
+<p>Count to sale closing, not offer acceptance; bills run during the buyer's loan processing.</p>
+<h2 id="formula">How to calculate carrying costs</h2>
+<p>Carrying costs calculator maths starts with monthly interest: loan amount multiplied by the annual rate, divided by 12. Add taxes, insurance, utilities, HOA dues and maintenance to get the monthly carrying cost. Multiply that monthly figure by months held for the total.</p>
+<p>Daily cost here uses monthly cost times 12 divided by 365, spreading the annual total across calendar days. The interest share is monthly interest divided by the monthly total.</p>
+<h2 id="worked-example">Worked example: $2,500 a month</h2>
+<p>Take a $180,000 loan at 11% interest-only, taxes $350, insurance $175, utilities $200, no HOA dues and $125 maintenance monthly, held six months.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Line</th><th>Calculation</th><th>Result</th></tr></thead><tbody><tr><td>Monthly interest</td><td>$180,000 x 11% / 12</td><td>$1,650.00</td></tr><tr><td>Taxes, insurance, utilities, HOA, maintenance</td><td>$350 + $175 + $200 + $0 + $125</td><td>$850.00</td></tr><tr><td>Monthly carrying cost</td><td>$1,650 + $850</td><td>$2,500.00</td></tr><tr><td>Daily cost</td><td>$2,500 x 12 / 365</td><td>$82.19</td></tr><tr><td>Total for 3 months</td><td>$2,500 x 3</td><td>$7,500.00</td></tr><tr><td>Total for 6 months</td><td>$2,500 x 6</td><td>$15,000.00</td></tr><tr><td>Total for 9 months</td><td>$2,500 x 9</td><td>$22,500.00</td></tr><tr><td>Total for 12 months</td><td>$2,500 x 12</td><td>$30,000.00</td></tr><tr><td>Interest share</td><td>$1,650 / $2,500</td><td>66%</td></tr></tbody></table></div>
+<p>Interest is 66% of the monthly total in this example, so the loan rate dominates. Each extra month costs $2,500; each week about $575.</p>
+<h2 id="max-offer">How holding costs change what you can pay</h2>
+<p>Every extra month of delay reduces the price you can pay by the monthly carrying cost. If a flip budget allows $15,000 of carry and the schedule slips to nine months, $7,500 of expected profit is gone unless the sale price rises.</p>
+<p>Wholesalers should pass a realistic hold to the end buyer, which the <a href="../wholesale-calculator/">wholesale calculator</a> helps structure. For sellers, a price cut selling two months sooner can cost less than waiting.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li>Do not count taxes and insurance twice when the loan payment already includes escrow.</li><li>Using the full mortgage payment, including principal that builds equity.</li><li>Budgeting renovation months only and forgetting marketing plus closing time.</li><li>Leaving utilities and lawn care at zero for a vacant house.</li><li>Comparing a daily figure divided by 30 with one divided by 365.</li></ul>
+<p>Check exit value too with the <a href="../arv-calculator/">ARV calculator</a>, which estimates it from comparable sales.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<details class="faq"><summary>What are carrying costs in real estate?</summary><p>Recurring ownership costs while you hold: interest, taxes, insurance, utilities, HOA dues and upkeep. Holding costs means the same.</p></details>
+<details class="faq"><summary>How do carrying costs vs closing costs differ?</summary><p>Closing costs are one-time charges at purchase or sale; carrying costs repeat monthly. Budget both, separately, so a time delay only inflates the monthly side of the deal and never quietly doubles the one-time charges.</p></details>
+<details class="faq"><summary>Are loan points a holding cost?</summary><p>Loan points are a one-time financing charge, not a monthly carrying cost. Add them to project cost once only.</p></details>
+<details class="faq"><summary>How many months should I budget?</summary><p>Budget renovation, marketing and closing, plus a buffer month. Test three, six and nine months; if profit vanishes at nine, the offer needs room.</p></details>
+</div></section>
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>
 <div class="related-cards">

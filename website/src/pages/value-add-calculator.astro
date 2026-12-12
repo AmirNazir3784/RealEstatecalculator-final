@@ -3,12 +3,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="Value-Add Calculator | Every Real Estate Calculator"
-  description="Value-add calculator: work out value created, profit, yield on cost and spread over the market cap rate from the NOI you add — free, no signup."
+  title="Value-Add Calculator: Forced Appreciation and Yield on Cost"
+  description="Value-add calculator: forced appreciation and yield on cost in real estate from added NOI, worked example."
   canonical="https://everyrealestatecalculator.com/value-add-calculator/"
   stickyLabel="Value created"
   stickyId="sticky-value"
   stickyValue="$200,000"
+  structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is value-add real estate?", "acceptedAnswer": {"@type": "Answer", "text": "Buying underperforming property and improving operations or condition to raise NOI and value."}}, {"@type": "Question", "name": "How does raising rent create value?", "acceptedAnswer": {"@type": "Answer", "text": "Rent surviving vacancy and expenses becomes added NOI: $12,000 at a 6% cap rate supports $200,000 of value."}}, {"@type": "Question", "name": "What cap rate should I use?", "acceptedAnswer": {"@type": "Answer", "text": "The right cap rate is the market rate for similar stabilized properties, not your loan rate. Take it from nearby comparable sales."}}, {"@type": "Question", "name": "What is a good yield on cost?", "acceptedAnswer": {"@type": "Answer", "text": "Judge it against the market cap rate, not on its own. A spread of 100 to 200 basis points is a common target, and riskier renovation or lease-up projects argue for the top of that range or beyond it."}}]}}
 >
 <section class="page-hero"><div class="wrap"><h1>Value-Add Calculator</h1><p class="muted">See how much value added income creates at the market cap rate — and what profit is left after all-in costs.</p></div>
 <div class="wrap calculator-layout">
@@ -52,8 +53,37 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="estimate-note">Estimate only — assumes the added NOI is durable and the exit cap rate holds at the market rate you enter.</p>
 </aside>
 </div></section>
-<!-- CONTENT PLACEHOLDER: article content to be added by user -->
-<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<p>A value-add calculator tests whether raising a property's income creates more value than the work costs. It converts added NOI into forced appreciation at the market cap rate, subtracts renovation and carrying costs, and reports profit plus yield on cost.</p>
+<p>Investors use it on underperforming rentals and small commercial property before committing a renovation budget, because the same spend can create very different value depending on the cap rate buyers apply. Enter current and target income first, then read how each output is built: <a href="#how-to-use">jump to inputs</a>.</p>
+<h2 id="how-it-works">How value-add creates forced appreciation</h2>
+<p>Income property is valued from net operating income, so raising NOI raises value. Levers: market rents, lower vacancy, parking or laundry income, lower expenses. A dollar of expense saved raises NOI by the same amount as a dollar of extra rent.</p>
+<p>This forced appreciation comes from execution, not price growth. It suits value-add real estate with income below potential; a property already at market rents with lean expenses leaves little NOI to add, so the renovation budget has nothing to multiply.</p>
+<h2 id="how-to-use">How to use the inputs</h2>
+<p>You need price, current NOI, stabilized NOI, renovation budget, carrying plus closing costs and market cap rate. Stabilized NOI should use market vacancy and normalized expenses, not a best month annualized.</p>
+<ol><li>Enter the purchase price and current annual NOI.</li><li>Enter stabilized NOI at target rents, vacancy and expenses.</li><li>Add the renovation budget.</li><li>Add carrying and closing costs, including lease-up.</li><li>Enter the market cap rate and read the outputs.</li></ol>
+<p>Firm up rough NOI with the <a href="../noi-calculator/">NOI calculator</a>; small errors multiply at low cap rates.</p>
+<h2 id="formula">The formula and the NOI multiplier</h2>
+<p>Value-add calculator output rests on the key formulas for value-add investors: value created equals added NOI divided by the market cap rate. Profit is stabilized value minus all-in cost (price plus renovation plus carrying and closing costs).</p>
+<p>Yield on cost is stabilized NOI divided by all-in cost. The development spread is yield on cost minus the market cap rate, usually quoted in basis points. A positive spread means you created income more cheaply than buying it already stabilized from another owner.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Market cap rate</th><th>Value per $1 of added NOI</th><th>Value from $12,000 added NOI</th></tr></thead><tbody><tr><td>5%</td><td>$20.00</td><td>$240,000</td></tr><tr><td>6%</td><td>$16.67</td><td>$200,000</td></tr><tr><td>7%</td><td>$14.29</td><td>$171,429</td></tr></tbody></table></div>
+<p>At a 6% cap rate each extra $1 of annual NOI creates $16.67 of value, which is why an overstated NOI target is dangerous.</p>
+<h2 id="worked-example">Worked example: $12,000 of added NOI</h2>
+<p>Take a $400,000 purchase producing $24,000 of NOI, targeting $36,000 stabilized. Renovation is $60,000, carrying and closing $10,000, cap rate 6%.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Line</th><th>Calculation</th><th>Result</th></tr></thead><tbody><tr><td>Added NOI</td><td>$36,000 - $24,000</td><td>$12,000</td></tr><tr><td>Value created</td><td>$12,000 / 6%</td><td>$200,000</td></tr><tr><td>As-is value</td><td>$24,000 / 6%</td><td>$400,000</td></tr><tr><td>Stabilized value</td><td>$36,000 / 6%</td><td>$600,000</td></tr><tr><td>All-in cost</td><td>$400,000 + $60,000 + $10,000</td><td>$470,000</td></tr><tr><td>Profit</td><td>$600,000 - $470,000</td><td>$130,000</td></tr><tr><td>Yield on cost</td><td>$36,000 / $470,000</td><td>7.66%</td></tr><tr><td>Spread over cap rate</td><td>7.66% - 6.00%</td><td>166 basis points</td></tr><tr><td>Entry cap rate</td><td>$24,000 / $400,000</td><td>6.00%</td></tr></tbody></table></div>
+<p>Profit is $130,000 because the $200,000 of value created cost $70,000 to produce. Entry cap matches market, so profit comes from NOI growth alone.</p>
+<h2 id="reading-spread">Yield on cost vs cap rate: reading the spread</h2>
+<p>Guides commonly target yield on cost roughly 100 to 200 basis points above the market cap rate; the 166 basis point spread above sits inside that range.</p>
+<p>If buyers demand a 7% cap rate at exit, profit falls to $44,286 on the same NOI ($36,000 / 7% = $514,286 against $470,000 of cost). The <a href="../cap-rate-calculator/">cap rate calculator</a> values property from NOI and cap rate directly.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li>Gross rent increases are not NOI until vacancy and operating expenses come off.</li><li>Counting rent growth that leases or rent rules block.</li><li>Leaving carrying and lease-up costs out of all-in cost.</li><li>Using a cap rate from a stronger market.</li><li>Treating projected NOI as certain when tenants must still be found.</li></ul>
+<p>Sanity-check with the <a href="../arv-calculator/">ARV calculator</a>, which estimates exit value from comparable sales.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<details class="faq"><summary>What is value-add real estate?</summary><p>Buying underperforming property and improving operations or condition to raise NOI and value.</p></details>
+<details class="faq"><summary>How does raising rent create value?</summary><p>Rent surviving vacancy and expenses becomes added NOI: $12,000 at a 6% cap rate supports $200,000 of value.</p></details>
+<details class="faq"><summary>What cap rate should I use?</summary><p>The right cap rate is the market rate for similar stabilized properties, not your loan rate. Take it from nearby comparable sales.</p></details>
+<details class="faq"><summary>What is a good yield on cost?</summary><p>Judge it against the market cap rate, not on its own. A spread of 100 to 200 basis points is a common target, and riskier renovation or lease-up projects argue for the top of that range or beyond it.</p></details>
+</div></section>
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>
 <div class="related-cards">

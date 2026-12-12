@@ -3,12 +3,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="Fair Market Value Calculator | Every Real Estate Calculator"
-  description="Fair Market Value Calculator: estimate a property's fair market value from the comparable sales price per square foot, adjusted for condition and location, with a value range — no signup."
+  title="Fair Market Value Calculator: Property Estimate Range"
+  description="Fair market value calculator: estimate property range from size, comp price per square foot and adjustments."
   canonical="https://everyrealestatecalculator.com/fair-market-value-calculator/"
   stickyLabel="Estimated fair market value"
   stickyId="sticky-value"
   stickyValue="$445,230"
+  structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is fair market value the same as appraised value?", "acceptedAnswer": {"@type": "Answer", "text": "No. Fair market value is the standard; an appraisal is one professional method of evidencing it. A lender normally requires the appraisal."}}, {"@type": "Question", "name": "How is fair market value determined for a house?", "acceptedAnswer": {"@type": "Answer", "text": "Mainly from comparable sales adjusted for size, condition and location, with income and cost approaches as cross-checks."}}, {"@type": "Question", "name": "Can I use this estimate for estate or tax purposes?", "acceptedAnswer": {"@type": "Answer", "text": "Not as evidence. Where value has legal or tax consequences, a qualified appraisal is the accepted support."}}]}}
 >
 <section class="page-hero"><div class="wrap"><h1>Fair Market Value Calculator</h1><p>Estimate what a property is worth today from comparable sales, adjusted for condition and location.</p></div>
 <div class="wrap calculator-layout">
@@ -52,8 +53,39 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="estimate-note">Estimate only, based on the comparable price per square foot and the adjustments you enter. Real value depends on the actual comparable sales chosen.</p>
 </aside>
 </div></section>
-<!-- CONTENT PLACEHOLDER: article content to be added by user -->
-<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<p>This fair market value calculator estimates what a property could sell for between a willing buyer and a willing seller, from living area, a comparable price per square foot, and condition and location adjustments. It returns an estimate plus a range. The result is for planning, not an appraisal and not evidence for tax, court or lending decisions.</p>
+<p>Use the calculator at the top of this page, or <a href="#formula">jump to the formula</a> if you want the method first.</p>
+<h2 id="how-to-use">How to use this fair market value estimate</h2>
+<p>Quality depends almost entirely on the second input. A rate from recent nearby sales is evidence; a guessed figure is not.</p>
+<ol><li>Enter the living area in square feet, measured as your comparable sales measure it.</li><li>Enter the average price per square foot from recent comparable sales nearby.</li><li>Add a condition adjustment if your home is clearly better or worse than those sales.</li><li>Add a location adjustment if your street or lot is clearly stronger or weaker.</li><li>Read the estimate and range, then test each adjustment. Keep them small and defensible.</li></ol>
+<h2 id="what-it-means">What fair market value means</h2>
+<p>Fair market value is the price at which property would change hands between a willing buyer and a willing seller, neither under compulsion and both with reasonable knowledge. That tax standard is why a forced sale or a price between relatives does not automatically qualify. A calculator can approximate it, but cannot certify it.</p>
+<p>An appraised value is a licensed appraiser's opinion. An assessed value is set for tax, often as a fraction of market value, so a gap from this estimate is normal. An automated estimate has no inspection and is weak for unusual homes.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Figure</th><th>Who sets it</th><th>What it is for</th></tr></thead><tbody><tr><td>Fair market value</td><td>Evidenced by market sales</td><td>Tax, estate, divorce and pricing standard</td></tr><tr><td>Appraised value</td><td>Licensed appraiser</td><td>Lending and formal valuation</td></tr><tr><td>Assessed value</td><td>Tax authority</td><td>Property tax calculation</td></tr></tbody></table></div>
+<h2 id="formula">The formula</h2>
+<p>Fair market value calculator results use sales comparison in its simplest form: size times the comparable rate, then each adjustment in sequence.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Step</th><th>Calculation</th></tr></thead><tbody><tr><td>Base value</td><td>Living area x comparable price per square foot</td></tr><tr><td>Condition step</td><td>Base value x (1 + condition adjustment)</td></tr><tr><td>Estimate</td><td>Condition step x (1 + location adjustment)</td></tr><tr><td>Range</td><td>Estimate x 0.95 to estimate x 1.05</td></tr></tbody></table></div>
+<p>Minus 3% then plus 2% is not a net minus 1%, because the second acts on the reduced figure. The plus or minus 5% range is estimate uncertainty, not a confidence interval.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>The default home has 2,000 square feet, comparable sales at $225 per square foot, condition minus 3% and location plus 2%.</p>
+<p>The base value is 2,000 x $225, which is $450,000. Applying condition gives $450,000 x 0.97, which is $436,500. Applying location gives $436,500 x 1.02, which is $445,230. The range is $445,230 x 0.95 to $445,230 x 1.05, or $422,969 to $467,492 rounded to the nearest dollar.</p>
+<p>Two modest adjustments mostly cancelled out, so the comparable rate did nearly all the work.</p>
+<h2 id="reading-the-result">Reading the result</h2>
+<p>Treat the range as the answer. A seller who needs speed may list near the low end; a patient seller may start higher.</p>
+<p>Cross-check income property with net operating income divided by a capitalisation rate. For a renovated flip, the <a href="../arv-calculator/">ARV calculator</a> values the home after repairs instead.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li>Using asking prices as comparables. Only closed sales show what buyers paid.</li><li>Mixing living area measures, such as counting a garage only for your home.</li><li>Double counting a weaker location already reflected in the rate.</li><li>Growing an old purchase price by assumed appreciation and calling the result market value.</li><li>Presenting the estimate where a qualified appraisal is required, such as an estate filing.</li></ul>
+<p>Recording where the comparable rate came from, and which sales support it, protects against most of these errors.</p>
+<h2 id="related-tools">Related tools</h2>
+<p>Run the <a href="../roi-calculator/">ROI calculator</a> with the estimate as one scenario, not a certainty.</p>
+<p>Test both ends of the range. If the decision only works at the high end, it rests on the most generous reading.</p>
+<p>For a rental, the <a href="../cash-flow-calculator/">cash flow calculator</a> tests whether income supports the price.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<details class="faq"><summary>Is fair market value the same as appraised value?</summary><p>No. Fair market value is the standard; an appraisal is one professional method of evidencing it. A lender normally requires the appraisal.</p></details>
+<details class="faq"><summary>How is fair market value determined for a house?</summary><p>Mainly from comparable sales adjusted for size, condition and location, with income and cost approaches as cross-checks.</p></details>
+<details class="faq"><summary>Can I use this estimate for estate or tax purposes?</summary><p>Not as evidence. Where value has legal or tax consequences, a qualified appraisal is the accepted support.</p></details>
+</div></section>
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>
 <div class="related-cards">

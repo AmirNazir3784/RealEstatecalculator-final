@@ -200,6 +200,18 @@ const expectedTitles = new Map([
   ['down-payment-calculator/index.html', 'Down Payment Calculator: Cash to Close, PMI &amp; Tiers'],
   ['tools/commission-calculator/index.html', 'Real Estate Commission Calculator — Splits, Agent Net &amp; Seller Proceeds'],
   ['tools/bridge-loan-calculator/index.html', 'Bridge Loan Calculator — Total Cost, Payments &amp; LTV'],
+  ['rental-property-calculator/index.html', 'Rental Property Calculator: Rental Income, ROI and Investment'],
+  ['commercial-loan-calculator/index.html', 'Commercial Loan Calculator: Payment and Balloon Payment'],
+  ['cma-calculator/index.html', 'CMA Calculator: Comparative Market Analysis'],
+  ['fair-market-value-calculator/index.html', 'Fair Market Value Calculator: Property Estimate Range'],
+  ['cost-segregation-calculator/index.html', 'Cost Segregation Calculator: Study Tax Savings'],
+  ['1-percent-rule-calculator/index.html', '1% Rule Calculator: Rent to Price Ratio'],
+  ['absorption-rate-calculator/index.html', 'Absorption Rate Calculator: Months of Supply Formula'],
+  ['mao-calculator/index.html', 'MAO Calculator: Maximum Allowable Offer, 70% Rule'],
+  ['avm-calculator/index.html', 'AVM Calculator: Automated Valuation Model vs Appraisal'],
+  ['buy-and-hold-calculator/index.html', 'Buy and Hold Calculator: Real Estate ROI, Cash Flow, Strategy'],
+  ['carrying-costs-calculator/index.html', 'Carrying Costs Calculator: Monthly Holding Costs in Real Estate'],
+  ['value-add-calculator/index.html', 'Value-Add Calculator: Forced Appreciation and Yield on Cost'],
 ]);
 
 for (const page of SEO_PAGES) {

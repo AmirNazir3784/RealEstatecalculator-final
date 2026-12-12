@@ -3,12 +3,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="CMA Calculator | Every Real Estate Calculator"
-  description="CMA calculator: estimate market value from comparable sales with dollar adjustments for differences, plus a price-per-square-foot cross-check — free, no signup."
+  title="CMA Calculator: Comparative Market Analysis"
+  description="CMA calculator: adjusted comp values and a list price range from recent sold homes near yours."
   canonical="https://everyrealestatecalculator.com/cma-calculator/"
   stickyLabel="Estimated market value"
   stickyId="sticky-value"
   stickyValue="$450,000"
+  structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you calculate a CMA?", "acceptedAnswer": {"@type": "Answer", "text": "Adjust three to six recent similar sales for size, condition, features and location, then average them and keep the spread as the range."}}, {"@type": "Question", "name": "How many comps do you need?", "acceptedAnswer": {"@type": "Answer", "text": "Three is the minimum; four to six steadies the range. Weight the closest, most recent sales heaviest."}}, {"@type": "Question", "name": "Is a CMA the same as an appraisal?", "acceptedAnswer": {"@type": "Answer", "text": "No. An appraisal is a formal opinion by a licensed appraiser, which lenders and tax or legal matters may require. No estimate guarantees a sale price."}}]}}
 >
 <section class="page-hero"><div class="wrap"><h1>CMA Calculator</h1><p>Estimate market value from comparable sales, adjusted for differences from your property.</p></div>
 <div class="wrap calculator-layout">
@@ -60,8 +61,36 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="result-note" id="result-note">An estimate from your comps and adjustments, not an appraisal. A lender will rely on a licensed appraiser.</p>
 </aside>
 </div></section>
-<!-- CONTENT PLACEHOLDER: article content to be added by user -->
-<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<p>A CMA calculator turns recent comparable sales into an estimated value range for a home you are pricing. You adjust each sold comp toward your property for size, condition and features, and the tool averages the adjusted values into a range with a midpoint.</p>
+<p><a href="#how-to-use-this-cma-calculator">Use the calculator</a> with three sold comps, then check your figures against the worked example below.</p>
+<h2 id="how-to-use-this-cma-calculator">How to use this CMA estimate</h2>
+<p>Start with your property, the subject, and its living area, then add three homes that have actually sold. Full mode adds more comps and a net adjustment for each.</p>
+<ol><li>Enter the subject living area in square feet.</li><li>Enter each comp sale price and living area, using closed sales, not asking prices.</li><li>Add a net adjustment per comp: positive when your home has something the comp lacks, negative when it has something yours lacks.</li><li>Read the average and median, the range, and the price per square foot cross-check.</li><li>Test how the range moves when you change one adjustment, which is yours to set and defend.</li></ol>
+<h2 id="choosing-comps">How to choose comps that carry weight</h2>
+<p>Use three to six sold homes of the same type and area, with similar living area, beds, baths and lot. Six months is a common outer limit in a moving market.</p>
+<h2 id="formula">The formula and adjustment rules</h2>
+<p>CMA calculator adjustments move each comp toward the subject, never the other way round. A superior comp is adjusted down; a superior subject pushes the comp price up. The lowest and highest adjusted prices form the range.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Result</th><th>Formula</th></tr></thead><tbody><tr><td>Adjusted comp value</td><td>Sale price + net adjustment</td></tr><tr><td>Estimated value</td><td>Average of adjusted comp values</td></tr><tr><td>Value range</td><td>Lowest adjusted comp to highest adjusted comp</td></tr><tr><td>Implied price per sq ft</td><td>Estimated value / subject living area</td></tr><tr><td>Cross-check value</td><td>Average unadjusted comp $ per sq ft x subject living area</td></tr></tbody></table></div>
+<p>Adjust for living area, beds, baths, garage, condition, lot, location and sale date. Square footage adjustments around $50 to $150 per square foot are commonly cited, below the full rate, because land does not scale with area.</p>
+<h2 id="worked-example">Worked example: three comps, one range</h2>
+<p>The default subject has 2,000 square feet. Comp 1 sold for $440,000 at 1,900 square feet and takes +$10,000, because the subject is larger and better updated. Comp 2, at $465,000 and 2,100 square feet, takes -$10,000 for its extra area. Comp 3 sold for $430,000 at 1,850 square feet, with +$15,000 for size and condition.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Comp</th><th>Sale price</th><th>Living area</th><th>Net adjustment</th><th>Adjusted value</th></tr></thead><tbody><tr><td>Comp 1</td><td>$440,000</td><td>1,900 sq ft</td><td>+$10,000</td><td>$450,000</td></tr><tr><td>Comp 2</td><td>$465,000</td><td>2,100 sq ft</td><td>-$10,000</td><td>$455,000</td></tr><tr><td>Comp 3</td><td>$430,000</td><td>1,850 sq ft</td><td>+$15,000</td><td>$445,000</td></tr></tbody></table></div>
+<p>The average is ($450,000 + $455,000 + $445,000) / 3 = $450,000, the median is also $450,000, and the range is $445,000 to $455,000. The implied rate is $225 per square foot.</p>
+<p>The cross-check ($228.48 x 2,000 square feet) gives $456,960, within about 1.6% of the average. A gap above roughly 10% would warn that adjustments are distorting the estimate.</p>
+<h2 id="fair-market-value">Fair market value, appraisal and AVM</h2>
+<p>Fair market value is the price a willing buyer and willing seller would agree on, neither under compulsion. This estimate is evidence toward that standard, not an appraisal. For estate, gift, divorce or tax purposes, a qualified appraisal is the accepted evidence.</p>
+<p>A comparative market analysis uses appraisers' sales comparison logic without the licence or lender acceptance. An automated valuation model (AVM) can miss condition and street-level differences. Assessed and list prices prove nothing about what a buyer will pay.</p>
+<p>For a renovation resale, the <a href="../arv-calculator/">ARV calculator</a> values the property after repairs instead.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li><strong>Using asking prices as comps.</strong> Closed sales show what buyers paid; listings are competition, not evidence.</li><li><strong>Adjusting in the wrong direction.</strong> Reversing the sign inflates the estimate by twice the adjustment.</li><li><strong>Paying for the same feature twice.</strong> Extra area, bedroom and bath often describe one larger floor plan.</li><li><strong>Averaging away a wide spread.</strong> If adjusted comps land far apart, add better comps rather than trusting the mean.</li></ul>
+<h2 id="faq">Frequently asked questions</h2>
+<details class="faq"><summary>How do you calculate a CMA?</summary><p>Adjust three to six recent similar sales for size, condition, features and location, then average them and keep the spread as the range.</p></details>
+<details class="faq"><summary>How many comps do you need?</summary><p>Three is the minimum; four to six steadies the range. Weight the closest, most recent sales heaviest.</p></details>
+<details class="faq"><summary>Is a CMA the same as an appraisal?</summary><p>No. An appraisal is a formal opinion by a licensed appraiser, which lenders and tax or legal matters may require. No estimate guarantees a sale price.</p></details>
+<h2 id="related-tools">Related tools</h2>
+<p>Price the home here, then test the proceeds with the <a href="../commission-calculator/">commission calculator</a> at your chosen list price.</p>
+</div></section>
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>
 <div class="related-cards">

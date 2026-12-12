@@ -3,12 +3,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="AVM Calculator | Every Real Estate Calculator"
-  description="AVM calculator alternative: estimate a home's value from comparable sales you enter, with the maths shown — not a data model and not an appraisal. Free, no signup."
+  title="AVM Calculator: Automated Valuation Model vs Appraisal"
+  description="AVM calculator, honestly explained: a comp-based estimate, not an automated valuation model or appraisal."
   canonical="https://everyrealestatecalculator.com/avm-calculator/"
   stickyLabel="Estimated value"
   stickyId="sticky-value"
   stickyValue="$366,000"
+  structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an AVM in real estate?", "acceptedAnswer": {"@type": "Answer", "text": "An AVM is an automated valuation model: software that estimates value from records and recent sales without an inspection, like the Zestimate."}}, {"@type": "Question", "name": "How accurate are AVMs?", "acceptedAnswer": {"@type": "Answer", "text": "Median errors are roughly 2% for listed homes and around 7% or more off-market. Half of estimates miss by more than that."}}, {"@type": "Question", "name": "Is an AVM the same as an appraisal?", "acceptedAnswer": {"@type": "Answer", "text": "No. An appraisal is a licensed appraiser's opinion, usually after inspection. An AVM is an instant model estimate with no licence behind it."}}, {"@type": "Question", "name": "Do lenders use AVMs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for screening and some appraisal waivers. A full appraisal is still required where the loan, property or risk profile demands one."}}]}}
 >
 <section class="page-hero"><div class="wrap"><h1>AVM Calculator</h1><p class="muted">Estimate value from comparable sales you enter — a transparent comp-based estimate, not an automated valuation model.</p></div>
 <div class="wrap calculator-layout">
@@ -61,8 +62,39 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="estimate-note">Estimate only — based solely on the comparable sales and adjustment you enter, with an illustrative ±7.22% range. It is not an appraisal or a lender valuation.</p>
 </aside>
 </div></section>
-<!-- CONTENT PLACEHOLDER: article content to be added by user -->
-<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<p>An avm calculator search usually promises an instant home value, but this page is honest about what it does. It estimates value from comparable sales you enter, and it is not an automated valuation model with a property database behind it.</p>
+<p><a href="#how-to-use">Use the calculator</a></p>
+<h2 id="how-to-use">How to use this comp-based estimate</h2>
+<p>Pick recent sold homes near the subject, similar in size, type and condition, and avoid asking prices.</p>
+<ol><li>Enter the subject home's living area.</li><li>Enter each comparable sale price and living area.</li><li>Check each price per square foot.</li><li>Read the average rate and estimated value.</li></ol>
+<p>Three comparables is a workable minimum; investigate any that sits far from the others before trusting the average. For an after-repair figure, use an <a href="../arv-calculator/">ARV calculator</a> instead.</p>
+<h2 id="what-is-an-avm">What an automated valuation model actually is</h2>
+<p>An automated valuation model is software that estimates market value from public records, tax data, MLS sales and property characteristics, with no human visiting the home. Consumer versions include the Zestimate and the Redfin Estimate.</p>
+<p>A real model needs a database covering millions of properties, which this page does not have. Here you choose the evidence and see every step of the arithmetic. The result is still not an AVM output, an appraisal or a lender-accepted value.</p>
+<p>Avm calculator pages asking only for an address are usually lead forms or portals with real data feeds. Pages asking for comparable sales are comp worksheets, whatever their title says.</p>
+<h2 id="worked-example">Formula and worked example</h2>
+<p>The formula averages the price per square foot of your comparables, then applies that average to the subject home. It makes no adjustment for condition, lot or sale date.</p>
+<p><strong>Estimated value = average comparable price per square foot x subject square feet</strong></p>
+<p>Take a subject home of 1,800 square feet and three recent sales: $340,000 at 1,700 square feet, $399,000 at 1,900 square feet and $350,000 at 1,750 square feet.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Comparable</th><th>Sale price</th><th>Living area</th><th>Price per sq ft</th></tr></thead><tbody><tr><td>Comp 1</td><td>$340,000</td><td>1,700 sq ft</td><td>$200.00</td></tr><tr><td>Comp 2</td><td>$399,000</td><td>1,900 sq ft</td><td>$210.00</td></tr><tr><td>Comp 3</td><td>$350,000</td><td>1,750 sq ft</td><td>$200.00</td></tr><tr><td>Average</td><td></td><td></td><td>$203.33</td></tr></tbody></table></div>
+<p>The average is ($200.00 + $210.00 + $200.00) / 3 = $203.33 per square foot, so $203.33 x 1,800 gives $366,000. Treat that figure as the centre of a range, not a price tag.</p>
+<h2 id="avm-vs-arv-cma-appraisal">AVM vs ARV vs CMA vs appraisal</h2>
+<p>The avm vs appraisal question is about who produced the number, what evidence they saw and whether a lender will accept it.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Method</th><th>Who produces it</th><th>Sees the property</th><th>Best for</th></tr></thead><tbody><tr><td>AVM</td><td>Software model on a data feed</td><td>No</td><td>Instant ballpark, lender screening</td></tr><tr><td>This estimate</td><td>You, from entered comparables</td><td>You choose the comps</td><td>Transparent first check</td></tr><tr><td>CMA</td><td>Real estate agent</td><td>Usually</td><td>Pricing a home for sale</td></tr><tr><td>Appraisal</td><td>Licensed appraiser</td><td>Yes</td><td>Mortgages and legal purposes</td></tr><tr><td>ARV</td><td>Investor, from renovated comps</td><td>Depends on inputs</td><td>Flip and wholesale offers</td></tr></tbody></table></div>
+<p>A CMA adjusts comparables for condition, beds, baths and lot. An appraisal usually includes an inspection and carries the appraiser's licence. Published median model errors run near 2% for listed homes but around 7% or more off-market, and a median means half of estimates miss by more than that.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<p>Most bad estimates come from weak comparables rather than weak arithmetic, so spend your time choosing sales you can defend to a buyer, a seller or yourself.</p>
+<ul><li>Using asking prices or pending sales instead of closed sales.</li><li>Mixing condos against detached houses.</li><li>Using a different neighbourhood with different pricing.</li><li>Ignoring condition, so a renovated sale values a dated subject.</li></ul>
+<p>Size distortion is a subtler trap: smaller homes often sell for more per square foot, so applying their rate to a larger subject can overstate value. Before listing, check selling costs with a <a href="../commission-calculator/">commission calculator</a>.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<details class="faq"><summary>What is an AVM in real estate?</summary><p>An AVM is an automated valuation model: software that estimates value from records and recent sales without an inspection, like the Zestimate.</p></details>
+<details class="faq"><summary>How accurate are AVMs?</summary><p>Median errors are roughly 2% for listed homes and around 7% or more off-market. Half of estimates miss by more than that.</p></details>
+<details class="faq"><summary>Is an AVM the same as an appraisal?</summary><p>No. An appraisal is a licensed appraiser's opinion, usually after inspection. An AVM is an instant model estimate with no licence behind it.</p></details>
+<details class="faq"><summary>Do lenders use AVMs?</summary><p>Yes, for screening and some appraisal waivers. A full appraisal is still required where the loan, property or risk profile demands one.</p></details>
+<h2 id="related-tools">Related tools</h2>
+<p>Use this estimate as a starting point, then verify it against the property's condition, recent local sales and advice from an agent who knows the street. If buying, test the payment with a <a href="../mortgage-calculator/">mortgage calculator</a>.</p>
+</div></section>
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>
 <div class="related-cards">
