@@ -3,6 +3,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
+  extraScripts={['../assets/article-sidebar.js']}
   title="Commercial Loan Calculator: Payment and Balloon Payment"
   description="Commercial loan calculator: payment, balloon balance, DSCR and LTV from price, rate and term."
   canonical="https://everyrealestatecalculator.com/commercial-loan-calculator/"
@@ -86,8 +87,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <details class="faq"><summary>What DSCR do commercial lenders require?</summary><p>Floors around 1.20 to 1.25 are common. At 1.25, NOI must be 25% higher than annual debt service. The example reaches 1.43, so it clears that floor with room to spare.</p></details>
 <details class="faq"><summary>How much down payment does a commercial property need?</summary><p>Down payments of 20% to 35% are typical for investment property, mirroring LTV caps between 65% and 80%. The example uses 25% down on a $1,000,000 price.</p></details>
 <details class="faq"><summary>What is the difference between loan term and amortization?</summary><p>Amortization is the schedule used to calculate the payment; the term is how long the loan runs before the balance is due. A 30-year amortization exists, most often for multifamily property, but the term usually still ends sooner.</p></details>
-<h2 id="related-tools">Related tools</h2>
-<p>Build the NOI figure with the <a href="../noi-calculator/">NOI calculator</a>, then finance it here. Using the same price and income across tools keeps the answers consistent.</p>
 </div></section>
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>
