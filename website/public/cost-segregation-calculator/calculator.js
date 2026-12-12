@@ -22,8 +22,6 @@
   function emptyState(headlineId, verdict, sub, note) {
     set(headlineId, '\u2014');
     set('sticky-value', '\u2014');
-    set('result-verdict', verdict);
-    set('result-sub', sub);
     set('validation-note', note || '');
     var empty = el('result-empty');
     var body = el('result-body');
@@ -79,8 +77,6 @@
     var net = saving - studyCost;
     set('headline-value', usd(saving));
     set('sticky-value', usd(saving));
-    set('result-verdict', 'Net benefit ' + usd(net) + ' after a ' + usd(studyCost) + ' study');
-    set('result-sub', 'Extra ' + usd(extra) + ' of year-one deduction at a ' + combinedRate + '% marginal rate');
     set('row-with', usd(withStudy));
     set('row-without', usd(withoutStudy));
     set('row-extra', usd(extra));

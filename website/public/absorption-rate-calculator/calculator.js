@@ -27,8 +27,6 @@
     if (!r.valid) {
       set('absorption-value', '—');
       set('sticky-value', '—');
-      set('absorption-verdict', 'Enter active listings, closed sales and the period');
-      set('absorption-sub', 'The absorption rate appears once listings and period are above zero.');
       ['row-pace', 'row-supply', 'row-needed-20', 'row-supply-total'].forEach(function (id) { set(id, '—'); });
       seg('seg-1', 0); seg('seg-2', 0); seg('seg-3', 0);
       set('validation-note', 'Active listings and period length must be above zero; closed sales can be zero.');
@@ -51,8 +49,6 @@
     } else {
       verdict = "Buyer's market — below the 15% balanced floor (" + supplyText + ' months of supply)';
     }
-    set('absorption-verdict', verdict);
-    set('absorption-sub', num(r.sales) + ' closed sales over ' + num(r.period) + (r.period === 1 ? ' month' : ' months') + ' = ' + num(r.pace) + ' sales a month against ' + num(r.listings) + ' active listings.');
     set('row-pace', num(r.pace) + '/month');
     set('row-supply', supplyText);
     set('row-needed-20', num(r.need20) + '/month');

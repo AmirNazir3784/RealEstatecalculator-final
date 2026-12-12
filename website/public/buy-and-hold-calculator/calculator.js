@@ -70,8 +70,6 @@
     if (!r.valid || r.invested <= 0) {
       set('profit-value', '—');
       set('sticky-value', '—');
-      set('profit-verdict', 'Enter a purchase price and years held to see your estimate');
-      set('profit-sub', 'The profit build-up appears as soon as both are above zero.');
       ['row-cash-flow', 'row-proceeds', 'row-invested', 'row-profit',
        'tile-total-roi', 'tile-annualised', 'tile-equity', 'tile-value'].forEach(function (id) { set(id, '—'); });
       seg('seg-1', 0, 0); seg('seg-2', 0, 0); seg('seg-3', 0, 0);
@@ -81,9 +79,6 @@
     set('validation-note', '');
     set('profit-value', usd(r.profit));
     set('sticky-value', usd(r.profit));
-    set('profit-verdict', pct(r.totalRoi) + ' total ROI · ' + pct(r.annualised) + ' a year on ' + usd(r.invested) + ' invested');
-    set('profit-sub', usd(r.cumulativeCf) + ' cash flow + ' + usd(r.proceeds) +
-      ' net sale proceeds − ' + usd(r.invested) + ' cash invested.');
     set('row-cash-flow', usd(r.cumulativeCf));
     set('row-proceeds', usd(r.proceeds));
     set('row-invested', usd(-r.invested));
