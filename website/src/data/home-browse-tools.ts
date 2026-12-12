@@ -55,9 +55,15 @@ export const browseCategories: BrowseCategory[] = [
   {
     id: 'buying',
     label: 'Buying',
-    seeAll: { desktopSpan: 2, tabletSpan: 2 },
+    // Same treatment as Investing: 3 featured cards plus an explore
+    // button, so the panel is one row tall (Rent vs Buy stays in the
+    // data, reachable from the explore button and the All Tools page).
+    featuredOnly: true,
+    exploreLabel: 'Explore the remaining buying calculators',
+    seeAll: { desktopSpan: 0, tabletSpan: 1 },
     tools: [
       {
+        featured: true,
         name: 'Mortgage Calculator',
         href: 'mortgage-calculator/',
         icon: 'house',
@@ -67,6 +73,7 @@ export const browseCategories: BrowseCategory[] = [
           'Test how down payment, interest rate and loan term change what you pay each month.',
       },
       {
+        featured: true,
         name: 'Down Payment Calculator',
         href: 'down-payment-calculator/',
         icon: 'coin-house',
@@ -76,6 +83,7 @@ export const browseCategories: BrowseCategory[] = [
           'See what different down payments mean for your loan and your monthly cost.',
       },
       {
+        featured: true,
         name: 'Home Affordability Calculator',
         href: 'home-affordability-calculator/',
         icon: 'key',
