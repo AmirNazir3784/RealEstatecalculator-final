@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyValue="$445,230"
   structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is fair market value the same as appraised value?", "acceptedAnswer": {"@type": "Answer", "text": "No. Fair market value is the standard; an appraisal is one professional method of evidencing it. A lender normally requires the appraisal."}}, {"@type": "Question", "name": "How is fair market value determined for a house?", "acceptedAnswer": {"@type": "Answer", "text": "Mainly from comparable sales adjusted for size, condition and location, with income and cost approaches as cross-checks."}}, {"@type": "Question", "name": "Can I use this estimate for estate or tax purposes?", "acceptedAnswer": {"@type": "Answer", "text": "Not as evidence. Where value has legal or tax consequences, a qualified appraisal is the accepted support."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>Fair Market Value Calculator</h1><p>Estimate what a property is worth today from comparable sales, adjusted for condition and location.</p></div>
+<section class="page-hero"><div class="wrap"><h1>Fair Market Value Calculator</h1><p>Estimate what a property is worth today from comparable sales.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="fair-market-value-form" novalidate>
@@ -50,7 +50,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <a class="tool-btn tool-btn-outline result-cta" href="../cma-calculator/">Build the comp set in the CMA Calculator &rarr;</a>
 <p class="copy-note" id="copy-note"></p>
-<p class="estimate-note">Estimate only, based on the comparable price per square foot and the adjustments you enter. Real value depends on the actual comparable sales chosen.</p>
 </aside>
 </div></section>
 <section class="section"><div class="wrap content">

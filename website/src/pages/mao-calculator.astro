@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyValue="$150,000"
   structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does MAO stand for in real estate?", "acceptedAnswer": {"@type": "Answer", "text": "Maximum allowable offer: the highest price you can contract with a seller while leaving room for the end buyer's margin and your fee."}}, {"@type": "Question", "name": "How do you calculate maximum allowable offer?", "acceptedAnswer": {"@type": "Answer", "text": "Multiply ARV by your rule percentage, then subtract repairs and fee. On $300,000 ARV, $50,000 repairs, a $10,000 fee and 70%, the MAO is $150,000."}}, {"@type": "Question", "name": "Is the 70% rule still valid?", "acceptedAnswer": {"@type": "Answer", "text": "As a starting screen, yes, but it is a convention, not a guarantee. Adjust it to what buyers pay and itemise costs on slow or high-value deals."}}, {"@type": "Question", "name": "How much assignment fee should I charge?", "acceptedAnswer": {"@type": "Answer", "text": "A fee the deal can carry inside the buyer's maximum. If it only fits above your ceiling, the deal is too thin."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>MAO Calculator</h1><p class="muted">Work out your maximum allowable offer (MAO) — the most you can pay a seller after repairs and your assignment fee.</p></div>
+<section class="page-hero"><div class="wrap"><h1>MAO Calculator</h1><p class="muted">Work out your maximum allowable offer after repairs and your fee.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="mao-form" novalidate>
@@ -53,7 +53,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <a class="tool-btn tool-btn-outline result-cta" href="../wholesale-calculator/">Price the full deal in the Wholesale Calculator &rarr;</a>
 <p class="copy-note" id="copy-note"></p>
-<p class="estimate-note">Estimate only — your offer ceiling moves with the ARV, repairs and rule you enter. Verify the repair budget and closing costs before offering.</p>
 </aside>
 </div></section>
 <section class="section"><div class="wrap content">

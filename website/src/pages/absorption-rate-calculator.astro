@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyValue="20.00%"
   structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you calculate absorption rate in real estate?", "acceptedAnswer": {"@type": "Answer", "text": "Work out the monthly sales pace first, express it as a share of current listings, then convert to a percentage. The example pace of 48 against 240 listings gives 20.00%."}}, {"@type": "Question", "name": "What absorption rate is a seller's market?", "acceptedAnswer": {"@type": "Answer", "text": "Above 20% a month, equal to under 5.0 months of supply. Between 15% and 20% is balanced, and below 15% favours buyers."}}, {"@type": "Question", "name": "What does 5 months of supply mean?", "acceptedAnswer": {"@type": "Answer", "text": "Current listings would take five months to sell at the recent pace if no new listings arrived. Five months equals a 20% monthly rate."}}, {"@type": "Question", "name": "Is absorption rate the same as months of supply?", "acceptedAnswer": {"@type": "Answer", "text": "No, they are reciprocals. Months of supply is how long inventory would last at that pace, while the rate is the share selling each month."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>Absorption Rate Calculator</h1><p>See how fast homes are selling, how many months of supply are on the market, and who holds the pricing power.</p></div>
+<section class="page-hero"><div class="wrap"><h1>Absorption Rate Calculator</h1><p>See how fast homes are selling and how many months of supply remain.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="absorption-rate-form" novalidate>
@@ -45,7 +45,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <a class="tool-btn tool-btn-outline result-cta" href="../commission-calculator/">Price the sale in the Commission Calculator &rarr;</a>
 <p class="copy-note" id="copy-note"></p>
-<p class="estimate-note">Estimate only, based on the listings and closed sales you enter. Around 15–20% a month (about 5–6.7 months of supply) is generally read as balanced.</p>
 </aside>
 </div></section>
 <section class="section"><div class="wrap content">

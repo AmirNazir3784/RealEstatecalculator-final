@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyValue="$366,000"
   structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an AVM in real estate?", "acceptedAnswer": {"@type": "Answer", "text": "An AVM is an automated valuation model: software that estimates value from records and recent sales without an inspection, like the Zestimate."}}, {"@type": "Question", "name": "How accurate are AVMs?", "acceptedAnswer": {"@type": "Answer", "text": "Median errors are roughly 2% for listed homes and around 7% or more off-market. Half of estimates miss by more than that."}}, {"@type": "Question", "name": "Is an AVM the same as an appraisal?", "acceptedAnswer": {"@type": "Answer", "text": "No. An appraisal is a licensed appraiser's opinion, usually after inspection. An AVM is an instant model estimate with no licence behind it."}}, {"@type": "Question", "name": "Do lenders use AVMs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for screening and some appraisal waivers. A full appraisal is still required where the loan, property or risk profile demands one."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>AVM Calculator</h1><p class="muted">Estimate value from comparable sales you enter — a transparent comp-based estimate, not an automated valuation model.</p></div>
+<section class="page-hero"><div class="wrap"><h1>AVM Calculator</h1><p class="muted">Estimate value from comparable sales you enter, not a data model.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="avm-form" novalidate>
@@ -59,7 +59,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <a class="tool-btn tool-btn-outline result-cta" href="../cma-calculator/">Build a fuller comparison in the CMA Calculator &rarr;</a>
 <p class="copy-note" id="copy-note"></p>
-<p class="estimate-note">Estimate only — based solely on the comparable sales and adjustment you enter, with an illustrative ±7.22% range. It is not an appraisal or a lender valuation.</p>
 </aside>
 </div></section>
 <section class="section"><div class="wrap content">

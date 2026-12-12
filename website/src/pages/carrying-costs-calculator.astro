@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyValue="$2,500"
   structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are carrying costs in real estate?", "acceptedAnswer": {"@type": "Answer", "text": "Recurring ownership costs while you hold: interest, taxes, insurance, utilities, HOA dues and upkeep. Holding costs means the same."}}, {"@type": "Question", "name": "How do carrying costs vs closing costs differ?", "acceptedAnswer": {"@type": "Answer", "text": "Closing costs are one-time charges at purchase or sale; carrying costs repeat monthly. Budget both, separately, so a time delay only inflates the monthly side of the deal and never quietly doubles the one-time charges."}}, {"@type": "Question", "name": "Are loan points a holding cost?", "acceptedAnswer": {"@type": "Answer", "text": "Loan points are a one-time financing charge, not a monthly carrying cost. Add them to project cost once only."}}, {"@type": "Question", "name": "How many months should I budget?", "acceptedAnswer": {"@type": "Answer", "text": "Budget renovation, marketing and closing, plus a buffer month. Test three, six and nine months; if profit vanishes at nine, the offer needs room."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>Carrying Costs Calculator</h1><p>Add up the holding costs of owning a property while you renovate, list it, or wait to sell.</p></div>
+<section class="page-hero"><div class="wrap"><h1>Carrying Costs Calculator</h1><p>Add up the holding costs while you renovate, list, or wait to sell.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="carrying-costs-form" novalidate>
@@ -62,7 +62,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <a class="tool-btn tool-btn-outline result-cta" href="../wholesale-calculator/">Price the deal in the Wholesale Calculator &rarr;</a>
 <p class="copy-note" id="copy-note"></p>
-<p class="estimate-note">Estimate only, on an interest-only assumption: principal payments are not counted. Cash buyers enter a loan amount of $0.</p>
 </aside>
 </div></section>
 <section class="section"><div class="wrap content">
