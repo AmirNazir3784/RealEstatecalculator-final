@@ -46,8 +46,6 @@
     if (!r.valid) {
       set('value-created-value', '—');
       set('sticky-value', '—');
-      set('value-add-verdict', 'Enter a purchase price and market cap rate to see your estimate');
-      set('value-add-sub', 'The value build-up appears as soon as both are above zero.');
       ['row-added-noi', 'row-stabilised-value', 'row-all-in', 'row-profit',
        'tile-yield-on-cost', 'tile-spread', 'tile-entry-cap', 'tile-stabilised-value']
         .forEach(function (id) { set(id, '—'); });
@@ -58,9 +56,6 @@
     set('validation-note', '');
     set('value-created-value', usd(r.valueCreated));
     set('sticky-value', usd(r.valueCreated));
-    set('value-add-verdict', 'Profit ' + usd(r.profit) + ' after all-in costs of ' + usd(r.allIn));
-    set('value-add-sub', usd(r.addedNoi) + ' added NOI ÷ ' + pct(r.capPct) + ' cap rate; ' +
-      usd(r.stabilisedValue) + ' stabilised value − ' + usd(r.allIn) + ' all-in cost.');
     set('row-added-noi', usd(r.addedNoi));
     set('row-stabilised-value', usd(r.stabilisedValue));
     set('row-all-in', usd(-r.allIn));

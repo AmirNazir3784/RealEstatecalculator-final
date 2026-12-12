@@ -58,8 +58,6 @@
     if (!r.valid) {
       set('avm-value', '—');
       set('sticky-value', '—');
-      set('avm-verdict', 'Add your living area and at least one comparable sale');
-      set('avm-sub', 'The estimate appears as soon as one comp has a sold price and living area.');
       ['row-average', 'row-estimate', 'tile-avg-ppsf', 'tile-low', 'tile-high', 'tile-comps']
         .forEach(function (id) { set(id, '—'); });
       seg('seg-1', 0, 0); seg('seg-2', 0, 0); seg('seg-3', 0, 0);
@@ -69,13 +67,6 @@
     set('validation-note', '');
     set('avm-value', usd(r.estimate));
     set('sticky-value', usd(r.estimate));
-    set('avm-verdict', 'Average ' + ppsfText(r.avg) + ' from ' + r.validCount +
-      (r.validCount === 1 ? ' comparable sale' : ' comparable sales'));
-    set('avm-sub', r.subject.toLocaleString('en-US') + ' sq ft × ' + ppsfText(r.avg) + ' average' +
-      (r.adjustmentPct !== 0
-        ? ', adjusted ' + (r.adjustmentPct > 0 ? '+' : '') + r.adjustmentPct + '% for condition'
-        : '') +
-      ', with an illustrative ±' + BAND_PCT + '% band.');
     set('row-average', ppsfText(r.avg));
     set('row-estimate', usd(r.estimate));
     // Bar: low end, then the band up to the estimate, then the band above it.
