@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyValue="$200,000"
   structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is value-add real estate?", "acceptedAnswer": {"@type": "Answer", "text": "Buying underperforming property and improving operations or condition to raise NOI and value."}}, {"@type": "Question", "name": "How does raising rent create value?", "acceptedAnswer": {"@type": "Answer", "text": "Rent surviving vacancy and expenses becomes added NOI: $12,000 at a 6% cap rate supports $200,000 of value."}}, {"@type": "Question", "name": "What cap rate should I use?", "acceptedAnswer": {"@type": "Answer", "text": "The right cap rate is the market rate for similar stabilized properties, not your loan rate. Take it from nearby comparable sales."}}, {"@type": "Question", "name": "What is a good yield on cost?", "acceptedAnswer": {"@type": "Answer", "text": "Judge it against the market cap rate, not on its own. A spread of 100 to 200 basis points is a common target, and riskier renovation or lease-up projects argue for the top of that range or beyond it."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>Value-Add Calculator</h1><p class="muted">See how much value added income creates, and the profit left over.</p></div>
+<section class="page-hero"><div class="wrap"><h1>Value-Add Calculator</h1><p class="muted">Value-add calculator: value added income creates, and profit left over.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="value-add-form" novalidate>
@@ -26,7 +26,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="form-field"><label for="cap-rate-pct">Market cap rate</label><span class="input-unit"><input class="field" id="cap-rate-pct" type="number" min="0" max="100" step="0.25" value="6"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Yield buyers require for this type of property.</small></div>
 </div></fieldset>
 </form>
-<div class="note-box panel-formula-note"><p><strong>The formula:</strong> value created = added annual NOI ÷ market cap rate. Yield on cost = stabilised NOI ÷ all-in cost; the spread over the cap rate is your margin.</p></div>
 <p class="validation-note" id="validation-note" role="alert"></p>
 </div>
 <aside class="result" id="result-card" aria-live="polite">

@@ -82,3 +82,6 @@
 #seg-1 { width: 8.25%; } #seg-2 { width: 35.05%; } #seg-3 { width: 56.70%; }
 
 .calc-page .calculator-layout { text-align: left; }
+
+/* Subtitle Option 1 (2026-12-12): larger, darker, keyword-first, one line */
+.calc-page .page-hero > .wrap > p { font-size: 17.5px; color: #2E4356; font-weight: 500; line-height: 1.5; max-width: 900px; }

@@ -268,3 +268,6 @@ ol.dp-steps li::before { content: counter(dpstep); position: absolute; left: 0; 
   .dp-calc-section .dp-metric b { font-size: 0.95rem; }
   .dp-calc-section .result .muted { line-height: 1.4; }
 }
+
+/* Subtitle Option 1 (2026-12-12): larger, darker, keyword-first, one line */
+.calc-page .page-hero > .wrap > p { font-size: 17.5px; color: #2E4356; font-weight: 500; line-height: 1.5; max-width: 900px; }

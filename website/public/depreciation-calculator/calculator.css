@@ -341,3 +341,7 @@ select.field { appearance: none; -webkit-appearance: none; width: 100%; }
   .calc-page .calculator-layout > .result .copy-row { margin-top: auto; padding-top: 10px; }
   .calc-page .calculator-layout > .result .copy-row .tool-btn { padding: 10px 14px; }
 }
+
+/* Subtitle Option 1 (2026-12-12): larger, darker, keyword-first, one line */
+.calc-page .page-hero > .wrap > p { font-size: 17.5px; color: #2E4356; font-weight: 500; line-height: 1.5; max-width: 900px; }
+.calc-page .calculator-layout .panel-sub { font-size: 16px; color: #2E4356; font-weight: 500; line-height: 1.5; }

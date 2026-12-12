@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyValue="0.85%"
   structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the 1% rule in real estate?", "acceptedAnswer": {"@type": "Answer", "text": "Gross monthly rent should reach at least 1% of cost. Clearing it marks a listing for full analysis, not as a proven investment."}}, {"@type": "Question", "name": "Is 0.8% rent to price good?", "acceptedAnswer": {"@type": "Answer", "text": "It can be, depending on expenses and financing. Full cash flow numbers matter more than the label."}}, {"@type": "Question", "name": "How much rent should a $300,000 house get?", "acceptedAnswer": {"@type": "Answer", "text": "Under the rule, $3,000 a month on $300,000 all-in cost. Repairs on top of price raise the rent needed by 1% of the repair bill."}}, {"@type": "Question", "name": "Why do people say the rule is dead?", "acceptedAnswer": {"@type": "Answer", "text": "Higher prices, rates, taxes and insurance mean fewer properties pass and passing guarantees less. As a calibrated first screen it still works; as a buy decision it never did."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>1% Rule Calculator</h1><p>Screen a rental in seconds: does rent reach 1% of the all-in cost?</p></div>
+<section class="page-hero"><div class="wrap"><h1>1% Rule Calculator</h1><p>1% rule calculator: screen a rental, does rent reach 1% of all-in cost?</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="1-percent-rule-form" novalidate>
@@ -24,7 +24,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="form-field"><label for="target-ratio">Target ratio</label><span class="input-unit"><input class="field" id="target-ratio" type="number" min="0" max="100" step="0.1" value="1"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">The classic rule uses 1%; some markets screen at 0.8% or 1.2%.</small></div>
 </div></details>
 </form>
-<div class="note-box panel-formula-note"><p><strong>The formula:</strong> rent-to-price ratio = monthly rent ÷ all-in cost (price + repairs) × 100. At 1%, rent needed = all-in cost × 1%, and the maximum all-in price = monthly rent × 100.</p></div>
 <p class="validation-note" id="validation-note" role="alert"></p>
 </div>
 <aside class="result" id="result-card" aria-live="polite">

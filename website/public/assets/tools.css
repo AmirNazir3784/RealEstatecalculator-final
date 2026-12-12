@@ -371,3 +371,6 @@ body { background: #F6F4EF; color: #14202B; }
   html { scroll-behavior: auto; }
   .calc-page *, .calc-page *::before, .calc-page *::after { transition: none !important; animation: none !important; }
 }
+
+/* Subtitle Option 1 (2026-12-12): larger, darker, keyword-first, one line */
+.calc-page .page-hero > .wrap > p { font-size: 17.5px; color: #2E4356; font-weight: 500; line-height: 1.5; max-width: 900px; }
