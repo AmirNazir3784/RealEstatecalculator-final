@@ -574,7 +574,8 @@
 .home .home-crm-bar.short {width:55%;}
 .home .home-crm-bar.mid {width:75%;}
 .home .home-crm-bar.light {background:#CFE0D9;}
-.home .home-crm-deal .who {font-size:12.5px;font-weight:600;color:var(--hp-navy);margin-bottom:7px;}
+.home .home-crm-deal .who {font-size:12.5px;font-weight:600;color:var(--hp-navy);margin-bottom:3px;}
+.home .home-crm-deal .meta {font-size:11.5px;color:var(--hp-secondary);margin-bottom:5px;}
 .home .home-crm-pill {display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;}
 .home .home-crm-pill-teal {background:#E2F0EC;color:#0B5E57;}
 .home .home-crm-pill-amber {background:#F9EFD8;color:#7A5E14;}
