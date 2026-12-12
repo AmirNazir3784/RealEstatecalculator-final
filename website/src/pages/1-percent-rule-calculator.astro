@@ -3,12 +3,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="1% Rule Calculator | Every Real Estate Calculator"
-  description="1% Rule Calculator: check a rental property's rent-to-price ratio against the 1% rule, with the rent needed, the monthly shortfall and the maximum all-in price — no signup."
+  title="1% Rule Calculator: Rent to Price Ratio"
+  description="1% rule calculator: check the rent to price ratio on all-in cost, plus rent needed and maximum price."
   canonical="https://everyrealestatecalculator.com/1-percent-rule-calculator/"
   stickyLabel="Rent-to-price ratio (all-in)"
   stickyId="sticky-value"
   stickyValue="0.85%"
+  structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the 1% rule in real estate?", "acceptedAnswer": {"@type": "Answer", "text": "Gross monthly rent should reach at least 1% of cost. Clearing it marks a listing for full analysis, not as a proven investment."}}, {"@type": "Question", "name": "Is 0.8% rent to price good?", "acceptedAnswer": {"@type": "Answer", "text": "It can be, depending on expenses and financing. Full cash flow numbers matter more than the label."}}, {"@type": "Question", "name": "How much rent should a $300,000 house get?", "acceptedAnswer": {"@type": "Answer", "text": "Under the rule, $3,000 a month on $300,000 all-in cost. Repairs on top of price raise the rent needed by 1% of the repair bill."}}, {"@type": "Question", "name": "Why do people say the rule is dead?", "acceptedAnswer": {"@type": "Answer", "text": "Higher prices, rates, taxes and insurance mean fewer properties pass and passing guarantees less. As a calibrated first screen it still works; as a buy decision it never did."}}]}}
 >
 <section class="page-hero"><div class="wrap"><h1>1% Rule Calculator</h1><p>Screen a rental deal in seconds: does the monthly rent reach 1% of the all-in cost?</p></div>
 <div class="wrap calculator-layout">
@@ -50,8 +51,40 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="estimate-note">Screening estimate only. Passing or missing the 1% rule says nothing about expenses, financing or appreciation.</p>
 </aside>
 </div></section>
-<!-- CONTENT PLACEHOLDER: article content to be added by user -->
-<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<p>This 1% rule calculator checks whether gross monthly rent reaches 1% of all-in cost, meaning purchase price plus initial repairs. It also shows the ratio on price alone, rent needed to pass, and the maximum all-in price your rent can support. Use it as a fast screen for sorting listings, not as proof of cash flow.</p>
+<p>Use the calculator at the top of this page, or <a href="#formula">jump to the formula</a>.</p>
+<h2 id="how-to-use">How to use the one percent screen</h2>
+<p>Three inputs are enough, because the rule ignores almost everything that decides profit.</p>
+<ol><li>Enter the purchase price you would actually pay.</li><li>Enter initial repairs needed to make the property rent-ready.</li><li>Enter expected gross monthly rent for all units, from comparable rentals.</li><li>Read the all-in ratio, rent needed for 1%, and maximum price at your rent.</li></ol>
+<p>With no repairs, enter zero and both ratios match. With large repairs, the gap shows how much a price-only test flattered the deal.</p>
+<h2 id="what-it-means">What the 1% rule means in real estate</h2>
+<p>Monthly rent should be at least 1 percent of cost: a $260,000 all-in property should rent for at least $2,600 a month. It is a rent to price ratio, expressed monthly, so annual rent must never be placed on top of the fraction.</p>
+<p>Prices have risen faster than rents in many markets, while taxes, insurance and rates take more of each rent dollar, so passing is a weaker signal than it once was.</p>
+<h2 id="formula">The formula</h2>
+<p>1% rule calculator results here use all-in cost as the main denominator, with the price-only ratio shown for comparison.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Figure</th><th>Calculation</th></tr></thead><tbody><tr><td>All-in cost</td><td>Purchase price + initial repairs</td></tr><tr><td>Rent to price ratio</td><td>Monthly rent / all-in cost x 100</td></tr><tr><td>Rent needed for 1%</td><td>All-in cost x 0.01</td></tr><tr><td>Maximum all-in price</td><td>Monthly rent x 100</td></tr><tr><td>Gross rent multiplier</td><td>All-in cost / annual gross rent</td></tr></tbody></table></div>
+<p>Exactly 1 percent monthly equals a gross rent multiplier of 8.33, because twelve months of rent at 1% equals 12% of cost per year before expenses.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Take a property priced at $250,000 needing $10,000 of initial repairs, renting for $2,200 a month. All-in cost is $260,000 and the ratio is $2,200 / $260,000 x 100 = 0.85% rounded, so it fails the screen. On price alone it is $2,200 / $250,000 x 100 = 0.88%, still a fail but flattered.</p>
+<p>Rent needed for 1% is $2,600 a month, a $400 shortfall. At $2,200 rent the maximum all-in price is $220,000, so maximum purchase price with $10,000 of repairs is $210,000. Gross annual rent is 10.15% of all-in cost, and the gross rent multiplier is 9.85. The deal then needs something else going for it, such as low expenses.</p>
+<h2 id="reading-the-result">Reading the result</h2>
+<p>Treat these bands as triage labels, not grades.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>All-in ratio</th><th>Reading</th></tr></thead><tbody><tr><td>1.00% or more</td><td>Passes; run the full numbers</td></tr><tr><td>0.70% to 0.99%</td><td>Near miss; full numbers decide</td></tr><tr><td>Below 0.70%</td><td>Unlikely to cash flow on rent alone</td></tr></tbody></table></div>
+<p>A 0.85% property with low taxes and a cheap loan can beat a 1.10% property with heavy taxes and vacancy; the ratio contains none of those facts. Its job is deciding which listings deserve expense, vacancy and debt analysis, which the <a href="../cash-flow-calculator/">cash flow calculator</a> handles next. The 2% rule now mostly surfaces very cheap properties with weak demand.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li>Testing price alone when repairs are needed.</li><li>Using asking rent instead of rent comparable units achieve.</li><li>Counting future rent rises as if they existed today.</li><li>Forgetting the rule uses gross rent, before vacancy, taxes, insurance and management.</li><li>Treating a pass as a valuation.</li></ul>
+<p>Calibrate locally: screen recent local sales, note ratios that actually cash flowed, and set your threshold from that evidence.</p>
+<h2 id="related-tools">Related tools</h2>
+<p>Once a property survives the screen, test return on cash invested with the <a href="../roi-calculator/">ROI calculator</a>.</p>
+<p>Holding and selling are different strategies with different maths, so decide which you are underwriting first.</p>
+<p>If you would renovate and sell instead, the <a href="../arv-calculator/">ARV calculator</a> estimates finished value from comparable sales.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<details class="faq"><summary>What is the 1% rule in real estate?</summary><p>Gross monthly rent should reach at least 1% of cost. Clearing it marks a listing for full analysis, not as a proven investment.</p></details>
+<details class="faq"><summary>Is 0.8% rent to price good?</summary><p>It can be, depending on expenses and financing. Full cash flow numbers matter more than the label.</p></details>
+<details class="faq"><summary>How much rent should a $300,000 house get?</summary><p>Under the rule, $3,000 a month on $300,000 all-in cost. Repairs on top of price raise the rent needed by 1% of the repair bill.</p></details>
+<details class="faq"><summary>Why do people say the rule is dead?</summary><p>Higher prices, rates, taxes and insurance mean fewer properties pass and passing guarantees less. As a calibrated first screen it still works; as a buy decision it never did.</p></details>
+</div></section>
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>
 <div class="related-cards">

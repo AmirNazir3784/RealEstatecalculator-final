@@ -3,12 +3,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="Cost Segregation Calculator | Every Real Estate Calculator"
-  description="Cost segregation calculator: estimate the year-one tax saving from reclassifying part of a property's basis into bonus depreciation, net of the study cost."
+  title="Cost Segregation Calculator: Study Tax Savings"
+  description="Cost segregation calculator: estimate year-one tax savings from bonus depreciation, net of the study cost."
   canonical="https://everyrealestatecalculator.com/cost-segregation-calculator/"
   stickyLabel="Year-one tax saving"
   stickyId="sticky-value"
   stickyValue="$49,338"
+  structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much can cost segregation save?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on price, land share, reclassification, bonus eligibility, tax rate and usability. The example saved $49,338, or $41,838 net."}}, {"@type": "Question", "name": "Does it reduce total tax or only timing?", "acceptedAnswer": {"@type": "Answer", "text": "Mainly timing. The same basis is deducted either way, but much more is claimed early, and recapture can claw part back."}}, {"@type": "Question", "name": "Do I need a professional study?", "acceptedAnswer": {"@type": "Answer", "text": "You can estimate the benefit yourself. Claiming defensibly generally requires an engineering-based study documented to the standard the IRS expects, plus a tax adviser."}}]}}
 >
 <section class="page-hero"><div class="wrap"><h1>Cost Segregation Calculator</h1><p>Estimate the first-year tax saving from a cost segregation study, net of its cost.</p></div>
 <div class="wrap calculator-layout">
@@ -58,8 +59,40 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="result-note" id="result-note">Assumes 100% bonus depreciation eligibility and that the extra deduction is usable this year. Estimate only, not tax advice.</p>
 </aside>
 </div></section>
-<!-- CONTENT PLACEHOLDER: article content to be added by user -->
-<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<p>This cost segregation calculator estimates the year-one tax saving from a cost segregation study, then subtracts the study cost. It applies your marginal tax rate to the extra deduction versus no study. The result is a planning estimate, not tax advice, and assumes you can use the deduction this year.</p>
+<p>Use the calculator at the top of this page, or <a href="#formula">jump to the formula</a>.</p>
+<h2 id="how-to-use">How to use this cost segregation tool</h2>
+<p>Land share, reclassified percentage and bonus eligibility can each move the answer by thousands.</p>
+<ol><li>Enter the purchase price, excluding furniture and other non-building assets.</li><li>Enter land value as a percentage of price; land is not depreciable.</li><li>Choose residential rental (27.5-year life) or commercial (39-year life).</li><li>Enter the reclassified percentage and the bonus depreciation percentage for your dates.</li><li>Enter your marginal tax rate and study cost, then read the net benefit.</li></ol>
+<p>Run cautious and optimistic percentages before deciding, and keep both results for your adviser.</p>
+<h2 id="what-it-reclassifies">What a study reclassifies</h2>
+<p>Without a study, the building (after removing land) is depreciated evenly over 27.5 or 39 years. A study identifies components treated as shorter-lived property, depreciated over 5, 7 or 15 years, with qualifying property also claiming bonus depreciation in year one.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Recovery period</th><th>Typical components</th></tr></thead><tbody><tr><td>5-year</td><td>Appliances, carpet, fixtures</td></tr><tr><td>7-year</td><td>Furniture, certain equipment</td></tr><tr><td>15-year</td><td>Paving, fencing, landscaping</td></tr><tr><td>27.5 or 39-year</td><td>Building structure, core systems</td></tr></tbody></table></div>
+<p>Total depreciation does not increase. Deductions move earlier, improving near-term cash flow, but the tax has not disappeared.</p>
+<h2 id="bonus-eligibility">Bonus depreciation eligibility</h2>
+<p>For qualifying property acquired after 19 January 2025, 100% bonus depreciation has been restored. Earlier acquisitions use the previous phase-down schedule. Do not assume 100%: contract and placed-in-service dates, used property rules and state conformity can change it, and some states do not follow federal bonus depreciation at all. Enter the percentage your adviser confirms.</p>
+<h2 id="formula">The formula</h2>
+<p>Cost segregation calculator maths here models a full first year, with no mid-month proration, so a late placed-in-service date means a smaller real first-year deduction.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Step</th><th>Calculation</th></tr></thead><tbody><tr><td>Depreciable basis</td><td>Purchase price x (1 - land percentage)</td></tr><tr><td>Reclassified amount</td><td>Depreciable basis x reclassified percentage</td></tr><tr><td>Year one without study</td><td>Depreciable basis / building life</td></tr><tr><td>Year one with study</td><td>Reclassified amount x bonus percentage + remaining basis / building life</td></tr><tr><td>Extra deduction</td><td>Year one with study - year one without study</td></tr><tr><td>Tax saving</td><td>Extra deduction x marginal tax rate</td></tr><tr><td>Net benefit</td><td>Tax saving - study cost</td></tr></tbody></table></div>
+<p>Return on study cost is tax saving divided by study cost, ignoring recapture and usability.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Take an $800,000 residential rental property with land at 20% of price. Depreciable basis is $800,000 x 0.80 = $640,000, and a study reclassifies 25%, or $160,000. Assume 100% bonus depreciation, a 32% marginal tax rate and a $7,500 study cost.</p>
+<p>Without a study, year-one depreciation is $640,000 / 27.5 = $23,273 rounded. With a study, it is $160,000 plus $480,000 / 27.5 = $177,455 rounded. The extra deduction is $154,182, the tax saving at 32% is $49,338, and the net benefit after the $7,500 study is $41,838, about 6.6 times the study cost, before recapture or usability. A 39-year commercial life produces a slightly larger extra deduction, because the baseline replaced is smaller.</p>
+<h2 id="worth-it">Is a study worth it?</h2>
+<p>Judge net benefit, then usability and sale. Rental losses are generally passive, so a large deduction may be suspended rather than saving tax immediately unless an exception applies, such as real estate professional status. On sale, reclassified property can be recaptured at ordinary rates; a like-kind exchange defers, not erases, that reckoning.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li>Including land in depreciable basis.</li><li>Copying a reclassified percentage from a different property type.</li><li>Assuming 100% bonus without checking dates, state treatment or passive loss suspension.</li><li>Forgetting recapture at sale.</li></ul>
+<p>A look-back study may catch up missed depreciation through a method change; confirm deadlines with a tax professional.</p>
+<h2 id="related-tools">Related tools</h2>
+<p>For the return on the purchase itself, pair this with the <a href="../roi-calculator/">ROI calculator</a>.</p>
+<p>A study cannot rescue a purchase whose rent does not cover its costs, so check that first.</p>
+<p>Run the <a href="../cash-flow-calculator/">cash flow calculator</a> on the same rent and expenses, then add the tax timing benefit separately.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<details class="faq"><summary>How much can cost segregation save?</summary><p>It depends on price, land share, reclassification, bonus eligibility, tax rate and usability. The example saved $49,338, or $41,838 net.</p></details>
+<details class="faq"><summary>Does it reduce total tax or only timing?</summary><p>Mainly timing. The same basis is deducted either way, but much more is claimed early, and recapture can claw part back.</p></details>
+<details class="faq"><summary>Do I need a professional study?</summary><p>You can estimate the benefit yourself. Claiming defensibly generally requires an engineering-based study documented to the standard the IRS expects, plus a tax adviser.</p></details>
+</div></section>
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>
 <div class="related-cards">

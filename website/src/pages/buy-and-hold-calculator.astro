@@ -3,12 +3,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="Buy and Hold Calculator | Every Real Estate Calculator"
-  description="Buy and hold calculator: estimate total profit, total ROI and annualised return from cash flow, loan paydown and appreciation over your hold — free, no signup."
+  title="Buy and Hold Calculator: Real Estate ROI, Cash Flow, Strategy"
+  description="Buy and hold calculator: total ROI, cash flow, appreciation and paydown over your hold, formula shown."
   canonical="https://everyrealestatecalculator.com/buy-and-hold-calculator/"
   stickyLabel="Estimated total profit"
   stickyId="sticky-value"
   stickyValue="$131,907"
+  structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is buy and hold in real estate?", "acceptedAnswer": {"@type": "Answer", "text": "Buying to rent out for years, collecting income while the loan balance falls. Flipping plans resale from day one."}}, {"@type": "Question", "name": "How long to hold a rental property?", "acceptedAnswer": {"@type": "Answer", "text": "No fixed term, but transaction costs usually take years to recover. Compare 5, 10 and 15 years side by side before deciding."}}, {"@type": "Question", "name": "What is a good ROI for buy and hold?", "acceptedAnswer": {"@type": "Answer", "text": "There is no universal good ROI because risk, leverage and local price growth differ by deal. Rent-and-paydown returns are sturdier than price-growth returns."}}, {"@type": "Question", "name": "Does this include taxes?", "acceptedAnswer": {"@type": "Answer", "text": "No. The result is before income tax, capital gains tax and depreciation recapture, which depend on your tax bracket, your holding period and the depreciation you claimed along the way, so treat it as a pre-tax comparison figure only."}}]}}
 >
 <section class="page-hero"><div class="wrap"><h1>Buy and Hold Calculator</h1><p class="muted">Estimate the total profit from holding a rental — cash flow, loan paydown and appreciation, after selling costs.</p></div>
 <div class="wrap calculator-layout">
@@ -56,8 +57,35 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="estimate-note">Estimate only — appreciation is an assumption, not a promise. Cash flow is held flat, and tax, refinancing and major repairs are not included.</p>
 </aside>
 </div></section>
-<!-- CONTENT PLACEHOLDER: article content to be added by user -->
-<section class="section" data-content-placeholder></section>
+<section class="section"><div class="wrap content">
+<p>A buy and hold calculator answers a longer question than year-one rent maths: what does the whole hold return? It combines cash flow, loan paydown and price growth against the cash you put in, giving total profit, total ROI and an annualized return for this real estate strategy.</p>
+<p>Run your own figures first, then check each line: <a href="#how-to-use">jump to inputs</a>.</p>
+<h2 id="how-to-use">How to use the buy and hold inputs</h2>
+<p>You need price, down payment, closing costs and repairs, loan rate and term, net monthly cash flow, appreciation, years held and selling costs. Net monthly cash flow is an input here, so build it from rent and expenses first, using the <a href="../cash-flow-calculator/">cash flow calculator</a> if needed.</p>
+<ol><li>Enter purchase price and down payment percentage.</li><li>Add closing costs and repairs needed before renting.</li><li>Enter loan rate and term, usually 30 years.</li><li>Enter net monthly cash flow after mortgage and expenses.</li><li>Set appreciation, years held and selling costs.</li></ol>
+<p>Keep appreciation modest, because a high rate flatters every long hold and the tool applies it yearly without judging your local market or your rent growth.</p>
+<h2 id="formula">The total return formula</h2>
+<p>Buy and hold calculator results combine cumulative cash flow, net sale proceeds, cash invested and time. Cash invested is down payment plus closing costs and repairs; net sale proceeds are future value minus loan balance and selling costs.</p>
+<p>Total profit = cumulative cash flow + net sale proceeds - cash invested. Total ROI = total profit divided by cash invested, multiplied by 100. Annualized return = (1 + total ROI) raised to the power of 1 divided by years held, minus 1.</p>
+<p>Annualized return spreads total ROI evenly and is not IRR, because it ignores when cash flow arrived.</p>
+<h2 id="worked-example">Worked example: 10 years on a $300,000 rental</h2>
+<p>Take a $300,000 purchase, 25% down ($75,000), a $225,000 loan at 7% over 30 years, and $9,000 of closing costs and repairs, so cash invested is $84,000. Cash flow is $250 a month, appreciation 3% a year, hold 10 years, selling costs 6%.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Line</th><th>Calculation</th><th>Result</th></tr></thead><tbody><tr><td>Monthly loan payment</td><td>$225,000 at 7% over 360 months</td><td>$1,496.93</td></tr><tr><td>Cumulative cash flow</td><td>$250 x 120 months</td><td>$30,000.00</td></tr><tr><td>Value after 10 years</td><td>$300,000 x 1.03^10</td><td>$403,174.91</td></tr><tr><td>Loan balance after 10 years</td><td>Balance after 120 payments</td><td>$193,077.86</td></tr><tr><td>Principal paid down</td><td>$225,000 - $193,077.86</td><td>$31,922.14</td></tr><tr><td>Equity before selling costs</td><td>$403,174.91 - $193,077.86</td><td>$210,097.05</td></tr><tr><td>Selling costs</td><td>6% of $403,174.91</td><td>$24,190.49</td></tr><tr><td>Net sale proceeds</td><td>$210,097.05 - $24,190.49</td><td>$185,906.56</td></tr><tr><td>Total profit</td><td>$30,000 + $185,906.56 - $84,000</td><td>$131,906.56</td></tr><tr><td>Total ROI</td><td>$131,906.56 / $84,000</td><td>157.03%</td></tr><tr><td>Annualized return</td><td>(1 + 1.5703)^(1/10) - 1</td><td>9.90%</td></tr></tbody></table></div>
+<p>Selling costs remove $24,190.49 before proceeds reach the owner. Appreciation adds $103,174.91 of value, but only what survives the loan and selling costs becomes profit.</p>
+<h2 id="how-to-read">How to interpret the result</h2>
+<p>Read profit first, then ROI, then the annualized figure. A thin monthly surplus can still produce a solid total return when paydown and appreciation carry the deal. If profit is mostly appreciation, it is a price bet with rent attached.</p>
+<p>For a timing-sensitive comparison, use the <a href="../irr-calculator/">IRR calculator</a>, which credits cash received early.</p>
+<h2 id="vs-flipping">Buy and hold vs flipping</h2>
+<p>Flipping concentrates profit into one resale while holding spreads return across rent, paydown and price growth. Holding ties cash up for years, with vacancy, repair and price-fall risk, but the loan keeps amortizing and rent keeps arriving without a new purchase to find, finance and close.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li>Counting appreciation on the full price while also counting equity at sale double counts the gain.</li><li>Leaving closing costs and repairs out of cash invested.</li><li>Entering gross rent instead of net cash flow.</li><li>Charging selling costs on purchase price, not future value.</li><li>Adding a tax shield as if it were cash; estimate depreciation separately with the <a href="../depreciation-calculator/">depreciation calculator</a>.</li></ul>
+<p>Run a second, weaker case; if the deal only works optimistically, the margin of safety is thin.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<details class="faq"><summary>What is buy and hold in real estate?</summary><p>Buying to rent out for years, collecting income while the loan balance falls. Flipping plans resale from day one.</p></details>
+<details class="faq"><summary>How long to hold a rental property?</summary><p>No fixed term, but transaction costs usually take years to recover. Compare 5, 10 and 15 years side by side before deciding.</p></details>
+<details class="faq"><summary>What is a good ROI for buy and hold?</summary><p>There is no universal good ROI because risk, leverage and local price growth differ by deal. Rent-and-paydown returns are sturdier than price-growth returns.</p></details>
+<details class="faq"><summary>Does this include taxes?</summary><p>No. The result is before income tax, capital gains tax and depreciation recapture, which depend on your tax bracket, your holding period and the depreciation you claimed along the way, so treat it as a pre-tax comparison figure only.</p></details>
+</div></section>
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>
 <div class="related-cards">
