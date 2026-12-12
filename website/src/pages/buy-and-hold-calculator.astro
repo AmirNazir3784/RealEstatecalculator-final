@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyValue="$131,907"
   structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is buy and hold in real estate?", "acceptedAnswer": {"@type": "Answer", "text": "Buying to rent out for years, collecting income while the loan balance falls. Flipping plans resale from day one."}}, {"@type": "Question", "name": "How long to hold a rental property?", "acceptedAnswer": {"@type": "Answer", "text": "No fixed term, but transaction costs usually take years to recover. Compare 5, 10 and 15 years side by side before deciding."}}, {"@type": "Question", "name": "What is a good ROI for buy and hold?", "acceptedAnswer": {"@type": "Answer", "text": "There is no universal good ROI because risk, leverage and local price growth differ by deal. Rent-and-paydown returns are sturdier than price-growth returns."}}, {"@type": "Question", "name": "Does this include taxes?", "acceptedAnswer": {"@type": "Answer", "text": "No. The result is before income tax, capital gains tax and depreciation recapture, which depend on your tax bracket, your holding period and the depreciation you claimed along the way, so treat it as a pre-tax comparison figure only."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>Buy and Hold Calculator</h1><p class="muted">Estimate the total profit from holding a rental — cash flow, loan paydown and appreciation, after selling costs.</p></div>
+<section class="page-hero"><div class="wrap"><h1>Buy and Hold Calculator</h1><p class="muted">Estimate total profit from holding a rental, after selling costs.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="buy-and-hold-form" novalidate>
@@ -44,7 +44,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="result-row"><span>Net sale proceeds</span><b id="row-proceeds">$185,907</b></div>
 <div class="result-row"><span>Cash invested</span><b id="row-invested">−$84,000</b></div>
 <div class="result-row result-row-total"><span>Total profit</span><b id="row-profit">$131,907</b></div>
-<div class="warning-banner" id="warning-banner" hidden>Appreciation above 5% a year is a strong assumption, and small changes here move the profit a lot. Test a lower rate before relying on this figure.</div>
 <div class="result-tiles">
 <div class="result-tile"><span>Total ROI</span><b id="tile-total-roi">157.03%</b></div>
 <div class="result-tile"><span>Annualised return</span><b id="tile-annualised">9.90%</b></div>
@@ -54,7 +53,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <a class="tool-btn tool-btn-outline result-cta" href="../rental-property-calculator/">Model the rental in the Rental Property Calculator &rarr;</a>
 <p class="copy-note" id="copy-note"></p>
-<p class="estimate-note">Estimate only — appreciation is an assumption, not a promise. Cash flow is held flat, and tax, refinancing and major repairs are not included.</p>
 </aside>
 </div></section>
 <section class="section"><div class="wrap content">

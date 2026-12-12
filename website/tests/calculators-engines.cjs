@@ -258,8 +258,8 @@ equal('cma default', [cma.get('headline-value'), cma.get('tile-median'), cma.get
 const fmv = calculator('fair-market-value');
 equal('fmv default', [fmv.get('fmv-value'), fmv.get('tile-base'), fmv.get('tile-range-low'), fmv.get('tile-range-high')], ['$445,230', '$450,000', '$422,969', '$467,492']);
 const ab = calculator('absorption-rate');
-equal('absorption default', [ab.get('absorption-value'), ab.get('tile-supply'), ab.get('tile-pace')], ['20.00%', '5.0', '48/mo']);
-ab.set('closed-sales', 0); equal('absorption zero sales supply', ab.get('tile-supply'), '—');
+equal('absorption default', [ab.get('absorption-value'), ab.get('row-supply'), ab.get('row-pace')], ['20.00%', '5.0', '48/month']);
+ab.set('closed-sales', 0); equal('absorption zero sales supply', ab.get('row-supply'), '—');
 const rule = calculator('1-percent-rule');
 equal('1% rule default', [rule.get('rule-value'), rule.get('tile-price-only'), rule.get('tile-gross-yield'), rule.get('tile-grm'), rule.get('row-max-price')], ['0.85%', '0.88%', '10.15%', '9.85', '$220,000']);
 const cc = calculator('carrying-costs');

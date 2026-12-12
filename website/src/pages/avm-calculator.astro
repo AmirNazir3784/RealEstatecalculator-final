@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyValue="$366,000"
   structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an AVM in real estate?", "acceptedAnswer": {"@type": "Answer", "text": "An AVM is an automated valuation model: software that estimates value from records and recent sales without an inspection, like the Zestimate."}}, {"@type": "Question", "name": "How accurate are AVMs?", "acceptedAnswer": {"@type": "Answer", "text": "Median errors are roughly 2% for listed homes and around 7% or more off-market. Half of estimates miss by more than that."}}, {"@type": "Question", "name": "Is an AVM the same as an appraisal?", "acceptedAnswer": {"@type": "Answer", "text": "No. An appraisal is a licensed appraiser's opinion, usually after inspection. An AVM is an instant model estimate with no licence behind it."}}, {"@type": "Question", "name": "Do lenders use AVMs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for screening and some appraisal waivers. A full appraisal is still required where the loan, property or risk profile demands one."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>AVM Calculator</h1><p class="muted">Estimate value from comparable sales you enter — a transparent comp-based estimate, not an automated valuation model.</p></div>
+<section class="page-hero"><div class="wrap"><h1>AVM Calculator</h1><p class="muted">Estimate value from comparable sales you enter, not a data model.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="avm-form" novalidate>
@@ -28,7 +28,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <button class="add-comp-btn" id="add-comp" type="button">+ Add comp</button>
 <p class="field-helper">Use homes that sold nearby in the last 3–6 months, similar in size and condition. Add up to 6 comps; the average price per square foot sets the estimate.</p>
 </fieldset>
-<details class="advanced"><summary>Adjust for condition</summary><div class="form-grid">
+<details class="advanced" open><summary>Adjust for condition</summary><div class="form-grid">
 <div class="form-field"><label for="condition-adj-pct">Condition adjustment</label><span class="input-unit"><input class="field" id="condition-adj-pct" type="number" min="-50" max="50" step="0.5" value="0"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Raise or lower the estimate if your property's condition differs from the comps. 0% leaves it unchanged.</small></div>
 </div></details>
 </form>
@@ -49,7 +49,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="result-row" id="row-comp6-wrap" hidden><span>Comp 6 — price per sq ft</span><b id="row-comp6">—</b></div>
 <div class="result-row"><span>Average price per sq ft</span><b id="row-average">$203.33/sq ft</b></div>
 <div class="result-row result-row-total"><span>Estimated value</span><b id="row-estimate">$366,000</b></div>
-<div class="warning-banner" id="warning-banner">This is a comp-based estimate from sales you enter — not an automated valuation model (AVM) and not an appraisal. Portal AVMs use property databases; this tool shows its maths.</div>
 <div class="result-tiles">
 <div class="result-tile"><span>Average price per sq ft</span><b id="tile-avg-ppsf">$203.33/sq ft</b></div>
 <div class="result-tile"><span>Low end of range</span><b id="tile-low">$339,575</b></div>
@@ -59,7 +58,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <a class="tool-btn tool-btn-outline result-cta" href="../cma-calculator/">Build a fuller comparison in the CMA Calculator &rarr;</a>
 <p class="copy-note" id="copy-note"></p>
-<p class="estimate-note">Estimate only — based solely on the comparable sales and adjustment you enter, with an illustrative ±7.22% range. It is not an appraisal or a lender valuation.</p>
 </aside>
 </div></section>
 <section class="section"><div class="wrap content">

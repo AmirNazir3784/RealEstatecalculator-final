@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyValue="$450,000"
   structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you calculate a CMA?", "acceptedAnswer": {"@type": "Answer", "text": "Adjust three to six recent similar sales for size, condition, features and location, then average them and keep the spread as the range."}}, {"@type": "Question", "name": "How many comps do you need?", "acceptedAnswer": {"@type": "Answer", "text": "Three is the minimum; four to six steadies the range. Weight the closest, most recent sales heaviest."}}, {"@type": "Question", "name": "Is a CMA the same as an appraisal?", "acceptedAnswer": {"@type": "Answer", "text": "No. An appraisal is a formal opinion by a licensed appraiser, which lenders and tax or legal matters may require. No estimate guarantees a sale price."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>CMA Calculator</h1><p>Estimate market value from comparable sales, adjusted for differences from your property.</p></div>
+<section class="page-hero"><div class="wrap"><h1>CMA Calculator</h1><p>Estimate market value from comparable sales, adjusted for differences.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="cma-form" novalidate>
@@ -47,7 +47,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="result-row" id="result-row-comp5" hidden><span>Comp 5 adjusted price</span><b id="row-comp5">—</b></div>
 <div class="result-row" id="result-row-comp6" hidden><span>Comp 6 adjusted price</span><b id="row-comp6">—</b></div>
 <div class="result-row result-row-total"><span><i class="dot dot-teal" aria-hidden="true"></i>Average adjusted price</span><b id="row-average">$450,000</b></div>
-<div class="warning-banner" id="warning-banner" role="alert" hidden></div>
 <div class="result-tiles">
 <div class="result-tile"><span>Median adjusted price</span><b id="tile-median">$450,000</b></div>
 <div class="result-tile"><span>Implied price per sq ft</span><b id="tile-implied">$225.00/sq ft</b></div>
@@ -58,7 +57,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="copy-note" id="copy-note"></p>
 <a class="tool-btn tool-btn-outline result-cta" href="../commission-calculator/">Price the sale in the Commission Calculator &rarr;</a>
 </div>
-<p class="result-note" id="result-note">An estimate from your comps and adjustments, not an appraisal. A lender will rely on a licensed appraiser.</p>
 </aside>
 </div></section>
 <section class="section"><div class="wrap content">

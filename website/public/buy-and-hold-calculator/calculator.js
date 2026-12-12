@@ -67,7 +67,6 @@
   }
   function run() {
     var r = compute();
-    var banner = el('warning-banner');
     if (!r.valid || r.invested <= 0) {
       set('profit-value', '—');
       set('sticky-value', '—');
@@ -76,7 +75,6 @@
       ['row-cash-flow', 'row-proceeds', 'row-invested', 'row-profit',
        'tile-total-roi', 'tile-annualised', 'tile-equity', 'tile-value'].forEach(function (id) { set(id, '—'); });
       seg('seg-1', 0, 0); seg('seg-2', 0, 0); seg('seg-3', 0, 0);
-      if (banner) banner.hidden = true;
       set('validation-note', 'Enter a purchase price and years held above zero to see your estimate.');
       return;
     }
@@ -97,7 +95,6 @@
     seg('seg-1', r.cumulativeCf, barTotal);
     seg('seg-2', r.paydown, barTotal);
     seg('seg-3', netAppreciation, barTotal);
-    if (banner) banner.hidden = r.appreciationPct <= 5;
     set('tile-total-roi', pct(r.totalRoi));
     set('tile-annualised', pct(r.annualised));
     set('tile-equity', usd(r.equity));

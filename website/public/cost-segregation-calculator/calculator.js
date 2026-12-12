@@ -16,9 +16,7 @@
     });
   }
   function banner(text) {
-    var b = el('warning-banner');
-    if (!b) return;
-    if (text) { b.textContent = text; b.hidden = false; } else { b.textContent = ''; b.hidden = true; }
+    return;
   }
   var lastCopy = '';
   function emptyState(headlineId, verdict, sub, note) {

@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyValue="+$182"
   structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a good cap rate for a rental property?", "acceptedAnswer": {"@type": "Answer", "text": "There is no single good figure, because cap rate prices risk as well as income. Guides commonly cite 5% to 10%, and a property at the top of that range usually carries more vacancy, condition or location risk. The example cap rate of 6.86% is mid-range by that yardstick."}}, {"@type": "Question", "name": "What cash-on-cash return should I aim for?", "acceptedAnswer": {"@type": "Answer", "text": "Many investors cite 8% to 12% as a first-year target, but the right hurdle depends on your alternatives and how much growth you expect. The default deal returns 3.23% in cash, so it would fail that screen despite positive monthly income. A lower purchase price moves this figure fastest, because it cuts both the loan and the cash invested."}}, {"@type": "Question", "name": "What vacancy rate should I use?", "acceptedAnswer": {"@type": "Answer", "text": "Use a figure from your own market if you have one, and test 5% to 8% if you do not. The default uses 5%, which removes $110 a month from the $2,200 rent. If the deal only works at zero vacancy, it does not work."}}, {"@type": "Question", "name": "What is the difference between cap rate and cash-on-cash return?", "acceptedAnswer": {"@type": "Answer", "text": "Cap rate divides NOI by the purchase price and ignores financing, so it compares properties fairly. Cash-on-cash return divides annual cash flow after the mortgage by the cash you invested, so it measures your loan as well as the building. The example shows both effects at once: 6.86% cap rate, 3.23% cash-on-cash."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>Rental Property Calculator</h1><p>See what a rental property leaves you each month after expenses and the mortgage.</p></div>
+<section class="page-hero"><div class="wrap"><h1>Rental Property Calculator</h1><p>See what a rental leaves you each month after expenses and mortgage.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="rental-property-form" novalidate>
@@ -33,7 +33,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="form-field"><label for="maintenance-pct">Maintenance</label><span class="input-unit"><input class="field" id="maintenance-pct" type="number" min="0" max="100" step="0.5" value="5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of rent set aside for repairs.</small></div>
 <div class="form-field"><label for="management-pct">Management fee</label><span class="input-unit"><input class="field" id="management-pct" type="number" min="0" max="100" step="0.5" value="8"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of rent paid to a manager.</small></div>
 </div></fieldset>
-<details class="advanced"><summary>Adjust HOA and other expenses</summary><div class="form-grid">
+<details class="advanced" open><summary>Adjust HOA and other expenses</summary><div class="form-grid">
 <div class="form-field"><label for="hoa">HOA dues</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="hoa" type="number" min="0" max="1000000000000" step="10" value="0"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Per month.</small></div>
 <div class="form-field"><label for="other-expenses">Other expenses</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="other-expenses" type="number" min="0" max="1000000000000" step="10" value="0"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Per month, anything not listed above.</small></div>
 </div></details>
@@ -53,7 +53,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="result-row"><span><i class="dot dot-gold" aria-hidden="true"></i>Operating expenses</span><b id="row-expenses">−$771</b></div>
 <div class="result-row"><span><i class="dot dot-navy" aria-hidden="true"></i>Mortgage payment (P&amp;I)</span><b id="row-mortgage">−$1,247</b></div>
 <div class="result-row result-row-total"><span>Monthly cash flow</span><b id="row-cashflow">+$182</b></div>
-<div class="warning-banner" id="warning-banner" role="alert">DSCR is 1.15× — most lenders want 1.20× or higher for rental loans.</div>
 <div class="result-tiles">
 <div class="result-tile"><span>Cap rate</span><b id="tile-cap-rate">6.86%</b></div>
 <div class="result-tile"><span>Cash-on-cash return</span><b id="tile-cash-on-cash">3.23%</b></div>
@@ -64,7 +63,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="copy-note" id="copy-note"></p>
 <a class="tool-btn tool-btn-outline result-cta" href="../cash-flow-calculator/">Run the full breakdown in the Cash Flow Calculator &rarr;</a>
 </div>
-<p class="result-note" id="result-note">Rent is 0.88% of the price, so the 1% rule is not met. Estimates only — vacancy, repairs and management vary by property.</p>
 </aside>
 </div></section>
 <section class="section"><div class="wrap content">

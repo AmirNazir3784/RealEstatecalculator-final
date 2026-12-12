@@ -11,7 +11,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyValue="$49,338"
   structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much can cost segregation save?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on price, land share, reclassification, bonus eligibility, tax rate and usability. The example saved $49,338, or $41,838 net."}}, {"@type": "Question", "name": "Does it reduce total tax or only timing?", "acceptedAnswer": {"@type": "Answer", "text": "Mainly timing. The same basis is deducted either way, but much more is claimed early, and recapture can claw part back."}}, {"@type": "Question", "name": "Do I need a professional study?", "acceptedAnswer": {"@type": "Answer", "text": "You can estimate the benefit yourself. Claiming defensibly generally requires an engineering-based study documented to the standard the IRS expects, plus a tax adviser."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>Cost Segregation Calculator</h1><p>Estimate the first-year tax saving from a cost segregation study, net of its cost.</p></div>
+<section class="page-hero"><div class="wrap"><h1>Cost Segregation Calculator</h1><p>Estimate the first-year tax saving from a cost segregation study.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="cost-segregation-form" novalidate>
@@ -25,7 +25,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="form-field"><label for="tax-rate">Marginal tax rate</label><span class="input-unit"><input class="field" id="tax-rate" type="number" min="0" max="100" step="1" value="32"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Your federal marginal rate.</small></div>
 <div class="form-field"><label for="study-cost">Study cost</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="study-cost" type="number" min="0" max="1000000000000" step="100" value="7500"></span><small class="field-helper">Fee for the cost segregation study.</small></div>
 </div></fieldset>
-<details class="advanced"><summary>Adjust building life and state tax</summary><div class="form-grid">
+<details class="advanced" open><summary>Adjust building life and state tax</summary><div class="form-grid">
 <div class="form-field"><label for="building-life">Building life</label><span class="input-unit"><input class="field" id="building-life" type="number" min="0" max="100" step="0.5" value="27.5"><span class="unit-affix" aria-hidden="true">yrs</span></span><small class="field-helper">27.5 years residential, 39 commercial.</small></div>
 <div class="form-field"><label for="state-tax-rate">State tax rate</label><span class="input-unit"><input class="field" id="state-tax-rate" type="number" min="0" max="100" step="0.5" value="0"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Added to the federal rate if your state taxes it.</small></div>
 </div></details>
@@ -45,7 +45,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="result-row"><span>Year-1 deduction without study</span><b id="row-without">$23,273</b></div>
 <div class="result-row"><span>Extra deduction</span><b id="row-extra">$154,182</b></div>
 <div class="result-row result-row-total"><span>Estimated tax saving</span><b id="row-saving">$49,338</b></div>
-<div class="warning-banner" id="warning-banner" role="alert" hidden></div>
 <div class="result-tiles">
 <div class="result-tile"><span>Depreciable basis</span><b id="tile-basis">$640,000</b></div>
 <div class="result-tile"><span>Reclassified</span><b id="tile-reclassified">$160,000</b></div>
@@ -56,7 +55,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="copy-note" id="copy-note"></p>
 <a class="tool-btn tool-btn-outline result-cta" href="../depreciation-calculator/">See straight-line schedules in the Depreciation Calculator &rarr;</a>
 </div>
-<p class="result-note" id="result-note">Assumes 100% bonus depreciation eligibility and that the extra deduction is usable this year. Estimate only, not tax advice.</p>
 </aside>
 </div></section>
 <section class="section"><div class="wrap content">
