@@ -453,3 +453,34 @@ body { background: #F6F4EF; color: #14202B; }
 .article-layout .article-main-col > .section:last-child { padding-bottom: 0; }
 .article-layout + .section { padding-top: 28px; }
 .article-layout + .section .content > h2:first-child { margin-top: 0; }
+
+/* Option 1 white article card (2026-12-12): article + sidebar inside one
+   white card matching the calculator, sharper body font. Scoped under
+   .article-layout (12 new tools only); old tools unaffected. */
+.article-layout {
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #E5E2DB;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(16, 33, 49, .06);
+  padding: 36px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+.article-layout .article-main-col > .section { padding: 18px 0 6px; }
+.article-layout .article-main-col > .section:first-child { padding-top: 0; }
+.calc-page .article-layout .content p,
+.calc-page .article-layout .content li {
+  font-weight: 450; color: #1D2F42;
+}
+.calc-page .article-layout .content h2 { font-size: 26px; margin: 30px 0 10px; }
+.article-layout .article-sidebar { padding-top: 0; }
+.article-layout .sidebar-card { background: #F7F5EF; }
+.article-layout .sidebar-crm { background: #102131; }
+.article-layout .faq { background: #F7F5EF; }
+.calc-page .article-layout .content table { color: #1D2F42; }
+.calc-page .article-layout .content th { background: #F7F5EF; }
+@media (max-width: 1023px) {
+  .article-layout { padding: 20px; border-radius: 16px; }
+  .article-layout .article-sidebar { padding-top: 0; }
+}
