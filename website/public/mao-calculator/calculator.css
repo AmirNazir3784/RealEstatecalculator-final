@@ -109,3 +109,32 @@
 
 /* Subtitle Option 1 (2026-12-12): larger, darker, keyword-first, one line */
 .calc-page .page-hero > .wrap > p { font-size: 17.5px; color: #2E4356; font-weight: 500; line-height: 1.5; max-width: 900px; }
+
+/* First-screen compact (2026-12-12): same recipe as Cost Segregation pilot.
+   Goal: whole calculator visible at 1280x800 without scroll. */
+.calc-page .page-hero { padding: 14px 0 20px; }
+.calc-page .page-hero > .wrap > h1 { font-size: 36px; line-height: 1.15; margin: 0 0 4px; }
+.calc-page .page-hero > .wrap > p { margin: 0 auto 14px; line-height: 1.4; }
+.calculator-layout .panel, .calculator-layout .result { padding: 16px; }
+.calculator-layout .form-group { padding: 12px 14px; margin: 0 0 10px; }
+.calculator-layout .form-grid { gap: 10px 14px; }
+.calculator-layout .form-field label { margin-bottom: 4px; }
+.calculator-layout .input-unit .field { padding: 7px 10px; min-height: 38px; }
+.calculator-layout .field-helper { margin-top: 3px; line-height: 1.3; }
+.preset-label { margin: 0 0 6px; }
+.preset-row { margin: 0 0 10px; }
+.preset-chip { min-height: 36px; padding: 6px 14px; }
+.calculator-layout .advanced { padding: 8px 14px 12px; }
+.calculator-layout .advanced summary { min-height: 34px; }
+.calculator-layout .advanced .form-grid { margin-top: 8px; }
+#result-card .result-number { font-size: 38px; margin: 0 0 2px; }
+#result-card .result-group { margin: 10px 0 8px; padding-top: 10px; }
+#result-card .result-row { padding: 5px 0; }
+#result-card .result-tiles { gap: 8px; margin-top: 10px; }
+#result-card .result-tile { padding: 9px 12px; }
+#result-card .result-tile > b { padding-top: 3px; }
+.calculator-layout .copy-row { margin-top: 12px; }
+.calculator-layout .result .result-cta { margin-top: 8px; }
+@media (min-width: 1024px) {
+  .calculator-layout .result { position: sticky; top: 92px; align-self: start; }
+}
