@@ -25,7 +25,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="form-field"><label for="tax-rate">Marginal tax rate</label><span class="input-unit"><input class="field" id="tax-rate" type="number" min="0" max="100" step="1" value="32"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Your federal marginal rate.</small></div>
 <div class="form-field"><label for="study-cost">Study cost</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="study-cost" type="number" min="0" max="1000000000000" step="100" value="7500"></span><small class="field-helper">Fee for the cost segregation study.</small></div>
 </div></fieldset>
-<details class="advanced"><summary>Adjust building life and state tax</summary><div class="form-grid">
+<details class="advanced" open><summary>Adjust building life and state tax</summary><div class="form-grid">
 <div class="form-field"><label for="building-life">Building life</label><span class="input-unit"><input class="field" id="building-life" type="number" min="0" max="100" step="0.5" value="27.5"><span class="unit-affix" aria-hidden="true">yrs</span></span><small class="field-helper">27.5 years residential, 39 commercial.</small></div>
 <div class="form-field"><label for="state-tax-rate">State tax rate</label><span class="input-unit"><input class="field" id="state-tax-rate" type="number" min="0" max="100" step="0.5" value="0"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Added to the federal rate if your state taxes it.</small></div>
 </div></details>
