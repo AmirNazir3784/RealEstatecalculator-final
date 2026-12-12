@@ -14,13 +14,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="fair-market-value-form" novalidate>
-<fieldset class="form-group"><legend>Comparable sales &amp; adjustments</legend><div class="form-grid">
+<fieldset class="form-group"><legend>Comparable sales &amp; adjustments</legend><div class="form-grid form-grid-single">
 <div class="form-field"><label for="living-area">Living area</label><span class="input-unit"><input class="field" id="living-area" type="number" min="0" max="1000000" step="10" value="2000"><span class="unit-affix" aria-hidden="true">sq ft</span></span><small class="field-helper">Finished living area of the property.</small></div>
 <div class="form-field"><label for="comp-price-per-sqft">Average comp price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp-price-per-sqft" type="number" min="0" max="100000" step="1" value="225"><span class="unit-affix" aria-hidden="true">/ sq ft</span></span><small class="field-helper">Average sold price per sq ft of comparable homes nearby.</small></div>
 <div class="form-field"><label for="condition-adjustment">Condition adjustment</label><span class="input-unit"><input class="field" id="condition-adjustment" type="number" min="-50" max="50" step="0.5" value="-3"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Negative if the property is in worse condition than the comps.</small></div>
 <div class="form-field"><label for="location-adjustment">Location adjustment</label><span class="input-unit"><input class="field" id="location-adjustment" type="number" min="-50" max="50" step="0.5" value="2"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Positive for a better street or position than the comps.</small></div>
 </div></fieldset>
-<details class="advanced"><summary>Adjust income cross-check (optional)</summary><div class="form-grid">
+<details class="advanced"><summary>Adjust income cross-check (optional)</summary><div class="form-grid form-grid-single">
 <div class="form-field"><label for="annual-noi">Annual NOI</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="annual-noi" type="number" min="0" max="1000000000000" step="100" value="0"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Net operating income, if the property is rented. Leave at $0 to skip.</small></div>
 <div class="form-field"><label for="cap-rate">Cap rate</label><span class="input-unit"><input class="field" id="cap-rate" type="number" min="0" max="100" step="0.1" value="6.5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Market cap rate for the income-approach cross-check.</small></div>
 </div></details>

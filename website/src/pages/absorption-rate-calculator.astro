@@ -14,7 +14,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="absorption-rate-form" novalidate>
-<fieldset class="form-group"><legend>Market activity</legend><div class="form-grid">
+<fieldset class="form-group"><legend>Market activity</legend><div class="form-grid form-grid-single">
 <div class="form-field"><label for="active-listings">Active listings</label><span class="input-unit"><input class="field" id="active-listings" type="number" min="0" max="100000000" step="1" value="240"></span><small class="field-helper">Homes currently listed for sale in the area.</small></div>
 <div class="form-field"><label for="closed-sales">Closed sales in period</label><span class="input-unit"><input class="field" id="closed-sales" type="number" min="0" max="100000000" step="1" value="144"></span><small class="field-helper">Sales that closed during the period below.</small></div>
 <div class="form-field"><label for="period-months">Period length</label><span class="input-unit"><input class="field" id="period-months" type="number" min="0" max="120" step="0.5" value="3"><span class="unit-affix" aria-hidden="true">months</span></span><small class="field-helper">Length of the sales period, in months.</small></div>
