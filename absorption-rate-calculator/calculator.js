@@ -24,14 +24,12 @@
   function marketType(rate) { return rate >= 20 ? "Seller's edge" : rate >= 15 ? 'Balanced' : "Buyer's"; }
   function run() {
     var r = compute();
-    var banner = el('warning-banner');
     if (!r.valid) {
       set('absorption-value', '—');
       set('sticky-value', '—');
       set('absorption-verdict', 'Enter active listings, closed sales and the period');
       set('absorption-sub', 'The absorption rate appears once listings and period are above zero.');
-      ['row-pace', 'row-supply', 'row-needed-20', 'row-supply-total', 'tile-supply', 'tile-pace', 'tile-balanced-floor', 'tile-market-type'].forEach(function (id) { set(id, '—'); });
-      if (banner) banner.hidden = true;
+      ['row-pace', 'row-supply', 'row-needed-20', 'row-supply-total'].forEach(function (id) { set(id, '—'); });
       seg('seg-1', 0); seg('seg-2', 0); seg('seg-3', 0);
       set('validation-note', 'Active listings and period length must be above zero; closed sales can be zero.');
       return;
@@ -59,14 +57,9 @@
     set('row-supply', supplyText);
     set('row-needed-20', num(r.need20) + '/month');
     set('row-supply-total', supplyText);
-    if (banner) banner.hidden = !(r.rate < 15);
     seg('seg-1', Math.min(r.rate, 100));
     seg('seg-2', Math.max(0, Math.min(20 - r.rate, 100 - Math.min(r.rate, 100))));
     seg('seg-3', Math.max(0, 100 - Math.min(r.rate, 100) - Math.max(0, Math.min(20 - r.rate, 100 - Math.min(r.rate, 100)))));
-    set('tile-supply', supplyText);
-    set('tile-pace', num(r.pace) + '/mo');
-    set('tile-balanced-floor', num(r.need15) + '/mo');
-    set('tile-market-type', marketType(r.rate));
   }
   if (form.addEventListener) {
     form.addEventListener('input', run);

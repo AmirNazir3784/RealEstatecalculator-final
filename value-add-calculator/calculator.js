@@ -43,7 +43,6 @@
   }
   function run() {
     var r = compute();
-    var banner = el('warning-banner');
     if (!r.valid) {
       set('value-created-value', '—');
       set('sticky-value', '—');
@@ -53,7 +52,6 @@
        'tile-yield-on-cost', 'tile-spread', 'tile-entry-cap', 'tile-stabilised-value']
         .forEach(function (id) { set(id, '—'); });
       seg('seg-1', 0, 0); seg('seg-2', 0, 0); seg('seg-3', 0, 0);
-      if (banner) banner.hidden = true;
       set('validation-note', 'Enter a purchase price and a market cap rate above zero to see your estimate.');
       return;
     }
@@ -71,7 +69,6 @@
     seg('seg-1', r.price, r.stabilisedValue);
     seg('seg-2', r.renovation + r.carrying, r.stabilisedValue);
     seg('seg-3', r.profit, r.stabilisedValue);
-    if (banner) banner.hidden = !(isFinite(r.spreadBps) && r.spreadBps < 100);
     set('tile-yield-on-cost', pct(r.yieldOnCost));
     set('tile-spread', isFinite(r.spreadBps) ? Math.round(r.spreadBps).toLocaleString('en-US') + ' bps' : '—');
     set('tile-entry-cap', pct(r.entryCap));
