@@ -220,6 +220,15 @@
 .article-page .article-toc a { color: var(--navy); font-weight: 600; text-decoration: none; }
 .article-page .article-toc a:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
 
+  /* Numbered TOC variant (commission guide, 2026-12-10): a two-column
+     numbered list instead of wrapped bare links — easier to scan. Opt-in
+     via .article-toc-numbered; other guides keep the style above. */
+  .article-page .article-toc-numbered ol { list-style: none; counter-reset: toc-item; margin: 2px 0 0; padding: 0; columns: 2; column-gap: 44px; }
+  .article-page .article-toc-numbered li { counter-increment: toc-item; break-inside: avoid; margin: 0 0 10px; }
+  .article-page .article-toc-numbered a { display: flex; align-items: baseline; gap: 10px; }
+  .article-page .article-toc-numbered a::before { content: counter(toc-item, decimal-leading-zero); color: var(--teal); font-size: 12.5px; font-weight: 800; letter-spacing: .05em; flex: none; }
+  @media (max-width: 640px) { .article-page .article-toc-numbered ol { columns: 1; } }
+
 .article-page .article-body { font-size: 17px; line-height: 1.75; color: #25394A; }
 .article-page .article-body h2 {
   font-family:var(--font-display);
@@ -381,3 +390,15 @@
 @media (prefers-reduced-motion: reduce) {
   .resources-page .article-card, .resources-page .read-link svg { transition: none; }
 }
+
+/* FAQ cards matching the homepage FAQ design (2026-12-10): white rounded
+   cards, bold navy question, circular chevron button that fills navy and
+   flips when open. Pure CSS — the guides' <details class="faq"> markup is
+   unchanged; the chevron circle is drawn by summary::after. */
+.faq {background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(16,33,49,.03);margin:0 0 12px;transition:border-color .18s ease,box-shadow .18s ease;}
+.faq:hover {border-color:#CBD5DC;box-shadow:0 6px 18px rgba(16,33,49,.05);}
+.faq summary {list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;cursor:pointer;font-size:16.5px;font-weight:600;color:var(--navy);line-height:1.4;}
+.faq summary::-webkit-details-marker {display:none;}
+.faq summary::after {content:"";flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:1px solid var(--navy);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23102131' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .2s ease,background-color .2s ease;}
+.faq[open] summary::after {transform:rotate(180deg);background-color:var(--navy);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");}
+.faq > p {padding:0 22px 18px;margin:0;color:#334155;font-size:15px;line-height:1.65;}

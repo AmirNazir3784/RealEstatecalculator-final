@@ -655,3 +655,18 @@
   .home .home-crm-card {transition:none;}
   .home .home-crm-card:hover {transform:none;}
 }
+
+/* Pill search bar (Zillow-style, 2026-12-10): fully rounded bar with the
+   Search button as a pill inside it; same bar sticks under the header
+   once the hero search scrolls out of view. Homepage only. */
+.home .home-search-box {max-width:680px;}
+.home .home-search-form {border-radius:999px;padding:6px 6px 6px 20px;border-color:#E2E8E4;box-shadow:0 2px 6px rgba(16,37,53,.06),0 16px 38px rgba(16,37,53,.12);}
+.home .home-search-form:focus-within {border-color:var(--hp-teal);box-shadow:0 2px 6px rgba(16,37,53,.06),0 16px 38px rgba(16,37,53,.14),0 0 0 3px rgba(13,118,110,.16);}
+.home .home-search-ico {display:grid;place-items:center;color:#64766C;flex:none;}
+.home .home-search-form .field {height:48px;min-height:48px;font-size:16px;padding:0 10px;}
+.home .home-search-form .btn {height:48px;min-height:48px;padding:0 26px;border-radius:999px;font-size:15.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.home .home-search-form .btn svg {flex:none;}
+@media(max-width:600px){.home .home-search-form {flex-direction:row;align-items:center;}.home .home-search-form .btn {width:auto;padding:0 18px;}}
+.home .home-sticky-search {position:fixed;top:68px;left:0;right:0;z-index:45;background:rgba(246,245,240,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 16px 12px;box-shadow:0 10px 30px rgba(16,37,53,.08);}
+.home .home-sticky-inner {position:relative;max-width:680px;margin:0 auto;}
+.home .home-sticky-search .home-search-form {box-shadow:0 8px 24px rgba(16,37,53,.12);}
