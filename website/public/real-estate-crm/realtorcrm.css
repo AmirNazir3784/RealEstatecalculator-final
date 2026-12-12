@@ -356,21 +356,22 @@
 
 /* ---------- Final CTA ---------- */
 .realtoros-page .rc-cta {
-  background: var(--teal-dark); border-radius: 24px;
-  padding: 56px 48px; text-align: center; color: #fff;
+  background: #fff; border: 1px solid var(--line); border-radius: 24px;
+  box-shadow: 0 18px 45px rgba(16, 33, 49, .07);
+  padding: 56px 48px; text-align: center; color: var(--navy);
 }
-.realtoros-page .rc-cta h2 { color: #fff; max-width: 22em; margin-inline: auto; }
-.realtoros-page .rc-cta p { color: #cfe6e3; max-width: 36rem; margin-inline: auto; }
+.realtoros-page .rc-cta h2 { color: var(--navy); max-width: 22em; margin-inline: auto; }
+.realtoros-page .rc-cta p { color: var(--muted); max-width: 36rem; margin-inline: auto; }
 .realtoros-page .rc-cta-actions { justify-content: center; margin-top: 30px; }
-.realtoros-page .rc-btn-light { background: #fff; color: var(--teal-dark); border-color: #fff; }
-.realtoros-page .rc-btn-light:hover { background: #e9f5f3; }
-.realtoros-page .rc-btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .65); }
-.realtoros-page .rc-btn-ghost:hover { border-color: #fff; }
-.realtoros-page .rc-access-note { font-size: .85rem; color: #a9cfcb !important; margin: 22px auto 0; }
+.realtoros-page .rc-btn-light { background: var(--teal); color: #fff; border-color: var(--teal); }
+.realtoros-page .rc-btn-light:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+.realtoros-page .rc-btn-ghost { background: transparent; color: var(--navy); border-color: #CBD5DC; }
+.realtoros-page .rc-btn-ghost:hover { border-color: var(--navy); }
+.realtoros-page .rc-access-note { font-size: .85rem; color: var(--muted) !important; margin: 22px auto 0; }
 
 /* Focus stays visible on light and dark sections alike. */
 .realtoros-page a:focus-visible { outline: 3px solid var(--navy); outline-offset: 4px; }
-.realtoros-page .rc-cta a:focus-visible { outline-color: #fff; }
+.realtoros-page .rc-cta a:focus-visible { outline-color: var(--navy); }
 
 /* Desktop: the three hero benefit items stay on one row. */
 @media (min-width: 1200px) {
@@ -396,6 +397,11 @@
   .realtoros-page .section { padding: 36px 0; }
   .realtoros-page .rc-hero { padding: 32px 0 30px; }
   .realtoros-page .rc-faq-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  /* The flex heading squeezed each word into its own column at narrow
+     widths ("Question s"); stack it as plain centered text instead. */
+  .realtoros-page .rc-faq h2 { display: block; text-align: center; }
+  .realtoros-page .rc-faq h2::before,
+  .realtoros-page .rc-faq h2::after { display: none; }
   .realtoros-page .rc-cta { padding: 40px 24px; }
 }
 @media (max-width: 620px) {
