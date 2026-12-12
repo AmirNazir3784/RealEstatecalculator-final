@@ -86,7 +86,7 @@ for (const l of caseLinks) check(`homepage use-case valid: ${l}`, publishedUrls.
 const homeFaq = homeHtml.match(/<section class="section home-faq"[\s\S]*?<\/section>/)[0];
 equal('homepage 4 FAQ details', (homeFaq.match(/<details>/g) || []).length, 4);
 check('homepage FAQ accurate scope', homeFaq.includes('excludes taxes') && homeFaq.includes('No account or signup is required'));
-check('homepage CRM headline & copy', homeHtml.includes('Never miss a follow-up again.') && homeHtml.includes('RealtorCRM sends automatic follow-ups from your mailbox, keeps every deal in one place, and flags cold clients before they go cold.'));
+check('homepage CRM headline & copy', homeHtml.includes('Never miss a follow-up again.') && homeHtml.includes('RealtorCRM shows you who to contact today, sends follow-ups from your own Gmail, and keeps every buyer, seller, and past client from going cold.'));
 for (const w of [1000, 760, 540]) check(`home CSS breakpoint ${w}px`, homeCss.includes(`max-width:${w}px`));
 check('home CSS touch & menu safeguards', homeCss.includes('grid-template-columns:minmax(0,1fr)') && homeCss.includes('min-height:48px') && homeCss.includes('max-height:calc(100dvh - 68px);overflow-y:auto'));
 check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtml.indexOf('assets/home.js'));
