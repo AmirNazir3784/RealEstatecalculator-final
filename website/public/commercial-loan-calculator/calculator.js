@@ -38,18 +38,6 @@
     set('validation-note', '');
   }
 
-  var TERM_CHIPS = ['term-5', 'term-7', 'term-10'];
-  function termChip(id, years) {
-    var b = el(id);
-    if (b) b.addEventListener('click', function () {
-      setField('term-years', years);
-      press(TERM_CHIPS, id);
-      run();
-    });
-  }
-  termChip('term-5', 5);
-  termChip('term-7', 7);
-  termChip('term-10', 10);
   function run() {
     var price = Math.max(val('price'), 0);
     var downPct = Math.min(Math.max(val('down-pct'), 0), 100);
