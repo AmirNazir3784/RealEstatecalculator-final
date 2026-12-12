@@ -78,7 +78,7 @@ check('homepage no large calculator card grid', !homeHtml.includes('class="home-
 check('homepage product overview', homeHtml.includes('class="home-crm-intro"'));
 check('homepage no screenshot placeholders', !/Screenshot placeholder|Genuine preview pending|home-screenshot/.test(homeHtml));
 check('homepage 16-tool copy & FAQ', homeHtml.includes('All 18 calculators are free to use') && homeHtml.includes('plus property tax, homeowners insurance, HOA dues and PMI'));
-equal('homepage sections order', [...homeHtml.matchAll(/<section class="([^"]+)"/g)].map((m) => m[1]), ['home-hero', 'section home-use-cases', 'section home-browse', 'section home-how', 'home-crm-intro', 'section home-crm-features', 'section home-crm-preview', 'section home-crm-start', 'home-crm-access', 'section home-faq']);
+equal('homepage sections order', [...homeHtml.matchAll(/<section class="([^"]+)"/g)].map((m) => m[1]), ['home-hero', 'home-crm-intro', 'section home-crm-features', 'section home-crm-preview', 'section home-crm-start', 'home-crm-access', 'section home-browse', 'section home-use-cases', 'section home-how', 'section home-faq']);
 const caseLinks = [...homeHtml.match(/<section class="section home-use-cases"[\s\S]*?<\/section>/)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
 const publishedUrls = Array.from(published, (t) => t.publicUrl);
 equal('homepage 3 curated use-cases', caseLinks.length, 3);
