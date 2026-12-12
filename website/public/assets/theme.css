@@ -109,7 +109,7 @@ h3 {letter-spacing:-.025em;}
 .cta-section {background:#E9E5D9;border-top:1px solid #E2DCCF;}
 .cta-section h2 {color:var(--navy);}
 .footer {background:var(--navy);}
-.footer p,.footer a {color:#BAC7CD;}
+.footer p,.footer a {color:#E8EDF2;} .footer a:hover {color:#fff;}
 .footer-top .brand-name {color:#fff;}
 .footer-top .brand-name em {color:#7F8D98;}
 .footer-top .brand-mark {background:var(--paper)!important;border-radius:11px;padding:4px;}
