@@ -104,7 +104,7 @@ const BANNED_LAUNCH = [
   'The mortgage estimate excludes taxes, insurance', 'free Commission and Mortgage calculators, with clear inputs',
   'Follow-up Plans',
 ];
-const brandLabel = 'Every Real Estate Calculator Tools · Software · Guides, homepage';
+const brandLabel = 'Every Real Estate Calculator, homepage';
 
 for (const file of allHtmlFiles) {
   const html = fs.readFileSync(file, 'utf8');
@@ -118,7 +118,7 @@ for (const file of allHtmlFiles) {
   equal(`${label}: 2 brand links`, brandLinks.length, 2);
   for (const link of brandLinks) {
     check(`${label}: static brand aria-label`, link.includes(`aria-label="${brandLabel}"`));
-    check(`${label}: visible tagline preserved`, /Every Real Estate Calculator<\/span>\s+<em>Tools/.test(link) && /<em>Tools (?:·|&middot;) Software (?:·|&middot;) Guides<\/em>/.test(link) && !/<(?:em|span)[^>]*aria-hidden="true"[^>]*>Tools/.test(link));
+    check(`${label}: no visible tagline`, !/Tools (?:·|&middot;) Software/.test(link));
   }
 }
 
@@ -291,13 +291,13 @@ for (const name of ['property-planning.webp', 'property-planning-720.webp']) {
 // 4. Shared 16-Tool Mega-Menu & Header / Page Fingerprint Locks (from w8.cjs)
 // ---------------------------------------------------------------------------
 const frozenHeaders = {
-  'index.html': '1dc39f52ed3b90e86b1a4a8c82d30da4195866b67d870e6d0bec165a16236f85',
-  'about/index.html': '0b986fc54fe8fc9897fceb243da571e8dbe20dbbb92cd29ee8088e64f5780653',
-  'contact/index.html': 'b90b67613a20a5781e747768850aafeb91c1303029dfc7ca00fff39f132342f1',
-  'resources/index.html': '4bf2f6b12da161b8566273a3e576dd5f55da3e6edc38ee901134957433690acf',
-  'real-estate-crm/index.html': '0db7ea5075d4dee95d25a517b93b3f6acec6fba3b36ee1ca4148a3edfad9269b',
-  'tools/index.html': '1cca95d2ff8b205d6832fc41f1bcb7cf88ef14d8828a8b54d9c31103f6f3cf23',
-  'tools/commission-calculator/index.html': '431b5cc39618b7b0c4871b01a312f9109c9c83b363bcd47cb1becc4a351cd320',
+  'index.html': 'ee541cd5de24bd91e72f812a5ba30d17edf57cbe7f0b75edccdda92fd9b2aac0',
+  'about/index.html': '58ae36ccaa77ab19416dc09237faa735a51989cc41504845cb704c73ee401edf',
+  'contact/index.html': '7291163069dd202c7e0412dd5628d4714443fb13c0f825054cf6ae346a4924d2',
+  'resources/index.html': 'a371d0d7081454e4bb762e126ea291ce7605737245eff43313d99c14821b1ac0',
+  'real-estate-crm/index.html': '55742fa88fd0eedc6e1e9d66a4107e7e05abbb610b65f3e6118db00948f7f772',
+  'tools/index.html': 'f159342b96b8760a4d3252eaf2f40b8707ab74c9d3944a049993bf55d6a4a038',
+  'tools/commission-calculator/index.html': '1433b5e61c28679c65f084eee2a79a0bc667d2ec21fe2d24445bd65b41ac0b51',
 };
 const toolMenuPattern = /<div class="tools-menu" id="tools-menu">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/;
 const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -327,7 +327,7 @@ for (const file of sharedMenuPages) {
   }
   const hHash = hash(normBrand(header).replace(toolMenuPattern, 'MENU').replace(/\s+/g, ' ').trim());
   if (frozenHeaders[file]) equal(`${file} header hash`, hHash, frozenHeaders[file]);
-  else equal(`${file} header hash`, hHash, '1cca95d2ff8b205d6832fc41f1bcb7cf88ef14d8828a8b54d9c31103f6f3cf23');
+  else equal(`${file} header hash`, hHash, 'f159342b96b8760a4d3252eaf2f40b8707ab74c9d3944a049993bf55d6a4a038');
   for (const tool of published) {
     check(`${tool.slug} no per-page menu CSS/JS`, !read(`${tool.publicUrl}calculator.css`).includes('tools-mega-menu') && !read(`${tool.publicUrl}calculator.js`).includes('tools-mega-menu'));
     const item = menu.match(new RegExp(`<a class="tools-menu-link" data-menu-tool="${tool.slug}"[\\s\\S]*?</a>`))?.[0] || '';
