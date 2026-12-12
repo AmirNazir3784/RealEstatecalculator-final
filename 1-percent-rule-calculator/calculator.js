@@ -32,8 +32,6 @@
     if (!r.valid) {
       set('rule-value', '—');
       set('sticky-value', '—');
-      set('rule-verdict', 'Enter the purchase price and monthly rent');
-      set('rule-sub', 'The rent-to-price ratio appears once the price is above zero.');
       ['row-all-in', 'row-rent-needed', 'row-shortfall', 'row-max-price', 'tile-price-only', 'tile-gross-yield', 'tile-grm', 'tile-rent-needed'].forEach(function (id) { set(id, '—'); });
       seg('seg-1', 0); seg('seg-2', 0); seg('seg-3', 0);
       set('validation-note', 'Purchase price and target ratio must be above zero.');
@@ -51,8 +49,6 @@
     } else {
       verdict = 'Below the ' + pct(r.target) + ' rule — rent is well short of the target';
     }
-    set('rule-verdict', verdict);
-    set('rule-sub', usd(r.rent) + ' a month on a ' + usd(r.allIn) + ' all-in cost (' + usd(r.price) + ' price + ' + usd(r.repairs) + ' repairs).');
     set('row-all-in', usd(r.allIn));
     set('row-rent-needed', usd(r.rentNeeded));
     set('row-shortfall', usd(r.shortfall));

@@ -34,8 +34,6 @@
     if (!r.valid) {
       set('fmv-value', '—');
       set('sticky-value', '—');
-      set('fmv-verdict', 'Enter the living area and comparable price');
-      set('fmv-sub', 'The estimate appears once both are above zero.');
       ['row-base', 'row-condition', 'row-location', 'tile-base', 'tile-implied', 'tile-range-low', 'tile-range-high'].forEach(function (id) { set(id, '—'); });
       if (incomeRow) incomeRow.hidden = true;
       seg('seg-1', 0); seg('seg-2', 0); seg('seg-3', 0);
@@ -45,8 +43,6 @@
     set('validation-note', '');
     set('fmv-value', usd(r.fmv));
     set('sticky-value', usd(r.fmv));
-    set('fmv-verdict', 'Estimate range ' + usd(r.low) + ' – ' + usd(r.high));
-    set('fmv-sub', Math.round(r.sqft).toLocaleString('en-US') + ' sq ft × $' + (Math.round(r.ppsf * 100) / 100).toLocaleString('en-US') + '/sq ft, adjusted ' + signedPct(r.cond) + ' for condition and ' + signedPct(r.loc) + ' for location.');
     set('row-base', usd(r.base));
     set('row-condition', usd(r.afterCond));
     set('row-location', usd(r.fmv));

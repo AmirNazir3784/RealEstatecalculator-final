@@ -22,8 +22,6 @@
   function emptyState(headlineId, verdict, sub, note) {
     set(headlineId, '\u2014');
     set('sticky-value', '\u2014');
-    set('result-verdict', verdict);
-    set('result-sub', sub);
     set('validation-note', note || '');
     var empty = el('result-empty');
     var body = el('result-body');
@@ -93,11 +91,6 @@
     var maxLoan = Math.min(dscrLoan, ltvLoan);
     set('headline-value', usd(payment));
     set('sticky-value', usd(payment));
-    set('result-verdict', balloon > 0
-      ? 'Balloon of ' + usd(balloon) + ' due at the end of year ' + termYears
-      : 'Fully repaid over the term \u2014 no balloon due');
-    set('result-sub', 'Loan ' + usd(loan) + ' at ' + rate + '% over ' + amortYears +
-      '-year amortization, ' + termYears + '-year term');
     set('row-loan', usd(loan));
     set('row-debt-service', usd(annualDebt));
     set('row-balloon-label', 'Balloon due at end of year ' + termYears);

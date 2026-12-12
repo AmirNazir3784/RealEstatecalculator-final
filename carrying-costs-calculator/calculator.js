@@ -45,8 +45,6 @@
     if (!r.valid) {
       set('carrying-value', '—');
       set('sticky-value', '—');
-      set('carrying-verdict', 'Enter your loan and monthly holding costs');
-      set('carrying-sub', 'The monthly carrying cost appears once months held is above zero.');
       ['row-interest', 'row-other', 'row-monthly-total', 'row-daily', 'row-total-3', 'row-total-9', 'row-total-12', 'tile-daily', 'tile-total', 'tile-interest-share', 'tile-extra-month'].forEach(function (id) { set(id, '—'); });
       seg('seg-1', 0); seg('seg-2', 0); seg('seg-3', 0);
       set('validation-note', 'All costs must be zero or more, and months held must be above zero.');
@@ -55,8 +53,6 @@
     set('validation-note', '');
     set('carrying-value', usd(r.monthly));
     set('sticky-value', usd(r.monthly));
-    set('carrying-verdict', usd2(r.daily) + ' a day · ' + usd(r.total) + ' over ' + num(r.months) + (r.months === 1 ? ' month' : ' months'));
-    set('carrying-sub', usd(r.interest) + ' interest + ' + usd(r.other) + ' other costs each month.');
     set('row-interest', usd(r.interest));
     set('row-other', usd(r.other));
     set('row-monthly-total', usd(r.monthly));

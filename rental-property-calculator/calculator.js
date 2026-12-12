@@ -22,8 +22,6 @@
   function emptyState(headlineId, verdict, sub, note) {
     set(headlineId, '\u2014');
     set('sticky-value', '\u2014');
-    set('result-verdict', verdict);
-    set('result-sub', sub);
     set('validation-note', note || '');
     var empty = el('result-empty');
     var body = el('result-body');
@@ -92,8 +90,6 @@
     var dscr = payment > 0 ? noiMonthly / payment : 0;
     set('headline-value', usdSigned(cashFlow));
     set('sticky-value', usdSigned(cashFlow));
-    set('result-verdict', usd(cashFlow * 12) + ' a year after expenses and the mortgage');
-    set('result-sub', 'Rent ' + usd(rent) + ' \u2212 expenses ' + usd(opex) + ' \u2212 mortgage ' + usd(payment));
     set('row-rent', usd(rent));
     set('row-expenses', '\u2212' + usd(opex).replace('-', ''));
     set('row-mortgage', '\u2212' + usd(payment).replace('-', ''));

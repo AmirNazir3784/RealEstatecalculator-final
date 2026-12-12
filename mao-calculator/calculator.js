@@ -46,8 +46,6 @@
     if (!r.valid) {
       set('mao-value', '—');
       set('sticky-value', '—');
-      set('mao-verdict', 'Enter the after repair value to see your maximum offer');
-      set('mao-sub', 'The offer ceiling appears as soon as the ARV is above zero.');
       set('row-rule-label', 'ARV × rule');
       ['row-rule-value', 'row-buyer-max', 'row-fee', 'row-closing', 'row-mao',
        'tile-mao-65', 'tile-mao-75', 'tile-offer-pct', 'tile-held-back'].forEach(function (id) { set(id, '—'); });
@@ -58,9 +56,6 @@
     set('validation-note', '');
     set('mao-value', usd(r.mao));
     set('sticky-value', usd(r.mao));
-    set('mao-verdict', pct(r.offerPct) + ' of ARV after repairs and your fee' + (r.closing > 0 ? ' and closing costs' : ''));
-    set('mao-sub', usd(r.arv) + ' ARV × ' + (Math.round(r.rule * 100) / 100) + '% − ' + usd(r.repairs) +
-      ' repairs − ' + usd(r.fee) + ' fee − ' + usd(r.closing) + ' closing costs.');
     set('row-rule-label', 'ARV × ' + (Math.round(r.rule * 100) / 100) + '% rule');
     set('row-rule-value', usd(r.ruleValue));
     set('row-buyer-max', usd(r.buyerMax));

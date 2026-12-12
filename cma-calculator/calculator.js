@@ -22,8 +22,6 @@
   function emptyState(headlineId, verdict, sub, note) {
     set(headlineId, '\u2014');
     set('sticky-value', '\u2014');
-    set('result-verdict', verdict);
-    set('result-sub', sub);
     set('validation-note', note || '');
     var empty = el('result-empty');
     var body = el('result-body');
@@ -115,9 +113,6 @@
     var divergence = average > 0 ? Math.abs(crossCheck - average) / average * 100 : 0;
     set('headline-value', usd(average));
     set('sticky-value', usd(average));
-    set('result-verdict', 'Adjusted comp range ' + usd(low) + ' \u2013 ' + usd(high));
-    set('result-sub', 'Average of ' + validComps.length + (validComps.length === 1 ? ' adjusted comp' : ' adjusted comps') +
-      ' on ' + subject.toLocaleString('en-US') + ' sq ft');
     set('row-average', usd(average));
     var barTotal = Math.max(average + crossCheck, 1);
     seg('seg-1', average / barTotal);
