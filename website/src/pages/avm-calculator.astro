@@ -17,6 +17,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <form id="avm-form" novalidate>
 <fieldset class="form-group"><legend>Your property</legend><div class="form-grid">
 <div class="form-field"><label for="subject-sqft">Living area</label><span class="input-unit"><input class="field" id="subject-sqft" type="number" min="0" max="1000000" step="10" value="1800"><span class="unit-affix" aria-hidden="true">sq ft</span></span><small class="field-helper">Size of the property you are valuing.</small></div>
+<div class="form-field"><label for="condition-adj-pct">Condition adjustment</label><span class="input-unit"><input class="field" id="condition-adj-pct" type="number" min="-50" max="50" step="0.5" value="0"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Raise or lower the estimate if your property's condition differs from the comps. 0% leaves it unchanged.</small></div>
 </div></fieldset>
 <fieldset class="form-group"><legend>Comparable sales nearby</legend>
 <div class="comp-row" id="comp-row-1"><div class="comp-name">Comp 1</div><div class="form-field"><label for="comp1-price">Sold price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp1-price" type="number" min="0" max="1000000000000" step="1000" value="340000"></span></div><div class="form-field"><label for="comp1-sqft">Living area</label><span class="input-unit"><input class="field" id="comp1-sqft" type="number" min="0" max="1000000" step="10" value="1700"><span class="unit-affix" aria-hidden="true">sq ft</span></span></div><div class="comp-ppsf" id="comp1-ppsf">$200.00 /sq ft</div><button class="comp-remove" id="comp1-remove" type="button" aria-label="Remove comp 1">×</button></div>
@@ -28,9 +29,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <button class="add-comp-btn" id="add-comp" type="button">+ Add comp</button>
 <p class="field-helper">Use homes that sold nearby in the last 3–6 months, similar in size and condition. Add up to 6 comps; the average price per square foot sets the estimate.</p>
 </fieldset>
-<details class="advanced" open><summary>Adjust for condition</summary><div class="form-grid">
-<div class="form-field"><label for="condition-adj-pct">Condition adjustment</label><span class="input-unit"><input class="field" id="condition-adj-pct" type="number" min="-50" max="50" step="0.5" value="0"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Raise or lower the estimate if your property's condition differs from the comps. 0% leaves it unchanged.</small></div>
-</div></details>
 </form>
 <p class="validation-note" id="validation-note" role="alert"></p>
 </div>
