@@ -202,3 +202,6 @@
 
 /* Subtitle Option 1 (2026-12-12): larger, darker, keyword-first, one line */
 .calc-page .page-hero > .wrap > p { font-size: 17.5px; color: #2E4356; font-weight: 500; line-height: 1.5; max-width: 900px; }
+
+/* No empty gap above Copy/Print after tile removal */
+.calc-page .calculator-layout .copy-row { margin-top: 12px; }
