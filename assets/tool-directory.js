@@ -34,7 +34,19 @@
     'property-investment-calculator': { category: 'Investing', youGet: 'Cash flow · Cash-on-cash', isNew: false },
     'capital-gains-tax-calculator': { category: 'Tax', youGet: 'Tax due · Net proceeds', isNew: true },
     'roi-calculator': { category: 'Investing', youGet: 'Annualized ROI · Total return', isNew: true },
-    'noi-calculator': { category: 'Investing', youGet: 'Annual NOI · Monthly NOI', isNew: true }
+    'noi-calculator': { category: 'Investing', youGet: 'Annual NOI · Monthly NOI', isNew: true },
+    'rental-property-calculator': { category: 'Investing', youGet: 'Cash flow · Cap rate · Cash-on-cash', isNew: true },
+    'commercial-loan-calculator': { category: 'Investing', youGet: 'Payment · Balloon · DSCR', isNew: true },
+    'cost-segregation-calculator': { category: 'Tax', youGet: 'Year-one saving · Net benefit', isNew: true },
+    'cma-calculator': { category: 'Selling', youGet: 'Adjusted value · Range', isNew: true },
+    'fair-market-value-calculator': { category: 'Selling', youGet: 'Estimated value · Range', isNew: true },
+    'absorption-rate-calculator': { category: 'Selling', youGet: 'Absorption % · Months of supply', isNew: true },
+    '1-percent-rule-calculator': { category: 'Investing', youGet: 'Rent-to-price % · Max price', isNew: true },
+    'carrying-costs-calculator': { category: 'Investing', youGet: 'Monthly cost · Daily cost', isNew: true },
+    'mao-calculator': { category: 'Investing', youGet: 'Maximum offer · % of ARV', isNew: true },
+    'buy-and-hold-calculator': { category: 'Investing', youGet: 'Total profit · Annualised return', isNew: true },
+    'avm-calculator': { category: 'Selling', youGet: 'Comp estimate · Value range', isNew: true },
+    'value-add-calculator': { category: 'Investing', youGet: 'Value created · Yield on cost', isNew: true }
   };
   const KNOWN_ORDER = ['Buying', 'Investing', 'Selling', 'Tax', 'For agents'];
   function displayCategory(tool) { return (DISPLAY[tool.slug] && DISPLAY[tool.slug].category) || tool.category; }
