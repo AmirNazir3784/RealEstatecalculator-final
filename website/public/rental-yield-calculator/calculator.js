@@ -36,7 +36,7 @@
     return Number.isFinite(v) && v >= min && v <= max;
   }
   var OUTPUTS = ['gross-yield', 'yield-verdict', 'annual-rent', 'vacancy-loss',
-    'total-expenses', 'row-noi', 'noi-monthly', 'payback',
+    'total-expenses', 'row-noi',
     'rent-for-5', 'rent-for-6', 'rent-for-7'];
   function verdictFor(net) {
     if (net < 0) return 'Negative — expenses exceed the rent.';
@@ -91,8 +91,6 @@
     set('vacancy-loss', usd(vacancyLoss));
     set('total-expenses', usd(expenses));
     set('row-noi', usd(noi));
-    set('noi-monthly', usd(noi / 12));
-    set('payback', noi > 0 ? (price / noi).toFixed(1) + ' years' : '—');
     if (gross > 0) {
       setWidth('seg-kept', Math.max(0, noi / gross * 100));
       setWidth('seg-vacancy', vacancyLoss / gross * 100);
@@ -121,8 +119,7 @@
   function copyResults() {
     var pairs = [['Net rental yield', 'net-yield'], ['Gross yield', 'gross-yield'],
       ['Annual rent (gross)', 'annual-rent'], ['Vacancy loss', 'vacancy-loss'],
-      ['Operating expenses', 'total-expenses'], ['Net operating income', 'row-noi'],
-      ['Monthly net income', 'noi-monthly'], ['Rent repays the price in', 'payback']];
+      ['Operating expenses', 'total-expenses'], ['Net operating income', 'row-noi']];
     var lines = ['Rental Yield Calculator'];
     pairs.forEach(function (pair) {
       var el = document.getElementById(pair[1]);

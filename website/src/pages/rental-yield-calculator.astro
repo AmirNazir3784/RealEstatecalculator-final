@@ -40,8 +40,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </div>
 <aside class="result" id="yield-results" aria-live="polite">
 <p class="result-label">Net rental yield</p>
-<p class="result-number" id="net-yield" aria-live="polite">—</p>
-<p class="yield-verdict" id="yield-verdict">—</p>
+<div class="result-headline-row"><p class="result-number" id="net-yield" aria-live="polite">—</p><p class="yield-verdict" id="yield-verdict">—</p></div>
 <p class="result-hero-sub">Gross yield <b id="gross-yield">—</b> before expenses</p>
 <p class="result-empty" id="result-empty" hidden>Enter your details to see your estimate.</p>
 <div id="result-body">
@@ -51,10 +50,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="result-row"><span>Vacancy loss</span><b id="vacancy-loss">—</b></div>
 <div class="result-row"><span>Operating expenses</span><b id="total-expenses">—</b></div>
 <div class="result-row result-row-total"><span>Net operating income</span><b id="row-noi">—</b></div>
-<div class="result-tiles">
-<div class="result-tile"><span>Monthly net income</span><b id="noi-monthly">—</b></div>
-<div class="result-tile"><span>Rent repays the price in</span><b id="payback">—</b></div>
-</div>
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <a class="tool-btn tool-btn-outline result-cta" id="ry-cap-cta" href="../cap-rate-calculator/">Test cap rate &amp; implied value &rarr;</a>
 <p class="copy-note" id="copy-note"></p>
