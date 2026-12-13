@@ -523,3 +523,12 @@ body { background: #F6F4EF; color: #14202B; }
 }
 .article-layout .article-main-col table { display: block; overflow-x: auto; max-width: 100%; }
 .article-layout .commission-intro, .article-layout .bridge-intro { margin-top: 0; }
+
+/* Next-5 old tools (2026-12-13): flatten inner editorial grids inside
+   .article-layout so they don't nest beside the new sidebar.
+   Capital Gains .wrap.article reserved an empty 320px column;
+   Down Payment .dp-editorial rail cards stack under the article. */
+.article-layout .section .wrap.article { grid-template-columns: minmax(0, 1fr) !important; gap: 28px; }
+.article-layout .dp-editorial { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.article-layout .dp-rail-card:not(.dp-takeaways) { background: #F7F5EF; }
+.article-layout .dp-main h2 { scroll-margin-top: 96px; }

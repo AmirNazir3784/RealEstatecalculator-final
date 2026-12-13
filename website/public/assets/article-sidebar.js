@@ -10,7 +10,7 @@
   var sections = Array.prototype.slice.call(
     main.querySelectorAll(':scope > .section')
   ).filter(function (sec) {
-    var wrap = sec.querySelector(':scope > .wrap.content, :scope > .wrap.article');
+    var wrap = sec.querySelector(':scope > .wrap.content, :scope > .wrap.article, :scope > .wrap.dp-editorial');
     if (!wrap) return false;
     if (wrap.querySelector('.related-cards, .calculator-layout')) return false;
     return Boolean(wrap.querySelector('h2, p'));
