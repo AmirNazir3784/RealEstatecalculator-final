@@ -206,8 +206,9 @@
 .calc-page .calculator-layout .form-field input { color: var(--navy); font-size: 15px; font-weight: 600; }
 .calc-page .calculator-layout .unit-affix { color: #33475C; font-weight: 600; }
 .calc-page .calculator-layout .field-helper { color: #3D5064; }
-.calc-page .calculator-layout .preset-summary { color: #2E4256; font-weight: 500; }
+.calc-page .calculator-layout .preset-summary { color: #2E4256; font-weight: 500; font-size: 14px; line-height: 1.45; }
 .calc-page .calculator-layout .preset-chip { color: var(--navy); }
+.calc-page .calculator-layout .preset-chip[aria-pressed="true"] { color: #fff; }
 .calc-page .calculator-layout .result .result-label { color: #33475C; }
 .calc-page .calculator-layout .result-row span { color: #2E4256; }
 .calc-page .calculator-layout .result .result-hero-sub { color: #2E4256; }

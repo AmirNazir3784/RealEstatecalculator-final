@@ -161,9 +161,22 @@
     none: { label: 'No expenses', tax: 0, ins: 0, maint: 0, mgmt: 0, hoa: 0 }
   };
   var PRESET_NAMES = ['typical', 'low', 'high', 'none'];
+  var MONEY_IDS = ['property-price', 'monthly-rent', 'other-income',
+    'property-tax', 'home-insurance', 'maintenance-cost', 'hoa-other'];
+  function formatMoney(el) {
+    var raw = String(el.value).replace(/,/g, '').trim();
+    if (raw === '' || !Number.isFinite(Number(raw))) return;
+    var parts = raw.split('.');
+    parts[0] = Number(parts[0]).toLocaleString('en-US');
+    el.value = parts.join('.');
+  }
+  MONEY_IDS.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && el.addEventListener) el.addEventListener('blur', function () { formatMoney(el); });
+  });
   function setInput(id, value) {
     var el = document.getElementById(id);
-    if (el) el.value = String(value);
+    if (el) { el.value = String(value); if (MONEY_IDS.indexOf(id) !== -1) formatMoney(el); }
   }
   function press(id, on) {
     var button = document.getElementById(id);
