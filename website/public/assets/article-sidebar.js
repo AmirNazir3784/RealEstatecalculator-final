@@ -15,12 +15,23 @@
     if (wrap.querySelector('.related-cards, .calculator-layout')) return false;
     return Boolean(wrap.querySelector('h2, p'));
   });
+  if (!sections.length) {
+    /* Commission/Bridge guide containers (top-5 old tools, 2026-12-13) */
+    var guide = main.querySelector('.commission-guide, .bridge-guide');
+    if (guide) {
+      sections = Array.prototype.slice.call(
+        guide.querySelectorAll(':scope > section')
+      ).filter(function (sec) {
+        return sec.id !== 'related-calculators' && Boolean(sec.querySelector('h2'));
+      });
+    }
+  }
   if (!sections.length) return;
 
   var headings = [];
   sections.forEach(function (sec) {
     Array.prototype.forEach.call(sec.querySelectorAll('h2'), function (h) {
-      if (/^related calculators$/i.test(h.textContent.trim())) return;
+      if (/^related (real estate )?calculators$/i.test(h.textContent.trim())) return;
       if (!h.id) {
         h.id = h.textContent.trim().toLowerCase()
           .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -40,6 +51,9 @@
   layout.appendChild(article);
   layout.appendChild(aside);
   sections[0].parentNode.insertBefore(layout, sections[0]);
+  var intro = layout.parentNode.querySelector(
+    ':scope > .commission-intro, :scope > .bridge-intro');
+  if (intro) article.appendChild(intro);
   sections.forEach(function (sec) { article.appendChild(sec); });
 
   function card(cls, title) {
@@ -68,7 +82,7 @@
   aside.appendChild(tocCard);
 
   /* Related tools mini-links from the Related calculators cards */
-  var cards = main.querySelectorAll('.related-cards .related-card');
+  var cards = main.querySelectorAll('.related-cards .related-card, .commission-related-card, .bridge-related-card');
   if (cards.length) {
     var relCard = card('sidebar-related', 'Related tools');
     Array.prototype.slice.call(cards, 0, 3).forEach(function (rc) {

@@ -484,3 +484,42 @@ body { background: #F6F4EF; color: #14202B; }
   .article-layout { padding: 20px; border-radius: 16px; }
   .article-layout .article-sidebar { padding-top: 0; }
 }
+
+/* Gap fix all old tools (2026-12-13): stacked section padding before
+   Related calculators made a large empty gap. Normalise to ~38px.
+   Scoped to sections containing related cards on calculator pages. */
+.calc-page .section:has(> .wrap > .related-cards) { padding-top: 28px; }
+.calc-page .section:has(+ .section > .wrap > .related-cards) { padding-bottom: 0; }
+.calc-page .section:has(> .wrap > .related-cards) .content > h2:first-child { margin-top: 0; }
+
+/* Content design top-5 old tools (2026-12-13): commission/bridge guide
+   containers + generic article typography inside .article-layout. */
+.calc-page .article-layout .article-main-col p,
+.calc-page .article-layout .article-main-col li {
+  font-family: var(--font-body); font-size: 17px; line-height: 1.75;
+  font-weight: 450; color: #1D2F42;
+}
+.calc-page .article-layout .article-main-col > section > h2,
+.calc-page .article-layout .article-main-col .section h2 {
+  font-family: var(--font-display); font-size: 26px; line-height: 1.25;
+  color: #102131; letter-spacing: -.02em; margin: 30px 0 10px; scroll-margin-top: 96px;
+}
+.article-layout .article-main-col > section:first-child > h2:first-child { margin-top: 0; }
+.calc-page .article-layout .article-main-col a { color: #0F766E; font-weight: 600; }
+.commission-guide:has(> .article-layout),
+.bridge-guide:has(> .article-layout) { gap: 28px; }
+.commission-guide > .article-layout,
+.bridge-guide > .article-layout { width: 100%; max-width: none; margin: 0; }
+.article-layout + .commission-section,
+.article-layout + .bridge-section { margin-top: 0; padding-top: 0; }
+.article-layout .commission-section > p,
+.article-layout .bridge-section > p { max-width: none; }
+
+/* Top-5 fixes: sidebar text contrast vs guide p rules, equation/table fit */
+.calc-page .article-layout .sidebar-crm p { color: #E6EDF3; font-size: 14.5px; line-height: 1.6; font-weight: 400; }
+.calc-page .article-layout .sidebar-related-name small { color: #3D5266; }
+.article-layout .bridge-equation, .article-layout .commission-equation {
+  overflow-wrap: anywhere; font-size: 15px !important; line-height: 1.5 !important;
+}
+.article-layout .article-main-col table { display: block; overflow-x: auto; max-width: 100%; }
+.article-layout .commission-intro, .article-layout .bridge-intro { margin-top: 0; }
