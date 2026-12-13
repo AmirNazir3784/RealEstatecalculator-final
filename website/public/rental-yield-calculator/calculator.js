@@ -36,7 +36,7 @@
     return Number.isFinite(v) && v >= min && v <= max;
   }
   var OUTPUTS = ['gross-yield', 'yield-verdict', 'annual-rent', 'vacancy-loss',
-    'total-expenses', 'row-noi', 'noi-monthly', 'payback',
+    'total-expenses', 'row-noi',
     'rent-for-5', 'rent-for-6', 'rent-for-7'];
   function verdictFor(net) {
     if (net < 0) return 'Negative — expenses exceed the rent.';
@@ -91,8 +91,6 @@
     set('vacancy-loss', usd(vacancyLoss));
     set('total-expenses', usd(expenses));
     set('row-noi', usd(noi));
-    set('noi-monthly', usd(noi / 12));
-    set('payback', noi > 0 ? (price / noi).toFixed(1) + ' years' : '—');
     if (gross > 0) {
       setWidth('seg-kept', Math.max(0, noi / gross * 100));
       setWidth('seg-vacancy', vacancyLoss / gross * 100);
@@ -121,8 +119,7 @@
   function copyResults() {
     var pairs = [['Net rental yield', 'net-yield'], ['Gross yield', 'gross-yield'],
       ['Annual rent (gross)', 'annual-rent'], ['Vacancy loss', 'vacancy-loss'],
-      ['Operating expenses', 'total-expenses'], ['Net operating income', 'row-noi'],
-      ['Monthly net income', 'noi-monthly'], ['Rent repays the price in', 'payback']];
+      ['Operating expenses', 'total-expenses'], ['Net operating income', 'row-noi']];
     var lines = ['Rental Yield Calculator'];
     pairs.forEach(function (pair) {
       var el = document.getElementById(pair[1]);
@@ -164,9 +161,22 @@
     none: { label: 'No expenses', tax: 0, ins: 0, maint: 0, mgmt: 0, hoa: 0 }
   };
   var PRESET_NAMES = ['typical', 'low', 'high', 'none'];
+  var MONEY_IDS = ['property-price', 'monthly-rent', 'other-income',
+    'property-tax', 'home-insurance', 'maintenance-cost', 'hoa-other'];
+  function formatMoney(el) {
+    var raw = String(el.value).replace(/,/g, '').trim();
+    if (raw === '' || !Number.isFinite(Number(raw))) return;
+    var parts = raw.split('.');
+    parts[0] = Number(parts[0]).toLocaleString('en-US');
+    el.value = parts.join('.');
+  }
+  MONEY_IDS.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && el.addEventListener) el.addEventListener('blur', function () { formatMoney(el); });
+  });
   function setInput(id, value) {
     var el = document.getElementById(id);
-    if (el) el.value = String(value);
+    if (el) { el.value = String(value); if (MONEY_IDS.indexOf(id) !== -1) formatMoney(el); }
   }
   function press(id, on) {
     var button = document.getElementById(id);

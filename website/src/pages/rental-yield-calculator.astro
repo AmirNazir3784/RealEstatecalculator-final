@@ -3,6 +3,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
+  extraScripts={['../assets/article-sidebar.js']}
   title="Rental Yield Calculator | Every Real Estate Calculator"
   description="Free Rental Yield Calculator: a fast property yield calculator to find gross and net yield from price, rent, vacancy and running costs — formula and worked example, no signup."
   canonical="https://everyrealestatecalculator.com/rental-yield-calculator/"
@@ -17,8 +18,8 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="yield-modes" role="group" aria-label="Calculation mode"><button id="mode-quick" type="button" aria-pressed="true">Quick Yield</button><button id="mode-full" type="button" aria-pressed="false">Full Breakdown</button></div>
 <form id="rental-yield-form">
 <fieldset class="form-group"><legend>The essentials</legend><div class="form-grid">
-<div class="form-field"><label for="property-price">Property price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="property-price" type="number" min="0" max="1000000000000" step="1000" value="300000"></span></div>
-<div class="form-field"><label for="monthly-rent">Monthly rent</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="monthly-rent" type="number" min="0" max="1000000000000" step="10" value="2500"><span class="unit-affix" aria-hidden="true">/ month</span></span></div>
+<div class="form-field"><label for="property-price">Property price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="property-price" type="text" inputmode="decimal" autocomplete="off" value="300,000"></span></div>
+<div class="form-field"><label for="monthly-rent">Monthly rent</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="monthly-rent" type="text" inputmode="decimal" autocomplete="off" value="2,500"><span class="unit-affix" aria-hidden="true">/ month</span></span></div>
 <div class="form-field"><label for="vacancy-rate">Vacancy rate</label><span class="input-unit"><input class="field" id="vacancy-rate" type="number" min="0" max="100" step="0.5" value="5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of the year the property sits empty.</small></div>
 </div></fieldset>
 <fieldset class="form-group" id="expenses-quick"><legend>Expenses — quick preset</legend>
@@ -26,12 +27,12 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="preset-summary" id="preset-summary">—</p>
 </fieldset>
 <fieldset class="form-group" id="expenses-full" hidden><legend>Income &amp; expenses (per year)</legend><div class="form-grid">
-<div class="form-field"><label for="other-income">Other income</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="other-income" type="number" min="0" max="1000000000000" step="100" value="0"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Parking, laundry, storage, pet fees and similar.</small></div>
-<div class="form-field"><label for="property-tax">Property tax</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="property-tax" type="number" min="0" max="1000000000000" step="100" value="3000"><span class="unit-affix" aria-hidden="true">/ year</span></span></div>
-<div class="form-field"><label for="home-insurance">Insurance</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="home-insurance" type="number" min="0" max="1000000000000" step="100" value="1800"><span class="unit-affix" aria-hidden="true">/ year</span></span></div>
-<div class="form-field"><label for="maintenance-cost">Maintenance &amp; repairs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="maintenance-cost" type="number" min="0" max="1000000000000" step="100" value="1500"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Repairs and upkeep.</small></div>
+<div class="form-field"><label for="other-income">Other income</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="other-income" type="text" inputmode="decimal" autocomplete="off" value="0"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Parking, laundry, storage, pet fees and similar.</small></div>
+<div class="form-field"><label for="property-tax">Property tax</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="property-tax" type="text" inputmode="decimal" autocomplete="off" value="3,000"><span class="unit-affix" aria-hidden="true">/ year</span></span></div>
+<div class="form-field"><label for="home-insurance">Insurance</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="home-insurance" type="text" inputmode="decimal" autocomplete="off" value="1,800"><span class="unit-affix" aria-hidden="true">/ year</span></span></div>
+<div class="form-field"><label for="maintenance-cost">Maintenance &amp; repairs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="maintenance-cost" type="text" inputmode="decimal" autocomplete="off" value="1,500"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Repairs and upkeep.</small></div>
 <div class="form-field"><label for="management-rate">Management fee</label><span class="input-unit"><input class="field" id="management-rate" type="number" min="0" max="100" step="0.5" value="8"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Percent of effective income. Keep it even if you self-manage.</small></div>
-<div class="form-field"><label for="hoa-other">HOA &amp; other costs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="hoa-other" type="number" min="0" max="1000000000000" step="100" value="0"><span class="unit-affix" aria-hidden="true">/ year</span></span></div>
+<div class="form-field"><label for="hoa-other">HOA &amp; other costs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="hoa-other" type="text" inputmode="decimal" autocomplete="off" value="0"><span class="unit-affix" aria-hidden="true">/ year</span></span></div>
 </div></fieldset>
 </form>
 <p class="validation-note" id="validation-note" role="alert"></p>
@@ -40,8 +41,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </div>
 <aside class="result" id="yield-results" aria-live="polite">
 <p class="result-label">Net rental yield</p>
-<p class="result-number" id="net-yield" aria-live="polite">—</p>
-<p class="yield-verdict" id="yield-verdict">—</p>
+<div class="result-headline-row"><p class="result-number" id="net-yield" aria-live="polite">—</p><p class="yield-verdict" id="yield-verdict">—</p></div>
 <p class="result-hero-sub">Gross yield <b id="gross-yield">—</b> before expenses</p>
 <p class="result-empty" id="result-empty" hidden>Enter your details to see your estimate.</p>
 <div id="result-body">
@@ -51,10 +51,6 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="result-row"><span>Vacancy loss</span><b id="vacancy-loss">—</b></div>
 <div class="result-row"><span>Operating expenses</span><b id="total-expenses">—</b></div>
 <div class="result-row result-row-total"><span>Net operating income</span><b id="row-noi">—</b></div>
-<div class="result-tiles">
-<div class="result-tile"><span>Monthly net income</span><b id="noi-monthly">—</b></div>
-<div class="result-tile"><span>Rent repays the price in</span><b id="payback">—</b></div>
-</div>
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <a class="tool-btn tool-btn-outline result-cta" id="ry-cap-cta" href="../cap-rate-calculator/">Test cap rate &amp; implied value &rarr;</a>
 <p class="copy-note" id="copy-note"></p>
