@@ -18,8 +18,6 @@ App.config = {
   // Generate the pair with: node tools/make-vapid-keys.mjs
   vapidPublicKey: "BMgwE1iNV_zG4Jh_y_1xqW0o1RJxRNg3ANZA4DBqYf6KQBcN4FVtwiwUWDhBI7YltQ9z8_2QggwB_Ln6-CXDiG0",
   // Where the public website lives, for the auth gate's "Back to
-  // website" link. Local development value; the production deployment
-  // sets this to https://www.<production-domain> when the CRM ships to
-  // https://app.<production-domain>. Not a secret.
+  // website" link (its only use). Not a secret.
   websiteUrl: "https://everyrealestatecalculator.com"
 };
