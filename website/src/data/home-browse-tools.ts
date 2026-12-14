@@ -1,5 +1,5 @@
 // Homepage "Browse all calculators" tabbed section.
-// One typed source for the four category tabs and all 16 tools.
+// One typed source for the four category tabs and all 30 tools.
 // Routes are the site's real flat calculator paths (relative, root-style
 // as used by the other homepage cards). Rendered by
 // components/HomeBrowseCalculators.astro — every panel is in the HTML.
