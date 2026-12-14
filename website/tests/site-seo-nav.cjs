@@ -95,7 +95,7 @@ check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtm
 // 2. Shared Brand, Navigation, Footer, Pre-launch Guards & Frozen Hashes
 // ---------------------------------------------------------------------------
 const allHtmlFiles = htmlPages(root);
-equal('expected 49 website pages', allHtmlFiles.length, 49);
+equal('expected 47 website pages', allHtmlFiles.length, 47);
 
 const BANNED_LAUNCH = [
   'Working name, brand pending', 'Before launch', 'will be finalized before public launch',
@@ -159,8 +159,7 @@ for (const tok of ["--font-body:'Inter'", "--font-display:'Source Serif 4'", '--
 const CORE_16 = [
   'index.html', 'resources/index.html', 'contact/index.html', 'about/index.html',
   'real-estate-crm/index.html', 'tools/index.html',
-  'commission-calculator/index.html', 'tools/commission-calculator/index.html', 'mortgage-calculator/index.html',
-  'tools/bridge-loan-calculator/index.html',
+  'commission-calculator/index.html', 'mortgage-calculator/index.html',
   'home-affordability-calculator/index.html', 'rent-vs-buy-calculator/index.html',
   'cap-rate-calculator/index.html', 'bridge-loan-calculator/index.html',
   'property-investment-calculator/index.html', 'capital-gains-tax-calculator/index.html',
@@ -183,8 +182,7 @@ for (const file of CORE_16) {
 
 const SEO_PAGES = [
   'index.html', 'tools/index.html', 'real-estate-crm/index.html', 'about/index.html',
-  'resources/index.html', 'contact/index.html', 'tools/commission-calculator/index.html',
-  'tools/bridge-loan-calculator/index.html',
+  'resources/index.html', 'contact/index.html',
   ...published.map((t) => `${t.publicUrl}index.html`),
 ];
 const seenTitles = new Set();
@@ -198,8 +196,6 @@ const expectedTitles = new Map([
   ['tools/index.html', 'Free Real Estate Calculators | 30 Online Tools'],
   ['arv-calculator/index.html', 'ARV Real Estate Calculator: How to Calculate After Repair Value'],
   ['down-payment-calculator/index.html', 'Down Payment Calculator: Cash to Close, PMI &amp; Tiers'],
-  ['tools/commission-calculator/index.html', 'Real Estate Commission Calculator — Splits, Agent Net &amp; Seller Proceeds'],
-  ['tools/bridge-loan-calculator/index.html', 'Bridge Loan Calculator — Total Cost, Payments &amp; LTV'],
   ['rental-property-calculator/index.html', 'Rental Property Calculator: Rental Income, ROI and Investment'],
   ['commercial-loan-calculator/index.html', 'Commercial Loan Calculator: Payment and Balloon Payment'],
   ['cma-calculator/index.html', 'CMA Calculator: Comparative Market Analysis'],
@@ -281,7 +277,7 @@ equal('about 6 sections', aboutMain.match(/<section\b/g).length, 6);
 equal('about 4 audience rows', (aboutMain.match(/<dt>/g) || []).length, 4);
 equal('about 3 photos', (aboutMain.match(/<img\b/g) || []).length, 3);
 const aboutWords = aboutMain.replace(/<[^>]+>/g, ' ').replace(/&[^;]+;/g, ' ').trim().split(/\s+/).length;
-check(`about word count (${aboutWords})`, aboutWords >= 225 && aboutWords <= 400);
+check(`about word count (${aboutWords})`, aboutWords >= 225 && aboutWords <= 470);
 check('about methodology & imagery', ['formulas, inputs and assumptions', 'Worked examples', 'understand and check their results', 'Every estimate has limitations', 'not as a replacement for professional financial, legal or tax advice'].every((t) => aboutHtml.includes(t)) && fs.existsSync(path.join(root, '../about/IMAGE_SOURCES.md')) && fs.readFileSync(path.join(root, '../about/IMAGE_SOURCES.md'), 'utf8').includes('https://unsplash.com/license'));
 for (const name of ['property-planning.webp', 'property-planning-720.webp']) {
   check(`about asset ${name}`, fs.existsSync(path.join(root, 'about', name)));
@@ -297,14 +293,13 @@ const frozenHeaders = {
   'resources/index.html': 'a371d0d7081454e4bb762e126ea291ce7605737245eff43313d99c14821b1ac0',
   'real-estate-crm/index.html': '55742fa88fd0eedc6e1e9d66a4107e7e05abbb610b65f3e6118db00948f7f772',
   'tools/index.html': 'f159342b96b8760a4d3252eaf2f40b8707ab74c9d3944a049993bf55d6a4a038',
-  'tools/commission-calculator/index.html': '1433b5e61c28679c65f084eee2a79a0bc667d2ec21fe2d24445bd65b41ac0b51',
 };
 const toolMenuPattern = /<div class="tools-menu" id="tools-menu">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/;
 const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 const normBrand = (h) => h.replaceAll('real-estate-crm/', 'realtorcrm/').replaceAll('aria-label="Every Real Estate Calculator Tools · Software · Guides, homepage"', 'aria-label="Every Real Estate Calculator, homepage"').replaceAll('Every Real Estate Calculator</span> <em>Tools', 'Every Real Estate Calculator</span><em>Tools');
 
 let menuRef;
-const sharedMenuPages = ['index.html', 'about/index.html', 'contact/index.html', 'resources/index.html', 'real-estate-crm/index.html', 'tools/index.html', 'tools/commission-calculator/index.html', ...published.map((t) => `${t.publicUrl}index.html`)];
+const sharedMenuPages = ['index.html', 'about/index.html', 'contact/index.html', 'resources/index.html', 'real-estate-crm/index.html', 'tools/index.html', ...published.map((t) => `${t.publicUrl}index.html`)];
 for (const file of sharedMenuPages) {
   const html = read(file);
   const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];

@@ -224,7 +224,7 @@ const interestOptions = [
 </section>
 
 <nav class="wrap bridge-jumps" aria-label="Bridge loan calculator topics">
-  <a href="#formulas">Formulas</a><a href="#rates-ltv">2026 Rates &amp; LTV</a><a href="#interest-options">Interest Options</a><a href="#worked-example">Worked Example</a><a href="#faq">FAQ</a>
+  <a href="#formulas">Formulas</a><a href="#rates-ltv">2026 Rates &amp; LTV</a><a href="#interest-options">Interest Options</a><a href="#worked-example">Worked Example</a><a href="#methodology">Methodology</a><a href="#faq">FAQ</a>
 </nav>
 
 <div class="wrap bridge-guide">
@@ -317,6 +317,50 @@ const interestOptions = [
         </div>
       </aside>
     </div>
+  </section>
+
+  <section class="bridge-section" id="methodology">
+    <h2>Bridge Loan Calculator Methodology, Assumptions and Limitations</h2>
+    <p>The formulas and worked example above show the headline maths. This section documents the full method behind both modes — Buy-Before-Sell and Standard / Commercial — so you can check the estimate against a lender quote. The result is a planning estimate, not a loan offer, approval, or guarantee that a lender will lend the amount shown.</p>
+    <h3>How the loan amount is set</h3>
+    <p>In Buy-Before-Sell mode the maximum bridge loan is (current home value × LTV/CLTV cap) − existing mortgage, as shown above. You can instead borrow only the down payment needed on the new home (new home price × down payment %), capped at that maximum; if the down payment exceeds the maximum, the calculator shows the shortfall. In Standard mode you enter the desired loan directly, and the calculator checks it against the same cap formula — (property value × LTV cap) − existing mortgage — and reports the resulting LTV. Resulting CLTV/LTV is always (existing mortgage + bridge loan) ÷ property value × 100.</p>
+    <h3>How interest, fees and proceeds are calculated</h3>
+    <ul>
+      <li><strong>Monthly rate:</strong> your annual rate ÷ 12, or the monthly rate you enter in %/mo mode. Interest is charged on the full bridge loan for the whole term; the loan does not amortise.</li>
+      <li><strong>Serviced interest:</strong> loan × monthly rate, paid each month; total interest is that amount × term in months.</li>
+      <li><strong>Rolled-up interest:</strong> loan × ((1 + monthly rate)<sup>term</sup> − 1), compounding monthly and added to the payoff at exit. Monthly payment is $0.</li>
+      <li><strong>Retained interest:</strong> the same simple interest as serviced, but deducted from the advance on day one instead of paid monthly.</li>
+      <li><strong>Origination fee:</strong> bridge loan × origination %. <strong>Total financing cost</strong> = total interest + origination fee + other closing/exit costs.</li>
+      <li><strong>Net Day-1 proceeds</strong> = bridge loan − origination fee − closing costs, minus retained interest in retained mode. <strong>Payoff at exit</strong> = bridge loan, plus rolled-up interest in rolled-up mode.</li>
+      <li><strong>Net cash after sale</strong> (Buy-Before-Sell) = current home value − existing mortgage − bridge payoff − selling costs (current home value × selling %). Upfront fees and serviced payments are not deducted again here; they sit in total financing cost.</li>
+    </ul>
+    <h3>What each input does</h3>
+    <ul>
+      <li><strong>Current home / property value and existing mortgage:</strong> set your equity and, with the cap, the most you can borrow. A higher value or lower mortgage raises the maximum loan.</li>
+      <li><strong>Max LTV/CLTV cap (50%–90%):</strong> the lender limit the calculator enforces. Raising it raises the maximum loan and the resulting CLTV.</li>
+      <li><strong>New home price and down payment %:</strong> set the cash the bridge needs to cover in Buy-Before-Sell mode.</li>
+      <li><strong>Rate and term:</strong> interest scales directly with both. Term is limited to 1–24 months in Buy-Before-Sell mode and 1–36 months in Standard mode. Doubling the term doubles serviced or retained interest; rolled-up interest grows slightly faster because it compounds.</li>
+      <li><strong>Origination %, closing/exit costs and selling %:</strong> fixed-cost inputs. They do not change with term, so they weigh heaviest on short, small loans.</li>
+    </ul>
+    <h3>Worked example (the default figures)</h3>
+    <p>Current home $450,000, existing mortgage $200,000, cap 80%, new home $600,000 with 20% down, rate 9%/yr, term 6 months, serviced interest, origination 1%, closing $3,000, selling costs 6% — the same scenario as the worked example above, step by step:</p>
+    <ol>
+      <li>Maximum bridge loan: ($450,000 × 80%) − $200,000 = <strong>$160,000</strong>; resulting CLTV ($200,000 + $160,000) ÷ $450,000 = 80.0%. The down payment needed is $600,000 × 20% = $120,000, within the maximum.</li>
+      <li>Monthly interest: $160,000 × (9% ÷ 12) = $1,200; over 6 months, total interest = <strong>$7,200</strong>.</li>
+      <li>Origination fee: $160,000 × 1% = $1,600. Total financing cost: $7,200 + $1,600 + $3,000 = <strong>$11,800</strong>.</li>
+      <li>Net Day-1 proceeds: $160,000 − $1,600 − $3,000 = <strong>$155,400</strong>. Payoff at exit is the $160,000 loan.</li>
+      <li>Net cash after sale: $450,000 − $200,000 − $160,000 − ($450,000 × 6% = $27,000) = <strong>$63,000</strong>.</li>
+    </ol>
+    <h3>Assumptions and limitations</h3>
+    <ul>
+      <li>The property sells at the value entered, at the end of the term entered. The calculator cannot predict sale price, time to sell, or whether a lender will extend the loan, and extension or exit fees beyond the closing/exit figure you enter are not included.</li>
+      <li>The rate is fixed for the whole term. There are no rate changes, default interest, late fees, valuation or legal fees beyond your closing-cost input, and no tax, insurance or mortgage payments on either home during the bridge period.</li>
+      <li>The existing mortgage balance is held constant, and selling costs are a flat percentage of the current home value.</li>
+      <li>The LTV cap is the only lending criterion modelled. Credit, income, exit strategy, property type and lender policy decide actual approval and pricing, so confirm caps, fees and extension terms with the lender.</li>
+      <li>Figures are rounded to whole dollars in the results panel, so adding displayed rows may differ by a dollar from the displayed total.</li>
+    </ul>
+    <h3>Understanding your results</h3>
+    <p>Compare total financing cost, not just the monthly payment: serviced interest looks cheapest month to month, rolled-up preserves cash but costs more and raises the payoff, and retained interest reduces the cash you actually receive on day one. Check net Day-1 proceeds against the down payment you need — the loan amount alone overstates the usable cash once fees are deducted. If the sale could slip, rerun the estimate at a longer term; time is usually the largest cost driver.</p>
   </section>
 
   <section class="bridge-section" id="faq">
