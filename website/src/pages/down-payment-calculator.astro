@@ -63,8 +63,8 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
               </div>
             </div>
           </fieldset>
-          <details class="dp-adjust" id="dp-adjust">
-            <summary><span>Adjust Closing Costs (<span id="dp-closing-summary-pct">3%</span>) &amp; PMI</span><span class="dp-adjust-chevron" aria-hidden="true"></span></summary>
+          <section class="dp-adjust" id="dp-adjust">
+            <p class="advanced-static-title"><span>Adjust Closing Costs (<span id="dp-closing-summary-pct">3%</span>) &amp; PMI</span></p>
             <div class="form-grid dp-adjust-grid">
               <div class="form-field">
                 <label for="dp-closing-pct">Closing costs</label>
@@ -83,7 +83,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
                 <small class="field-helper">Deposits you have already paid. Subtracted from your cash to close; it does not change your loan.</small>
               </div>
             </div>
-          </details>
+          </section>
         </form>
         <p class="validation-note" id="dp-error" role="alert"></p>
       </div>

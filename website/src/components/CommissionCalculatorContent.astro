@@ -84,14 +84,14 @@ const splitTiers = [
             <div class="form-field"><label for="agent-split">Your commission split (%)</label><span class="input-unit"><input class="field" id="agent-split" type="number" min="0" max="100" step="any" value="70"><span class="unit-affix" aria-hidden="true">%</span></span></div>
             <div class="form-field" id="listing-share-field" hidden><label for="listing-share">Listing side share of total commission (%)</label><span class="input-unit"><input class="field" id="listing-share" type="number" min="0" max="100" step="any" value="50" aria-describedby="listing-share-help"><span class="unit-affix" aria-hidden="true">%</span></span><small id="listing-share-help">Total commission is derived from your side rate and this allocation.</small></div>
           </div>
-          <details class="fee-details" id="advanced-fees">
-            <summary>Advanced fees (optional) <span id="fee-indicator" class="fee-indicator" hidden></span></summary>
+          <section class="fee-details" id="advanced-fees">
+            <p class="advanced-static-title">Advanced fees (optional) <span id="fee-indicator" class="fee-indicator" hidden></span></p>
             <div class="form-grid">
               <div class="form-field"><label for="referral-franchise-fee">Referral / franchise fee (%)</label><span class="input-unit"><input class="field" id="referral-franchise-fee" type="number" min="0" max="100" step="any" value="0"><span class="unit-affix" aria-hidden="true">%</span></span></div>
               <div class="form-field"><label for="transaction-fee">Transaction fee ($)</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="transaction-fee" type="number" min="0" max="1000000000000" step="any" value="0" aria-describedby="transaction-fee-help"></span><small id="transaction-fee-help">Optional. Enter 0 if no fee applies.</small></div>
             </div>
             <p class="field-helper">The referral / franchise fee is deducted from your gross side commission before the brokerage split. The transaction fee is deducted last.</p>
-          </details>
+          </section>
         </fieldset>
         <fieldset id="seller-inputs" class="form-group" hidden>
           <legend>Optional selling costs</legend>

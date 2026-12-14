@@ -168,14 +168,14 @@ const interestOptions = [
           </div>
         </div>
 
-        <details class="bridge-advanced" id="advanced-fees">
-          <summary><span id="advanced-title">Advanced fees &amp; selling costs</span><span class="bridge-fee-badge" id="fees-badge">1% orig · $3,000 closing · 6% selling</span></summary>
+        <section class="bridge-advanced" id="advanced-fees">
+          <p class="advanced-static-title"><span id="advanced-title">Advanced fees &amp; selling costs</span><span class="bridge-fee-badge" id="fees-badge">1% orig · $3,000 closing · 6% selling</span></p>
           <div class="bridge-field-row bridge-advanced-grid">
             <div class="form-field"><label id="origination-label" for="origination-rate">Origination fee (% of bridge loan)</label><span class="input-unit"><input class="field" id="origination-rate" type="number" min="0" max="100" step="0.1" value="1"><span class="unit-affix" aria-hidden="true">%</span></span></div>
             <div class="form-field"><label for="other-closing" id="closing-label">Other closing / exit costs ($)</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="other-closing" type="text" inputmode="decimal" value="3000" data-currency-input></span></div>
             <div class="form-field" id="selling-cost-field"><label for="selling-rate">Selling costs on current home (%)</label><span class="input-unit"><input class="field" id="selling-rate" type="number" min="0" max="100" step="0.1" value="6"><span class="unit-affix" aria-hidden="true">%</span></span></div>
           </div>
-        </details>
+        </section>
       </form>
       <p class="validation-note" id="validation-note" role="alert"></p>
       <p class="bridge-private-note">USD estimates · Calculated privately in your browser</p>

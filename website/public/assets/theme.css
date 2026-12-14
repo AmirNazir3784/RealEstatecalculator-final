@@ -53,9 +53,7 @@ h3 {letter-spacing:-.025em;}
 .nav {gap:29px;}
 .nav a:not(.btn),.header .tools-menu-toggle {white-space:nowrap;}
 .nav a:not(.btn) {color:#4A5968;transition:color .15s ease;}
-.nav a:hover,.nav a.current {color:var(--teal);}
-.nav a.current {position:relative;}
-.nav a.current:after {content:"";position:absolute;left:0;right:0;bottom:-27px;background:var(--gold);height:3px;border-radius:2px;}
+.nav a:hover,.nav a.current {color:var(--navy);}
 .nav-buttons {margin-left:auto;}
 .nav .mobile-nav-cta {display:none;}
 .btn {border-radius:10px;box-shadow:none;}
@@ -133,8 +131,7 @@ h3 {letter-spacing:-.025em;}
 @media(max-width:760px){
   .header {height:64px;}
   .nav {top:64px;background:#fff;border-color:var(--line);}
-  .nav a.current:after {display:none;}
-  .nav a.current {background:#E8F2EE;}
+  .nav a.current {background:#E6F2F0;}
   .nav .mobile-nav-cta {display:inline-flex;color:#fff!important;margin-top:9px;justify-content:center;}
   .menu-toggle {display:block;background:#fff;color:var(--navy);border-color:#DADCD7;}
   .hero-grid {min-height:0;padding-block:65px;gap:38px;}
@@ -243,16 +240,21 @@ h3 {letter-spacing:-.025em;}
   .head-inner .nav-buttons { justify-self: end; margin-left: 0; }
   .head-inner .menu-toggle { justify-self: end; }
 }
-.header .nav { font-size: 16px; font-weight: 600; letter-spacing: .01em; gap: 32px; }
-.header .nav a:not(.btn), .header .tools-menu-toggle { color: #102131; }
-.header .nav a:not(.btn):hover, .header .tools-menu-toggle:hover, .header .tools-menu-toggle[aria-expanded="true"] { color: var(--teal); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
-.header .nav a.current { color: var(--teal); }
-.header .nav a:not(.btn):focus-visible, .header .tools-menu-toggle:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 4px; }
-@media (min-width: 901px) and (max-width: 1340px) { .header .nav { gap: 22px; font-size: 15.5px; } }
+.header .nav { font-size: 16px; font-weight: 600; letter-spacing: .01em; gap: 6px; }
+.header .nav a:not(.btn), .header .tools-menu-toggle { color: #102131; padding: 8px 16px; border-radius: 999px; line-height: 1.25; transition: background .15s ease, color .15s ease; }
+.header .tools-menu-toggle { min-height: 0; }
+.header .nav a:not(.btn):hover, .header .tools-menu-toggle:hover { color: #102131; background: #F2F7F5; text-decoration: none; }
+.header .tools-menu-toggle[aria-expanded="true"] { color: #102131; background: #E6F2F0; text-decoration: none; }
+.header .nav a.current { color: #102131; background: #E6F2F0; font-weight: 600; }
+.header .nav a.current:hover { color: #102131; background: #E6F2F0; text-decoration: none; }
+.header .nav a:not(.btn):focus-visible, .header .tools-menu-toggle:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; border-radius: 999px; }
+@media (min-width: 901px) and (max-width: 1340px) { .header .nav { gap: 4px; font-size: 15.5px; } .header .nav a:not(.btn), .header .tools-menu-toggle { padding: 8px 12px; } }
 @media (max-width: 900px) { .header .nav { font-size: 15.5px; } }
+@media (max-width: 760px) { .header .nav a:not(.btn), .header .tools-menu-toggle { padding: 12px 16px; border-radius: 999px; } .header .nav a.current { background: #E6F2F0; color: #102131; } .header .nav a:not(.btn):hover, .header .tools-menu-toggle:hover { background: #F2F7F5; } .header .tools-menu-toggle[aria-expanded="true"] { background: #E6F2F0; } }
 
+.home .header .nav { gap: 6px; }
 .home .header .nav a:not(.btn), .home .header .tools-menu-toggle { color: #102131; font-size: 16px; font-weight: 600; }
-.home .header .nav a:not(.btn):hover, .home .header .tools-menu-toggle:hover { color: var(--teal); }
+.home .header .nav a:not(.btn):hover, .home .header .tools-menu-toggle:hover { color: #102131; background: #F2F7F5; }
 @media (min-width: 901px) and (max-width: 1340px) { .home .header .brand { font-size: 17px; } .home .header .nav a:not(.btn), .home .header .tools-menu-toggle { font-size: 15.5px; } }
 
 /* Footer social icons (placeholder links, data-social set later). */

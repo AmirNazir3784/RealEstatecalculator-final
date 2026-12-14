@@ -55,7 +55,7 @@ body { background: #F6F4EF; color: #14202B; }
 .seg-control button:focus-visible { outline: 3px solid #0F766E; outline-offset: 2px; }
 .seg-label { display: block; font-size: 14px; font-weight: 700; color: #14202B; margin-bottom: 8px; }
 .advanced { border-top: 1px solid #E2DED5; margin-top: 20px; padding-top: 14px; }
-.advanced summary { font-weight: 700; cursor: pointer; color: #14202B; min-height: 44px; display: flex; align-items: center; }
+.advanced .advanced-static-title { font-weight: 700; color: #14202B; min-height: 44px; display: flex; align-items: center; margin: 0; font-size: 1rem; }
 .advanced .form-grid { margin-top: 14px; }
 .validation-note { color: #8A5A00; font-weight: 600; font-size: .9rem; }
 .validation-note:empty { display: none; }
