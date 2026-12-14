@@ -400,7 +400,13 @@ async function openDealModal(id, prefill) {
   prefill = prefill || {};
   const editing = Boolean(id);
   const S = window.App.store;
-  await S.ensureLoaded(MODAL_DEPS);
+  try {
+    await S.ensureLoaded(MODAL_DEPS);
+  } catch (err) {
+    console.error("[openDealModal] Pre-load failed:", err);
+    window.App.app.toast(window.App.i18n.t("Could not open this action. Please try again."), "danger");
+    return;
+  }
   const s = S.getState();
   const existing = editing ? s.deals.find((x) => x.id === id) : null;
   if (editing && !existing) {

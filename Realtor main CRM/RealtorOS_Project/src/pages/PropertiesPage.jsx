@@ -45,9 +45,9 @@ function PropertyModalBody({ id, initial, currency, contacts, handle }) {
   const [status, setStatus] = useState(initial.status || "Active");
   const [listPrice, setListPrice] = useState(String(initial.listPrice || 0));
   const [offerPrice, setOfferPrice] = useState(String(initial.offerPrice || 0));
-  const [beds, setBeds] = useState(String(initial.beds || 0));
-  const [baths, setBaths] = useState(String(initial.baths || 0));
-  const [sqft, setSqft] = useState(String(initial.sqft || 0));
+  const [beds, setBeds] = useState(initial.beds ? String(initial.beds) : "");
+  const [baths, setBaths] = useState(initial.baths ? String(initial.baths) : "");
+  const [sqft, setSqft] = useState(initial.sqft ? String(initial.sqft) : "");
   const [listingDate, setListingDate] = useState(initial.listingDate || "");
   const [targetClose, setTargetClose] = useState(initial.targetClose || "");
   const [contactId, setContactId] = useState(initial.contactId || "");

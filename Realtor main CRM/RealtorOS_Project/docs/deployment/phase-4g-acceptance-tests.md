@@ -1,5 +1,15 @@
 # RealtorOS — Phase 4G Acceptance Test Checklist
 
+> **⚠️ HISTORICAL DOCUMENT — do not treat as current state.** This is a
+> dated phase playbook/spec kept for the record. Its claims about live
+> migrations, deployed Edge Functions, secrets, cron jobs, file layout,
+> and what is/isn't built are **stale** (the frontend is now a Vite 6 +
+> Preact 11 / vanilla-shell hybrid, there are 10 Edge Functions, and
+> mailbox sending exists). For current truth use the root `README.md`,
+> `docs/README.md`, `docs/deployment/environment-variables.md`, the
+> code, and the Supabase dashboard. Verify any step here against the
+> code before acting on it.
+
 139 numbered checks. Every one is pass/fail against a stated criterion.
 Checks 47–62 were rewritten and 84–115 added for Phase 4E.2 (stop-logic
 completion, unsubscribe link, manual actions, reply detection).

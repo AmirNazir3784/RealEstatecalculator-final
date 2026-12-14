@@ -105,7 +105,7 @@ export function mountSubtree(container, element) {
 class ModalErrorBoundary extends Component {
   constructor(props) {
     super(props);
-    this.state = { error: null };
+    this.state = { error: null, retryKey: 0 };
   }
   static getDerivedStateFromError(error) {
     return { error };
@@ -124,10 +124,16 @@ class ModalErrorBoundary extends Component {
         h("div", { class: "empty-state", role: "alert" },
           h("div", { class: "empty-title" }, "Could not open this dialog"),
           h("div", { class: "empty-desc" }, msg),
+          h("div", { class: "modal-error-actions" },
+            h("button", { type: "button", class: "btn", "data-role": "modal-error-retry",
+              onClick: () => this.setState({ error: null, retryKey: this.state.retryKey + 1 }) }, "Retry"),
+            h("button", { type: "button", class: "btn btn-primary", "data-role": "modal-error-close",
+              onClick: () => this.props.onClose && this.props.onClose() }, "Close"),
+          ),
         ),
       );
     }
-    return this.props.children;
+    return h(Fragment, { key: this.state.retryKey }, this.props.children);
   }
 }
 
@@ -162,7 +168,7 @@ export function openPreactModal({ title, wide = false, extraClass = "", renderCo
       placeholderBody.replaceWith(contentHost);
       activeModalMounts.add(contentHost);
       try {
-        render(h(ModalErrorBoundary, null, h(Fragment, null, renderContent(modalHandle))), contentHost);
+        render(h(ModalErrorBoundary, { onClose: () => modalHandle.close() }, h(Fragment, null, renderContent(modalHandle))), contentHost);
       } catch (err) {
         if (typeof console !== "undefined" && console.error) {
           console.error("[openPreactModal] Sync render error:", err);
@@ -172,6 +178,8 @@ export function openPreactModal({ title, wide = false, extraClass = "", renderCo
             h("div", { class: "empty-state", role: "alert" },
               h("div", { class: "empty-title" }, "Could not open this dialog"),
               h("div", { class: "empty-desc" }, (err && err.message) || "Could not render this form."),
+              h("button", { type: "button", class: "btn btn-primary", "data-role": "modal-error-close",
+                onClick: () => modalHandle.close() }, "Close"),
             ),
           ),
           contentHost,

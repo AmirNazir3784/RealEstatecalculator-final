@@ -1,5 +1,15 @@
 # Phase T4 — Team UI
 
+> **⚠️ HISTORICAL DOCUMENT — do not treat as current state.** This is a
+> dated phase playbook/spec kept for the record. Its claims about live
+> migrations, deployed Edge Functions, secrets, cron jobs, file layout,
+> and what is/isn't built are **stale** (the frontend is now a Vite 6 +
+> Preact 11 / vanilla-shell hybrid, there are 10 Edge Functions, and
+> mailbox sending exists). For current truth use the root `README.md`,
+> `docs/README.md`, `docs/deployment/environment-variables.md`, the
+> code, and the Supabase dashboard. Verify any step here against the
+> code before acting on it.
+
 **Status:** BUILT. The screens below shipped in commit `688e5e3` ("T4: the Team
 UI"), and the follow-ups in `73a3a04`.
 **Prerequisite:** the T3 migration (`supabase/migrations/*_phase_t3_invitations_membership.sql`)

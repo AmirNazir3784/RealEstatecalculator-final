@@ -179,7 +179,13 @@ function TaskModalBody({ id, initial, taskPriorities, contacts, deals, teamMembe
 
 export async function openTaskModal(id, prefill) {
   const editing = Boolean(id);
-  await window.App.store.ensureLoaded(DEPS);
+  try {
+    await window.App.store.ensureLoaded(DEPS);
+  } catch (err) {
+    console.error("[openTaskModal] Pre-load failed:", err);
+    window.App.app.toast(window.App.i18n.t("Could not open this action. Please try again."), "danger");
+    return;
+  }
   const state = window.App.store.getState();
   const existing = editing ? state.tasks.find((x) => x.id === id) : null;
   if (editing && !existing) {
