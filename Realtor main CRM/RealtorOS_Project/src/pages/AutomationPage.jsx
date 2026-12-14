@@ -214,8 +214,8 @@ function activationErrorMessage(err) {
       "A Send Email step uses a merge tag that isn't supported. Only {{first_name}}, {{full_name}}, {{email}}, and {{agent_name}} are allowed.",
     invalid_step_task_title: "A Create Task step's title is missing or invalid.",
     invalid_step_task_priority: "A Create Task step's priority must be High, Medium, or Low.",
-    sender_profile_unavailable: "A valid, enabled sender profile is required before activating (see Email Sending Settings).",
-    provider_not_configured: "Email delivery isn't fully configured for this workspace yet.",
+    sender_profile_unavailable: "Email sending is switched off in your sender profile — enable it in Email Sending Settings before activating.",
+    provider_not_configured: "No email route is ready yet: connect your Gmail mailbox in Email Sending Settings, or configure Resend, then activate.",
     invalid_transition: "This sequence can no longer be activated from its current status.",
     invalid_trigger_config: "This sequence's trigger settings are incomplete or out of range — reopen it and check them.",
     request_ambiguous: "The request may or may not have completed — check this sequence's status before retrying.",
@@ -2074,9 +2074,9 @@ function AutomationPage({ activityOnly = false }) {
                 </div>
               ) : (
                 <div class="release-callout release-callout-warning">
-                  <strong>{t("Activation only takes effect once email delivery is configured.")}</strong>
+                  <strong>{t("Connect Gmail or configure Resend to start sending.")}</strong>
                   <p style={{ margin: "6px 0 10px" }}>
-                    {t("You can build and activate sequences here, but nothing will actually be enrolled or sent until your sender profile and email delivery are set up for this workspace. Editing a draft never sends anything.")}
+                    {t("Sequences send from your connected Gmail mailbox first, with Resend as an optional fallback. Until one route is ready, drafts can be built but activation will wait. Editing a draft never sends anything.")}
                   </p>
                   <button
                     id="autoEmailSettingsBtn"

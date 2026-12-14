@@ -917,12 +917,24 @@ async function processSendEmail(admin: AdminClient, job: JobRow): Promise<JobOut
     .select("display_name,reply_to_email,is_enabled,provider")
     .eq("user_id", job.user_id).maybeSingle();
   requireNoError(senderProfileError, "select_sender_profile");
-  if (!senderProfile || senderProfile.is_enabled !== true || senderProfile.provider !== "resend") {
-    return await rescheduleJob(admin, job, { retriable: false, category: "validation", errorCode: "sender_profile_unavailable", errorMessage: "No enabled sender profile is configured." });
+  // An explicitly disabled profile means "do not send" on every route.
+  // A missing profile no longer blocks a connected-mailbox send: display
+  // name and reply-to then derive from the mailbox connection itself.
+  // Resend remains a fallback only, and only with an enabled Resend
+  // sender profile plus its secrets.
+  if (senderProfile && senderProfile.is_enabled !== true) {
+    return await rescheduleJob(admin, job, { retriable: false, category: "validation", errorCode: "sender_profile_unavailable", errorMessage: "Email sending is disabled in the sender profile." });
   }
-  const replyTo = typeof senderProfile.reply_to_email === "string" && EMAIL_SHAPE.test(senderProfile.reply_to_email)
+  const profileDisplayName = senderProfile && typeof senderProfile.display_name === "string" &&
+      senderProfile.display_name.trim()
+    ? senderProfile.display_name
+    : null;
+  const replyTo = senderProfile && typeof senderProfile.reply_to_email === "string" &&
+      EMAIL_SHAPE.test(senderProfile.reply_to_email)
     ? senderProfile.reply_to_email
     : null;
+  const resendProfileReady = Boolean(senderProfile) && senderProfile!.provider === "resend" &&
+    Boolean(profileDisplayName) && Boolean(replyTo);
 
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
   const resendSendingDomain = Deno.env.get("RESEND_SENDING_DOMAIN");
@@ -949,15 +961,27 @@ async function processSendEmail(admin: AdminClient, job: JobRow): Promise<JobOut
       : Boolean(Deno.env.get("MICROSOFT_CLIENT_ID") && Deno.env.get("MICROSOFT_CLIENT_SECRET")));
   const route = queuedMessageId ? null : await resolveRoute(admin, job.user_id);
   const routeSteps: RouteStep[] = route
-    ? route.steps.filter((s) => s.via === "resend" || providerSecretsReady(s.via))
+    ? route.steps.filter((s) =>
+      s.via === "resend" ? (resendReady && resendProfileReady) : providerSecretsReady(s.via))
     : [{ via: "resend" }];
+  if (routeSteps.length === 0) {
+    // No usable route at all: no connected mailbox with its secrets, and
+    // Resend not fully configured. Retryable — configuring either route
+    // lets the next worker run send.
+    return await rescheduleJob(admin, job, { retriable: true, category: "provider", errorCode: "provider_not_configured", errorMessage: "No email route is configured: connect a Gmail mailbox or configure Resend.", delaySeconds: 300 });
+  }
   const firstStep = routeSteps[0];
-  if (firstStep.via === "resend" && !resendReady) {
+  if (firstStep.via === "resend" && (!resendReady || !resendProfileReady)) {
     return await rescheduleJob(admin, job, { retriable: true, category: "provider", errorCode: "provider_not_configured", errorMessage: "Email provider is not configured.", delaySeconds: 300 });
   }
   const senderAddress = firstStep.via !== "resend"
     ? firstStep.connection.email_address
     : resendSenderAddress;
+  // Display identity: sender profile when present, else the mailbox.
+  const senderDisplayName = profileDisplayName ??
+    (firstStep.via !== "resend" ? firstStep.connection.email_address.split("@")[0] : "RealtorCRM");
+  const effectiveReplyTo = replyTo ??
+    (firstStep.via !== "resend" ? firstStep.connection.email_address : null);
   // Every automated email carries a working unsubscribe link. Without the
   // signing secret no link can be made, so nothing is sent (retryable,
   // like a missing provider key).
@@ -974,7 +998,7 @@ async function processSendEmail(admin: AdminClient, job: JobRow): Promise<JobOut
     first_name: (typeof contact.full_name === "string" ? contact.full_name.trim().split(/\s+/)[0] : "") || "",
     full_name: typeof contact.full_name === "string" ? contact.full_name.trim() : "",
     email,
-    agent_name: senderProfile.display_name,
+    agent_name: senderDisplayName,
   };
   // The activation snapshot already guarantees only well-formed, allowlisted
   // {{tag}} placeholders reached this far — this substitution is a second,
@@ -1033,7 +1057,7 @@ async function processSendEmail(admin: AdminClient, job: JobRow): Promise<JobOut
         user_id: job.user_id, job_id: job.id, contact_id: contact.id, template_id: step.template_id,
         message_kind: "automation", idempotency_key: idempotencyKey,
         channel: "email", provider: firstStep.via !== "resend" ? firstStep.via : "resend", recipient: email, subject: renderedSubject, body_snapshot: renderedBody,
-        sender_display_name: senderProfile.display_name, sender_address: senderAddress, reply_to_email: senderProfile.reply_to_email,
+        sender_display_name: senderDisplayName, sender_address: senderAddress, reply_to_email: effectiveReplyTo,
         status: "queued", queued_at: nowIso, first_provider_attempt_at: nowIso,
         // Opaque, deterministic reply token (never an id, address or name):
         // resend-webhook maps an inbound reply back to this row through it.
@@ -1113,7 +1137,7 @@ async function processSendEmail(admin: AdminClient, job: JobRow): Promise<JobOut
   // directly), plus — when inbound replies are configured — this message's
   // opaque reply address, so a reply can be detected automatically.
   const replyToList = [
-    ...(replyTo ? [replyTo] : []),
+    ...(effectiveReplyTo ? [effectiveReplyTo] : []),
     ...(inboundDomain ? [replyAddress(replyToken, inboundDomain)] : []),
   ];
   // The footer is appended AFTER template rendering, so no template can
@@ -1151,7 +1175,7 @@ async function processSendEmail(admin: AdminClient, job: JobRow): Promise<JobOut
       if (step.via === "resend") { resendPending = true; break; }
       const providerLabel = step.via === "microsoft" ? "Microsoft" : "Gmail";
       const mailboxMessage = {
-        fromName: senderProfile.display_name,
+        fromName: senderDisplayName,
         fromEmail: step.connection.email_address,
         to: email,
         replyTo: replyToList,
@@ -1243,7 +1267,7 @@ async function processSendEmail(admin: AdminClient, job: JobRow): Promise<JobOut
 
   if (resendPending) {
   const providerBody: Record<string, unknown> = {
-    from: `${senderProfile.display_name} via RealtorCRM <${resendSenderAddress}>`,
+    from: `${senderDisplayName} via RealtorCRM <${resendSenderAddress}>`,
     to: [email],
     subject: renderedSubject,
     text: finalText,

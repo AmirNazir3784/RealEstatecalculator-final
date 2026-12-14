@@ -34,6 +34,7 @@ import {
   jsonResponse,
   readJsonBody,
 } from "../_shared/runtime.ts";
+import { hasUsableMailboxRoute } from "../_shared/mailbox-send.ts";
 
 const CONTROL_CHARS = /[\x00-\x1F\x7F]/;
 const UNSAFE_HEADER_CHARS = /[<>"\\,]/;
@@ -46,14 +47,27 @@ const TASK_PRIORITIES = new Set(["High", "Medium", "Low"]);
 const ALLOWED_CONTACT_STATUSES = new Set(["New Lead", "Qualified", "Nurturing", "Client", "Past Client", "Lost"]);
 const SUBJECT_MAX = 200;
 const BODY_MAX = 50_000;
-const REQUIRED_ENV_VARS = [
+// Always required, whichever transport sends: the worker secret (cron
+// authentication) and the unsubscribe signing secret (every automated
+// email must carry a working unsubscribe link).
+const ALWAYS_REQUIRED_ENV_VARS = [
+  "AUTOMATION_WORKER_SECRET",
+  "UNSUBSCRIBE_SIGNING_SECRET",
+];
+// Required only for the Resend fallback route. A connected Gmail/Outlook
+// mailbox (policy route, provider secrets set) is a complete sending
+// route on its own — activation must not demand Resend configuration
+// from a mailbox-only workspace.
+const RESEND_ENV_VARS = [
   "RESEND_API_KEY",
   "RESEND_SENDING_DOMAIN",
   "RESEND_WEBHOOK_SECRET",
-  "AUTOMATION_WORKER_SECRET",
-  // Phase 4E.2: every automated email must carry a working unsubscribe link.
-  "UNSUBSCRIBE_SIGNING_SECRET",
 ];
+const envReady = (names: string[]): boolean =>
+  names.every((name) => {
+    const value = Deno.env.get(name);
+    return Boolean(value && value.trim());
+  });
 
 const ACTIONS = new Set([
   "activate_rule",
@@ -298,16 +312,23 @@ async function buildActivationSnapshot(
     .eq("user_id", userId)
     .maybeSingle();
   if (senderProfileError) return { ok: false, error: "internal_error" };
-  if (!senderProfile || senderProfile.is_enabled !== true || senderProfile.provider !== "resend") {
+  // An explicitly disabled profile means "do not send" — respected on
+  // every route. A missing profile is fine when a mailbox route exists
+  // (display name / reply-to derive from the mailbox at send time).
+  if (senderProfile && senderProfile.is_enabled !== true) {
     return { ok: false, error: "sender_profile_unavailable" };
   }
-  if (!isValidDisplayName(senderProfile.display_name) || !isValidReplyTo(senderProfile.reply_to_email)) {
-    return { ok: false, error: "sender_profile_unavailable" };
+  const profileUsable = Boolean(senderProfile) &&
+    isValidDisplayName(senderProfile!.display_name) &&
+    isValidReplyTo(senderProfile!.reply_to_email);
+  const resendRouteReady = profileUsable && senderProfile!.provider === "resend" &&
+    envReady(RESEND_ENV_VARS);
+  const mailboxRouteReady = await hasUsableMailboxRoute(admin, userId);
+  if (!mailboxRouteReady && !resendRouteReady) {
+    return { ok: false, error: "provider_not_configured" };
   }
-
-  for (const name of REQUIRED_ENV_VARS) {
-    const value = Deno.env.get(name);
-    if (!value || !value.trim()) return { ok: false, error: "provider_not_configured" };
+  if (!envReady(ALWAYS_REQUIRED_ENV_VARS)) {
+    return { ok: false, error: "provider_not_configured" };
   }
 
   return {
@@ -320,7 +341,10 @@ async function buildActivationSnapshot(
       trigger_type: rule.trigger_type,
       trigger_config: normalizedTriggerConfig,
     },
-    senderProfile: { display_name: senderProfile.display_name, reply_to_email: senderProfile.reply_to_email },
+    senderProfile: {
+      display_name: profileUsable ? senderProfile!.display_name : "",
+      reply_to_email: profileUsable ? senderProfile!.reply_to_email : "",
+    },
   };
 }
 
@@ -499,8 +523,13 @@ Deno.serve(async (request: Request) => {
         .select("is_enabled,provider")
         .eq("user_id", user.id).maybeSingle();
       if (senderProfileError) return jsonResponse({ error: "internal_error" }, 500);
-      if (!senderProfile || senderProfile.is_enabled !== true || senderProfile.provider !== "resend") {
+      if (senderProfile && senderProfile.is_enabled !== true) {
         return jsonResponse({ error: "sender_profile_unavailable" }, 422);
+      }
+      const manualResendReady = Boolean(senderProfile) &&
+        senderProfile!.provider === "resend" && envReady(RESEND_ENV_VARS);
+      if (!manualResendReady && !(await hasUsableMailboxRoute(admin, user.id))) {
+        return jsonResponse({ error: "provider_not_configured" }, 422);
       }
 
       const { data: claimData, error: claimError } = await admin.rpc("realtoros_enroll_contact", {
