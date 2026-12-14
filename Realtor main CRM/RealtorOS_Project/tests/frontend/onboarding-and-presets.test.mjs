@@ -234,6 +234,32 @@ domTest("a pack whose requirement is missing is skipped with a reason", PACK_SCR
   assert.match(p.P.summarize(result), /Skipped 30 days after closing/);
 });
 
+domTest("a failed read is surfaced, not treated as an empty workspace", PACK_SCRIPTS, async () => {
+  const p = await packs();
+  // Treating a failed list as "nothing exists" made the install write
+  // blind and replaced the real error with a duplicate-name complaint.
+  p.window.App.store.automationRules.list = async () => {
+    throw new Error("permission denied for table automation_rules");
+  };
+  await assert.rejects(p.P.install(["buyer"]), /permission denied/);
+  assert.equal(p.calls.length, 0, "and nothing was written blind");
+});
+
+domTest("a rule whose steps fail is removed so a retry starts clean", PACK_SCRIPTS, async () => {
+  const p = await packs();
+  const deleted = [];
+  p.window.App.store.automationRules.delete = async (id) => { deleted.push(id); return true; };
+  p.window.App.store.automationSteps.create = async () => {
+    throw new Error("permission denied for table automation_steps");
+  };
+  const result = await p.P.install(["buyer"]);
+  assert.deepEqual(plain(result.created), []);
+  assert.equal(result.failed.length, 1);
+  assert.match(result.failed[0].error, /permission denied/);
+  assert.deepEqual(deleted, [p.rules[0].id],
+    "the half-built draft is deleted, not left to read as 'already there'");
+});
+
 // ---------------------------------------------------------------- onboarding
 
 const OB_SCRIPTS = [

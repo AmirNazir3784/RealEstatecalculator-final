@@ -429,3 +429,32 @@ domTest("the page reports what was already there instead of adding it twice", AU
   assert.deepEqual(plainList(mine.trigger_config), { days_before: 5, fire_hour: 7 },
     "my settings survive untouched");
 });
+
+domTest("a failed install stays open with the reason, instead of closing silently", AUTO_SCRIPTS, async () => {
+  const p = await autoPage();
+  // The live failure: every rule insert was permission-denied at the
+  // database while templates landed, and the dialog closed over a
+  // 2.8-second toast, so it looked like nothing had gone wrong.
+  p.window.App.store.automationRules.create = async () => {
+    throw new Error("permission denied for table automation_rules");
+  };
+  p.pane.querySelector("#autoStarterPackBtn").click();
+  await settle(p.window);
+  const m = packModal(p);
+  m.querySelectorAll(".pack-pick").forEach((c) => { c.checked = c.value === "buyer"; });
+  m.querySelector('[data-role="add"]').click();
+  await settle(p.window);
+
+  const stillOpen = packModal(p);
+  assert.ok(stillOpen && stillOpen.querySelector(".pack-pick"),
+    "the picker is still open after the failure");
+  const alert = stillOpen.querySelector('[data-role="install-error"]');
+  assert.ok(alert, "with a persistent error, not only a toast");
+  assert.match(alert.textContent, /Could not add/i);
+  assert.match(alert.textContent, /permission denied for table automation_rules/i,
+    "naming the real database error: " + alert.textContent);
+  assert.equal(stillOpen.querySelector('[data-role="add"]').disabled, false,
+    "and Add is usable again for a retry");
+  assert.ok(p.toasts.some((t) => t.kind === "danger" && /permission denied/i.test(t.message || "")),
+    JSON.stringify(p.toasts));
+});

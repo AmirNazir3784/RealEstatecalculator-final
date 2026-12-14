@@ -1143,12 +1143,37 @@ App.data = (function () {
   // never selects connector_token_hash or any other unrelated field.
   const UUID_PATTERN_ = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  const TEMPLATE_COLUMNS = "id,name,channel,subject,body_text,is_active,metadata,created_at,updated_at";
+  const TEMPLATE_COLUMNS = "id,name,channel,subject,body_text,is_active,visibility,metadata,created_at,updated_at";
   const TEMPLATE_NAME_MAX = 100;
   const TEMPLATE_SUBJECT_MAX = 200;
   const TEMPLATE_BODY_MAX = 50000;
 
   function isPlainObject_(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+  // Shared vs personal (Phase T2b-1/T2b-2). The column defaults to
+  // 'shared', and the insert policies only accept a shared row from a
+  // member holding the *_manage_shared permission — an agent-role member
+  // holds *_create_personal instead, so a create that never names
+  // visibility is refused by RLS for exactly the people the personal
+  // permission exists for. An explicit caller value wins (validated);
+  // otherwise the workspace context decides: shared when the member may
+  // manage shared rows, personal when they may only create their own.
+  // When the context has not loaded (or grants neither), visibility is
+  // left out entirely and the database default + RLS answer as before —
+  // guessing 'personal' for an owner whose context failed to load would
+  // quietly narrow who their sequences may act on.
+  function libraryVisibility_(explicit, manageKey, createKey) {
+    if (explicit !== undefined) {
+      if (explicit !== "shared" && explicit !== "personal") {
+        throw new Error("Visibility must be shared or personal.");
+      }
+      return explicit;
+    }
+    const w = App.workspace;
+    if (!w || typeof w.ready !== "function" || !w.ready() || typeof w.can !== "function") return undefined;
+    if (w.can(manageKey)) return "shared";
+    if (w.can(createKey)) return "personal";
+    return undefined;
+  }
   function validateJsonObjectField_(value, label) {
     if (value === undefined || value === null) return {};
     if (!isPlainObject_(value)) throw new Error((label || "This field") + " must be a plain object.");
@@ -1227,6 +1252,9 @@ App.data = (function () {
       is_active: validateOptionalBoolean_(model.isActive, true, "is_active must be true or false."),
       metadata: validateJsonObjectField_(model.metadata, "Template metadata")
     };
+    const templateVisibility = libraryVisibility_(
+      model.visibility, "templates_manage_shared", "templates_create_personal");
+    if (templateVisibility !== undefined) row.visibility = templateVisibility;
     const { data, error } = await client().from("message_templates").insert(row).select(TEMPLATE_COLUMNS).single();
     if (error) throw friendlyTemplateConstraintError_(error);
     return data;
@@ -1252,6 +1280,10 @@ App.data = (function () {
       row.is_active = patch.isActive;
     }
     if ("metadata" in patch) row.metadata = validateJsonObjectField_(patch.metadata, "Template metadata");
+    if ("visibility" in patch) {
+      row.visibility = libraryVisibility_(
+        patch.visibility, "templates_manage_shared", "templates_create_personal");
+    }
     if (Object.keys(row).length === 0) throw new Error("Nothing to update.");
 
     if (row.is_active === true) {
@@ -1399,6 +1431,9 @@ App.data = (function () {
           legacy_needs_review: true
         }
       };
+      const importVisibility = libraryVisibility_(
+        undefined, "templates_manage_shared", "templates_create_personal");
+      if (importVisibility !== undefined) row.visibility = importVisibility;
       try {
         const { data, error } = await client().from("message_templates").insert(row).select("id,name").single();
         if (error) throw error;
@@ -1419,11 +1454,15 @@ App.data = (function () {
   // automation_steps. It never inserts into automation_enrollments,
   // automation_jobs, automation_runs, outbound_messages, or
   // webhook_events, and never calls an email provider — there is no code
-  // path here capable of doing so. New rules are always forced to
-  // status:'draft' on create, and updateAutomationRule never accepts (or
+  // path here capable of doing so. New rules are always drafts: the
+  // status column is never named on insert (Phase 4D revoked the
+  // authenticated column grant for it on purpose, so naming it is a
+  // permission-denied error, not a safeguard), the column default is
+  // 'draft', and the insert policy's WITH CHECK requires status='draft'.
+  // updateAutomationRule never accepts (or
   // even looks at) a "status" patch key, so this module has no way to
   // activate a rule.
-  const RULE_COLUMNS = "id,name,trigger_type,status,timezone,audience_filter,trigger_config,stop_on_reply,stop_on_unsubscribe,daily_enrollment_limit,metadata,created_at,updated_at";
+  const RULE_COLUMNS = "id,name,trigger_type,status,timezone,visibility,audience_filter,trigger_config,stop_on_reply,stop_on_unsubscribe,daily_enrollment_limit,metadata,created_at,updated_at";
   const RULE_TRIGGER_TYPES = [
     "new_lead", "contact_created", "contact_status_changed", "manual",
     // Phase 2A
@@ -1693,7 +1732,8 @@ App.data = (function () {
       user_id: user.id,
       name: validateRuleName_(model.name),
       trigger_type: triggerType,
-      status: "draft", // hard-forced — this phase never activates a rule
+      // No status key: see the section comment above. Naming it here
+      // made every rule insert fail with permission denied.
       timezone: validateTimezone_(model.timezone),
       audience_filter: validateAudienceFilterShape_(triggerType, model.audienceFilter),
       trigger_config: validateTriggerConfigShape_(triggerType, model.triggerConfig),
@@ -1702,6 +1742,9 @@ App.data = (function () {
       daily_enrollment_limit: validateDailyLimit_(model.dailyEnrollmentLimit != null ? model.dailyEnrollmentLimit : 100),
       metadata: validateJsonObjectField_(model.metadata, "Rule metadata")
     };
+    const ruleVisibility = libraryVisibility_(
+      model.visibility, "automation_manage_shared", "automation_create_personal");
+    if (ruleVisibility !== undefined) row.visibility = ruleVisibility;
     const { data, error } = await client().from("automation_rules").insert(row).select(RULE_COLUMNS).single();
     if (error) throw friendlyRuleConstraintError_(error);
     return data;
@@ -1733,6 +1776,10 @@ App.data = (function () {
     if ("audienceFilter" in patch) row.audience_filter = validateJsonObjectField_(patch.audienceFilter, "Audience filter");
     if ("triggerConfig" in patch) row.trigger_config = validateJsonObjectField_(patch.triggerConfig, "Trigger settings");
     if ("metadata" in patch) row.metadata = validateJsonObjectField_(patch.metadata, "Rule metadata");
+    if ("visibility" in patch) {
+      row.visibility = libraryVisibility_(
+        patch.visibility, "automation_manage_shared", "automation_create_personal");
+    }
     if (Object.keys(row).length === 0) throw new Error("Nothing to update.");
     // Re-validate the EFFECTIVE trigger_type + audience_filter combination
     // (whichever of the two is actually changing, against whichever

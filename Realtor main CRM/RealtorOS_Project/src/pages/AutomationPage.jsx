@@ -247,6 +247,7 @@ function StarterPackModalBody({ packs, onInstalled, handle }) {
   const { t } = useI18n();
   const [selected, setSelected] = useState(() => packs.map((p) => p.id));
   const [busy, setBusy] = useState(false);
+  const [installError, setInstallError] = useState("");
 
   function toggle(id) {
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -261,20 +262,34 @@ function StarterPackModalBody({ packs, onInstalled, handle }) {
       return;
     }
     setBusy(true);
+    setInstallError("");
     try {
       const settings = (window.App.store.getState() && window.App.store.getState().settings) || {};
       const result = await window.App.starterPacks.install(picked, {
         timezone: settings.timezone || "UTC",
       });
+      const summary = window.App.starterPacks.summarize(result);
+      if (result.failed.length) {
+        // Stay open with the reason on screen. Closing here and relying
+        // on a 2.8-second toast made a total failure look exactly like
+        // success: dialog gone, nothing created, no error seen.
+        setBusy(false);
+        setInstallError(summary);
+        window.App.app.toast(summary, "danger");
+        await onInstalled();
+        return;
+      }
       handle.close();
-      window.App.app.toast(window.App.starterPacks.summarize(result), result.failed.length ? "danger" : "success");
+      window.App.app.toast(summary, "success");
       if (result.created.length) {
         window.App.app.toast(t("They are all drafts - read them, then activate."), "info");
       }
       await onInstalled();
     } catch (err) {
       setBusy(false);
-      window.App.app.toast(t("Could not add: ") + ((err && err.message) || "Unknown error"), "danger");
+      const message = t("Could not add: ") + ((err && err.message) || "Unknown error");
+      setInstallError(message);
+      window.App.app.toast(message, "danger");
     }
   }
 
@@ -287,6 +302,12 @@ function StarterPackModalBody({ packs, onInstalled, handle }) {
             {t("Nothing sends until you read it, make it sound like you, and activate it yourself.")}
           </p>
         </div>
+        {installError && (
+          <div class="release-callout release-callout-warning" role="alert" data-role="install-error" style={{ marginBottom: "12px" }}>
+            <strong>{t("Some sequences could not be added.")}</strong>
+            <p style={{ margin: "6px 0 0" }}>{installError}</p>
+          </div>
+        )}
         <div class="form-grid">
           {packs.map((pack) => (
             <label key={pack.id} class="field full" style={{ flexDirection: "row", alignItems: "flex-start", gap: "10px" }}>
@@ -1840,10 +1861,15 @@ function AutomationPage({ activityOnly = false }) {
       setTemplates(templatesRes || []);
       setLoaded(true);
       setError("");
+      const visibleCount = activityOnly
+        ? (rulesRes || []).filter((r) => r.status !== "draft").length
+        : (rulesRes ? rulesRes.length : 0);
       setLiveStatus({
-        text: rulesRes && rulesRes.length
-          ? `Loaded ${rulesRes.length} sequence${rulesRes.length === 1 ? "" : "s"}.`
-          : t("No draft sequences yet."),
+        text: visibleCount
+          ? `Loaded ${visibleCount} sequence${visibleCount === 1 ? "" : "s"}.`
+          : activityOnly
+            ? t("No plan activity yet.")
+            : t("No draft sequences yet."),
         kind: "",
       });
     } catch (err) {
@@ -2029,7 +2055,7 @@ function AutomationPage({ activityOnly = false }) {
             </button>
           </PageHeader>
 
-          {!(profileEnabled && personalConnected) && (
+          {loaded && !(profileEnabled && personalConnected) && (
             <div style={{ marginBottom: "16px" }}>
               {profileEnabled ? (
                 <div class="release-callout">
@@ -2098,7 +2124,16 @@ function AutomationPage({ activityOnly = false }) {
             <EmptyState
               title={t("No draft sequences yet")}
               description={t("Build your first sequence: choose a trigger, add email and task steps, then activate it when you're ready. Editing a draft never sends anything.")}
-            />
+            >
+              <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap", marginTop: "12px" }}>
+                <button type="button" class="btn btn-primary" onClick={() => openRuleModal(null)}>
+                  <Icon name="plus" /> {t("Create Draft Sequence")}
+                </button>
+                <button type="button" class="btn" onClick={openStarterPackModal}>
+                  <Icon name="plus" /> {t("Add starter sequences")}
+                </button>
+              </div>
+            </EmptyState>
           </div>
         ) : (
           <div key="rules-list">

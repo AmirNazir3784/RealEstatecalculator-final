@@ -310,13 +310,14 @@ App.starterPacks = (function () {
     const failed = [];
 
     // Read what exists ONCE, so the whole run is decided against one
-    // consistent picture.
-    let templates = [];
-    try { templates = await S().messageTemplates.list({ orderBy: "name" }); }
-    catch (err) { templates = []; }
-    let rules = [];
-    try { rules = await S().automationRules.list(); }
-    catch (err) { rules = []; }
+    // consistent picture. A failed read is NOT "nothing exists": treating
+    // it as empty made the install write blind, and the real error (a
+    // missing column, a refused policy) was replaced by whatever the
+    // first blind write happened to hit — usually a duplicate-name
+    // complaint about a template a previous attempt had already made.
+    // Let it throw; both callers surface it and stay open.
+    const templates = await S().messageTemplates.list({ orderBy: "name" });
+    const rules = await S().automationRules.list();
 
     const templateByName = {};
     (templates || []).forEach((t) => { if (t && t.name) templateByName[t.name] = t; });
@@ -346,6 +347,7 @@ App.starterPacks = (function () {
           }
           continue;
         }
+        let rule = null;
         try {
           // The template first: a Send Email step cannot exist without one.
           // An existing template of the same name is reused, not duplicated.
@@ -354,11 +356,10 @@ App.starterPacks = (function () {
             : await S().messageTemplates.create(Object.assign({}, item.template, { isActive: true }));
           templateByName[item.template.name] = template;
 
-          const rule = await S().automationRules.create(Object.assign({}, item.rule, {
+          rule = await S().automationRules.create(Object.assign({}, item.rule, {
             timezone: opts.timezone || "UTC",
             metadata: { starter_pack: pack.id }
           }));
-          ruleByName[name] = rule;
 
           let order = 1;
           for (const step of item.steps) {
@@ -367,8 +368,17 @@ App.starterPacks = (function () {
               templateId: step.actionType === "send_email" ? template.id : undefined
             }));
           }
+          ruleByName[name] = rule;
           created.push(name);
         } catch (err) {
+          // A rule whose steps did not all land is a half-built draft.
+          // Left behind, the next attempt would read it as "already
+          // there" and never finish it, so remove it (its steps cascade)
+          // and let a retry start clean. The template stays: it is
+          // complete on its own and is reused by name.
+          if (rule && rule.id && S().automationRules.delete) {
+            try { await S().automationRules.delete(rule.id); } catch (cleanupErr) { /* reported below either way */ }
+          }
           failed.push({ name, error: (err && err.message) || "unknown error" });
         }
       }
