@@ -4,8 +4,10 @@
 // deployment/dist-crm/, copies static runtime files (config.js, preferences.js,
 // fonts, icons, images, i18n, manifest, unsubscribe.html, .htaccess), and
 // generates the production service-worker shell manifest:
-//   * assets/js/config.js  websiteUrl  http://localhost:5501
+//   * assets/js/config.js  websiteUrl  http://localhost:5501 (dev source)
 //                            -> https://everyrealestatecalculator.com
+//                            (a source already carrying the production URL
+//                            is accepted as-is)
 //   * sw.js                VERSION   -> per-build cache stamp
 //                          SHELL     -> exact built dist-crm files
 // Run from anywhere:  node deployment/package-crm.mjs
@@ -53,11 +55,16 @@ for (const dirName of ['icons', 'images', 'i18n', 'fonts']) {
   }
 }
 
-// 3. Apply production websiteUrl on output copy only.
+// 3. Apply production websiteUrl on output copy only. Source may carry
+// either the dev URL (rewritten here) or the production URL already
+// (accepted as-is); anything else means the source changed unexpectedly.
 const cfgPath = join(out, 'assets', 'js', 'config.js');
 const cfg = readFileSync(cfgPath, 'utf8');
-if (!cfg.includes(DEV_URL)) throw new Error('package-crm: expected development websiteUrl not found in config.js — source changed, review before packaging.');
-writeFileSync(cfgPath, cfg.replace(DEV_URL, PROD_URL));
+if (cfg.includes(DEV_URL)) {
+  writeFileSync(cfgPath, cfg.replace(DEV_URL, PROD_URL));
+} else if (!cfg.includes(PROD_URL)) {
+  throw new Error('package-crm: neither development nor production websiteUrl found in config.js — source changed, review before packaging.');
+}
 
 // 4. Stamp service-worker cache VERSION and sync SHELL list to actual built files.
 const BUILT_SHELL_EXT = /\.(html|js|css|json|webmanifest|woff2?|png|jpe?g|ico|svg|webp|avif)$/i;
