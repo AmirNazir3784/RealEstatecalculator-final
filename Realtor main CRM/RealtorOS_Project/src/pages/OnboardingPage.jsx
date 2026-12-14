@@ -377,7 +377,14 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
         const result = await window.App.starterPacks.install(packs, {
           timezone: draft.timezone || getSettings().timezone || "UTC",
         });
-        window.App.app.toast(window.App.starterPacks.summarize(result), result.failed.length ? "danger" : "success");
+        const summary = window.App.starterPacks.summarize(result);
+        window.App.app.toast(summary, result.failed.length ? "danger" : "success");
+        if (result.failed.length) {
+          // Stay on this step with the reason showing, rather than
+          // advancing as if the sequences were added. Skip still works.
+          setStepError(summary);
+          return false;
+        }
         return true;
       }
 
@@ -507,6 +514,11 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
             <p class="form-help">
               {t("Added as")} <strong>{t("drafts")}</strong>. {t("Nothing sends until you read it and switch it on.")}
             </p>
+            {stepError ? (
+              <div class="release-callout release-callout-warning" role="alert" data-role="install-error" style={{ marginBottom: "12px" }}>
+                {stepError}
+              </div>
+            ) : null}
             <div class="form-grid">
               {allPacks.map((pack) => {
                 const checked = packs.indexOf(pack.id) >= 0;
