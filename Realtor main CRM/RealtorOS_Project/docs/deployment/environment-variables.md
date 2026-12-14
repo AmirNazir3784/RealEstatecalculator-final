@@ -1,16 +1,21 @@
 # RealtorOS — Environment Variable Reference
 
 Complete inventory of every environment variable read by any Edge Function,
-produced by searching the actual source:
+produced by searching the actual source (note: some reads go through helpers —
+`requiredEnv(...)` in `mailbox-connect`, `getEnv(...)` in `_shared/push.ts` —
+so a plain `Deno.env.get` grep undercounts):
 
 ```bash
-grep -rn "Deno.env.get" supabase/functions/ --include='*.ts'
+grep -rnE 'Deno\.env\.get|requiredEnv\("|getEnv\("' supabase/functions/ --include='*.ts'
 ```
 
-Fifteen distinct names are read. Five are supplied automatically by the Supabase
-platform; **five must be set manually**; five are optional (two settings, plus
-the three Phase 3B push keys, which are optional only in the sense that push
-simply does not happen without them).
+**Twenty-three distinct names** are read (verified 2026-12-14). Five are
+supplied automatically by the Supabase platform (§2); **five must be set
+manually** for automation/Resend sending (§1); **eight mailbox variables**
+are required only for Gmail/Outlook mailbox connection and sending (§1d);
+five are optional (two settings, plus the three Phase 3B push keys, which
+are optional only in the sense that push simply does not happen without
+them). Names only in this document — never record a value here.
 
 ---
 
@@ -65,6 +70,32 @@ public key it was created with, so after a rotation every browser must
 subscribe again and old endpoints start returning `403`. Generate once.
 
 The `List-Unsubscribe` header always points at the function (`…/functions/v1/email-unsubscribe?t=…`); one-click unsubscribe from mail apps needs no HTML, so it works on any domain.
+
+
+## 1d. Mailbox connection & sending (Gmail / Outlook)
+
+Required only if agents connect their own mailbox (personal or shared) for
+sending. Without them, mailbox connect fails and sending routes degrade to
+plain Resend. Read by `mailbox-connect` (via `requiredEnv`) and checked for
+presence by `process-automation`, `send-direct-email`, and `send-test-email`
+before a mailbox route step is used. These are **separate OAuth clients from
+Supabase Auth sign-in** — do not reuse the sign-in client for mailbox sending.
+
+| Variable | Used by | Required when | How to obtain |
+|---|---|---|---|
+| `GOOGLE_CLIENT_ID` | `mailbox-connect`, `process-automation`, `send-direct-email`, `send-test-email` | Before any Gmail mailbox can connect or send | Google Cloud Console → APIs & Services → Credentials → OAuth client (Gmail send scope). |
+| `GOOGLE_CLIENT_SECRET` | same | Same | Same OAuth client. Server secret. |
+| `MICROSOFT_CLIENT_ID` | `mailbox-connect`, `process-automation`, `send-direct-email`, `send-test-email` | Before any Outlook mailbox can connect or send | Microsoft Entra app registration (Mail.Send). Optional if Outlook is not offered. |
+| `MICROSOFT_CLIENT_SECRET` | same | Same | Same app registration. Server secret. |
+| `MAILBOX_OAUTH_STATE_SECRET` | `mailbox-connect` | Before any mailbox OAuth flow can start | You generate it; at least 32 characters. Signs the 10-minute OAuth state token. |
+| `MAILBOX_TOKEN_ENCRYPTION_KEY` | `mailbox-connect`, `process-automation`, `send-direct-email`, `send-test-email` | Before any mailbox can connect or send | You generate it: base64 of exactly 32 bytes. Encrypts stored refresh tokens (AES-256-GCM). **Rotating it makes every stored mailbox token undecryptable — all mailboxes must reconnect.** |
+| `MAILBOX_OAUTH_REDIRECT_URL` | `mailbox-connect` | Before any mailbox OAuth flow can start | The public callback URL of the deployed `mailbox-connect` function; must be registered verbatim as an authorized redirect URI with Google (and Microsoft, if used). Not a secret, but must match exactly. |
+| `MAILBOX_APP_URL` | `mailbox-connect` | Before any mailbox OAuth flow can start | Base URL of the CRM app, used for the post-callback redirect back into the app. Not a secret. |
+
+Missing-value behaviour: `mailbox-connect` fails closed (`requiredEnv`
+throws) so no half-connected mailbox is stored; the sending functions treat
+a missing encryption key or provider client pair as "mailbox route
+unavailable" and fall back to Resend where the workspace policy allows it.
 
 ### Why `manage-automation` needs all five
 
@@ -166,12 +197,14 @@ of each pair is always injected, so this should not occur.
 |---|:--:|:--:|:--:|:--:|:--:|---|:--:|
 | `create-sheet-connection` | — | — | — | — | — | — | yes |
 | `ingest-sheet-leads` | — | — | — | — | — | — | yes |
-| `send-test-email` | **yes** | **yes** | — | — | — | — | yes |
+| `send-test-email` | **yes** (Resend path) | **yes** (Resend path) | — | — | — | mailbox vars (§1d, presence-checked) | yes |
 | `email-unsubscribe` | — | — | — | — | **yes** | — | yes |
 | `import-lead-file` | — | — | — | — | — | — | yes |
 | `resend-webhook` | inbound replies only | — | **yes** | — | — | `INBOUND_REPLY_DOMAIN` | yes |
 | `manage-automation` | presence only | presence only | presence only | presence only | presence only | — | yes |
-| `process-automation` | **yes** | **yes** | — | **yes** | **yes** | `UNSUBSCRIBE_PAGE_URL`, `INBOUND_REPLY_DOMAIN` | yes |
+| `process-automation` | **yes** | **yes** | — | **yes** | **yes** | `UNSUBSCRIBE_PAGE_URL`, `INBOUND_REPLY_DOMAIN`, mailbox vars (§1d, presence-checked per route) | yes |
+| `mailbox-connect` | — | — | — | — | — | mailbox vars (§1d, all required for the provider being connected) | yes |
+| `send-direct-email` | fallback only | fallback only | — | — | — | mailbox vars (§1d, presence-checked per route) | yes |
 
 "presence only" = the value is never used, only checked for existence during
 activation preflight.
@@ -192,6 +225,8 @@ symptom. Use this table to diagnose.
 | Any of the five required | `manage-automation` refuses to activate any rule: `provider_not_configured` (HTTP 422). |
 | Any of `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | `process-automation` skips the push step on every run. Notifications still appear in the app; nothing is queued up and nothing is lost, because rows stay `pending` and go out once the keys are set. No error is logged — this is the normal pre-go-live state. |
 | `vapidPublicKey` missing from `config.js` while the secrets are set | The server could push but no browser can subscribe: Settings → Notifications shows the pre-go-live line and nobody ever has a device. |
+| Any mailbox var (§1d) | `mailbox-connect` refuses to start/finish the OAuth flow; sending functions skip mailbox route steps and degrade to Resend. No email is lost, but nothing sends *from the agent's mailbox*. |
+| `MAILBOX_TOKEN_ENCRYPTION_KEY` changed after mailboxes connected | Stored refresh tokens no longer decrypt; every connected mailbox must disconnect/reconnect. |
 | `vapidPublicKey` **different** from `VAPID_PUBLIC_KEY` | Subscriptions are created against the wrong key and every push is refused with `403`. The worker counts the failures and, after three attempts, marks each notification `failed`. |
 
 All failures are recoverable simply by setting the secret and, for
@@ -213,6 +248,10 @@ their next cold start (redeploy to force it immediately).
 | `UNSUBSCRIBE_SIGNING_SECRET` | **Avoid unless it leaked.** Every unsubscribe link already sent stops working (it shows "This unsubscribe link has expired"), and reply tokens change for new messages (replies to older emails are no longer matched automatically). If you must rotate, mention the change to recipients through another channel, and handle unsubscribe requests that arrive by reply with **Mark as unsubscribed**. |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | **Avoid unless the private key leaked.** Every device unsubscribes itself in effect: endpoints created against the old key start returning `403`, and each agent has to turn notifications back on per device. If you must, set both secrets and `config.js` in the same deploy, then clear the stale rows: `delete from public.push_subscriptions;` — they cannot be pushed to again. |
 | `VAPID_SUBJECT` | Safe to change at any time. It is sent with each push; no subscription depends on it. |
+| `GOOGLE_CLIENT_SECRET` / `MICROSOFT_CLIENT_SECRET` | Create a new secret in the provider console, set it, verify a mailbox test send, then revoke the old secret. Existing refresh tokens keep working. |
+| `MAILBOX_OAUTH_STATE_SECRET` | Safe to rotate; only in-flight OAuth flows (10-minute state tokens) fail and can be restarted. |
+| `MAILBOX_TOKEN_ENCRYPTION_KEY` | **Avoid unless it leaked.** Stored refresh tokens become undecryptable; every mailbox must reconnect after rotation. |
+| `MAILBOX_OAUTH_REDIRECT_URL` / `MAILBOX_APP_URL` | Not secrets. If the function/app URL changes, update the provider's registered redirect URI and this value together, or OAuth callbacks fail. |
 | `INBOUND_REPLY_DOMAIN` | Set up receiving for the new domain first. Replies to emails sent before the change go to the old address; keep it receiving until those conversations end. |
 
 Rotating `AUTOMATION_WORKER_SECRET` requires updating two places. Unschedule the

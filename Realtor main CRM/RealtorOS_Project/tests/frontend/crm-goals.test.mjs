@@ -53,6 +53,8 @@ dom("a goal shows its target and what has been done against it", async () => {
   const shown = p.text();
   assert.match(shown, /30,000|30000/, "the target is on the card: " + shown.slice(0, 300));
   assert.match(shown, /15,000|15000|50%/, "and the progress against it");
+  assert.match(shown, /2026 Annual Goal/, "the year is a year, not a grouped number");
+  assert.doesNotMatch(shown, /2,026/, "no thousands separator in the year");
 });
 
 dom("progress counts this year's closed deals and nothing else", async () => {

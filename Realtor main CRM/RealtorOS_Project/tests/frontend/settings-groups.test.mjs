@@ -96,3 +96,24 @@ dom("Business Profile fills blank name and email from the signed-in user", async
   assert.equal(p.state.settings.agentName, "Naveed Aslam", "save persists the fallback name");
   assert.equal(p.state.settings.agentEmail, "naveed@example.com", "save persists the fallback email");
 });
+
+dom("Modules lists only modules it controls, with navigation wording", async () => {
+  const p = await settings();
+  await p.window.App.pages.release.renderSettings(p.pane, "modules");
+  await settle(p.window);
+  const text = p.pane.querySelector("#settingsContent").textContent;
+  assert.match(text, /Visible in navigation/);
+  assert.doesNotMatch(text, /Shown in sidebar|in your sidebar/);
+  const labels = Array.from(p.pane.querySelectorAll(".split-row-label strong"), (e) => e.textContent);
+  assert.ok(labels.includes("AI Prompts"), JSON.stringify(labels));
+  assert.ok(!labels.includes("Team"),
+    "Team visibility is team-mode/permission gated, not a module toggle: " + JSON.stringify(labels));
+});
+
+dom("empty AI Prompts library says No AI prompts found", async () => {
+  const p = await page(SCRIPTS, { aiPrompts: [] });
+  await p.window.App.pages.release.renderPrompts(p.pane);
+  await settle(p.window);
+  assert.match(p.pane.textContent, /No AI prompts found/);
+  assert.doesNotMatch(p.pane.textContent, /No ai prompts found/);
+});

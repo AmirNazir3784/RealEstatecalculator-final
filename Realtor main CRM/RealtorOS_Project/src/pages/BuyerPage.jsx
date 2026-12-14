@@ -82,7 +82,7 @@ function BuyerPropertiesCard({ properties, contacts, currency }) {
                 <div class="sub">
                   {p.status}
                   {c ? ` · ${t("for {0}", c.name)}` : ""}
-                  {p.beds ? ` · ${p.beds}bd/${p.baths || 0}ba` : ""}
+                  {p.beds ? ` · ${p.beds}bd${p.baths ? `/${p.baths}ba` : ""}` : p.baths ? ` · ${p.baths}ba` : ""}
                 </div>
               </div>
               <div class="meta-right">

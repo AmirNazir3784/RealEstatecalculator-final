@@ -1,5 +1,15 @@
 # Phase 2A — time-based and deal-based automation triggers
 
+> **⚠️ HISTORICAL DOCUMENT — do not treat as current state.** This is a
+> dated phase playbook/spec kept for the record. Its claims about live
+> migrations, deployed Edge Functions, secrets, cron jobs, file layout,
+> and what is/isn't built are **stale** (the frontend is now a Vite 6 +
+> Preact 11 / vanilla-shell hybrid, there are 10 Edge Functions, and
+> mailbox sending exists). For current truth use the root `README.md`,
+> `docs/README.md`, `docs/deployment/environment-variables.md`, the
+> code, and the Supabase dashboard. Verify any step here against the
+> code before acting on it.
+
 **Status:** built, tested, **not applied to the live project.**
 **Migration:** `supabase/migrations/20261015120000_phase_2a_time_based_triggers.sql`
 **Rollback:** `supabase/rollback/phase_2a_time_based_triggers_revert.sql`

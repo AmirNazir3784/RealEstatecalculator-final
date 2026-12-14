@@ -806,7 +806,9 @@ function todaySections(state) {
         deals,
         milestones: Array.isArray(state.milestones) ? state.milestones : [],
         showings: Array.isArray(state.showings) ? state.showings : [],
-        settings: state.settings || { pipelineStages: [], contactStages: [] },
+        settings: Object.assign({ pipelineStages: [], contactStages: [] }, state.settings, {
+          pipelineStages: (state.settings && state.settings.pipelineStages) || [],
+        }),
       })
     : null;
   const pastDueClosings = attention
@@ -1407,7 +1409,7 @@ function SettingsOverviewPane() {
     "google-sheets":    t("Import leads from a Google Sheet automatically"),
     "sheet-imports":    t("Review imports and fix rejected leads"),
     "email-sending":    t("Sender identity and delivery tests"),
-    "modules":          t("Choose what appears in your sidebar"),
+    "modules":          t("Choose what appears in your navigation"),
     "dashboard":        t("Choose what your dashboard shows"),
     "data-safety":      t("Export or restore your whole workspace as a JSON file"),
     "custom-fields":    t("Add custom fields to contacts, deals, properties and tasks."),
@@ -2145,7 +2147,13 @@ function ModulesCategory({ onSaved }) {
   const cust = window.App.customization;
   const S = () => window.App.store;
 
-  const mods = useMemo(() => (window.App.app ? window.App.app.moduleCatalog() : []), []);
+  const mods = useMemo(
+    () =>
+      window.App.app && cust
+        ? window.App.app.moduleCatalog().filter((m) => cust.isModuleLocked(m.id) || cust.isOptionalModule(m.id))
+        : [],
+    [cust],
+  );
   const widgetsByModule = useMemo(() => {
     const map = {};
     if (cust) {

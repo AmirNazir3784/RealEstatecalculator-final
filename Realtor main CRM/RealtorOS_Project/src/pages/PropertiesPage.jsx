@@ -45,9 +45,9 @@ function PropertyModalBody({ id, initial, currency, contacts, handle }) {
   const [status, setStatus] = useState(initial.status || "Active");
   const [listPrice, setListPrice] = useState(String(initial.listPrice || 0));
   const [offerPrice, setOfferPrice] = useState(String(initial.offerPrice || 0));
-  const [beds, setBeds] = useState(String(initial.beds || 0));
-  const [baths, setBaths] = useState(String(initial.baths || 0));
-  const [sqft, setSqft] = useState(String(initial.sqft || 0));
+  const [beds, setBeds] = useState(initial.beds ? String(initial.beds) : "");
+  const [baths, setBaths] = useState(initial.baths ? String(initial.baths) : "");
+  const [sqft, setSqft] = useState(initial.sqft ? String(initial.sqft) : "");
   const [listingDate, setListingDate] = useState(initial.listingDate || "");
   const [targetClose, setTargetClose] = useState(initial.targetClose || "");
   const [contactId, setContactId] = useState(initial.contactId || "");
@@ -409,7 +409,7 @@ export function PropertiesListView() {
                       </td>
                       <td data-label={t("Status")}><PropertyStatusBadge status={p.status} /></td>
                       <td class="num" data-label={t("List Price")}>{p.listPrice ? util.formatCurrency(p.listPrice, cur) : "—"}</td>
-                      <td data-label={t("Beds/Baths")}>{p.beds || 0} / {p.baths || 0}</td>
+                      <td data-label={t("Beds/Baths")}>{p.beds || p.baths ? `${p.beds || "—"} / ${p.baths || "—"}` : "—"}</td>
                       <td class="num" data-label={t("Sq Ft")}>{p.sqft ? p.sqft.toLocaleString() : "—"}</td>
                       <td data-label={t("Client")}>
                         {contact ? (
@@ -495,7 +495,7 @@ export function PropertyDetailView({ id }) {
   const stats = [
     { label: t("List Price"), value: p.listPrice ? util.formatCurrency(p.listPrice, cur) : "—" },
     { label: t("Offer Price"), value: p.offerPrice ? util.formatCurrency(p.offerPrice, cur) : "—" },
-    { label: t("Beds / Baths"), value: `${p.beds || 0} / ${p.baths || 0}` },
+    { label: t("Beds / Baths"), value: p.beds || p.baths ? `${p.beds || "—"} / ${p.baths || "—"}` : "—" },
     { label: t("Sq Ft"), value: p.sqft ? p.sqft.toLocaleString() : "—" },
   ];
 

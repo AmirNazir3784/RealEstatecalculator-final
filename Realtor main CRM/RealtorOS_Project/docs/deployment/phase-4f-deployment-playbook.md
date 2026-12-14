@@ -1,5 +1,15 @@
 # RealtorOS — Phase 4F Production Deployment Playbook
 
+> **⚠️ HISTORICAL DOCUMENT — do not treat as current state.** This is a
+> dated phase playbook/spec kept for the record. Its claims about live
+> migrations, deployed Edge Functions, secrets, cron jobs, file layout,
+> and what is/isn't built are **stale** (the frontend is now a Vite 6 +
+> Preact 11 / vanilla-shell hybrid, there are 10 Edge Functions, and
+> mailbox sending exists). For current truth use the root `README.md`,
+> `docs/README.md`, `docs/deployment/environment-variables.md`, the
+> code, and the Supabase dashboard. Verify any step here against the
+> code before acting on it.
+
 A runbook. Follow it top to bottom. Every section ends with a **STOP GATE** —
 do not continue past a gate that has not passed.
 

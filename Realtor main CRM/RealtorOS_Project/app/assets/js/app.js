@@ -644,8 +644,8 @@ App.app = (function () {
     if (!host) return;
     const hubId = isHubListPath(path) ? hubForPath(path) : null;
     const tabs = hubId ? hubTabs(hubId) : [];
-    const sections = hubId === "plans" && TEMPLATE_PATHS.includes(path) ? templateSections() : [];
-    const activePath = sections.length ? sections[0].path : path;
+    const sections = hubId === "plans" ? templateSections() : [];
+    const activePath = TEMPLATE_PATHS.includes(path) && sections.length ? sections[0].path : path;
     if (tabs.length < 2 && !sections.length) {
       host.innerHTML = "";
       host.hidden = true;
@@ -1282,6 +1282,9 @@ App.app = (function () {
     markActive(path);
     renderHubTabs(path);
     setTopActions("");
+    const routeHub = hubById(hubForPath(path));
+    const initialCrumb = TAB_LABELS[path] || (routeHub && routeHub.label) || "";
+    setBreadcrumbs(initialCrumb ? [{ get label() { return App.i18n.t(initialCrumb); } }] : []);
     const page = document.getElementById("page");
     if (!page) return;
     page.innerHTML = loadingHtml();

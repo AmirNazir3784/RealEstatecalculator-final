@@ -13,6 +13,8 @@ import { browser, settle, SKIP_DOM } from "../helpers/browser.mjs";
 
 const SCRIPTS = [
   "assets/js/core/utils.js",
+  "assets/js/core/commission.js",
+  "assets/js/core/derived.js",
   "assets/js/core/follow-up.js",
   "assets/js/app.js",
   "assets/js/pages/release.js",
@@ -28,6 +30,9 @@ function world(overrides = {}) {
   const tasks = overrides.tasks || [];
   const activities = overrides.activities || [];
   const settings = Object.assign({ currency: "USD", agentName: "Dana Reed" }, overrides.settings || {});
+  const deals = overrides.deals || [];
+  const milestones = overrides.milestones || [];
+  const showings = overrides.showings || [];
   const writes = [];
   const templates = overrides.templates || [];
   return {
@@ -35,8 +40,8 @@ function world(overrides = {}) {
     store: {
       ensureLoaded: async () => {},
       getState: () => ({
-        contacts, tasks, activities, properties: [], deals: [], showings: [],
-        milestones: [], referrals: [], settings,
+        contacts, tasks, activities, properties: [], deals, showings,
+        milestones, referrals: [], settings,
       }),
       messageTemplates: { list: async () => templates },
       contacts: {
@@ -391,4 +396,27 @@ domTest("a contact's own text is shown, never executed", async () => {
   assert.equal(p.pane.querySelector("img"), null, "the markup was not parsed as markup");
   assert.equal(p.pane.querySelector("script"), null);
   assert.ok(p.pane.textContent.includes("onerror"), "and the text is still displayed literally");
+});
+
+domTest("deadlines, closings and showings needs-attention counts show on Today", async () => {
+  const p = await today({
+    settings: { pipelineStages: [{ name: "Under Contract" }, { name: "Closed", terminal: "won" }] },
+    deals: [
+      { id: "dl_late", name: "Late Closing Deal", stage: "Under Contract", closeDate: "2026-10-10" },
+      { id: "dl_soon", name: "Soon Closing Deal", stage: "Under Contract", closeDate: "2026-10-20" },
+      { id: "dl_done", name: "Closed Deal", stage: "Closed", closeDate: "2026-10-10" },
+      { id: "dl_far", name: "Far Closing Deal", stage: "Under Contract", closeDate: "2026-12-25" },
+    ],
+    milestones: [
+      { id: "ms_1", dealId: "dl_soon", title: "Inspection deadline", dueDate: "2026-10-17", status: "Pending" },
+      { id: "ms_2", dealId: "dl_soon", title: "Finished deadline", dueDate: "2026-10-16", status: "Complete" },
+    ],
+    showings: [
+      { id: "sh_1", notes: "Elm Street showing", date: "2026-10-16", time: "10:00", status: "Scheduled" },
+    ],
+  });
+  assert.deepEqual(rowNames(p, "pastDueClosings"), ["Late Closing Deal"]);
+  assert.deepEqual(rowNames(p, "dealDeadlines"), ["Inspection deadline"]);
+  assert.deepEqual(rowNames(p, "upcomingClosings"), ["Soon Closing Deal"]);
+  assert.deepEqual(rowNames(p, "upcomingShowings"), ["Elm Street showing"]);
 });

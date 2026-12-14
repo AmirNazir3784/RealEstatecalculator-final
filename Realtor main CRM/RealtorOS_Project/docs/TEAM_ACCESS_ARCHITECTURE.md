@@ -1,5 +1,15 @@
 # RealtorOS Team & Access Architecture
 
+> **⚠️ HISTORICAL DOCUMENT — do not treat as current state.** This is a
+> dated phase playbook/spec kept for the record. Its claims about live
+> migrations, deployed Edge Functions, secrets, cron jobs, file layout,
+> and what is/isn't built are **stale** (the frontend is now a Vite 6 +
+> Preact 11 / vanilla-shell hybrid, there are 10 Edge Functions, and
+> mailbox sending exists). For current truth use the root `README.md`,
+> `docs/README.md`, `docs/deployment/environment-variables.md`, the
+> code, and the Supabase dashboard. Verify any step here against the
+> code before acting on it.
+
 **Status:** Investigation and planning only. No migration applied, no schema changed, no RLS changed, no Edge Function deployed, no frontend code edited, no Auth users created or deleted, no production data changed. Everything below is a proposal for review.
 
 **Checkpoint verified:** Git commit `c21958b` (Phase 1) exists; working tree clean at the start of this phase; all 32 active JS files under `RealtorOS/assets/js/` parse; active application confirmed as `RealtorOS/index.html` + `RealtorOS/assets/`. Nothing in this phase, or Phase 2 before it, touched Phase 1's visual work or any application file.

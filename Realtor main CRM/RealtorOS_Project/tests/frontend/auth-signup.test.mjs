@@ -424,3 +424,14 @@ test("update password handles network failures and same_password errors cleanly"
     assert.match(msg(g, "cloudUpdateMessage"), /different from your current password/i);
   } finally { g.b.close(); }
 });
+
+test("auth gate back-to-website points at the production website", async (t) => {
+  const g = await gate(t);
+  if (!g) return;
+  try {
+    const link = g.document.getElementById("cloudBackToWebsite");
+    assert.ok(link, "back link exists");
+    assert.equal(link.href, "https://everyrealestatecalculator.com/");
+    assert.equal(link.hidden, false);
+  } finally { g.b.close(); }
+});

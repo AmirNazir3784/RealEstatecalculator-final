@@ -1,5 +1,15 @@
 # Teams: 10-step manual test script
 
+> **⚠️ HISTORICAL DOCUMENT — do not treat as current state.** This is a
+> dated phase playbook/spec kept for the record. Its claims about live
+> migrations, deployed Edge Functions, secrets, cron jobs, file layout,
+> and what is/isn't built are **stale** (the frontend is now a Vite 6 +
+> Preact 11 / vanilla-shell hybrid, there are 10 Edge Functions, and
+> mailbox sending exists). For current truth use the root `README.md`,
+> `docs/README.md`, `docs/deployment/environment-variables.md`, the
+> code, and the Supabase dashboard. Verify any step here against the
+> code before acting on it.
+
 Covers what is live on `yanasorwmaybnabfuepn` as of 2026-10-06: T2a
 (workspace foundation), T2b-1 (permissions), T2b-2 (RLS cutover),
 T2c-pre (workspace-scoped foreign keys) and T2c (team-aware backend).
