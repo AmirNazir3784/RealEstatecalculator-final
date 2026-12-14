@@ -29,13 +29,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="form-field"><label for="selling-rate">Selling costs at exit (% of value)</label><span class="input-unit"><input class="field" id="selling-rate" type="number" min="0" max="100" step="0.5" value="6"><span class="unit-affix" aria-hidden="true">%</span></span></div>
 <div class="form-field"><label for="closing-costs">Closing costs when you buy (USD)</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="closing-costs" type="number" min="0" max="1000000000000" step="100" value="9000"></span><small class="field-helper">Counted in the cash you invest.</small></div>
 </div>
-<details class="advanced">
-<summary>Advanced options</summary>
+<section class="advanced">
+<p class="advanced-static-title">Advanced options</p>
 <div class="form-grid">
 <div class="form-field"><label for="rent-growth">Rent growth (% per year)</label><span class="input-unit"><input class="field" id="rent-growth" type="number" min="-50" max="100" step="0.5" value="2"><span class="unit-affix" aria-hidden="true">%</span></span></div>
 <div class="form-field"><label for="expense-growth">Expense growth (% per year)</label><span class="input-unit"><input class="field" id="expense-growth" type="number" min="-50" max="100" step="0.5" value="2"><span class="unit-affix" aria-hidden="true">%</span></span></div>
 </div>
-</details>
+</section>
 </form>
 <p class="validation-note" id="validation-note" role="alert"></p>
 <p class="disclaimer">Total ROI is measured on the cash you invested (down payment plus closing costs), not the purchase price. Taxes are not included, run the exit gain through the capital gains calculator for the after-tax picture.</p>

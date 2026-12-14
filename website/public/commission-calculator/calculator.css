@@ -10,10 +10,11 @@
 .commission-page .shared-inputs .input-unit { margin-top: 0; }
 .commission-page .field-slider { margin: 0; height: 44px; }
 .commission-page .fee-details { border-top: 1px solid var(--line); margin-top: 20px; }
-.commission-page .fee-details > summary, .commission-page .result-details > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; font-weight: 600; min-height: 44px; padding: 12px 0; font-size: 14px; }
-.commission-page .fee-details > summary { flex-wrap: wrap; gap: 6px 12px; }
-.commission-page .fee-details > summary::-webkit-details-marker, .commission-page .result-details > summary::-webkit-details-marker { display: none; }
-.commission-page .fee-details > summary::after, .commission-page .result-details > summary::after { content: '+'; margin-left: auto; font-size: 18px; }
+.commission-page .fee-details > .advanced-static-title { display: flex; align-items: center; gap: 12px; font-weight: 600; min-height: 44px; padding: 12px 0; font-size: 14px; margin: 0; }
+.commission-page .result-details > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; font-weight: 600; min-height: 44px; padding: 12px 0; font-size: 14px; }
+.commission-page .fee-details > .advanced-static-title { flex-wrap: wrap; gap: 6px 12px; }
+.commission-page .fee-details > .advanced-static-title::-webkit-details-marker, .commission-page .result-details > summary::-webkit-details-marker { display: none; }
+.commission-page .result-details > summary::after { content: '+'; margin-left: auto; font-size: 18px; }
 .commission-page details[open] > summary::after { content: '−'; }
 .commission-page .fee-details .form-grid { margin-top: 16px; }
 .commission-page .fee-details .field-helper { margin-top: 16px; font-size: 13px; }

@@ -547,7 +547,7 @@
   padding-top: 10px;
   border-top: 1px solid var(--bridge-line);
 }
-.bridge-advanced summary {
+.bridge-advanced .advanced-static-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -555,8 +555,7 @@
   color: var(--bridge-ink);
   font-size: .84rem;
   font-weight: 700;
-  cursor: pointer;
-  list-style-position: inside;
+  margin: 0;
 }
 .bridge-fee-badge {
   color: #657581;
@@ -564,7 +563,7 @@
   font-weight: 550;
   text-align: right;
 }
-.bridge-advanced[open] .bridge-field-row { margin-top: 12px; }
+.bridge-advanced .bridge-field-row { margin-top: 12px; }
 .bridge-page .validation-note { min-height: 1.2em; margin: 6px 0 0; color: #a13d2a; font-size: .78rem; }
 .bridge-private-note { margin: 5px 0 0; color: #526170; font-size: .75rem; }
 .bridge-page .calculator-layout > .result {
@@ -762,7 +761,7 @@
   .bridge-kpi > span { font-size: .61rem; }
   .bridge-kpi b { font-size: .76rem; }
   .bridge-cost-legend { font-size: .66rem; }
-  .bridge-advanced summary { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .bridge-advanced .advanced-static-title { align-items: flex-start; flex-direction: column; gap: 3px; }
   .bridge-fee-badge { text-align: left; }
 }
 @media print {
@@ -814,20 +813,12 @@
   width: 100%;
   text-align: left;
 }
-.bridge-advanced summary {
+.bridge-advanced .advanced-static-title {
   list-style: none;
 }
-.bridge-advanced summary::-webkit-details-marker { display: none; }
-.bridge-advanced summary::after {
-  width: 20px;
-  flex: 0 0 20px;
-  color: var(--bridge-teal);
-  content: '+';
-  font-size: 1.15rem;
-  line-height: 1;
-  text-align: center;
-}
-.bridge-advanced[open] summary::after { content: '\2212'; }
+.bridge-advanced .advanced-static-title::-webkit-details-marker { display: none; }
+
+
 .bridge-page .bridge-hero .bridge-input-panel .bridge-panel-intro {
   color: var(--bridge-muted);
   font-size: .88rem;
@@ -854,22 +845,18 @@
 .bridge-benchmark-table td:last-child .bridge-load-preset { margin-left: auto; }
 
 @media (min-width: 961px) {
-  .bridge-formula-card .bridge-equation { white-space: nowrap; }
+  .bridge-formula-card .bridge-equation { white-space: normal; overflow-wrap: break-word; }
   body.bridge-page .footer .wrap { width: min(calc(100% - 64px), 1100px); }
 }
 @media (max-width: 430px) {
-  .bridge-advanced summary {
+  .bridge-advanced .advanced-static-title {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 20px;
     align-items: center;
   }
-  .bridge-advanced summary > span:first-child { grid-column: 1; grid-row: 1; }
-  .bridge-advanced summary .bridge-fee-badge { grid-column: 1; grid-row: 2; }
-  .bridge-advanced summary::after {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    justify-self: end;
-  }
+  .bridge-advanced .advanced-static-title > span:first-child { grid-column: 1; grid-row: 1; }
+  .bridge-advanced .advanced-static-title .bridge-fee-badge { grid-column: 1; grid-row: 2; }
+  
 }
 
 /* Subtitle Option 1 (2026-12-12): larger, darker, keyword-first, one line */

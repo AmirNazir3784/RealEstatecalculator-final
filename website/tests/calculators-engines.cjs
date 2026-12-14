@@ -538,9 +538,9 @@ check('bridge Search Console copy and result deduction sign', [
   '−$360,000',
   '−$27,000',
 ].every((text) => bridgePage.includes(text)));
-check('bridge final polish preserves white band, pills, accordion, table and footer alignment', [
+check('bridge final polish preserves white band, pills, table and footer alignment', [
   'background: #FFFFFF;', 'border-bottom: 1px solid #E2E8F0;',
-  'background: #0F766E;', "content: '+';", "content: '\\2212';",
+  'background: #0F766E;',
   '.bridge-benchmark-table th:nth-child(n+3)',
   'body.bridge-page .footer .wrap { width: min(calc(100% - 64px), 1100px); }',
 ].every((text) => bridgeCss.includes(text)));
