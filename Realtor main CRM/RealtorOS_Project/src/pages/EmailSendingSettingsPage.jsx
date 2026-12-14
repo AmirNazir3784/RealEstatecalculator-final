@@ -459,7 +459,7 @@ function EmailSendingSettingsPage() {
             )}
           </div>
           <div class="ep-step-title">{t("Connected Mailbox")}</div>
-          <div class="ep-step-sub">{mailboxEmail || t("Connect Gmail or Outlook below")}</div>
+          <div class="ep-step-sub">{mailboxEmail ? maskEmail(mailboxEmail) : t("Connect Gmail or Outlook below")}</div>
         </button>
 
         <button
@@ -479,7 +479,11 @@ function EmailSendingSettingsPage() {
           </div>
           <div class="ep-step-title">{t("Sender Profile")}</div>
           <div class="ep-step-sub">
-            {profile && profile.reply_to_email ? profile.reply_to_email : t("Save your name and Reply-To email")}
+            {profile && profile.reply_to_email
+              ? mailboxEmail && profile.reply_to_email.toLowerCase() !== mailboxEmail.toLowerCase()
+                ? `${maskEmail(profile.reply_to_email)} (${t("differs from connected mailbox")})`
+                : maskEmail(profile.reply_to_email)
+              : t("Save your name and Reply-To email")}
           </div>
         </button>
 

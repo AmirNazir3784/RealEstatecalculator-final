@@ -199,8 +199,8 @@ export async function openTaskModal(id, prefill) {
     notes: "",
   };
   const initial = existing || Object.assign({}, defaults, prefill || {});
-  const contacts = state.contacts.slice().sort((a, b) => a.name.localeCompare(b.name));
-  const deals = state.deals.slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  const contacts = (state.contacts || []).slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  const deals = (state.deals || []).slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
   const teamMembers = (state.teamMembers || [])
     .filter((m) => m.active !== false || m.id === initial.assignedToId)
     .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
@@ -211,7 +211,7 @@ export async function openTaskModal(id, prefill) {
       <TaskModalBody
         id={id}
         initial={initial}
-        taskPriorities={state.settings.taskPriorities || ["High", "Medium", "Low"]}
+        taskPriorities={(state.settings && state.settings.taskPriorities) || ["High", "Medium", "Low"]}
         contacts={contacts}
         deals={deals}
         teamMembers={teamMembers}

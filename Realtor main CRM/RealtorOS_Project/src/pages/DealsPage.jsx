@@ -408,9 +408,9 @@ async function openDealModal(id, prefill) {
     return;
   }
 
-  const defaults = s.settings.commissionDefaults;
-  const cur = s.settings.currency;
-  const defaultStage = S.settings.getDefaultStage();
+  const defaults = (s.settings && s.settings.commissionDefaults) || {};
+  const cur = (s.settings && s.settings.currency) || "USD";
+  const defaultStage = S.settings && typeof S.settings.getDefaultStage === "function" ? S.settings.getDefaultStage() : null;
 
   const initial =
     existing ||
@@ -437,10 +437,10 @@ async function openDealModal(id, prefill) {
       prefill,
     );
 
-  const contactOptions = s.contacts.slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-  const propertyOptions = s.properties.slice().sort((a, b) => (a.address || "").localeCompare(b.address || ""));
-  const stageOptions = s.settings.pipelineStages.slice().sort((a, b) => a.order - b.order);
-  const teamMemberOptions = s.teamMembers
+  const contactOptions = (s.contacts || []).slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  const propertyOptions = (s.properties || []).slice().sort((a, b) => (a.address || "").localeCompare(b.address || ""));
+  const stageOptions = ((s.settings && s.settings.pipelineStages) || []).slice().sort((a, b) => a.order - b.order);
+  const teamMemberOptions = (s.teamMembers || [])
     .filter((m) => m.active !== false || m.id === initial.assignedToId)
     .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 
@@ -914,14 +914,14 @@ function DealDetailView({ id }) {
     if (loading) return;
     if (!d) {
       window.App.app.setBreadcrumbs([
-        { get label() { return window.App.i18n.t("Deals Pipeline"); }, route: "/pipeline" },
+        { get label() { return window.App.i18n.t("Deals"); }, route: "/pipeline" },
         { get label() { return window.App.i18n.t("Not Found"); } },
       ]);
       window.App.app.setTopActions("");
       return;
     }
     window.App.app.setBreadcrumbs([
-      { get label() { return window.App.i18n.t("Deals Pipeline"); }, route: "/pipeline" },
+      { get label() { return window.App.i18n.t("Deals"); }, route: "/pipeline" },
       { label: d.name || "(unnamed deal)" },
     ]);
     window.App.app.setTopActions(

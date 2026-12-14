@@ -1,4 +1,4 @@
-import { Fragment, h, options, render } from "preact";
+import { Component, Fragment, h, options, render } from "preact";
 
 if (typeof window !== "undefined" && window.__PREACT_SYNC_RENDER__) {
   options.debounceRendering = (cb) => cb();
@@ -102,6 +102,35 @@ export function mountSubtree(container, element) {
   };
 }
 
+class ModalErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  componentDidCatch(error) {
+    if (typeof console !== "undefined" && console.error) {
+      console.error("[openPreactModal] Modal render error:", error);
+    }
+  }
+  render() {
+    if (this.state.error) {
+      const msg = (this.state.error && this.state.error.message) || "Could not render this form.";
+      return h(
+        "div",
+        { class: "modal-body" },
+        h("div", { class: "empty-state", role: "alert" },
+          h("div", { class: "empty-title" }, "Could not open this dialog"),
+          h("div", { class: "empty-desc" }, msg),
+        ),
+      );
+    }
+    return this.props.children;
+  }
+}
+
 /**
  * Open a CRM modal via `App.app.openModal`, mounting reactive Preact
  * `.modal-body` and optional `.modal-footer` content inside it while
@@ -132,7 +161,22 @@ export function openPreactModal({ title, wide = false, extraClass = "", renderCo
       contentHost.style.display = "contents";
       placeholderBody.replaceWith(contentHost);
       activeModalMounts.add(contentHost);
-      render(h(Fragment, null, renderContent(modalHandle)), contentHost);
+      try {
+        render(h(ModalErrorBoundary, null, h(Fragment, null, renderContent(modalHandle))), contentHost);
+      } catch (err) {
+        if (typeof console !== "undefined" && console.error) {
+          console.error("[openPreactModal] Sync render error:", err);
+        }
+        render(
+          h("div", { class: "modal-body" },
+            h("div", { class: "empty-state", role: "alert" },
+              h("div", { class: "empty-title" }, "Could not open this dialog"),
+              h("div", { class: "empty-desc" }, (err && err.message) || "Could not render this form."),
+            ),
+          ),
+          contentHost,
+        );
+      }
     },
     onClose: () => {
       if (contentHost) {

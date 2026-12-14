@@ -142,7 +142,7 @@ function MonthGrid({ currentDate, events, todayISO }) {
             } : undefined}
           >
             {e.time ? <span class="cal-event-time">{e.time}</span> : null}
-            <span class="cal-event-label">{util.truncate(e.label, 22)}</span>
+            <span class="cal-event-label">{e.label}</span>
           </div>
         ))}
         {dayEvents.length > 3 ? (

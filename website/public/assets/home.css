@@ -110,27 +110,6 @@
 .home .home-product-grid {grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:52px;}
 .home .home-product h2 {max-width:720px;line-height:1.16;letter-spacing:-0.025em;font-weight:700;margin-bottom:20px;}
 .home .home-product-copy>p {max-width:670px;color:#D1DCE5;}
-.home .home-feature-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 32px;margin:36px 0 0;list-style:none;padding:0;}
-.home .home-feature-grid>li {display:flex;gap:15px;align-items:flex-start;min-width:0;}
-.home .home-feature-ico {display:grid;place-items:center;width:54px;height:54px;flex-shrink:0;border-radius:13px;background:#125B60;color:#A5E8DC;}
-.home .home-feature-ico svg {width:26px;height:26px;}
-.home .home-feature-grid .home-feature-title {display:block;font-weight:700;font-size:18px;color:var(--white);margin-bottom:5px;}
-.home .home-feature-grid .home-feature-desc {display:block;margin:0;color:#C4D1DC;font-size:14.5px;line-height:1.5;}
-.home .home-product-overview {background:var(--navy2);border:1px solid #496173;border-top:3px solid var(--gold);border-radius:22px;padding:40px 42px;min-width:0;box-shadow:0 16px 40px rgba(0,0,0,.1);}
-.home .home-product-overview h3 {font-family:var(--font-display);font-size:clamp(32px,3vw,42px);line-height:1.12;font-weight:700;letter-spacing:-0.02em;margin:0 0 19px;}
-.home .home-overview-desc {font-size:17px;line-height:1.6;color:#D1DCE5;max-width:470px;margin:0;}
-.home .home-overview-bottom {border-top:1px solid rgba(166,184,196,.28);margin-top:28px;padding-top:24px;display:grid;gap:32px;}
-.home .home-overview-note {display:flex;align-items:center;gap:10px;color:var(--white);font-size:15.5px;font-weight:600;margin:0;}
-.home .home-overview-note svg {width:21px;height:21px;color:#A5E8DC;flex-shrink:0;}
-.home .home-overview-bottom a {display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#A5E8DC;font-weight:700;font-size:17.5px;text-underline-offset:4px;}
-.home .home-overview-bottom a:hover {text-decoration:underline;}
-.home .home-closing {text-align:left;}
-.home .home-closing-inner {display:flex;align-items:center;justify-content:space-between;gap:32px;}
-.home .home-closing-inner>div {max-width:640px;}
-.home .home-closing .eyebrow {margin-bottom:10px;}
-.home .home-closing h2 {font-size:clamp(1.9rem,3vw,2.7rem);margin-bottom:10px;}
-.home .home-closing p {margin:0;}
-.home .home-closing .btn {flex-shrink:0;}
 .home .footer {padding:40px 0 28px;}
 .home .footer-top {grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:28px;}
 .home .footer-top>div,.home .footer-top>div:first-child,.home .footer-top>div:last-child {min-width:0;grid-column:auto;}
@@ -145,10 +124,10 @@
 .home .footer a:focus-visible {outline:3px solid var(--gold);outline-offset:3px;}
 .home .header a:focus-visible,.home .menu-toggle:focus-visible {outline:3px solid var(--navy);outline-offset:3px;}
 .home .home-search-panel input:focus-visible {outline:3px solid var(--navy);outline-offset:3px;}
-@media(max-width:1000px){.home .home-product-grid {gap:28px;}.home .home-product-overview {padding:32px;}.home .footer-top {grid-template-columns:repeat(3,minmax(0,1fr));}.home .footer-top>.home-footer-brand {grid-column:1/-1;}.home .home-footer-brand p {max-width:480px;}}
-@media(max-width:800px){.home .home-product-grid {grid-template-columns:minmax(0,1fr);}.home .home-product-overview {max-width:560px;width:100%;}.home .home-closing-inner {align-items:flex-start;flex-direction:column;gap:22px;}}
-@media(max-width:760px){.home .wrap {width:min(calc(100% - 32px),var(--max));}.home .nav {max-height:calc(100dvh - 68px);overflow-y:auto;overscroll-behavior:contain;}.home .home-search-panel .field {font-size:1rem;}.home .home-product-overview {padding:24px;}.home .home-feature-grid {grid-template-columns:minmax(0,1fr);}}
-@media(max-width:540px){.home .footer-top {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;}.home .footer-top>.home-footer-brand {grid-column:1/-1;}.home .footer a:not(.brand) {min-height:44px;display:flex;align-items:center;}.home .home-closing .btn {width:100%;}.home .home-feature-ico {width:48px;height:48px;}}
+@media(max-width:1000px){.home .home-product-grid {gap:28px;}.home .footer-top {grid-template-columns:repeat(3,minmax(0,1fr));}.home .footer-top>.home-footer-brand {grid-column:1/-1;}.home .home-footer-brand p {max-width:480px;}}
+@media(max-width:800px){.home .home-product-grid {grid-template-columns:minmax(0,1fr);}}
+@media(max-width:760px){.home .wrap {width:min(calc(100% - 32px),var(--max));}.home .nav {max-height:calc(100dvh - 68px);overflow-y:auto;overscroll-behavior:contain;}.home .home-search-panel .field {font-size:1rem;}}
+@media(max-width:540px){.home .footer-top {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;}.home .footer-top>.home-footer-brand {grid-column:1/-1;}.home .footer a:not(.brand) {min-height:44px;display:flex;align-items:center;}}
 
 /* Typography and informative homepage expansion. */
 .home {font-family:var(--font-body);font-size:16px;font-weight:400;line-height:1.65;}
@@ -273,13 +252,6 @@
 .home .home-quick-card .card-ico {width:42px;height:42px;border-radius:10px;background:var(--hp-teal);color:#fff;}
 .home .home-quick-card strong {margin-top:16px;font-size:16px;font-weight:700;line-height:1.35;color:var(--hp-navy);}
 .home .home-quick-card small {margin-top:8px;font-size:13px;line-height:1.6;color:var(--hp-secondary);}
-/* RealtorOS promotion inside the panel: tighter, balanced. */
-.home .home-feature-mini {margin-top:14px;padding:24px 30px;border-radius:18px;background:#102334;display:block;}
-.home .home-feature-mini .eyebrow {display:inline-flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:1.3px;color:var(--hp-gold);margin-bottom:14px;}
-.home .home-feature-mini .eyebrow:before {content:'';width:24px;height:2px;background:var(--hp-gold);}
-.home .home-feature-mini h3 {font-size:28px;font-weight:700;line-height:1.2;color:#fff;margin:0 0 10px;}
-.home .home-feature-mini p {font-size:16px;line-height:1.5;color:#D5E0E4;margin-bottom:18px;}
-.home .home-feature-mini a {display:inline-block;vertical-align:top;color:#83D7CD;font-weight:600;font-size:15px;}
 /* Refinement responsive tiers. */
 @media(max-width:1100px){
   .home .head-inner,.home .home-hero .wrap {width:min(1440px,calc(100% - 56px));}
@@ -310,7 +282,6 @@
   .home .home-quick-card {min-height:0;}
   .home .home-quick-card .card-ico {width:32px;height:32px;}
   .home .home-quick-card strong,.home .home-quick-card small {margin-top:0;}
-  .home .home-feature-mini {padding:24px 22px;}
 }
 
 /* Homepage redesign (2026-12): unified eyebrows, category tabs, stat-backed cards, CRM preview, + FAQ, dark CTA. */
@@ -413,8 +384,6 @@
 .home .home-product-copy>p {color:#243444;line-height:1.7;margin:0;}
 .home .home-product ::selection {background:rgba(15,118,110,.16);color:#0b1926;}
 .home .home-product-copy .btn {margin-top:22px;}
-.home .home-product-overview {padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;}
-.home .home-product-overview img {display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(16,33,49,.10);}
 
 /* Benefits proof stats. */
 .home .home-benefit-stat {display:block;font-family:var(--font-display);font-size:2rem;font-weight:700;line-height:1.1;color:var(--hp-teal);margin-bottom:10px;}
@@ -609,18 +578,6 @@
 .home .home-crm-estimate {position:absolute;right:0;bottom:0;width:72%;background:#F2F7F4;border:1px solid #D8E4DE;border-radius:14px;box-shadow:0 14px 30px rgba(16,37,53,.12);padding:14px 16px;}
 .home .home-crm-estimate .lbl {display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--hp-teal);margin-bottom:9px;}
 .home .home-crm-estimate .saved {font-size:11.5px;color:var(--hp-body);margin-top:8px;}
-.home .home-crm-access {background:var(--navy);padding:88px 0;text-align:center;}
-.home .home-crm-access .home-crm-eyebrow {color:var(--gold);}
-.home .home-crm-access .home-crm-eyebrow:before {background:var(--gold);}
-.home .home-crm-access-center {display:flex;justify-content:center;}
-.home .home-crm-access h2 {font-family:var(--font-display);font-size:38px;line-height:1.15;font-weight:600;color:#fff;margin:16px 0 12px;}
-.home .home-crm-access-sub {color:#C7D3DB;font-size:16.5px;line-height:1.55;}
-.home .home-crm-form {display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap;}
-.home .home-crm-input {width:340px;max-width:100%;height:52px;border-radius:10px;border:1px solid #33506B;background:#fff;color:var(--hp-navy);font-size:15px;font-family:inherit;padding:0 16px;}
-.home .home-crm-input::placeholder {color:#7C8B96;}
-.home .home-crm-input:focus-visible {outline:3px solid var(--teal);outline-offset:2px;}
-.home .home-crm-submit {min-height:52px;}
-.home .home-crm-note {color:#8FA3B0;font-size:13.5px;margin-top:16px;}
 @media(max-width:1000px){
   .home .home-crm-feature-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
   .home .home-crm-opener {gap:36px;}
@@ -637,9 +594,9 @@
   .home .home-crm-problem-grid {grid-template-columns:minmax(0,1fr);gap:26px;}
   .home .home-crm-problem-item {padding:0;}
   .home .home-crm-problem-item + .home-crm-problem-item {border-left:none;border-top:1px solid var(--hp-divider);padding-top:26px;}
-  .home .home-crm-features, .home .home-crm-preview, .home .home-crm-access {padding:52px 0;}
+  .home .home-crm-features, .home .home-crm-preview {padding:52px 0;}
   .home .home-crm-start {padding:52px 0;}
-  .home .home-crm-features h2, .home .home-crm-preview h2, .home .home-crm-start h2, .home .home-crm-access h2 {font-size:30px;}
+  .home .home-crm-features h2, .home .home-crm-preview h2, .home .home-crm-start h2 {font-size:30px;}
   .home .home-crm-feature-grid {grid-template-columns:minmax(0,1fr);}
   .home .home-crm-ui {grid-template-columns:minmax(0,1fr);}
   .home .home-crm-ui-side {display:none;}
@@ -649,8 +606,6 @@
   .home .home-crm-steps {grid-template-columns:minmax(0,1fr);gap:28px;}
   .home .home-crm-step-arrow {display:none;}
   .home .home-crm-calc-card {grid-template-columns:minmax(0,1fr);padding:26px;gap:26px;margin-top:44px;}
-  .home .home-crm-form {flex-direction:column;align-items:stretch;}
-  .home .home-crm-input {width:100%;}
 }
 @media (prefers-reduced-motion: reduce){
   .home .home-crm-card {transition:none;}

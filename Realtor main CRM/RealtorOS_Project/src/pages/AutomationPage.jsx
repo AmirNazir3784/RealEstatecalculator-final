@@ -1840,10 +1840,15 @@ function AutomationPage({ activityOnly = false }) {
       setTemplates(templatesRes || []);
       setLoaded(true);
       setError("");
+      const visibleCount = activityOnly
+        ? (rulesRes || []).filter((r) => r.status !== "draft").length
+        : (rulesRes ? rulesRes.length : 0);
       setLiveStatus({
-        text: rulesRes && rulesRes.length
-          ? `Loaded ${rulesRes.length} sequence${rulesRes.length === 1 ? "" : "s"}.`
-          : t("No draft sequences yet."),
+        text: visibleCount
+          ? `Loaded ${visibleCount} sequence${visibleCount === 1 ? "" : "s"}.`
+          : activityOnly
+            ? t("No plan activity yet.")
+            : t("No draft sequences yet."),
         kind: "",
       });
     } catch (err) {
@@ -2029,7 +2034,7 @@ function AutomationPage({ activityOnly = false }) {
             </button>
           </PageHeader>
 
-          {!(profileEnabled && personalConnected) && (
+          {loaded && !(profileEnabled && personalConnected) && (
             <div style={{ marginBottom: "16px" }}>
               {profileEnabled ? (
                 <div class="release-callout">
@@ -2098,7 +2103,16 @@ function AutomationPage({ activityOnly = false }) {
             <EmptyState
               title={t("No draft sequences yet")}
               description={t("Build your first sequence: choose a trigger, add email and task steps, then activate it when you're ready. Editing a draft never sends anything.")}
-            />
+            >
+              <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap", marginTop: "12px" }}>
+                <button type="button" class="btn btn-primary" onClick={() => openRuleModal(null)}>
+                  <Icon name="plus" /> {t("Create Draft Sequence")}
+                </button>
+                <button type="button" class="btn" onClick={openStarterPackModal}>
+                  <Icon name="plus" /> {t("Add starter sequences")}
+                </button>
+              </div>
+            </EmptyState>
           </div>
         ) : (
           <div key="rules-list">

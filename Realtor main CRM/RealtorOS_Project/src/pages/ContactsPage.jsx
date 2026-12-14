@@ -838,6 +838,60 @@ async function openFollowUpModal(contactId) {
   });
 }
 
+async function openFollowUpDateModal(contactId) {
+  const S = window.App.store;
+  await S.ensureLoaded(["contacts"]);
+  const contact = S.getState().contacts.find((item) => item.id === contactId);
+  if (!contact) {
+    window.App.app.toast(window.App.i18n.t("This contact no longer exists."), "danger");
+    return;
+  }
+
+  openPreactModal({
+    title: window.App.i18n.t("Set follow-up date"),
+    renderContent: (handle) => (
+      <>
+        <div class="modal-body">
+          <p class="form-help">{window.App.i18n.t("This sets a reminder only. It does not send an email.")}</p>
+          <label class="field full">
+            <span>{window.App.i18n.t("Next follow-up")}</span>
+            <input id="contactNextFollowUpDate" type="date" defaultValue={contact.nextFollowUp || ""} />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onClick={() => handle.close()}>
+            {window.App.i18n.t("Cancel")}
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onClick={async (event) => {
+              const button = event.currentTarget;
+              if (button.disabled) return;
+              const input = document.getElementById("contactNextFollowUpDate");
+              button.disabled = true;
+              try {
+                await S.contacts.update(contactId, { nextFollowUp: input && input.value ? input.value : null });
+                window.App.app.toast(window.App.i18n.t("Follow-up date saved."), "success");
+                handle.close();
+                window.App.app.route();
+              } catch (error) {
+                window.App.app.toast(
+                  (error && error.message) || window.App.i18n.t("Could not save follow-up date."),
+                  "danger",
+                );
+                button.disabled = false;
+              }
+            }}
+          >
+            {window.App.i18n.t("Save date")}
+          </button>
+        </div>
+      </>
+    ),
+  });
+}
+
 async function openFileImport() {
   if (!window.App.pages.leadFileImport && typeof window.App.loadPage === "function") {
     await window.App.loadPage("leadFileImport");
@@ -1634,21 +1688,31 @@ function ContactDetailView({ id }) {
                 type="button"
                 class="btn btn-primary"
                 data-role="confirm"
-                onClick={async (ev) => {
+                onClick={(ev) => {
                   const btn = ev.currentTarget;
                   if (btn.disabled) return;
                   const selEl = document.getElementById("cManualPlanSelect");
                   const chosenId = (selEl && selEl.value) || picked;
-                  btn.disabled = true;
-                  try {
-                    await S().automationRuntime.manualEnroll(chosenId, contact.id);
-                    window.App.app.toast(t("Contact added to the follow-up plan."), "success");
-                    h.close();
-                    loadEmailStatus();
-                  } catch (err) {
-                    window.App.app.toast((err && err.message) || t("Could not add contact to plan."), "danger");
-                    btn.disabled = false;
-                  }
+                  const chosenPlan = manualRules.find((rule) => rule.id === chosenId);
+                  window.App.app.confirmDialog(
+                    {
+                      title: `${t("Start")} “${chosenPlan ? chosenPlan.name : t("Follow-up Plan")}”?`,
+                      message: `${contact.name || contact.email} ${t("will be enrolled. This plan may send automated emails and create tasks on its schedule. Continue only if this contact expects these messages.")}`,
+                      okLabel: t("Start Plan"),
+                    },
+                    async () => {
+                      btn.disabled = true;
+                      try {
+                        await S().automationRuntime.manualEnroll(chosenId, contact.id);
+                        window.App.app.toast(t("Contact added to the follow-up plan."), "success");
+                        h.close();
+                        loadEmailStatus();
+                      } catch (err) {
+                        window.App.app.toast((err && err.message) || t("Could not add contact to plan."), "danger");
+                        btn.disabled = false;
+                      }
+                    },
+                  );
                 }}
               >
                 {t("Start Plan")}
@@ -1703,24 +1767,65 @@ function ContactDetailView({ id }) {
     <div>
       <div dangerouslySetInnerHTML={{ __html: window.App.app.backLink("/contacts", "Contacts") }} />
 
-      <div class="detail-grid">
+      <div class="detail-grid contact-detail-grid">
         <div class="col">
           {/* Hero */}
-          <div class="card">
-            <div class="profile-hero">
+          <div class="card contact-profile-card">
+            <div class="profile-hero contact-profile-hero">
               <div class="avatar">{avatarInitials(contact.name)}</div>
-              <div class="name">{contact.name || t("(unnamed)")}</div>
-              <div class="subline">
-                <span>{contact.role || "—"}</span>
-                <span>·</span>
-                <StagePill stage={contact.stage} />
-                <span>·</span>
-                <TempBadge temp={contact.temperature} />
+              <div class="contact-profile-copy">
+                <div class="name">{contact.name || t("(unnamed)")}</div>
+                <div class="subline">
+                  <span>{contact.role || "—"}</span>
+                  <StagePill stage={contact.stage} />
+                  <TempBadge temp={contact.temperature} />
+                </div>
               </div>
+              <div
+                class="contact-channel-actions"
+                ref={oneTapRef}
+                dangerouslySetInnerHTML={{
+                  __html: window.App.followUp ? window.App.followUp.barHtml(contact) : "",
+                }}
+              />
+              <p class="form-help contact-channel-help">
+                {t("Calls and messages open your own app. Logging an action records it in the timeline.")}
+              </p>
             </div>
 
             <div class="card-body">
-              <div class="meta">
+              {!contact.nextFollowUp && (
+                <div class="contact-followup-alert">
+                  <span class="contact-followup-icon" aria-hidden="true">!</span>
+                  <div class="contact-followup-copy">
+                    <strong>{t("No follow-up scheduled")}</strong>
+                    <span>{t("Add a reminder so this contact stays on your radar. No email will be sent.")}</span>
+                  </div>
+                  <button type="button" class="btn btn-primary" onClick={() => openFollowUpDateModal(id)}>
+                    {t("Set follow-up date")}
+                  </button>
+                </div>
+              )}
+              {contact.nextFollowUp && (
+                <div class={`contact-followup-alert${fuStatus.status === "overdue" ? " is-overdue" : ""}`}>
+                  <span class="contact-followup-icon" aria-hidden="true">!</span>
+                  <div class="contact-followup-copy">
+                    <strong>
+                      {fuStatus.status === "overdue"
+                        ? t("Follow-up overdue")
+                        : fuStatus.status === "due-today"
+                          ? t("Follow-up due today")
+                          : t("Follow-up scheduled")}
+                    </strong>
+                    <span>{U().formatDate(contact.nextFollowUp)}</span>
+                  </div>
+                  <button type="button" class="btn" onClick={() => openFollowUpDateModal(id)}>
+                    {t("Change date")}
+                  </button>
+                </div>
+              )}
+
+              <div class="meta contact-primary-meta">
                 <div>
                   <div class="k">{t("Email")}</div>
                   <div class="v">{contact.email || dash}</div>
@@ -1728,47 +1833,6 @@ function ContactDetailView({ id }) {
                 <div>
                   <div class="k">{t("Phone")}</div>
                   <div class="v">{contact.phone || dash}</div>
-                </div>
-                <div>
-                  <div class="k">{t("Last Contact")}</div>
-                  <div class="v">{contact.lastContact ? U().formatDate(contact.lastContact) : dash}</div>
-                </div>
-                <div>
-                  <div class="k">{t("Next Follow-up")}</div>
-                  <div class="v">
-                    {contact.nextFollowUp ? (
-                      <>
-                        {U().formatDate(contact.nextFollowUp)}
-                        {fuStatus.status === "overdue" && (
-                          <span class="badge badge-overdue" style={{ marginLeft: "6px" }}>
-                            {fuStatus.daysOverdue} day{fuStatus.daysOverdue === 1 ? "" : "s"} overdue
-                          </span>
-                        )}
-                        {fuStatus.status === "due-today" && (
-                          <span class="badge badge-today" style={{ marginLeft: "8px" }}>
-                            {t("Due today")}
-                          </span>
-                        )}
-                        {fuStatus.status === "upcoming" && (
-                          <span class="badge badge-upcoming" style={{ marginLeft: "8px" }}>
-                            {t("Upcoming")}
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      dash
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <div class="k">{t("Birthday")}</div>
-                  <div class="v">{contact.birthday ? U().formatDate(contact.birthday) : dash}</div>
-                </div>
-                <div>
-                  <div class="k">{t("Home purchase")}</div>
-                  <div class="v">
-                    {contact.homePurchaseDate ? U().formatDate(contact.homePurchaseDate) : dash}
-                  </div>
                 </div>
                 <div>
                   <div class="k">{t("Budget")}</div>
@@ -1780,104 +1844,140 @@ function ContactDetailView({ id }) {
                   <div class="k">{t("Preferred Area")}</div>
                   <div class="v">{contact.preferredArea || dash}</div>
                 </div>
-                <div>
-                  <div class="k">{t("Source")}</div>
-                  <div class="v">{contact.source || dash}</div>
-                </div>
-                <div>
-                  <div class="k">{t("Assigned Agent")}</div>
-                  <div class="v">{contact.assignedAgent || dash}</div>
-                </div>
-                {showsOwners() && (
+              </div>
+
+              <details class="contact-more-details">
+                <summary>{t("More details")}</summary>
+                <div class="meta">
                   <div>
-                    <div class="k">{t("Belongs to")}</div>
-                    <div class="v">
-                      {canAssign() ? (
-                        <select
-                          aria-label={t("Who this lead belongs to")}
-                          value={contact.assignedToId || ""}
-                          onChange={async (e) => {
-                            const next = e.target.value || null;
-                            try {
-                              await S().contacts.update(contact.id, { assignedToId: next });
-                              window.App.app.toast(
-                                next
-                                  ? `${t("Handed over to ")}${memberNameById(next) || "them"}.`
-                                  : t("Back in the pool."),
-                                "success",
-                              );
-                              reload();
-                            } catch {
-                              window.App.app.toast(t("Could not change who this belongs to."), "danger");
-                            }
-                          }}
-                        >
-                          <option value="">{t("Nobody yet")}</option>
-                          {assignableMembers().map((m) => (
-                            <option key={m.id} value={m.id}>
-                              {m.name}
-                            </option>
-                          ))}
-                        </select>
-                      ) : !contact.assignedToId && canClaim() ? (
-                        <>
-                          <OwnerCell contact={contact} />{" "}
-                          <button
-                            type="button"
-                            class="btn btn-sm"
-                            onClick={async () => {
-                              const me = window.App.workspace ? window.App.workspace.teamMemberId() : null;
-                              if (!me) {
-                                window.App.app.toast(
-                                  t("Your own team record is missing, so this cannot be claimed."),
-                                  "danger",
-                                );
-                                return;
-                              }
+                    <div class="k">{t("Birthday")}</div>
+                    <div class="v">{contact.birthday ? U().formatDate(contact.birthday) : dash}</div>
+                  </div>
+                  <div>
+                    <div class="k">{t("Home purchase")}</div>
+                    <div class="v">{contact.homePurchaseDate ? U().formatDate(contact.homePurchaseDate) : dash}</div>
+                  </div>
+                  <div>
+                    <div class="k">{t("Source")}</div>
+                    <div class="v">{contact.source || dash}</div>
+                  </div>
+                  <div>
+                    <div class="k">{t("Assigned Agent")}</div>
+                    <div class="v">{contact.assignedAgent || dash}</div>
+                  </div>
+                  {showsOwners() && (
+                    <div>
+                      <div class="k">{t("Belongs to")}</div>
+                      <div class="v">
+                        {canAssign() ? (
+                          <select
+                            aria-label={t("Who this lead belongs to")}
+                            value={contact.assignedToId || ""}
+                            onChange={async (e) => {
+                              const next = e.target.value || null;
                               try {
-                                await S().contacts.update(contact.id, { assignedToId: me });
-                                window.App.app.toast(t("This lead is yours."), "success");
+                                await S().contacts.update(contact.id, { assignedToId: next });
+                                window.App.app.toast(
+                                  next
+                                    ? `${t("Handed over to ")}${memberNameById(next) || "them"}.`
+                                    : t("Back in the pool."),
+                                  "success",
+                                );
                                 reload();
                               } catch {
-                                window.App.app.toast(
-                                  t("Somebody else may have taken it. Refresh to see."),
-                                  "danger",
-                                );
+                                window.App.app.toast(t("Could not change who this belongs to."), "danger");
                               }
                             }}
                           >
-                            {t("Claim this lead")}
-                          </button>
-                        </>
-                      ) : (
-                        <OwnerCell contact={contact} />
-                      )}
+                            <option value="">{t("Nobody yet")}</option>
+                            {assignableMembers().map((m) => (
+                              <option key={m.id} value={m.id}>
+                                {m.name}
+                              </option>
+                            ))}
+                          </select>
+                        ) : !contact.assignedToId && canClaim() ? (
+                          <>
+                            <OwnerCell contact={contact} />{" "}
+                            <button
+                              type="button"
+                              class="btn btn-sm"
+                              onClick={async () => {
+                                const me = window.App.workspace ? window.App.workspace.teamMemberId() : null;
+                                if (!me) {
+                                  window.App.app.toast(
+                                    t("Your own team record is missing, so this cannot be claimed."),
+                                    "danger",
+                                  );
+                                  return;
+                                }
+                                try {
+                                  await S().contacts.update(contact.id, { assignedToId: me });
+                                  window.App.app.toast(t("This lead is yours."), "success");
+                                  reload();
+                                } catch {
+                                  window.App.app.toast(
+                                    t("Somebody else may have taken it. Refresh to see."),
+                                    "danger",
+                                  );
+                                }
+                              }}
+                            >
+                              {t("Claim this lead")}
+                            </button>
+                          </>
+                        ) : (
+                          <OwnerCell contact={contact} />
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </details>
+            </div>
+          </div>
+
+          {/* Activity Timeline */}
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">{t("History")}</div>
+              <span class="badge badge-neutral">{relatedActivities.length}</span>
+            </div>
+            <div class="card-body zero">
+              {relatedActivities.length === 0 ? (
+                <div class="empty" style={{ padding: "var(--empty-padding)" }}>
+                  <p>{t('No activities logged yet. Use "Log Activity" to record calls, emails, meetings, and notes.')}</p>
+                </div>
+              ) : (
+                relatedActivities.slice(0, 10).map((a) => (
+                  <div key={a.id} class="item-row">
+                    <div class="icon-slot">{activityIcon(a.type)}</div>
+                    <div class="body">
+                      <div class="title">
+                        {a.subject || a.type}{" "}
+                        <span style={{ fontWeight: 500, color: "var(--text-muted)", fontSize: "var(--font-size-xs)" }}>
+                          · {a.type}
+                        </span>
+                      </div>
+                      {a.notes && <div class="sub">{U().truncate(a.notes, 120)}</div>}
+                    </div>
+                    <div class="meta-right">
+                      {a.date ? U().relativeDayLabel(a.date.slice(0, 10)) : "—"}
                     </div>
                   </div>
-                )}
-              </div>
-
-              {contact.notes && (
-                <div style={{ marginTop: "18px", paddingTop: "18px", borderTop: "1px solid var(--border)" }}>
-                  <div
-                    class="k"
-                    style={{
-                      fontSize: "var(--font-size-xs)",
-                      color: "var(--text-muted)",
-                      textTransform: "uppercase",
-                      letterSpacing: "0.06em",
-                      fontWeight: 600,
-                      marginBottom: "6px",
-                    }}
-                  >
-                    {t("Notes")}
-                  </div>
-                  <div style={{ whiteSpace: "pre-wrap" }}>{contact.notes}</div>
-                </div>
+                ))
               )}
             </div>
           </div>
 
+          <details class="card contact-related-records">
+            <summary>
+              <span>{t("Related")}</span>
+              <span class="contact-related-counts">
+                {t("Deals")} {relatedDeals.length} · {t("Properties")} {relatedProperties.length} · {t("Showings")} {relatedShowings.length}
+              </span>
+            </summary>
+            <div class="contact-related-content">
           {/* Related Deals */}
           <div class="card">
             <div class="card-header">
@@ -1971,39 +2071,6 @@ function ContactDetailView({ id }) {
             </div>
           </div>
 
-          {/* Activity Timeline */}
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">{t("Activity Timeline")}</div>
-              <span class="badge badge-neutral">{relatedActivities.length}</span>
-            </div>
-            <div class="card-body zero">
-              {relatedActivities.length === 0 ? (
-                <div class="empty" style={{ padding: "var(--empty-padding)" }}>
-                  <p>{t('No activities logged yet. Use "Log Activity" to record calls, emails, meetings, and notes.')}</p>
-                </div>
-              ) : (
-                relatedActivities.slice(0, 10).map((a) => (
-                  <div key={a.id} class="item-row">
-                    <div class="icon-slot">{activityIcon(a.type)}</div>
-                    <div class="body">
-                      <div class="title">
-                        {a.subject || a.type}{" "}
-                        <span style={{ fontWeight: 500, color: "var(--text-muted)", fontSize: "var(--font-size-xs)" }}>
-                          · {a.type}
-                        </span>
-                      </div>
-                      {a.notes && <div class="sub">{U().truncate(a.notes, 120)}</div>}
-                    </div>
-                    <div class="meta-right">
-                      {a.date ? U().relativeDayLabel(a.date.slice(0, 10)) : "—"}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-
           {/* Showings */}
           <div class="card">
             <div class="card-header">
@@ -2081,68 +2148,62 @@ function ContactDetailView({ id }) {
               </div>
             </div>
           )}
+            </div>
+          </details>
         </div>
 
         <div class="col">
-          {/* Contact them */}
-          <Card title={t("Contact them")}>
-            <div
-              ref={oneTapRef}
-              dangerouslySetInnerHTML={{
-                __html: window.App.followUp ? window.App.followUp.barHtml(contact) : "",
-              }}
-            />
-            <p class="form-help" style={{ margin: "8px 0 0" }}>
-              {t("Opens your own phone or mail app. RealtorCRM never sends these for you.")}
+          <Card title={t("Follow-up plan")} className="contact-plan-card">
+            <p class="form-help" style={{ margin: "0 0 12px" }}>
+              {t("Choose a plan to enroll this contact. It may send scheduled emails and create tasks.")}
             </p>
+            <button
+              type="button"
+              class="btn btn-primary btn-block"
+              data-role="add-to-plan"
+              disabled={
+                !contact.email ||
+                emailBusy ||
+                !emailStatus ||
+                emailStatus === "error" ||
+                Boolean(
+                  emailStatus &&
+                    (emailStatus.replyDetectedAt ||
+                      emailStatus.unsubscribeDetectedAt ||
+                      emailStatus.emailBlocked ||
+                      emailStatus.emailOptedOut),
+                )
+              }
+              onClick={openAddToPlanModal}
+            >
+              {t("Choose a follow-up plan")}
+            </button>
+            {!contact.email && <p class="form-help contact-plan-note">{t("Add an email address before enrolling.")}</p>}
           </Card>
 
-          {/* Quick Actions */}
-          <Card title={t("Quick Actions")}>
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              <button
-                type="button"
-                class="btn btn-primary btn-block"
-                onClick={() => {
-                  const side = contact.role === "Seller" ? "Seller" : "Buyer";
-                  window.App.pages.deals.openDealModal(null, {
-                    contactId: id,
-                    side,
-                    name: `${contact.name} — New Deal`,
-                  });
-                }}
-              >
-                <Icon name="plus" /> {t("Create Deal")}
-              </button>
-              <button
-                type="button"
-                class="btn btn-block"
-                onClick={() => openActivityModal({ contactId: id })}
-              >
-                <Icon name="plus" /> {t("Log Activity")}
-              </button>
-              <button
-                type="button"
-                class="btn btn-block"
-                onClick={() => openTaskModal({ contactId: id })}
-              >
-                <Icon name="plus" /> {t("Add Task")}
-              </button>
-              <button
-                type="button"
-                class="btn btn-block"
-                onClick={() => openShowingModal({ contactId: id })}
-              >
-                <Icon name="plus" /> {t("Schedule Showing")}
-              </button>
-              <button
-                type="button"
-                class="btn btn-block"
-                onClick={() => window.App.pages.properties.openPropertyModal(null, { contactId: id })}
-              >
-                <Icon name="plus" /> {t("Add Property")}
-              </button>
+          <Card title={t("Summary")} className="contact-summary-card">
+            <div class="contact-summary-row">
+              <span>{t("Last contact")}</span>
+              <strong>{contact.lastContact ? U().formatDate(contact.lastContact) : t("Not recorded")}</strong>
             </div>
+            <div class="contact-summary-row">
+              <span>{t("Related deals")}</span>
+              <strong>{relatedDeals.length}</strong>
+            </div>
+            <button
+              type="button"
+              class="btn btn-block"
+              onClick={() => {
+                const side = contact.role === "Seller" ? "Seller" : "Buyer";
+                window.App.pages.deals.openDealModal(null, {
+                  contactId: id,
+                  side,
+                  name: `${contact.name} — New Deal`,
+                });
+              }}
+            >
+              <Icon name="plus" /> {t("Create Deal")}
+            </button>
           </Card>
 
           {/* Follow-up emails */}
@@ -2235,26 +2296,15 @@ function ContactDetailView({ id }) {
                           </button>
                         )}
                         {!emailStatus.unsubscribeDetectedAt && (
-                          <>
-                            <button
-                              type="button"
-                              class="btn btn-block"
-                              data-role="mark-unsubscribed"
-                              disabled={emailBusy}
-                              onClick={() => confirmEmailStatusAction("unsubscribed")}
-                            >
-                              {t("Mark as unsubscribed")}
-                            </button>
-                            <button
-                              type="button"
-                              class="btn btn-block"
-                              data-role="add-to-plan"
-                              disabled={emailBusy}
-                              onClick={openAddToPlanModal}
-                            >
-                              {t("Add to a Follow-up Plan")}
-                            </button>
-                          </>
+                          <button
+                            type="button"
+                            class="btn btn-block"
+                            data-role="mark-unsubscribed"
+                            disabled={emailBusy}
+                            onClick={() => confirmEmailStatusAction("unsubscribed")}
+                          >
+                            {t("Mark as unsubscribed")}
+                          </button>
                         )}
                       </div>
                     )}
@@ -2264,76 +2314,6 @@ function ContactDetailView({ id }) {
             </div>
           )}
 
-          {/* Summary */}
-          <Card title={t("Summary")}>
-            <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-              <div>
-                <div
-                  class="k"
-                  style={{
-                    fontSize: "var(--font-size-xs)",
-                    color: "var(--text-muted)",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.06em",
-                    fontWeight: 600,
-                  }}
-                >
-                  {t("Related deals")}
-                </div>
-                <div style={{ fontSize: "var(--font-size-xl)", fontWeight: 700 }}>{relatedDeals.length}</div>
-              </div>
-              <div>
-                <div
-                  class="k"
-                  style={{
-                    fontSize: "var(--font-size-xs)",
-                    color: "var(--text-muted)",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.06em",
-                    fontWeight: 600,
-                  }}
-                >
-                  {t("Related properties")}
-                </div>
-                <div style={{ fontSize: "var(--font-size-xl)", fontWeight: 700 }}>
-                  {relatedProperties.length}
-                </div>
-              </div>
-              <div>
-                <div
-                  class="k"
-                  style={{
-                    fontSize: "var(--font-size-xs)",
-                    color: "var(--text-muted)",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.06em",
-                    fontWeight: 600,
-                  }}
-                >
-                  {t("Total activities")}
-                </div>
-                <div style={{ fontSize: "var(--font-size-xl)", fontWeight: 700 }}>
-                  {relatedActivities.length}
-                </div>
-              </div>
-              <div>
-                <div
-                  class="k"
-                  style={{
-                    fontSize: "var(--font-size-xs)",
-                    color: "var(--text-muted)",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.06em",
-                    fontWeight: 600,
-                  }}
-                >
-                  {t("Open tasks")}
-                </div>
-                <div style={{ fontSize: "var(--font-size-xl)", fontWeight: 700 }}>{openTasks.length}</div>
-              </div>
-            </div>
-          </Card>
-
           {/* Related Tasks */}
           <div class="card">
             <div class="card-header">
@@ -2341,6 +2321,13 @@ function ContactDetailView({ id }) {
               <span class="badge badge-neutral">
                 {openTasks.length} open · {doneTasks.length} done
               </span>
+              <button
+                type="button"
+                class="btn btn-sm"
+                onClick={() => openTaskModal({ contactId: id })}
+              >
+                <Icon name="plus" /> {t("Add task")}
+              </button>
             </div>
             <div class="card-body zero">
               {relatedTasks.length === 0 ? (
@@ -2391,6 +2378,35 @@ function ContactDetailView({ id }) {
               )}
             </div>
           </div>
+
+          <Card title={t("Notes")} className="contact-notes-card">
+            {contact.notes ? (
+              <div class="contact-notes-text">{contact.notes}</div>
+            ) : (
+              <p class="form-help" style={{ margin: 0 }}>
+                {t("No notes yet. Edit this contact to add details worth remembering.")}
+              </p>
+            )}
+          </Card>
+
+          <details class="card contact-more-actions">
+            <summary>{t("More actions")}</summary>
+            <div class="contact-more-actions-list">
+              <button type="button" class="btn btn-block" onClick={() => openActivityModal({ contactId: id })}>
+                <Icon name="plus" /> {t("Log Activity")}
+              </button>
+              <button type="button" class="btn btn-block" onClick={() => openShowingModal({ contactId: id })}>
+                <Icon name="plus" /> {t("Schedule Showing")}
+              </button>
+              <button
+                type="button"
+                class="btn btn-block"
+                onClick={() => window.App.pages.properties.openPropertyModal(null, { contactId: id })}
+              >
+                <Icon name="plus" /> {t("Add Property")}
+              </button>
+            </div>
+          </details>
         </div>
       </div>
     </div>

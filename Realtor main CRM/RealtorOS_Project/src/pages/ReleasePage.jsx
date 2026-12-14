@@ -18,7 +18,7 @@ const DASHBOARD_DEPS = [
   "teamMembers",
 ];
 
-const TODAY_DEPS = ["contacts", "tasks", "activities", "settings"];
+const TODAY_DEPS = ["contacts", "tasks", "activities", "deals", "milestones", "showings", "settings"];
 const CELEBRATION_WINDOW_DAYS = 7;
 const TODAY_SECTION_CAP = 50;
 const TEMP_ORDER = { Hot: 0, Warm: 1, Cold: 2 };
@@ -793,8 +793,43 @@ function todaySections(state) {
           : 1,
     );
 
+  const deals = Array.isArray(state.deals) ? state.deals : [];
+  const dealById = Object.create(null);
+  deals.forEach((d) => {
+    dealById[d.id] = d;
+  });
+  const attention = window.App.derived && typeof window.App.derived.needsAttention === "function"
+    ? window.App.derived.needsAttention({
+        contacts,
+        tasks,
+        activities,
+        deals,
+        milestones: Array.isArray(state.milestones) ? state.milestones : [],
+        showings: Array.isArray(state.showings) ? state.showings : [],
+        settings: state.settings || { pipelineStages: [], contactStages: [] },
+      })
+    : null;
+  const pastDueClosings = attention
+    ? attention.pastDueClosings.map((d) => Object.assign({}, d, { __due: d.closeDate })).sort((a, b) => (a.__due < b.__due ? -1 : 1))
+    : [];
+  const upcomingClosings = attention
+    ? attention.upcomingClosings.map((d) => Object.assign({}, d, { __due: d.closeDate })).sort((a, b) => (a.__due < b.__due ? -1 : 1))
+    : [];
+  const dealDeadlines = attention
+    ? attention.dealDeadlines
+        .map((m) => Object.assign({}, m, { __due: m.dueDate, __dealName: dealById[m.dealId] ? dealById[m.dealId].name : "" }))
+        .sort((a, b) => (a.__due < b.__due ? -1 : 1))
+    : [];
+  const upcomingShowings = attention
+    ? attention.upcomingShowings.map((s) => Object.assign({}, s, { __due: s.date })).sort((a, b) => (a.__due < b.__due ? -1 : 1))
+    : [];
+
   return [
     { id: "overdue", title: window.App.i18n.t("Overdue follow-ups"), kind: "contact", rows: overdue, tone: "danger" },
+    { id: "pastDueClosings", title: window.App.i18n.t("Past-due closings"), kind: "deal", rows: pastDueClosings, tone: "danger" },
+    { id: "dealDeadlines", title: window.App.i18n.t("Deal deadlines (next 7 days)"), kind: "milestone", rows: dealDeadlines },
+    { id: "upcomingClosings", title: window.App.i18n.t("Upcoming closings (next 30 days)"), kind: "deal", rows: upcomingClosings },
+    { id: "upcomingShowings", title: window.App.i18n.t("Upcoming showings (next 7 days)"), kind: "showing", rows: upcomingShowings },
     { id: "today", title: window.App.i18n.t("Follow-ups due today"), kind: "contact", rows: dueTodayRows },
     { id: "new", title: window.App.i18n.t("New, not yet contacted"), kind: "contact", rows: newUncontacted },
     { id: "replied", title: window.App.i18n.t("Replied recently"), kind: "contact", rows: replied },
@@ -868,6 +903,80 @@ function DailyView() {
               </div>
               <div class="card-body zero">
                 {rows.map((r) => {
+                  if (sec.kind === "deal") {
+                    const due = dueText(r.__due, today);
+                    const late = r.__due && r.__due < today;
+                    return (
+                      <div key={r.id} class="today-row">
+                        <div class="today-row-main">
+                          <a class="today-row-name link" href={`#/deals/${r.id}`}>
+                            {r.name || t("Untitled deal")}
+                          </a>
+                          <div class="today-row-meta">
+                            {r.stage && <span class="badge badge-neutral">{r.stage}</span>}
+                            {due && <span class={late ? "today-due-late" : "today-due"}>{due}</span>}
+                          </div>
+                        </div>
+                        <div class="fu-bar">
+                          <a class="btn btn-sm" href={`#/deals/${r.id}`}>
+                            {t("Open deal")}
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  }
+                  if (sec.kind === "milestone") {
+                    const due = dueText(r.__due, today);
+                    const late = r.__due && r.__due < today;
+                    return (
+                      <div key={r.id} class="today-row">
+                        <div class="today-row-main">
+                          {r.dealId ? (
+                            <a class="today-row-name link" href={`#/deals/${r.dealId}`}>
+                              {r.title || r.name || t("Deal deadline")}
+                            </a>
+                          ) : (
+                            <div class="today-row-name">{r.title || r.name || t("Deal deadline")}</div>
+                          )}
+                          <div class="today-row-meta">
+                            {r.__dealName && <span class="badge badge-neutral">{r.__dealName}</span>}
+                            {due && <span class={late ? "today-due-late" : "today-due"}>{due}</span>}
+                          </div>
+                        </div>
+                        {r.dealId && (
+                          <div class="fu-bar">
+                            <a class="btn btn-sm" href={`#/deals/${r.dealId}`}>
+                              {t("Open deal")}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+                  if (sec.kind === "showing") {
+                    const due = dueText(r.__due, today);
+                    return (
+                      <div key={r.id} class="today-row">
+                        <div class="today-row-main">
+                          <div class="today-row-name">{r.notes || t("Scheduled showing")}</div>
+                          <div class="today-row-meta">
+                            {due && <span class="today-due">{due}</span>}
+                            {r.time && <span class="today-row-last">{r.time}</span>}
+                          </div>
+                        </div>
+                        {(r.dealId || r.propertyId || r.contactId) && (
+                          <div class="fu-bar">
+                            <a
+                              class="btn btn-sm"
+                              href={r.dealId ? `#/deals/${r.dealId}` : r.propertyId ? `#/properties/${r.propertyId}` : `#/contacts/${r.contactId}`}
+                            >
+                              {t("View")}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
                   if (sec.kind === "task") {
                     const due = dueText(r.__due, today);
                     const late = r.__due && r.__due < today;
@@ -1274,7 +1383,7 @@ function LibraryView({ type }) {
           ))
         ) : (
           <EmptyBox
-            title={`No ${label.toLowerCase()} found`}
+            title={label === "AI Prompts" ? t("No AI prompts found") : `No ${label.toLowerCase()} found`}
             text={q ? t("Try another search.") : t("Add your first item.")}
           />
         )}
@@ -1439,9 +1548,15 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
   const cd = st.commissionDefaults;
   const bp = st.businessProfile || { businessType: null, logoDataUri: null, dateFormat: "MM/DD/YYYY" };
 
-  const [agentName, setAgentName] = useState(st.agentName || "");
+  const cloudUser = window.App.cloud && typeof window.App.cloud.getUser === "function"
+    ? window.App.cloud.getUser()
+    : null;
+  const fallbackName = (cloudUser && cloudUser.user_metadata && (cloudUser.user_metadata.full_name || cloudUser.user_metadata.name)) || "";
+  const fallbackEmail = (cloudUser && cloudUser.email) || "";
+
+  const [agentName, setAgentName] = useState(st.agentName || fallbackName);
   const [agencyName, setAgencyName] = useState(st.agencyName || "");
-  const [agentEmail, setAgentEmail] = useState(st.agentEmail || "");
+  const [agentEmail, setAgentEmail] = useState(st.agentEmail || fallbackEmail);
   const [agentPhone, setAgentPhone] = useState(st.agentPhone || "");
   const [currency, setCurrency] = useState(st.currency || "USD");
   const [countryCode, setCountryCode] = useState(st.defaultCountryCode || "");
@@ -2126,8 +2241,8 @@ function ModulesCategory({ onSaved }) {
                       {locked
                         ? t("Core module · Always on")
                         : enabled
-                          ? t("Shown in sidebar")
-                          : t("Hidden from sidebar · Data preserved")}
+                          ? t("Enabled · Visible in navigation")
+                          : t("Hidden from navigation · Data preserved")}
                       {deps && deps.length > 0 && (
                         <>
                           {" "}

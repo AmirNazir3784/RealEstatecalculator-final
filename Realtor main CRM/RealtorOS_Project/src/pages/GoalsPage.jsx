@@ -191,7 +191,7 @@ function GoalCard({ goal, currency }) {
               {t(CARD_LABEL_BY_TYPE[goal.type] || goal.type)}
             </div>
             <div style={{ fontSize: "var(--font-size-xs)", color: "var(--text-soft)" }}>
-              {t("{0} Annual Goal", goal.year)}
+              {t("{0} Annual Goal", String(goal.year))}
             </div>
           </div>
           <div style={{ display: "flex", gap: "4px" }}>
@@ -227,7 +227,7 @@ function GoalCard({ goal, currency }) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "10px" }}>
           <span class={`badge ${statusCls}`}>{t(statusLabel)}</span>
           <span style={{ fontSize: "var(--font-size-xs)", color: "var(--text-muted)" }}>
-            {Math.round(goal.rawPct)}% · {t("{0} to go", fmt(remaining))}
+            {`${Math.round(goal.rawPct)}% · ${t("{0} to go", fmt(remaining))}`}
           </span>
         </div>
       </div>
