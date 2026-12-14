@@ -364,7 +364,7 @@ for (const vc of [
 }
 
 const commissionHtml = read('commission-calculator/index.html');
-const commissionToolHtml = read('tools/commission-calculator/index.html');
+const commissionToolHtml = commissionHtml; // flat /commission-calculator/ is canonical
 check('sale price uses a comma-formattable text input', /id="sale-price" type="text"/.test(commissionHtml));
 check('quick formula label is exact', commissionHtml.includes('Total commission = Sale price × Commission rate'));
 check('quick rate chips retained', ['2.5%', '3%', '5%', '6%'].every((rate) => commissionHtml.includes(`>${rate}</button>`)));
@@ -374,7 +374,7 @@ check('seller proceeds has no duplicate summary row', !commissionHtml.includes('
 check('seller cost labels and helper copy', commissionHtml.includes('Other closing costs (%)') && commissionHtml.includes('Mortgage payoff ($)') && commissionHtml.includes('Optional. Typically 1%–3% for title, transfer taxes, and concessions.') && commissionHtml.includes('Optional. Leave blank or 0 if not included.'));
 check('default agent role and combined fee control', commissionHtml.includes('<option value="listing" selected>Listing agent (1 side)</option>') && commissionHtml.includes('id="referral-franchise-fee"') && !commissionHtml.includes('id="referral-fee"') && !commissionHtml.includes('id="franchise-fee"'));
 check('below-calculator manual block removed', !commissionHtml.includes('How to Use the Commission Calculator') && !commissionHtml.includes('agency fees') && !commissionHtml.includes('Choose Quick Commission, Agent Earnings, or Seller Proceeds'));
-check('requested tool route metadata', commissionToolHtml.includes('<title>Real Estate Commission Calculator — Splits, Agent Net &amp; Seller Proceeds</title>') && commissionToolHtml.includes('name="description" content="Calculate real estate and Realtor commission, agent-broker splits, referral fees, commission rates, and seller net proceeds with clear formulas and worked examples."') && commissionToolHtml.includes('rel="canonical" href="https://everyrealestatecalculator.com/tools/commission-calculator/"'));
+check('requested tool route metadata', commissionToolHtml.includes('<title>Real Estate Commission Calculator | Every Real Estate Calculator</title>') && commissionToolHtml.includes('rel="canonical" href="https://everyrealestatecalculator.com/commission-calculator/"'));
 check('formula cards use matching title lines', commissionToolHtml.includes('How to Calculate Gross Commission') && commissionToolHtml.includes('How to Find the Commission Rate (Reverse Formula)'));
 check('agent comparison table labels and context', commissionToolHtml.includes('“With Fees” includes a 10% referral and $295 transaction fee.') && commissionToolHtml.includes('<th scope="col">No Fees</th><th scope="col">With Fees</th>'));
 check('example actions share footer wrappers', (commissionToolHtml.match(/class="commission-example-footer"/g) || []).length === 2);
@@ -383,7 +383,7 @@ const jsonLdScripts = [...commissionToolHtml.matchAll(/<script type="application
 equal('commission JSON-LD script count', jsonLdScripts.length, 1);
 const commissionGraph = JSON.parse(jsonLdScripts[0][1])['@graph'];
 equal('commission JSON-LD schema types', commissionGraph.map((schema) => schema['@type']), ['WebApplication', 'FAQPage']);
-equal('commission schema tool URL', commissionGraph[0].url, 'https://everyrealestatecalculator.com/tools/commission-calculator/');
+equal('commission schema tool URL', commissionGraph[0].url, 'https://everyrealestatecalculator.com/commission-calculator/');
 const visibleFaq = [...commissionToolHtml.matchAll(/<article class="commission-faq-item">[\s\S]*?<button[^>]*>([\s\S]*?)<\/button>[\s\S]*?<div[^>]*><p>([\s\S]*?)<\/p>/g)]
   .map((match) => ({ question: match[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'"), answer: match[2].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'") }));
 equal('commission FAQ matches JSON-LD word for word', visibleFaq, commissionGraph[1].mainEntity.map((item) => ({ question: item.name, answer: item.acceptedAnswer.text })));

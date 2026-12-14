@@ -164,6 +164,50 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <li><strong>Assuming extra payments automatically reduce interest:</strong> Additional payments need to be applied to principal to reduce the outstanding balance and future interest.</li>
 <li><strong>Relying on a single interest-rate assumption:</strong> Compare different rates to understand whether your budget can handle changes in borrowing costs.</li>
 </ul>
+<h2>Mortgage Calculator Methodology, Assumptions and Limitations</h2>
+<p>This section documents exactly how the calculator above works, so you can check its result against a lender quote. It estimates a monthly housing payment and lifetime loan cost from the figures you enter; it is not a loan offer, approval, or guarantee of the rate or payment a lender will give you.</p>
+<h3>Calculation formula</h3>
+<p>The loan amount is the home price minus your down payment. For a fixed-rate loan, monthly principal and interest (P&amp;I) use the standard amortisation formula:</p>
+<p><strong>M = L × r(1 + r)<sup>n</sup> ÷ ((1 + r)<sup>n</sup> − 1)</strong></p>
+<ul>
+<li><strong>M</strong> is the monthly principal-and-interest payment.</li>
+<li><strong>L</strong> is the loan amount (price − down payment; on FHA loans the financed upfront MIP is added first).</li>
+<li><strong>r</strong> is the monthly interest rate: your annual rate divided by 12. At a 0% rate the payment is simply L ÷ n.</li>
+<li><strong>n</strong> is the number of monthly payments: loan term in years × 12.</li>
+</ul>
+<p>Each month, interest is charged on the remaining balance (balance × r) and the rest of the payment reduces principal, which produces the amortisation schedule above. The headline total monthly payment then adds one twelfth of your annual property tax, one twelfth of your annual home insurance, your monthly HOA dues, and PMI or FHA MIP where they apply. Cash needed at close is your down payment plus closing costs estimated at 3% of the price.</p>
+<h3>What each input does</h3>
+<ul>
+<li><strong>Home price and down payment:</strong> together they set the loan amount. A larger down payment borrows less and, on a conventional loan, removes PMI once it reaches 20% of the price.</li>
+<li><strong>Interest rate and loan term:</strong> the rate sets the monthly interest charge; the term spreads repayment over 10, 15, 20 or 30 years. A shorter term raises the monthly payment but lowers total interest.</li>
+<li><strong>Property location:</strong> choosing a state fills in starting estimates for rate, property tax and insurance from the state averages built into the calculator. They are editable starting points, not quotes, and selecting "National average" restores the defaults.</li>
+<li><strong>Property tax, home insurance and HOA dues:</strong> added to the monthly total at the amounts you enter, unchanged for the whole term.</li>
+<li><strong>PMI rate:</strong> on a conventional loan with under 20% down, monthly PMI is the original loan amount × your PMI rate ÷ 12. The calculator counts PMI only while the balance is above 80% of the price.</li>
+<li><strong>Loan type:</strong> Fixed uses the formula above. FHA finances a 1.75% upfront mortgage insurance premium into the loan and charges annual MIP (0.50%–0.75% depending on loan size and loan-to-value) for 11 years at 90% LTV or below, or for the life of the loan above that. The 5- and 7-year ARM options hold the starting rate for the fixed period, then adjust once a year toward your assumed rate — at most 2% at the first adjustment and 1% after, never above the starting rate + 5% or below 1% — recalculating the payment on the remaining balance and term. FHA and ARM are modelled as 30-year loans.</li>
+<li><strong>Extra payments:</strong> an extra monthly amount is added to principal every month, and a one-time amount is applied to principal in the first month. The payoff date, interest saved and time saved compare that plan with making no extra payments.</li>
+</ul>
+<h3>Worked example (the default figures)</h3>
+<p>Home price $400,000, down payment $80,000 (20%), rate 6.5%, term 30 years, property tax $4,800 a year, home insurance $1,800 a year, HOA $0, no PMI at 20% down.</p>
+<ol>
+<li>Loan amount: $400,000 − $80,000 = <strong>$320,000</strong>.</li>
+<li>Monthly rate r = 6.5% ÷ 12 = 0.5417%; payments n = 30 × 12 = 360.</li>
+<li>P&amp;I = $320,000 × 0.005417 × (1.005417)<sup>360</sup> ÷ ((1.005417)<sup>360</sup> − 1) = <strong>$2,022.62</strong> a month.</li>
+<li>Tax $4,800 ÷ 12 = $400.00; insurance $1,800 ÷ 12 = $150.00.</li>
+<li>Total monthly payment: $2,022.62 + $400.00 + $150.00 = <strong>$2,572.62</strong>.</li>
+<li>Total interest over 360 payments: ($2,022.62 × 360) − $320,000 = <strong>$408,142.36</strong>; total of monthly payments including tax and insurance is $926,142.36. Cash to close is $80,000 + 3% of $400,000 ($12,000) = $92,000.</li>
+</ol>
+<h3>Assumptions and limitations</h3>
+<ul>
+<li>Payments are monthly, made on time, with interest charged monthly on the remaining balance. There are no late fees, prepayment penalties, escrow shortages or servicer charges.</li>
+<li>Property tax, insurance and HOA dues stay at the amounts entered for the full term. In reality they usually change, and your escrow payment changes with them.</li>
+<li>PMI is a simplified estimate: a flat rate on the original loan amount, stopping at 80% of the price. It does not model the 78% automatic-termination or loan-midpoint rules, appraisal-based removal, or lender-paid PMI. The <a href="https://www.consumerfinance.gov/ask-cfpb/when-can-i-remove-private-mortgage-insurance-pmi-from-my-loan-en-202/">Consumer Financial Protection Bureau explains when PMI can be removed</a> on many conventional loans.</li>
+<li>FHA annual MIP is charged on the base loan amount at a fixed monthly amount; it is not recalculated as the balance falls, and other FHA fees and eligibility rules are not modelled. The upfront and annual MIP rates follow <a href="https://archives.hud.gov/news/2024/2023-05hsgml.pdf">HUD Mortgagee Letter 2023-05</a>.</li>
+<li>The ARM result is a projection toward the rate you assume, not a forecast. A real ARM adjusts from an index plus margin under the caps in your loan agreement.</li>
+<li>Closing costs are a flat 3% of price, not an itemised estimate. Points, origination fees, prepaid interest, flood insurance, maintenance and utilities are not included.</li>
+<li>State averages are starting estimates only. Your credit, debts, property and lender determine the actual offer, so compare the result with a lender's Loan Estimate before deciding.</li>
+</ul>
+<h3>Understanding your results</h3>
+<p>Read the headline total as the full monthly housing cost, and the principal-and-interest figure as the loan repayment alone — lenders quote both, and confusing them understates the payment. Total interest shows the cost of borrowing over the whole term, which is why a lower monthly payment from a longer term can still cost far more overall. If you change one input at a time — rate, term, then down payment — you can see which lever moves your payment most before you talk to a lender.</p>
 <h2>Frequently Asked Questions About Mortgages</h2>
 <details class="faq"><summary>How Much Down Payment Do You Need to Buy a House?</summary>
 <p>The required down payment depends on the mortgage program and your eligibility. Some conventional loans allow down payments below 20%, while eligible FHA borrowers may qualify with 3.5% down. VA and USDA loans also offer qualifying borrowers options with no down payment. Remember to budget for closing costs and other upfront expenses.</p>

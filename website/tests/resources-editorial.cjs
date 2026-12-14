@@ -164,12 +164,12 @@ for (const [id, category, minutes] of [
 
 // 4. Sitemap & centralized Resources CSS.
 const sm = read('sitemap.xml');
-equal('sitemap 49 URLs', (sm.match(/<loc>/g) || []).length, 49);
+equal('sitemap 47 URLs', (sm.match(/<loc>/g) || []).length, 47); // 47 after duplicate /tools/ pages removed
 for (const urlPath of [
   'privacy-policy/', 'terms/',
   'mortgage-payments/', 'real-estate-commission/',
-  'tools/commission-calculator/',
-  'tools/bridge-loan-calculator/',
+  'commission-calculator/',
+  'bridge-loan-calculator/',
   'how-much-house-can-i-afford/', 'what-is-a-good-cap-rate/',
   'should-i-rent-or-buy-a-house/', '70-percent-rule-wholesale-real-estate/',
   'bridge-loan-cost/', 'how-to-calculate-real-estate-commission/',
