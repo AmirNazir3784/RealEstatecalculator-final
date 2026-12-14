@@ -79,3 +79,20 @@ dom("Business Profile still saves and reloads through the existing settings API"
   assert.equal(p.pane.querySelector("#setCurrency").value, "GBP");
   assert.equal(p.pane.querySelector("#setReminderHours").value, "24");
 });
+
+dom("Business Profile fills blank name and email from the signed-in user", async () => {
+  const p = await page(SCRIPTS, { settings: { agentName: "", agentEmail: "" } });
+  p.window.App.customization.isTeamMode = () => false;
+  p.window.App.workspace = { can: () => false };
+  p.window.App.cloud = { getUser: () => ({ email: "naveed@example.com", user_metadata: { full_name: "Naveed Aslam" } }) };
+  p.store.settings.updateBusinessProfile = async () => ({ ok: true });
+  await p.window.App.pages.release.renderSettings(p.pane, "business-profile");
+  await settle(p.window);
+  assert.equal(p.pane.querySelector("#setAgent").value, "Naveed Aslam");
+  const email = Array.from(p.pane.querySelectorAll('input[type="email"]')).find((e) => e.value);
+  assert.equal(email && email.value, "naveed@example.com");
+  p.pane.querySelector("#saveAllBP").click();
+  await settle(p.window);
+  assert.equal(p.state.settings.agentName, "Naveed Aslam", "save persists the fallback name");
+  assert.equal(p.state.settings.agentEmail, "naveed@example.com", "save persists the fallback email");
+});

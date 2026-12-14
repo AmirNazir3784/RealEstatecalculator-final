@@ -606,6 +606,18 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
 }
 
 export function open(startStep) {
+  try {
+    return openWizard(startStep);
+  } catch (err) {
+    console.error("[onboarding.open] Failed:", err);
+    if (window.App.app && window.App.app.toast) {
+      window.App.app.toast(window.App.i18n.t("Could not open this action. Please try again."), "danger");
+    }
+    return null;
+  }
+}
+
+function openWizard(startStep) {
   const initialStep = Number.isInteger(startStep) ? startStep : storedStep();
   const s = getSettings();
   const solo = !(window.App.customization

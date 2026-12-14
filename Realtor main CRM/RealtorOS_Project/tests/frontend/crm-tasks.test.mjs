@@ -136,3 +136,14 @@ dom("a task's own text is escaped on the way to the screen", async () => {
   assert.equal(p.window.__pwned, undefined);
   assert.ok(p.html().includes("&lt;img"), "escaped: " + p.html().slice(0, 200));
 });
+
+dom("Add Task pre-load failure shows an error instead of an empty dialog", async () => {
+  const p = await board([]);
+  p.window.App.store.ensureLoaded = async () => { throw new Error("network down"); };
+  const toasts = [];
+  p.window.App.app.toast = (msg, kind) => toasts.push([msg, kind]);
+  p.pane.querySelector("#addTaskBtn").click();
+  await settle(p.window);
+  assert.equal(p.modal(), null, "no empty dialog opened");
+  assert.deepEqual(toasts, [["Could not open this action. Please try again.", "danger"]]);
+});

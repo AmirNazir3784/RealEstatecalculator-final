@@ -179,7 +179,13 @@ function TaskModalBody({ id, initial, taskPriorities, contacts, deals, teamMembe
 
 export async function openTaskModal(id, prefill) {
   const editing = Boolean(id);
-  await window.App.store.ensureLoaded(DEPS);
+  try {
+    await window.App.store.ensureLoaded(DEPS);
+  } catch (err) {
+    console.error("[openTaskModal] Pre-load failed:", err);
+    window.App.app.toast(window.App.i18n.t("Could not open this action. Please try again."), "danger");
+    return;
+  }
   const state = window.App.store.getState();
   const existing = editing ? state.tasks.find((x) => x.id === id) : null;
   if (editing && !existing) {
@@ -199,8 +205,8 @@ export async function openTaskModal(id, prefill) {
     notes: "",
   };
   const initial = existing || Object.assign({}, defaults, prefill || {});
-  const contacts = state.contacts.slice().sort((a, b) => a.name.localeCompare(b.name));
-  const deals = state.deals.slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  const contacts = (state.contacts || []).slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  const deals = (state.deals || []).slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
   const teamMembers = (state.teamMembers || [])
     .filter((m) => m.active !== false || m.id === initial.assignedToId)
     .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
@@ -211,7 +217,7 @@ export async function openTaskModal(id, prefill) {
       <TaskModalBody
         id={id}
         initial={initial}
-        taskPriorities={state.settings.taskPriorities || ["High", "Medium", "Low"]}
+        taskPriorities={(state.settings && state.settings.taskPriorities) || ["High", "Medium", "Low"]}
         contacts={contacts}
         deals={deals}
         teamMembers={teamMembers}
