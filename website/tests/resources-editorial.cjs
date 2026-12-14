@@ -164,7 +164,7 @@ for (const [id, category, minutes] of [
 
 // 4. Sitemap & centralized Resources CSS.
 const sm = read('sitemap.xml');
-equal('sitemap 47 URLs', (sm.match(/<loc>/g) || []).length, 47);
+equal('sitemap 47 URLs', (sm.match(/<loc>/g) || []).length, 47); // 47 after duplicate /tools/ pages removed
 for (const urlPath of [
   'privacy-policy/', 'terms/',
   'mortgage-payments/', 'real-estate-commission/',

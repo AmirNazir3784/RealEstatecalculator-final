@@ -364,7 +364,7 @@ for (const vc of [
 }
 
 const commissionHtml = read('commission-calculator/index.html');
-const commissionToolHtml = commissionHtml;
+const commissionToolHtml = commissionHtml; // flat /commission-calculator/ is canonical
 check('sale price uses a comma-formattable text input', /id="sale-price" type="text"/.test(commissionHtml));
 check('quick formula label is exact', commissionHtml.includes('Total commission = Sale price × Commission rate'));
 check('quick rate chips retained', ['2.5%', '3%', '5%', '6%'].every((rate) => commissionHtml.includes(`>${rate}</button>`)));
