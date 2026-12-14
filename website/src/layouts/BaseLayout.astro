@@ -14,6 +14,7 @@ export interface Props {
   googleSiteVerification?: string;
   bodyClass?: string;
   currentNav?: 'crm' | 'resources' | 'about' | 'contact' | '';
+  basePath?: string;
   extraStyles?: string[];
   extraScripts?: string[];
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
@@ -29,6 +30,7 @@ const {
   robots,
   googleSiteVerification,
   bodyClass,
+  basePath,
   currentNav = '',
   extraStyles = [],
   extraScripts = [],
@@ -36,7 +38,7 @@ const {
 } = Astro.props;
 
 const segments = Astro.url.pathname.replace(/^\/|\/$/g, '').split('/').filter(Boolean);
-const base = segments.length === 0 ? '' : '../'.repeat(segments.length);
+const base = basePath ?? (segments.length === 0 ? '' : '../'.repeat(segments.length));
 ---
 
 <!doctype html>

@@ -24,7 +24,7 @@ function autoSitemap() {
           }
         }
         walk(distDir);
-        const filtered = routes.filter((r) => !/^\/tools\/[a-z0-9-]+-calculator\/$/.test(r));
+        const filtered = routes.filter((r) => r !== '/404/' && !/^\/tools\/[a-z0-9-]+-calculator\/$/.test(r));
         routes.length = 0; routes.push(...filtered);
         routes.sort((a, b) => (a === '/' ? -1 : b === '/' ? 1 : a.localeCompare(b)));
         const xml = [
