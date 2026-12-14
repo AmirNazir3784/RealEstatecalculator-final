@@ -17,8 +17,10 @@
 //      are compared after recomputing their asset-version stamps, which the
 //      copy step below adds deterministically);
 //   2. no excluded artifact is present in the package;
-//   3. every relative href/src (HTML) and url() (CSS) reference resolves
-//      to a file inside the package (directories resolve to index.html);
+//   3. every href/src (HTML) and url() (CSS) reference resolves to a file
+//      inside the package (directories resolve to index.html); root-absolute
+//      references (used by 404.html, which is served at arbitrary URL depth)
+//      resolve against the package root, which is the live site root;
 //   4. every packaged JavaScript file parses;
 //   5. no packaged page carries an inline event-handler attribute, a
 //      javascript: URL, or an inline <script> block, so the site stays
@@ -105,7 +107,10 @@ function stampHtml(content, pagePosix) {
     const qAt = noFrag.indexOf('?');
     const refPath = qAt >= 0 ? noFrag.slice(0, qAt) : noFrag;
     if (!refPath) return m;
-    const target = path.posix.normalize(path.posix.join(pageDir, decodeURIComponent(refPath)));
+    const decoded = decodeURIComponent(refPath);
+    const target = decoded.startsWith('/')
+      ? path.posix.normalize(decoded.slice(1))
+      : path.posix.normalize(path.posix.join(pageDir, decoded));
     if (!relSet.has(target)) return m;
     if (!VERSIONED_EXTS.has(path.posix.extname(target).toLowerCase()) && !LOGO_ASSET_NAMES.has(path.posix.basename(target))) return m;
     const sep = qAt >= 0 ? '&' : '?';
@@ -169,7 +174,10 @@ for (const rel of relFiles) {
     const ref = match[1].split(/[?#]/)[0];
     if (!ref || /^(?:[a-z]+:|\/\/)/i.test(ref)) continue;
     references++;
-    let target = path.resolve(path.dirname(packaged), decodeURIComponent(ref));
+    const decodedRef = decodeURIComponent(ref);
+    let target = decodedRef.startsWith('/')
+      ? path.resolve(outDir, '.' + decodedRef)
+      : path.resolve(path.dirname(packaged), decodedRef);
     if (!target.startsWith(outDir)) { failures.push(`reference escapes the package: ${ref} in ${posix}`); continue; }
     if (fs.existsSync(target) && fs.statSync(target).isDirectory()) target = path.join(target, 'index.html');
     if (!fs.existsSync(target)) failures.push(`unresolved reference: ${ref} in ${posix}`);
