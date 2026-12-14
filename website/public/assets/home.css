@@ -22,9 +22,6 @@
 .home .home-product .eyebrow {color:#D8A244;font-size:12.5px;font-weight:700;letter-spacing:1.1px;margin-bottom:22px;}
 .home .home-product h2 {font-size:clamp(36px,3.4vw,50px);text-wrap:balance;}
 .home .home-product p {color:#CBD4D7;}
-.home .home-closing {text-align:center;padding:40px 0;background:var(--mist);border-top:1px solid var(--line);}
-.home .home-closing h2 {font-size:clamp(2rem,4vw,3.5rem);}
-.home .home-closing p {color:var(--muted);}
 /* Reference composition: editorial hero beside a live tool-search panel. */
 .home .home-hero {text-align:left;padding:48px 0;background:linear-gradient(90deg,rgba(246,245,240,.94) 0%,rgba(246,245,240,.8) 34%,rgba(246,245,240,.34) 64%,rgba(246,245,240,.08) 100%),url('home-architecture.jpg') center right/cover;}
 /* Modern formats for the hero photo (P2-2): browsers that support image-set()
@@ -53,7 +50,6 @@
 .home .home-quick-card small {font-size:.76rem;line-height:1.5;}
 .home .home-quick-card .card-ico {width:40px;height:40px;background:var(--teal);color:white;border:0;}
 .home .home-search-empty {grid-column:1/-1;padding:20px 0;color:var(--muted);}
-.home .home-feature-mini a:focus-visible {outline-color:var(--gold);}
 @media(max-width:1000px){
   .home .home-hero-layout {gap:28px;}
   .home .nav {gap:16px;}
@@ -110,6 +106,12 @@
 .home .home-product-grid {grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:52px;}
 .home .home-product h2 {max-width:720px;line-height:1.16;letter-spacing:-0.025em;font-weight:700;margin-bottom:20px;}
 .home .home-product-copy>p {max-width:670px;color:#D1DCE5;}
+.home .home-overview-desc {font-size:17px;line-height:1.6;color:#D1DCE5;max-width:470px;margin:0;}
+.home .home-overview-bottom {border-top:1px solid rgba(166,184,196,.28);margin-top:28px;padding-top:24px;display:grid;gap:32px;}
+.home .home-overview-note {display:flex;align-items:center;gap:10px;color:var(--white);font-size:15.5px;font-weight:600;margin:0;}
+.home .home-overview-note svg {width:21px;height:21px;color:#A5E8DC;flex-shrink:0;}
+.home .home-overview-bottom a {display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#A5E8DC;font-weight:700;font-size:17.5px;text-underline-offset:4px;}
+.home .home-overview-bottom a:hover {text-decoration:underline;}
 .home .footer {padding:40px 0 28px;}
 .home .footer-top {grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:28px;}
 .home .footer-top>div,.home .footer-top>div:first-child,.home .footer-top>div:last-child {min-width:0;grid-column:auto;}
@@ -252,6 +254,7 @@
 .home .home-quick-card .card-ico {width:42px;height:42px;border-radius:10px;background:var(--hp-teal);color:#fff;}
 .home .home-quick-card strong {margin-top:16px;font-size:16px;font-weight:700;line-height:1.35;color:var(--hp-navy);}
 .home .home-quick-card small {margin-top:8px;font-size:13px;line-height:1.6;color:var(--hp-secondary);}
+/* RealtorOS promotion inside the panel: tighter, balanced. */
 /* Refinement responsive tiers. */
 @media(max-width:1100px){
   .home .head-inner,.home .home-hero .wrap {width:min(1440px,calc(100% - 56px));}
@@ -287,12 +290,10 @@
 /* Homepage redesign (2026-12): unified eyebrows, category tabs, stat-backed cards, CRM preview, + FAQ, dark CTA. */
 .home .home-how-heading .eyebrow,
 .home .home-benefits-section .eyebrow,
-.home .home-faq .eyebrow,
-.home .home-closing .eyebrow {display:inline-flex;align-items:center;gap:12px;color:var(--hp-navy);font-size:12px;font-weight:700;letter-spacing:1.2px;margin-bottom:14px;}
+.home .home-faq .eyebrow {display:inline-flex;align-items:center;gap:12px;color:var(--hp-navy);font-size:12px;font-weight:700;letter-spacing:1.2px;margin-bottom:14px;}
 .home .home-how-heading .eyebrow:before,
 .home .home-benefits-section .eyebrow:before,
-.home .home-faq .eyebrow:before,
-.home .home-closing .eyebrow:before {content:'';width:26px;height:2px;background:var(--hp-gold);flex-shrink:0;}
+.home .home-faq .eyebrow:before {content:'';width:26px;height:2px;background:var(--hp-gold);flex-shrink:0;}
 
 /* Hero photo: clear architectural visibility with a light center-radial scrim and crisp text halo. */
 .home .home-hero {padding:64px 0 58px;text-align:center;background:radial-gradient(ellipse 64% 68% at 50% 45%,rgba(248,249,247,.74) 0%,rgba(248,249,247,.46) 52%,rgba(248,249,247,.12) 100%),image-set(url('home-architecture.avif') type('image/avif'),url('home-architecture.webp') type('image/webp'),url('home-architecture.jpg') type('image/jpeg')) center/cover;}
@@ -407,13 +408,6 @@
 .home .home-faq details[open] .faq-toggle-icon {transform:rotate(180deg);background:var(--navy);color:var(--white);}
 .home .home-faq details p {padding:0 22px 18px;margin:0;color:#334155;font-size:15px;line-height:1.65;}
 
-/* Contained rounded navy closing CTA card (matching About page banner). */
-.home .home-closing {background:var(--paper);border-top:0;padding:48px 0;}
-.home .home-closing-inner {background:var(--navy);border-radius:16px;padding:40px;color:#fff;}
-.home .home-closing .eyebrow {color:#D8A244;}
-.home .home-closing h2 {color:#fff;}
-.home .home-closing p {color:#CBD4D7;}
-@media(max-width:600px){.home .home-closing-inner {padding:32px 24px;}}
 
 /* Compact, balanced footer proportions on homepage. */
 @media(min-width:1001px){.home .footer-top {grid-template-columns:minmax(0,1.25fr) minmax(0,1.45fr) minmax(0,.75fr) minmax(0,.75fr);gap:24px;}}
@@ -491,7 +485,6 @@
 }
 
 /* RealtorCRM expanded section (homepage). Replaces .home-product and
-   .home-closing. Palette tokens only; backgrounds: white -> mist ->
    white -> cream -> navy. */
 .home .home-crm-eyebrow {display:inline-flex;align-items:center;gap:10px;color:var(--hp-gold);font-size:12.5px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;}
 .home .home-crm-eyebrow:before {content:'';width:26px;height:2px;background:var(--hp-gold);}
@@ -578,6 +571,12 @@
 .home .home-crm-estimate {position:absolute;right:0;bottom:0;width:72%;background:#F2F7F4;border:1px solid #D8E4DE;border-radius:14px;box-shadow:0 14px 30px rgba(16,37,53,.12);padding:14px 16px;}
 .home .home-crm-estimate .lbl {display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--hp-teal);margin-bottom:9px;}
 .home .home-crm-estimate .saved {font-size:11.5px;color:var(--hp-body);margin-top:8px;}
+.home .home-crm-form {display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap;}
+.home .home-crm-input {width:340px;max-width:100%;height:52px;border-radius:10px;border:1px solid #33506B;background:#fff;color:var(--hp-navy);font-size:15px;font-family:inherit;padding:0 16px;}
+.home .home-crm-input::placeholder {color:#7C8B96;}
+.home .home-crm-input:focus-visible {outline:3px solid var(--teal);outline-offset:2px;}
+.home .home-crm-submit {min-height:52px;}
+.home .home-crm-note {color:#8FA3B0;font-size:13.5px;margin-top:16px;}
 @media(max-width:1000px){
   .home .home-crm-feature-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
   .home .home-crm-opener {gap:36px;}
@@ -606,6 +605,8 @@
   .home .home-crm-steps {grid-template-columns:minmax(0,1fr);gap:28px;}
   .home .home-crm-step-arrow {display:none;}
   .home .home-crm-calc-card {grid-template-columns:minmax(0,1fr);padding:26px;gap:26px;margin-top:44px;}
+  .home .home-crm-form {flex-direction:column;align-items:stretch;}
+  .home .home-crm-input {width:100%;}
 }
 @media (prefers-reduced-motion: reduce){
   .home .home-crm-card {transition:none;}

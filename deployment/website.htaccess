@@ -6,6 +6,9 @@
   </If>
 </IfModule>
 
+# Custom 404 page (built from website/src/pages/404.astro -> /404.html)
+ErrorDocument 404 /404.html
+
 # Canonical host + HTTPS redirects (Hostinger / LiteSpeed / Apache)
 <IfModule mod_rewrite.c>
   RewriteEngine On

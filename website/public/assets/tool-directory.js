@@ -111,6 +111,11 @@
     filters.append(button);
   });
   search.addEventListener('input', update);
+  // Arriving from the 404 page search (/tools/?q=...) pre-fills the query.
+  try {
+    const initialQuery = new URLSearchParams(window.location.search).get('q');
+    if (initialQuery) search.value = initialQuery;
+  } catch (e) { /* older browser: start with an empty search */ }
   update();
 
   // Animated typewriter placeholder cycling through popular calculators when idle.
@@ -126,7 +131,7 @@
       'Search Cap Rate Calculator...',
       'Search Home Affordability Calculator...'
     ];
-    const staticPlaceholder = search.getAttribute('placeholder') || 'Search 16 calculators...';
+    const staticPlaceholder = search.getAttribute('placeholder') || 'Search 30 calculators...';
     let pIdx = 0;
     let charIdx = 0;
     let deleting = false;
