@@ -55,7 +55,7 @@ h3 {letter-spacing:-.025em;}
 .nav a:not(.btn) {color:#4A5968;transition:color .15s ease;}
 .nav a:hover,.nav a.current {color:var(--teal);}
 .nav a.current {position:relative;}
-.nav a.current:after {content:"";position:absolute;left:0;right:0;bottom:-27px;background:var(--gold);height:3px;border-radius:2px;}
+.nav a.current:after {content:"";position:absolute;left:0;right:0;bottom:-6px;background:var(--teal);height:2px;border-radius:2px;}
 .nav-buttons {margin-left:auto;}
 .nav .mobile-nav-cta {display:none;}
 .btn {border-radius:10px;box-shadow:none;}
@@ -247,6 +247,7 @@ h3 {letter-spacing:-.025em;}
 .header .nav a:not(.btn), .header .tools-menu-toggle { color: #102131; }
 .header .nav a:not(.btn):hover, .header .tools-menu-toggle:hover, .header .tools-menu-toggle[aria-expanded="true"] { color: var(--teal); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .header .nav a.current { color: var(--teal); }
+.header .nav a.current:hover { text-decoration: none; }
 .header .nav a:not(.btn):focus-visible, .header .tools-menu-toggle:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 4px; }
 @media (min-width: 901px) and (max-width: 1340px) { .header .nav { gap: 22px; font-size: 15.5px; } }
 @media (max-width: 900px) { .header .nav { font-size: 15.5px; } }
