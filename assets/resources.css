@@ -25,7 +25,7 @@
 }
 
 /* Article card grid: 3 / 2 / 1 columns */
-.resources-page .res-guides { padding: 30px 0 6px; }
+.resources-page .res-guides { padding: 30px 0 64px; }
 .resources-page .article-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -169,6 +169,7 @@
 @media (max-width: 639px) {
   .resources-page .article-grid { grid-template-columns: minmax(0, 1fr); }
   .resources-page .res-intro { padding-top: 30px; }
+  .resources-page .res-guides { padding-bottom: 44px; }
 }
 
 /* ============ GUIDE ARTICLES ============ */

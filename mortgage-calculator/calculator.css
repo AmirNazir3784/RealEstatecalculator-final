@@ -118,7 +118,7 @@
   margin-top: 12px;
   padding-top: 4px;
 }
-.mortgage-calc-layout .advanced summary {
+.mortgage-calc-layout .advanced .advanced-static-title {
   color: var(--navy);
   min-height: 44px;
   font-weight: 700;
@@ -373,7 +373,7 @@
   .mortgage-calc-layout .seg-control button { min-height: 34px; font-size: 12.5px; padding: 4px 10px; }
   .mortgage-calc-layout .loan-type-control button { min-height: 34px; }
   .mortgage-calc-layout .advanced { margin-top: 6px; padding-top: 2px; }
-  .mortgage-calc-layout .advanced summary { min-height: 34px; font-size: 0.88rem; }
+  .mortgage-calc-layout .advanced .advanced-static-title { min-height: 34px; font-size: 0.88rem; }
   .mortgage-calc-layout .result {
     position: static;
     padding: 12px 18px 10px;

@@ -6,7 +6,7 @@
 .calculator-disclaimers { margin-top: 4px; }
 .calculator-disclaimers p:last-child { margin-bottom: 0; }
 .afford-guide { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 6px; }
-.afford-guide summary { cursor: pointer; font-weight: 700; color: var(--navy); min-height: 40px; display: flex; align-items: center; }
+.afford-guide .advanced-static-title { font-weight: 700; color: var(--navy); margin: 0; min-height: 40px; display: flex; align-items: center; }
 .afford-guide .form-grid { margin-top: 8px; }
 .afford-guide .tool-btn { margin-top: 8px; }
 #guide-note:empty { display: none; }
@@ -106,8 +106,8 @@
   .calculator-layout .panel .field-slider { min-height: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--teal); cursor: pointer; }
   .calculator-layout .panel .seg-control button { min-height: 36px; font-size: 13px; }
   .calculator-layout .panel .advanced { margin-top: 8px; padding-top: 6px; }
-  .calculator-layout .panel .advanced summary { min-height: 36px; font-size: 0.88rem; }
-  .calculator-layout .panel .afford-guide summary { font-size: 0.88rem; min-height: 36px; }
+  .calculator-layout .panel .advanced .advanced-static-title { min-height: 36px; font-size: 0.88rem; }
+  .calculator-layout .panel .afford-guide .advanced-static-title { font-size: 0.88rem; min-height: 36px; }
 
   .calculator-layout .result { padding: 14px 18px 12px; position: static; }
   .calculator-layout .result .result-number { font-size: 2.15rem; font-weight: 800; line-height: 1.05; margin: 2px 0 3px; }

@@ -113,7 +113,7 @@
   .calculator-layout .panel .field-slider { min-height: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--teal); cursor: pointer; }
   .calculator-layout .panel .seg-control button { min-height: 34px; font-size: 12.5px; padding: 4px 8px; }
   .calculator-layout .panel .advanced { margin-top: 6px; padding-top: 4px; }
-  .calculator-layout .panel .advanced summary { min-height: 34px; font-size: 0.88rem; }
+  .calculator-layout .panel .advanced .advanced-static-title { min-height: 34px; font-size: 0.88rem; }
   .calc-page .calculator-layout > .panel .disclaimer:first-of-type { margin-top: auto; padding-top: 6px; }
   .calc-page .calculator-layout > .panel .disclaimer { font-size: 0.74rem; line-height: 1.3; margin: 2px 0 0; color: #5E6C79; }
 
