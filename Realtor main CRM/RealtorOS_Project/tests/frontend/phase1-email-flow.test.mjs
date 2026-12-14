@@ -54,7 +54,7 @@ test("Email Sending renders Connected Mailbox first, prefills Sender Profile fro
 
     // 3-step readiness strip reflects Gmail connected, Profile not saved, Templates needed
     const readinessText = p.pane.querySelector("#epReadiness").textContent;
-    assert.match(readinessText, /alex\.gmail@gmail\.com/);
+    assert.match(readinessText, /a\*\*\*@gmail\.com/);
     assert.match(readinessText, /Not saved/);
     assert.match(readinessText, /Needed/);
 
@@ -184,7 +184,7 @@ domTest(test, [...BASE_SCRIPTS, "assets/js/pages/contacts.js"], "contact detail 
     await p.window.App.pages.contacts.renderDetail(p.pane, "ct_1");
     await settle(p.window);
 
-    const btn = p.pane.querySelector('#contactEmailStatusCard [data-role="add-to-plan"]');
+    const btn = p.pane.querySelector('[data-role="add-to-plan"]');
     assert.ok(btn, "Add to a Follow-up Plan button rendered");
     btn.click();
     await settle(p.window);
@@ -192,6 +192,12 @@ domTest(test, [...BASE_SCRIPTS, "assets/js/pages/contacts.js"], "contact detail 
     const modal = p.modal();
     assert.equal(modal.querySelector("#cManualPlanSelect").value, "rule_m1");
     modal.querySelector('[data-role="confirm"]').click();
+    await settle(p.window);
+
+    // Enrolling now asks for explicit confirmation before starting the plan.
+    const confirm = p.modal();
+    assert.match(confirm.textContent, /Start Plan/);
+    confirm.querySelector('[data-role="ok"]').click();
     await settle(p.window);
 
     assert.deepEqual(enrolled, [{ ruleId: "rule_m1", contactId: "ct_1" }]);
