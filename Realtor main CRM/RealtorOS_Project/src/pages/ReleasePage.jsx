@@ -26,20 +26,45 @@ const TEMP_ORDER = { Hot: 0, Warm: 1, Cold: 2 };
 const COUNTRY_CODE_PATTERN = /^\+?[0-9]{1,4}$/;
 const STAGE_COLORS = ["#94A3B8", "#60A5FA", "#818CF8", "#A78BFA", "#F59E0B", "#10B981", "#EF4444", "#EC4899"];
 
+// Settings v3: the same 13 categories regrouped into four groups.
+// Category ids and /settings/<id> deep links are unchanged — nothing
+// is deleted, only regrouped. The permissions matrix lives in
+// Advanced and shows only in team mode to team managers.
+const SETTINGS_GROUPS = ["My profile", "Email & follow-ups", "Team", "Advanced"];
+
 const SETTINGS_CATEGORIES = [
-  { id: "business-profile", get label() { return window.App.i18n.t("Business Profile"); }, icon: "cog", group: "Account & Preferences" },
-  { id: "appearance",       get label() { return window.App.i18n.t("Language & Appearance"); }, icon: "cog", group: "Account & Preferences" },
-  { id: "pipeline",         get label() { return window.App.i18n.t("Pipeline"); }, icon: "columns", group: "Workspace" },
-  { id: "google-sheets",    get label() { return window.App.i18n.t("Google Sheets"); }, icon: "grid", group: "Integrations" },
-  { id: "sheet-imports",    get label() { return window.App.i18n.t("Import History"); }, icon: "activity", group: "Integrations" },
-  { id: "email-sending",    get label() { return window.App.i18n.t("Email Sending"); }, icon: "chart", group: "Integrations" },
-  { id: "notifications",    get label() { return window.App.i18n.t("Notifications"); }, icon: "bell", group: "Account & Preferences" },
-  { id: "data-safety",      get label() { return window.App.i18n.t("Data & Safety"); }, icon: "save", group: "Advanced" },
-  { id: "modules",          get label() { return window.App.i18n.t("Modules"); }, icon: "spark", group: "Features" },
-  { id: "dashboard",        get label() { return window.App.i18n.t("Dashboard"); }, icon: "chart", group: "Features" },
+  { id: "business-profile", get label() { return window.App.i18n.t("Business Profile"); }, icon: "cog", group: "My profile" },
+  { id: "appearance",       get label() { return window.App.i18n.t("Language & Appearance"); }, icon: "cog", group: "My profile" },
+  { id: "notifications",    get label() { return window.App.i18n.t("Notifications"); }, icon: "bell", group: "My profile" },
+  { id: "email-sending",    get label() { return window.App.i18n.t("Email Sending"); }, icon: "chart", group: "Email & follow-ups" },
+  { id: "team-access",      get label() { return window.App.i18n.t("Team & Access"); }, icon: "users", group: "Team" },
+  { id: "google-sheets",    get label() { return window.App.i18n.t("Google Sheets"); }, icon: "grid", group: "Advanced" },
+  { id: "sheet-imports",    get label() { return window.App.i18n.t("Import History"); }, icon: "activity", group: "Advanced" },
   { id: "custom-fields",    get label() { return window.App.i18n.t("Custom Fields"); }, icon: "edit", group: "Advanced" },
-  { id: "team-access",      get label() { return window.App.i18n.t("Team & Access"); }, icon: "users", group: "Workspace" },
-  { id: "team-permissions", get label() { return window.App.i18n.t("What people can do"); }, icon: "lock", group: "Workspace", needsTeam: true },
+  { id: "modules",          get label() { return window.App.i18n.t("Modules"); }, icon: "spark", group: "Advanced" },
+  { id: "dashboard",        get label() { return window.App.i18n.t("Dashboard"); }, icon: "chart", group: "Advanced" },
+  { id: "pipeline",         get label() { return window.App.i18n.t("Pipeline"); }, icon: "columns", group: "Advanced" },
+  { id: "data-safety",      get label() { return window.App.i18n.t("Data & Safety"); }, icon: "save", group: "Advanced" },
+  { id: "team-permissions", get label() { return window.App.i18n.t("What people can do"); }, icon: "lock", group: "Advanced", needsTeam: true },
+];
+
+// Link rows (not settings categories): day-to-day email screens live
+// on their own routes, so Email & follow-ups links out to them.
+const SETTINGS_LINKS = [
+  {
+    id: "follow-up-plans",
+    get label() { return window.App.i18n.t("Follow-up Plans"); },
+    icon: "zap",
+    group: "Email & follow-ups",
+    route: "/automation",
+  },
+  {
+    id: "email-templates",
+    get label() { return window.App.i18n.t("Email Templates"); },
+    icon: "quote",
+    group: "Email & follow-ups",
+    route: "/email-templates",
+  },
 ];
 
 const SETTINGS_PAGE_MODULE = {
@@ -1402,59 +1427,135 @@ function LibraryView({ type }) {
  * ═════════════════════════════════════════════════════════════════════════════ */
 function SettingsOverviewPane() {
   const { t } = useI18n();
-  const descById = {
-    "business-profile": t("Set your name, brokerage, currency"),
-    "appearance":       t("Language, theme and display"),
-    "notifications":    t("Phone alerts when a lead replies"),
-    "pipeline":         t("Customize your deal stages"),
-    "team-access":      t("Members, roles and permissions"),
-    "team-permissions": t("What each role can see and do"),
-    "google-sheets":    t("Import leads from a Google Sheet automatically"),
-    "sheet-imports":    t("Review imports and fix rejected leads"),
-    "email-sending":    t("Sender identity and delivery tests"),
-    "modules":          t("Choose what appears in your navigation"),
-    "dashboard":        t("Choose what your dashboard shows"),
-    "data-safety":      t("Export or restore your whole workspace as a JSON file"),
-    "custom-fields":    t("Add custom fields to contacts, deals, properties and tasks."),
-  };
-  const groupOrder = ["Account & Preferences", "Workspace", "Integrations", "Features", "Advanced"];
+  const st = (window.App.store && window.App.store.getState().settings) || {};
+  const prefs = window.App.preferences ? window.App.preferences.get() : { theme: "system", language: "en" };
   const teamOn = Boolean(window.App.customization && window.App.customization.isTeamMode());
   const canManageTeam = Boolean(window.App.workspace && window.App.workspace.can("team_manage"));
+  const [mailbox, setMailbox] = useState(null);
+
+  useEffect(() => {
+    let live = true;
+    const store = window.App.store;
+    if (store && store.mailbox && typeof store.mailbox.status === "function") {
+      store.mailbox.status()
+        .then((res) => { if (live) setMailbox(res); })
+        .catch(() => { if (live) setMailbox(null); });
+    }
+    return () => { live = false; };
+  }, []);
+
+  const personal = mailbox && (mailbox.personal || mailbox.own || mailbox.mailbox || mailbox);
+  const mailboxConnected = Boolean(personal && personal.status === "connected");
+  const mailboxEmail = mailboxConnected ? (personal.email || personal.address || "") : "";
+  const notifOn = typeof Notification !== "undefined" && Notification.permission === "granted";
+  const langName = { en: "English", de: "Deutsch", fr: "Français", es: "Español", it: "Italiano", pt: "Português", ar: "العربية" }[prefs.language] || prefs.language || "English";
+  const themeName = prefs.theme === "dark" ? t("Dark") : prefs.theme === "light" ? t("Light") : t("Light / Dark / Auto");
+
+  const summaryById = {
+    "business-profile": [st.agentName, st.agencyName || t("agency not set yet")].filter(Boolean).join(" · "),
+    "appearance": `${langName} · ${themeName}`,
+    "notifications": t("Push on this device · quiet hours"),
+    "email-sending": mailboxConnected && mailboxEmail
+      ? `${t("Gmail connected")} — ${mailboxEmail}`
+      : t("Connect Gmail so follow-ups send from your address"),
+    "follow-up-plans": t("Ready-made follow-ups that send themselves"),
+    "email-templates": t("Edit the wording of your emails anytime"),
+    "team-access": teamOn
+      ? t("Members, roles and permissions")
+      : t("Working solo? Nothing to set up — invite a teammate only when you grow · Admin / Agent / View-only"),
+    "pipeline": t("Deal stages and dashboard widgets"),
+    "dashboard": t("Choose what your dashboard shows"),
+    "google-sheets": t("Developer setup — file import is easier"),
+    "sheet-imports": t("Review imports and fix rejected leads"),
+    "custom-fields": t("Extra fields and page switches"),
+    "modules": t("Choose what appears in your navigation"),
+    "data-safety": t("Backup and data export"),
+    "team-permissions": t("What each role can see and do"),
+  };
+  const groupDesc = {
+    "My profile": t("You, your language and your alerts."),
+    "Email & follow-ups": t("Everything that sends email for you, in one place."),
+    "Team": "",
+    "Advanced": t("Power tools — nothing here is needed day to day."),
+  };
+  // Advanced order follows the approved mockup pairs, uncombined so
+  // every page stays one click away.
+  const advancedOrder = ["pipeline", "dashboard", "google-sheets", "sheet-imports", "custom-fields", "modules", "data-safety", "team-permissions"];
+  const orderedCats = (group) => {
+    const cats = SETTINGS_CATEGORIES.filter(
+      (c) => c.group === group && (!c.needsTeam || (teamOn && canManageTeam)),
+    );
+    if (group !== "Advanced") return cats;
+    return cats.slice().sort((a, b) => advancedOrder.indexOf(a.id) - advancedOrder.indexOf(b.id));
+  };
+  const pillFor = (id) => {
+    if (id === "notifications" && notifOn) return t("On");
+    if (id === "email-sending" && mailboxConnected) return t("Connected");
+    return "";
+  };
+  const row = (key, dataAttr, title, summary, pill, onClick) => (
+    <button
+      key={key}
+      type="button"
+      {...dataAttr}
+      class="settings-v3-row"
+      onClick={onClick}
+    >
+      <span class="settings-v3-row-main">
+        <strong>{title}</strong>
+        <span>{summary}</span>
+      </span>
+      {pill ? <span class="settings-v3-pill">{pill}</span> : <span class="settings-chevron" aria-hidden="true">›</span>}
+    </button>
+  );
 
   return (
-    <div>
-      <div class="settings-category-head">
-        <div class="settings-category-title">{t("Settings Overview")}</div>
-        <p class="form-help">{t("Start with your Business Profile, Pipeline and Notifications.")}</p>
-      </div>
-      {groupOrder.map((group) => {
-        const cats = SETTINGS_CATEGORIES.filter(
-          (c) => c.group === group && (!c.needsTeam || (teamOn && canManageTeam)),
-        );
-        if (!cats.length) return null;
+    <div class="simple-settings-groups settings-v3">
+      {window.App.pages.onboarding && (
+        <div class="settings-v3-setup">
+          <div>
+            <strong>{t("Setup Guide")}</strong>
+            <p>{t("Walk through the first-run setup again, or finish what you skipped")}</p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-sm settings-v3-open-guide"
+            onClick={() => window.App.pages.onboarding.open(1)}
+          >
+            {t("Open guide")}
+          </button>
+        </div>
+      )}
+      {SETTINGS_GROUPS.map((group) => {
+        const cats = orderedCats(group);
+        const links = SETTINGS_LINKS.filter((l) => l.group === group);
+        if (!cats.length && !links.length) return null;
+        const soloTeam = group === "Team" && !teamOn;
         return (
-          <section key={group} class="settings-overview-group">
-            <h2 class="settings-overview-group-title">{t(group)}</h2>
-            <div class="settings-overview-grid">
-              {cats.map((c) => {
-                const title =
-                  c.id === "team-access" && !canManageTeam ? t("Workspace membership") : c.label;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    data-overview-cat={c.id}
-                    class="settings-overview-card"
-                    onClick={() => window.App.app.navigate(c.route || `/settings/${c.id}`)}
-                  >
-                    <span class="icon-slot">
-                      <Icon name={c.icon} />
-                    </span>
-                    <h3>{title}</h3>
-                    <p>{descById[c.id] || ""}</p>
-                  </button>
-                );
-              })}
+          <section key={group} class="settings-overview-group simple-settings-group settings-v3-section" data-settings-group={group}>
+            <div class="settings-v3-section-head">
+              <h2 class="settings-overview-group-title">{t(group)}</h2>
+              {soloTeam
+                ? <span class="settings-v3-pill settings-v3-pill-grey">{t("Just you")}</span>
+                : groupDesc[group] && <p>{groupDesc[group]}</p>}
+            </div>
+            <div class="settings-v3-list">
+              {cats.map((c) => row(
+                c.id,
+                { "data-overview-cat": c.id },
+                c.id === "team-access" && !canManageTeam ? t("Workspace membership") : c.label,
+                summaryById[c.id] || "",
+                pillFor(c.id),
+                () => window.App.app.navigate(`/settings/${c.id}`),
+              ))}
+              {links.map((l) => row(
+                l.id,
+                { "data-overview-link": l.id },
+                l.label,
+                summaryById[l.id] || "",
+                "",
+                () => window.App.app.navigate(l.route),
+              ))}
             </div>
           </section>
         );
@@ -1769,34 +1870,18 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
   };
 
   return (
-    <div class="bp-page">
-      <div class="settings-category-head">
-        <div class="settings-category-title">{t("Business Profile")}</div>
-        <p class="form-help">
-          {t("Set the identity, workspace preferences, branding, and commission defaults used for new deals.")}
-        </p>
-      </div>
+    <div class="bp-page settings-v3">
       {totalPct > 100 && (
         <div class="settings-warning-banner">
           {t("Total splits exceed 100% — please review your defaults.")}
         </div>
       )}
 
-      <section class="card bp-card">
-        <div class="card-header bp-card-head">
-          <span class="bp-card-icon" aria-hidden="true">
-            <Icon name="home" />
-          </span>
-          <div>
-            <div class="card-title">{t("Business Identity")}</div>
-            <p class="bp-card-desc">{t("Your professional information and contact details.")}</p>
-          </div>
-        </div>
+      <section class="card bp-card settings-v3-identity">
         <div class="card-body">
-          <p class="form-help" style={{ margin: "0 0 12px" }}>
-            {t(
-              "This is your business identity — the name and details that appear on your deals, reports and branding. It is separate from the account you sign in with, which you change from the profile menu in the top-right.",
-            )}
+          <h2 class="settings-v3-identity-title">{t("Business Identity")}</h2>
+          <p class="form-help" style={{ margin: "0 0 18px" }}>
+            {t("Your professional information and contact details. Separate from the account you sign in with (top-right profile menu).")}
           </p>
           <div class="form-grid">
             <label class="field">
@@ -1848,17 +1933,15 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
         </div>
       </section>
 
-      <section class="card bp-card">
-        <div class="card-header bp-card-head">
-          <span class="bp-card-icon" aria-hidden="true">
-            <Icon name="cog" />
+      <details class="bp-acc">
+        <summary class="bp-acc-summary">
+          <span class="bp-acc-main">
+            <strong>{t("Workspace Preferences")}</strong>
+            <span>{`Currency ${currency} · Time zone ${timezone || resolvedTz()} · Country code${countryCode ? " " + countryCode : ""} · New-lead reminder ${reminderHours} hours · Business type · Date format`}</span>
           </span>
-          <div>
-            <div class="card-title">{t("Workspace Preferences")}</div>
-            <p class="bp-card-desc">{t("Customize how your workspace operates.")}</p>
-          </div>
-        </div>
-        <div class="card-body">
+          <span class="bp-acc-chev" aria-hidden="true">▾</span>
+        </summary>
+        <div class="card-body bp-acc-body">
           <div class="form-grid">
             <label class="field">
               <span>{t("Currency")}</span>
@@ -2005,19 +2088,17 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
             </label>
           </div>
         </div>
-      </section>
+      </details>
 
-      <section class="card bp-card">
-        <div class="card-header bp-card-head">
-          <span class="bp-card-icon" aria-hidden="true">
-            <Icon name="spark" />
+      <details class="bp-acc">
+        <summary class="bp-acc-summary">
+          <span class="bp-acc-main">
+            <strong>{t("Branding")}</strong>
+            <span>{t("Logo and colours used on reports and emails")}</span>
           </span>
-          <div>
-            <div class="card-title">{t("Business Branding")}</div>
-            <p class="bp-card-desc">{t("Personalize your professional identity.")}</p>
-          </div>
-        </div>
-        <div class="card-body">
+          <span class="bp-acc-chev" aria-hidden="true">▾</span>
+        </summary>
+        <div class="card-body bp-acc-body">
           <div class="bp-logo-row">
             <div class={`bp-logo-box${logoUri ? " has-logo" : ""}`}>
               {logoUri ? (
@@ -2090,19 +2171,17 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
             </div>
           </div>
         </div>
-      </section>
+      </details>
 
-      <section class="card bp-card">
-        <div class="card-header bp-card-head">
-          <span class="bp-card-icon" aria-hidden="true">
-            <Icon name="dollar" />
+      <details class="bp-acc">
+        <summary class="bp-acc-summary">
+          <span class="bp-acc-main">
+            <strong>{t("Commission Defaults")}</strong>
+            <span>{t("Default splits for new deals — set once, edit per deal anytime")}</span>
           </span>
-          <div>
-            <div class="card-title">{t("Commission Defaults")}</div>
-            <p class="bp-card-desc">{t("Default financial settings for new deals.")}</p>
-          </div>
-        </div>
-        <div class="card-body">
+          <span class="bp-acc-chev" aria-hidden="true">▾</span>
+        </summary>
+        <div class="card-body bp-acc-body">
           <div class="form-grid">
             {commField("Commission Rate", rate, setRate)}
             {commField("Team Split", teamSplit, setTeamSplit)}
@@ -2128,16 +2207,16 @@ function BusinessProfileCategory({ dirtyRef, onSaved }) {
             </div>
           </div>
         </div>
-      </section>
+      </details>
 
-      <div class="settings-save-bar" style={{ display: dirty ? "flex" : "none" }}>
-        <strong>{t("Unsaved changes")}</strong>
+      <div class="settings-save-bar settings-v3-savebar">
+        <strong style={{ display: dirty ? undefined : "none" }}>{t("Unsaved changes")}</strong>
         <span style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           <button type="button" class="btn" disabled={saving} onClick={resetToStored}>
             {t("Cancel")}
           </button>
           <button type="button" id="saveAllBP" class="btn btn-primary" disabled={saving} onClick={saveAll}>
-            {saving ? t("Saving…") : t("Save Changes")}
+            {saving ? t("Saving…") : t("Save changes")}
           </button>
         </span>
       </div>
@@ -3236,12 +3315,10 @@ function SettingsView({ category, renderTick }) {
   const qAt = rawCategory.indexOf("?");
   const catId = qAt === -1 ? rawCategory : rawCategory.slice(0, qAt);
   const catQuery = qAt === -1 ? "" : rawCategory.slice(qAt + 1);
-  const isDesktopSettings =
-    typeof window !== "undefined" &&
-    window.matchMedia &&
-    !window.matchMedia("(max-width: 900px)").matches;
   const known = SETTINGS_CATEGORIES.some((c) => c.id === catId && !c.route);
-  const activeCat = known ? catId : isDesktopSettings ? "business-profile" : "overview";
+  // /settings (and any unknown category) lands on the four-group
+  // overview on every screen size; known deep links are unchanged.
+  const activeCat = known ? catId : "overview";
 
   const [lastSaved, setLastSaved] = useState(null);
   const bpDirtyRef = useRef(false);
@@ -3276,123 +3353,55 @@ function SettingsView({ category, renderTick }) {
     fn();
   }
 
-  const groupOrder = ["Account & Preferences", "Workspace", "Integrations", "Features", "Advanced"];
-  const teamOn = Boolean(window.App.customization && window.App.customization.isTeamMode());
-  const canManageTeam = Boolean(window.App.workspace && window.App.workspace.can("team_manage"));
   const activeMeta = SETTINGS_CATEGORIES.find((c) => c.id === activeCat);
+  const narrow = activeCat === "overview" || activeCat === "business-profile";
 
   return (
-    <div>
+    <div class={`settings-v3-shell${narrow ? " settings-v3-narrow" : ""}`}>
       {activeCat !== "overview" && (
         <button
           type="button"
-          class="btn btn-ghost settings-back"
+          class="settings-v3-back"
           onClick={() => guardDirtyNav(() => window.App.app.navigate("/settings"))}
         >
-          <span aria-hidden="true">←</span> {t("Back to settings")}
+          <span aria-hidden="true">‹</span> {t("All settings")}
         </button>
       )}
       <PageHeader
         title={activeCat === "overview" ? t("Settings") : activeMeta ? activeMeta.label : t("Settings")}
-        subtitle={t("Manage your profile and workspace.")}
+        subtitle={
+          activeCat === "overview"
+            ? t("Four groups, in order. The everyday things first — everything else tucked into Advanced.")
+            : activeCat === "business-profile"
+              ? t("Who you are — this appears on your deals, reports and every email signature.")
+              : t("Manage your profile and workspace.")
+        }
       />
 
-      <div class={`settings-shell${activeCat !== "overview" ? " settings-has-category" : ""}`}>
-        <nav class="settings-nav" aria-label={t("Settings categories")}>
-          {groupOrder.map((group) => (
-            <div key={group} class="settings-nav-section">
-              <div class="settings-nav-section-title">{t(group)}</div>
-              {SETTINGS_CATEGORIES.filter(
-                (c) => c.group === group && (!c.needsTeam || (teamOn && canManageTeam)),
-              ).map((c) => {
-                const active = c.id === activeCat;
-                const label =
-                  c.id === "team-access" && !canManageTeam ? t("Workspace membership") : c.label;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    data-settings-cat={c.id}
-                    class={`settings-nav-item${active ? " active" : ""}`}
-                    aria-current={active ? "page" : "false"}
-                    onClick={() => {
-                      if (c.route) {
-                        guardDirtyNav(() => window.App.app.navigate(c.route));
-                      } else if (c.id !== activeCat) {
-                        guardDirtyNav(() => window.App.app.navigate(`/settings/${c.id}`));
-                      }
-                    }}
-                  >
-                    <Icon name={c.icon} />
-                    <span>{label}</span>
-                    <span class="settings-chevron" aria-hidden="true">
-                      ›
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-
-          <div class="settings-nav-utils">
-            {window.App.pages.onboarding && (
-              <button
-                type="button"
-                class="settings-nav-item"
-                onClick={() => window.App.pages.onboarding.open(1)}
-              >
-                <Icon name="spark" />
-                <span>{t("Setup Guide")}</span>
-                <span class="settings-chevron" aria-hidden="true">
-                  ›
-                </span>
-              </button>
-            )}
-            <div ref={pwaSlotRef} class="settings-nav-install" />
-          </div>
-
-          <div class="settings-last-saved" style={lastSaved ? undefined : { display: "none" }}>
-            {lastSaved ? `${t("Last saved at ")}${lastSaved}` : ""}
-          </div>
-        </nav>
-
-        <div id="settingsContent" class="settings-content">
-          {isDesktopSettings && !known && window.App.pages.onboarding && (
-            <button
-              type="button"
-              class="settings-overview-card settings-setup-banner"
-              onClick={() => window.App.pages.onboarding.open(1)}
-            >
-              <span class="icon-slot">
-                <Icon name="spark" />
-              </span>
-              <div>
-                <h3>{t("Setup Guide")}</h3>
-                <p>{t("Walk through the first-run setup again, or finish what you skipped")}</p>
-              </div>
-            </button>
-          )}
-
-          {isExternalSubPage ? (
-            <div id="settingsSubPane" ref={subPaneRef} />
-          ) : activeCat === "overview" ? (
-            <SettingsOverviewPane />
-          ) : activeCat === "appearance" ? (
-            <AppearanceCategory />
-          ) : activeCat === "modules" ? (
-            <ModulesCategory onSaved={() => setLastSaved(new Date().toLocaleTimeString())} />
-          ) : activeCat === "dashboard" ? (
-            <DashboardCategory />
-          ) : activeCat === "pipeline" ? (
-            <PipelineCategory onSaved={() => setLastSaved(new Date().toLocaleTimeString())} />
-          ) : activeCat === "data-safety" ? (
-            <DataSafetyCategory onSaved={() => setLastSaved(new Date().toLocaleTimeString())} />
-          ) : (
-            <BusinessProfileCategory
-              dirtyRef={bpDirtyRef}
-              onSaved={() => setLastSaved(new Date().toLocaleTimeString())}
-            />
-          )}
+      <div id="settingsContent" class="settings-content settings-v3-content">
+        {isExternalSubPage ? (
+          <div id="settingsSubPane" ref={subPaneRef} />
+        ) : activeCat === "overview" ? (
+          <SettingsOverviewPane />
+        ) : activeCat === "appearance" ? (
+          <AppearanceCategory />
+        ) : activeCat === "modules" ? (
+          <ModulesCategory onSaved={() => setLastSaved(new Date().toLocaleTimeString())} />
+        ) : activeCat === "dashboard" ? (
+          <DashboardCategory />
+        ) : activeCat === "pipeline" ? (
+          <PipelineCategory onSaved={() => setLastSaved(new Date().toLocaleTimeString())} />
+        ) : activeCat === "data-safety" ? (
+          <DataSafetyCategory onSaved={() => setLastSaved(new Date().toLocaleTimeString())} />
+        ) : (
+          <BusinessProfileCategory
+            dirtyRef={bpDirtyRef}
+            onSaved={() => setLastSaved(new Date().toLocaleTimeString())}
+          />
+        )}
+        {activeCat === "overview" && <div ref={pwaSlotRef} class="settings-nav-install" />}
+        <div class="settings-last-saved" style={lastSaved ? undefined : { display: "none" }}>
+          {lastSaved ? `${t("Last saved at ")}${lastSaved}` : ""}
         </div>
       </div>
     </div>

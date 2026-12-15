@@ -341,6 +341,12 @@ domTest("the old two-rail markup is gone", async () => {
   // Every item is a link, which is what a destination should be.
   const items = Array.from(nav.querySelectorAll(".nav-item"));
   assert.ok(items.length >= 6);
+  // V3 grouping labels: MAIN then GROW, same hub links underneath.
+  assert.deepEqual(Array.from(nav.querySelectorAll(".nav-section-label"), e => e.textContent),
+    ["Main", "Grow"]);
+  const ws = p.document.querySelector(".sidebar-workspace");
+  assert.ok(ws, "workspace footer card");
+  assert.match(ws.textContent, /Workspace/);
   items.forEach((el) => {
     assert.equal(el.tagName, "A");
     assert.match(el.getAttribute("href"), /^#\//);

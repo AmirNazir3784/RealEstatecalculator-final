@@ -14,23 +14,35 @@ async function settings({ team = false, manage = false } = {}) {
   return p;
 }
 
-dom("Settings groups essentials and keeps advanced options discoverable without writes", async () => {
+dom("Settings v3 groups essentials in narrow rows and keeps advanced discoverable without writes", async () => {
   const p = await settings();
-  assert.deepEqual(Array.from(p.pane.querySelectorAll(".settings-nav-section-title"), e => e.textContent),
-    ["Account & Preferences", "Workspace", "Integrations", "Features", "Advanced"]);
-  const sections = p.pane.querySelectorAll(".settings-nav .settings-nav-section");
-  const advanced = sections[sections.length - 1];
-  assert.equal(p.pane.querySelector(".settings-nav details"), null);
-  assert.deepEqual(Array.from(advanced.querySelectorAll("[data-settings-cat]"), e => e.dataset.settingsCat),
-    ["data-safety", "custom-fields"]);
-  const card = p.pane.querySelector('[data-overview-cat="data-safety"]');
-  assert.equal(card.closest("details"), null);
-  assert.equal(p.pane.querySelector('[data-overview-cat="business-profile"]').closest("details"), null);
+  // V3: four groups in order, single-column rows, no inner settings nav.
+  assert.equal(p.pane.querySelector(".settings-nav"), null);
+  assert.ok(p.pane.querySelector(".settings-v3-narrow"), "800px narrow column shell");
+  assert.deepEqual(Array.from(p.pane.querySelectorAll(".simple-settings-group .settings-overview-group-title"), e => e.textContent),
+    ["My profile", "Email & follow-ups", "Team", "Advanced"]);
+  const byGroup = {};
+  p.pane.querySelectorAll(".simple-settings-group").forEach(sec => {
+    byGroup[sec.dataset.settingsGroup] =
+      Array.from(sec.querySelectorAll("[data-overview-cat]"), e => e.dataset.overviewCat);
+  });
+  assert.deepEqual(byGroup["My profile"], ["business-profile", "appearance", "notifications"]);
+  assert.deepEqual(byGroup["Email & follow-ups"], ["email-sending"]);
+  assert.deepEqual(byGroup["Team"], ["team-access"]);
+  assert.deepEqual(byGroup["Advanced"],
+    ["pipeline", "dashboard", "google-sheets", "sheet-imports", "custom-fields", "modules", "data-safety"],
+    "solo: no permissions matrix, everything else reachable in Advanced");
+  const teamGroup = p.pane.querySelector('.simple-settings-group[data-settings-group="Team"]');
+  assert.match(teamGroup.textContent, /Just you/);
+  assert.match(teamGroup.textContent, /Working solo\? Nothing to set up/);
+  assert.match(teamGroup.textContent, /Admin \/ Agent \/ View-only/);
   assert.deepEqual(p.writes, []);
-  p.pane.querySelector('[data-settings-cat="pipeline"]').click();
-  assert.deepEqual(p.navigated, ["/settings/pipeline"]);
-  card.click();
+  p.pane.querySelector('[data-overview-cat="pipeline"]').click();
+  p.pane.querySelector('[data-overview-cat="data-safety"]').click();
   assert.deepEqual(p.navigated, ["/settings/pipeline", "/settings/data-safety"]);
+  p.pane.querySelector('[data-overview-link="follow-up-plans"]').click();
+  p.pane.querySelector('[data-overview-link="email-templates"]').click();
+  assert.deepEqual(p.navigated.slice(2), ["/automation", "/email-templates"]);
 });
 
 dom("Advanced deep links open their group and preserve existing category renderers", async () => {
@@ -39,8 +51,8 @@ dom("Advanced deep links open their group and preserve existing category rendere
   p.window.App.pages.customFieldsSettings = { render: async pane => { calls++; pane.textContent = "Existing custom fields"; } };
   await p.window.App.pages.release.renderSettings(p.pane, "custom-fields");
   assert.equal(calls, 1);
-  assert.equal(p.pane.querySelector(".settings-nav details"), null);
-  assert.equal(p.pane.querySelector('[data-settings-cat="custom-fields"]').getAttribute("aria-current"), "page");
+  assert.equal(p.pane.querySelector(".settings-nav"), null);
+  assert.match(p.pane.querySelector(".settings-v3-back").textContent, /All settings/);
   assert.match(p.pane.querySelector("#settingsContent").textContent, /Existing custom fields/);
   assert.deepEqual(p.writes, []);
 });
@@ -48,8 +60,14 @@ dom("Advanced deep links open their group and preserve existing category rendere
 dom("Team permission links require team mode and management; membership stays reachable", async () => {
   for (const [team, manage] of [[false, false], [false, true], [true, false], [true, true]]) {
     const p = await settings({ team, manage });
-    assert.equal(!!p.pane.querySelector('[data-settings-cat="team-permissions"]'), team && manage);
-    const membership = p.pane.querySelector('[data-settings-cat="team-access"]');
+    assert.equal(!!p.pane.querySelector('[data-overview-cat="team-permissions"]'), team && manage);
+    if (team && manage) {
+      const matrix = p.pane.querySelector('[data-overview-cat="team-permissions"]');
+      assert.equal(matrix.closest(".simple-settings-group").dataset.settingsGroup, "Advanced",
+        "permissions matrix lives in Advanced, presets wording in Team");
+      assert.doesNotMatch(p.pane.querySelector('.simple-settings-group[data-settings-group="Team"]').textContent, /Just you/);
+    }
+    const membership = p.pane.querySelector('[data-overview-cat="team-access"]');
     assert.ok(membership);
     assert.match(membership.textContent, manage ? /Team & Access/ : /Workspace membership/);
     let member;
@@ -64,6 +82,10 @@ dom("Business Profile still saves and reloads through the existing settings API"
   const p = await settings();
   p.store.settings.updateBusinessProfile = async () => ({ ok: true });
   await p.window.App.pages.release.renderSettings(p.pane, "business-profile");
+  const accs = Array.from(p.pane.querySelectorAll("details.bp-acc"));
+  assert.equal(accs.length, 3, "workspace/branding/commission collapsed");
+  assert.ok(accs.every(d => !d.open), "collapsed by default, identity first");
+  assert.match(accs[0].textContent, /Currency USD/);
   setField(p.document, "#setAgent", "Solo Agent");
   setField(p.document, "#setCurrency", "GBP");
   setField(p.document, "#setReminderHours", "24");

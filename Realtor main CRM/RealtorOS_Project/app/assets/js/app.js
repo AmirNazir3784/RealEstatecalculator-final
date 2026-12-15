@@ -158,18 +158,18 @@ App.app = (function () {
      /notifications, which is reached from the bell.
      ============================================================ */
   const HUBS = [
-    { id: "today",    get label() { return App.i18n.t("Today"); },           icon: "sun",     tabs: ["/daily"] },
-    { id: "contacts", get label() { return App.i18n.t("Contacts"); },        icon: "users",
+    { id: "today", section: "main",    get label() { return App.i18n.t("Today"); },           icon: "sun",     tabs: ["/daily"] },
+    { id: "contacts", section: "main", get label() { return App.i18n.t("Contacts"); },        icon: "users",
       tabs: ["/contacts", "/buyer", "/seller", "/past-clients"] },
-    { id: "deals",    get label() { return App.i18n.t("Deals"); },           icon: "columns",
+    { id: "deals", section: "main",    get label() { return App.i18n.t("Deals"); },           icon: "columns",
       tabs: ["/pipeline", "/properties", "/commission"] },
-    { id: "calendar", get label() { return App.i18n.t("Calendar"); },        icon: "cal",
+    { id: "calendar", section: "main", get label() { return App.i18n.t("Calendar"); },        icon: "cal",
       tabs: ["/calendar", "/tasks", "/scheduler"] },
-    { id: "plans",    get label() { return App.i18n.t("Follow-up Plans"); }, icon: "zap",
+    { id: "plans", section: "grow",    get label() { return App.i18n.t("Follow-up Plans"); }, icon: "zap",
       tabs: ["/automation", "/email-templates", "/content", "/prompts", "/automation/activity"] },
-    { id: "reports",  get label() { return App.i18n.t("Reports"); },         icon: "chart",
+    { id: "reports", section: "grow", get label() { return App.i18n.t("Reports"); },         icon: "chart",
       tabs: ["/dashboard", "/reports", "/finances", "/goals", "/referrals", "/activities"] },
-    { id: "team",     get label() { return App.i18n.t("Team"); },            icon: "users",   tabs: ["/team"] }
+    { id: "team", section: "grow", get label() { return App.i18n.t("Team"); },            icon: "users",   tabs: ["/team"] }
   ];
 
   // The tab's own name. Short, because it sits next to five others -
@@ -372,7 +372,7 @@ App.app = (function () {
     const shell = App.i18n.html`
 <div id="app-shell">
   <aside id="sidebar" aria-label="Primary navigation">
-    <div class="brand" id="brandBlock"><span class="brand-name">RealtorCRM</span></div>
+    <div class="brand" id="brandBlock"><span class="brand-name">Realtor<span class="brand-accent">CRM</span></span></div>
     <nav id="sidebarNav" aria-label="Main navigation">
       ${App.i18n.value(() => (renderNav()))}
     </nav>
@@ -381,7 +381,16 @@ App.app = (function () {
               data-nav="/settings" aria-label="Settings">
         ${App.i18n.value(() => (icon("cog")))}<span>Settings</span>
       </button>
-      <div class="agent-name" id="sidebarAgent">Your Agency</div>
+      <div class="sidebar-workspace">
+        <div class="sidebar-workspace-label">Workspace</div>
+        <div class="sidebar-workspace-row">
+          <span class="sidebar-workspace-avatar" id="sidebarWorkspaceAvatar" aria-hidden="true"></span>
+          <span class="sidebar-workspace-copy">
+            <span class="agent-name" id="sidebarAgent">Your Agency</span>
+            <span class="sidebar-workspace-sub" id="sidebarWorkspaceSub"></span>
+          </span>
+        </div>
+      </div>
       <div class="sync-status" id="syncStatus" role="status" aria-live="polite"></div>
     </div>
   </aside>
@@ -586,12 +595,22 @@ App.app = (function () {
   function renderNav() {
     const hubs = visibleHubs();
     if (!hubs.length) return "";
-    return hubs.map(({ hub, tabs }) => App.i18n.html`
+    // Settings v3 sidebar: MAIN (daily work) then GROW (follow-ups
+    // and reporting). Labels only — same hubs, same routes.
+    let lastSection = "";
+    return hubs.map(({ hub, tabs }) => {
+      const section = hub.section || "main";
+      const label = section !== lastSection
+        ? App.i18n.html`<div class="nav-section-label" data-nav-section="${App.i18n.value(() => (section))}">${App.i18n.value(() => (escapeHtml(App.i18n.t(section === "grow" ? "Grow" : "Main"))))}</div>`
+        : "";
+      lastSection = section;
+      return label + App.i18n.html`
       <a class="nav-item" data-nav="${App.i18n.value(() => (tabs[0].path))}" data-hub="${App.i18n.value(() => (hub.id))}"
          href="#${App.i18n.value(() => (tabs[0].path))}" title="${App.i18n.value(() => (escapeHtml(hub.label)))}">
         ${App.i18n.value(() => (icon(hub.icon)))}
         <span class="nav-item-label">${App.i18n.value(() => (escapeHtml(hub.label)))}</span>
-      </a>`).join("");
+      </a>`;
+    }).join("");
   }
 
   // Re-render the sidebar navigation after customization changes. The fresh
@@ -818,6 +837,19 @@ App.app = (function () {
     const agency = (s.settings.agencyName || s.metadata.agencyName || "").trim();
     const el = document.getElementById("sidebarAgent");
     if (el) App.i18n.setText(el, App.i18n.value(() => (agency || agent || App.i18n.t("Your Agency"))));
+    const avatarEl = document.getElementById("sidebarWorkspaceAvatar");
+    if (avatarEl) {
+      const nameForInitials = agency || agent || "Your Agency";
+      const initialsSource = agency ? agency : (agent || nameForInitials);
+      avatarEl.textContent = initialsSource.split(/\s+/).filter(Boolean).slice(0, 2)
+        .map(w => w[0].toUpperCase()).join("") || "NA";
+    }
+    const subEl = document.getElementById("sidebarWorkspaceSub");
+    if (subEl) {
+      const team = App.customization && App.customization.isTeamMode && App.customization.isTeamMode();
+      const mode = App.i18n.t(team ? "Team" : "Solo");
+      App.i18n.setText(subEl, App.i18n.value(() => (agent ? agent + " · " + mode : mode)));
+    }
 
     // Optional logo (v2) — purely cosmetic swap of the sidebar brand title.
     // No logo set (the default for every existing workspace) leaves the
