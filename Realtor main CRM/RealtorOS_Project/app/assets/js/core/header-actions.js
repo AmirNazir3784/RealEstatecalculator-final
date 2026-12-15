@@ -155,7 +155,7 @@ App.headerActions = (function () {
     };
     showMenu = show;
     search.onclick = openSearch;
-    button.onclick = () => menu.hidden ? show() : hide();
+    button.onclick = event => { event.stopPropagation(); refreshControls(); menu.hidden ? show() : hide(); };
     button.onkeydown = event => { if (event.key === "ArrowDown") { event.preventDefault(); show(); } };
     menu.onclick = async event => {
       const el = event.target.closest("[data-action]"); if (!el) return;

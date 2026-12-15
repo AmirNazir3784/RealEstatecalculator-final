@@ -13,7 +13,7 @@ App.preferences = (function () {
     return { theme: THEMES.includes(value.theme) ? value.theme : "system", language: LANGUAGES.includes(value.language) ? value.language : browserLanguage(), manualLanguage: value.manualLanguage === true };
   }
   function read() { try { return JSON.parse(window.localStorage.getItem(KEY) || "null"); } catch (_) { return null; } }
-  let current = normalize(read()), queue = Promise.resolve();
+  let current = normalize(read()), queue = Promise.resolve(), appliedLanguage = null;
   const get = () => Object.assign({}, current);
   function apply() {
     const theme = current.theme === "system" ? media && media.matches ? "dark" : "light" : current.theme;
@@ -23,7 +23,7 @@ App.preferences = (function () {
     document.documentElement.dir = current.language === "ar" ? "rtl" : "ltr";
     const meta = document.querySelector('meta[name="color-scheme"]');
     if (meta) meta.content = theme;
-    if (App.i18n) App.i18n.setLocale(current.language);
+    if (App.i18n && appliedLanguage !== current.language) { appliedLanguage = current.language; App.i18n.setLocale(current.language); }
     window.dispatchEvent(new CustomEvent("realtorcrm:preferences", { detail: get() }));
   }
   function remember() { try { window.localStorage.setItem(KEY, JSON.stringify(current)); } catch (_) { /* Private browsing can still change appearance for this visit. */ } }
