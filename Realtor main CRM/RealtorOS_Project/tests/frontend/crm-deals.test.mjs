@@ -6,6 +6,7 @@
 // stub. What is asserted is the number an agent would check against
 // their own sums.
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { page, domTest, setField, writesOf, plain, settle } from "./crm-helpers.mjs";
 
@@ -210,4 +211,29 @@ dom("the commission maths is the shared calculator's, to the penny", async () =>
   // as "$NaN" if it ever breaks.
   assert.equal(C.grossGCI(Object.assign({}, d, { commissionRate: 0 })), 0);
   assert.equal(C.netGCI(Object.assign({}, d, { commissionRate: 0 })), 0);
+});
+
+test("Add Deal is compact: required asterisks only, no-scroll grid, all fields kept", () => {
+  const page = readFileSync(new URL("../../src/pages/DealsPage.jsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../../app/assets/css/realtoros.css", import.meta.url), "utf8");
+  const modal = page.slice(page.indexOf("function DealModalBody"), page.indexOf("async function openDealModal"));
+  // Exactly the four required fields carry the asterisk (FormField
+  // renders .req for `required`); no "(optional)" wording anywhere.
+  assert.equal((modal.match(/\n              required\n/g) || []).length, 4);
+  for (const label of ["Deal Name", "Client (Contact)", "Sale Price", "Commission Rate (%)"]) {
+    assert.ok(modal.includes(label), label);
+  }
+  assert.ok(!modal.includes("(optional)"), "no optional wording");
+  assert.match(page, /extraClass: "deal-modal"/);
+  assert.match(modal, /class="form-grid deal-grid"/);
+  // Nothing removed: GCI preview, custom fields and every input stay.
+  for (const kept of ["Gross GCI", "Net GCI", "Weighted", "CustomFieldsSection",
+    "Property", "Side", "Stage", "Probability (%)", "Offer Date", "Contract Date",
+    "Close Date", "Team Split (%)", "Brokerage Fee (%)", "Referral Fee (%)",
+    "Tax Reserve (%)", "Assigned To", "Notes"]) {
+    assert.ok(modal.includes(kept), kept + " kept");
+  }
+  assert.match(css, /\.deal-grid \{ grid-template-columns: repeat\(3,/);
+  assert.match(css, /\.deal-grid input,\n\.deal-grid select \{ height: 36px;/);
+  assert.ok(css.includes(".deal-grid { grid-template-columns: repeat(2,"), "mobile 2-column deal grid");
 });

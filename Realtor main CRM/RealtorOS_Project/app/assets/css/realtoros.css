@@ -1569,6 +1569,38 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
   .quick-add-modal .modal-body { padding: 14px 16px; }
 }
 
+/* Compact Add/Edit Deal: same method as Add a contact. Required
+   fields (Deal Name, Client, Sale Price, Commission Rate) carry a
+   red asterisk via FormField; every other label stays plain with no
+   "(optional)" wording. All 17 fields, the GCI preview and custom
+   fields are kept — a 3-column compact grid (2 on mobile) fits the
+   whole form without scrolling. */
+.deal-modal .modal-header { padding: 12px 18px; }
+.deal-modal .modal-body { padding: 14px 18px; }
+.deal-modal .modal-footer { padding: 10px 18px; }
+.deal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+.deal-grid .form-field { gap: 3px; }
+.deal-grid input,
+.deal-grid select { height: 36px; padding: 6px 9px; }
+.deal-grid textarea { min-height: 44px; padding: 6px 9px; }
+.deal-grid .calc-preview { padding: 8px 12px; }
+.deal-grid .calc-preview-inner { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.deal-grid .calc-preview-inner > div { flex-direction: column; align-items: flex-start; }
+.deal-modal [data-cf-section] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; margin-top: 10px; }
+.deal-modal .form-section-title { margin-top: 12px !important; }
+@media (max-width: 640px) {
+  .deal-modal .modal-body { padding: 12px 14px; }
+  .deal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px; }
+  .deal-grid input,
+  .deal-grid select { height: 34px; padding: 5px 8px; }
+  /* Assigned To takes a full row near the end on a phone, as in the
+     mockup, ahead of the GCI preview and Notes. */
+  .deal-grid .deal-assigned { grid-column: 1 / -1; order: 1; }
+  .deal-grid .form-field.full:has(.calc-preview) { order: 2; }
+  .deal-grid .form-field.full:has(textarea) { order: 3; }
+  .deal-modal [data-cf-section] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px; }
+}
+
 /* ---------- EMPTY STATE ---------- */
 .empty {
   text-align: center;
