@@ -53,18 +53,18 @@ const SETTINGS_CATEGORIES = [
 // on their own routes, so Email & follow-ups links out to them.
 const SETTINGS_LINKS = [
   {
-    id: "follow-up-plans",
-    get label() { return window.App.i18n.t("Follow-up Plans"); },
-    icon: "zap",
-    group: "Email & follow-ups",
-    route: "/automation",
-  },
-  {
     id: "email-templates",
     get label() { return window.App.i18n.t("Email Templates"); },
     icon: "quote",
     group: "Email & follow-ups",
     route: "/email-templates",
+  },
+  {
+    id: "follow-up-plans",
+    get label() { return window.App.i18n.t("Follow-up Plans"); },
+    icon: "zap",
+    group: "Email & follow-ups",
+    route: "/automation",
   },
 ];
 
@@ -1843,22 +1843,36 @@ function SettingsOverviewPane() {
                 : groupDesc[group] && <p>{groupDesc[group]}</p>}
             </div>
             <div class="settings-v3-list">
-              {cats.map((c) => row(
-                c.id,
-                { "data-overview-cat": c.id },
-                c.id === "team-access" && !canManageTeam ? t("Workspace membership") : c.label,
-                summaryById[c.id] || "",
-                pillFor(c.id),
-                () => window.App.app.navigate(`/settings/${c.id}`),
-              ))}
-              {links.map((l) => row(
-                l.id,
-                { "data-overview-link": l.id },
-                l.label,
-                summaryById[l.id] || "",
-                "",
-                () => window.App.app.navigate(l.route),
-              ))}
+              {(() => {
+                const catRows = cats.map((c) => row(
+                  c.id,
+                  { "data-overview-cat": c.id },
+                  c.id === "team-access" && !canManageTeam ? t("Workspace membership") : c.label,
+                  summaryById[c.id] || "",
+                  pillFor(c.id),
+                  () => window.App.app.navigate(`/settings/${c.id}`),
+                ));
+                const linkRows = links.map((l) => row(
+                  l.id,
+                  { "data-overview-link": l.id },
+                  l.label,
+                  summaryById[l.id] || "",
+                  "",
+                  () => {
+                    // Templates entry opens the first template section
+                    // this workspace still has switched on.
+                    if (l.id === "email-templates" && window.App.app.templateSections) {
+                      const first = window.App.app.templateSections()[0];
+                      window.App.app.navigate(first ? first.path : l.route);
+                    } else {
+                      window.App.app.navigate(l.route);
+                    }
+                  },
+                ));
+                // Email & follow-ups leads with its day-to-day links
+                // (Email Templates first); other groups keep categories first.
+                return group === "Email & follow-ups" ? [...linkRows, ...catRows] : [...catRows, ...linkRows];
+              })()}
             </div>
           </section>
         );

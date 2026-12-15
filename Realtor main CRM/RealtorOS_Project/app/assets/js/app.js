@@ -99,13 +99,13 @@ App.app = (function () {
     // lazy-loaded via page-loaders (followupSetup). Not a hub tab —
     // reached from Today / the Plans empty state.
     { path: "/followup-setup", handler: "followupSetup.render", moduleId: "automation", permission: null, hub: "plans", tab: "setup" },
-    { path: "/email-templates", handler: "emailTemplates.render", moduleId: "scripts", permission: null, hub: "plans", tab: "templates",
+    { path: "/email-templates", handler: "emailTemplates.render", moduleId: "scripts", permission: null, hub: "settings", tab: "templates",
       moduleInfo: { get label() { return App.i18n.t("Email Templates"); }, icon: "quote", group: "Automation" } },
     { path: "/scheduler", handler: "scheduler.render", moduleId: "scheduler", permission: null, hub: "calendar", tab: "scheduled",
       moduleInfo: { get label() { return App.i18n.t("Scheduler"); }, icon: "clock", group: "Automation" } },
-    { path: "/content", handler: "release.renderContent", moduleId: "content", permission: null, hub: "plans", tab: "templates",
+    { path: "/content", handler: "release.renderContent", moduleId: "content", permission: null, hub: "settings", tab: "templates",
       moduleInfo: { get label() { return App.i18n.t("Content Library"); }, icon: "book", group: "Automation" } },
-    { path: "/prompts", handler: "release.renderPrompts", moduleId: "prompts", permission: null, hub: "plans", tab: "prompts",
+    { path: "/prompts", handler: "release.renderPrompts", moduleId: "prompts", permission: null, hub: "settings", tab: "prompts",
       moduleInfo: { get label() { return App.i18n.t("AI Prompts"); }, icon: "spark", group: "Automation" } },
     { path: "/activities", handler: "activities.render", moduleId: "activities", permission: null, hub: "reports", tab: "activity-log",
       moduleInfo: { get label() { return App.i18n.t("Activities"); }, icon: "activity", group: "Operations" } },
@@ -128,7 +128,7 @@ App.app = (function () {
     { pattern: /^\/pipeline\/([^/]+)$/, handler: "deals.renderDealDetail", moduleId: "pipeline", permission: null, hub: "deals", tab: "pipeline" },
     { pattern: /^\/settings\/([^/]+)$/, handler: "release.renderSettings", moduleId: "settings", permission: null, hub: "settings", tab: ":category" },
     { path: "/notifications", handler: "notifications.render", moduleId: null, permission: null, hub: null, tab: null },
-    { path: "/scripts", handler: "redirect", redirectTo: "/email-templates", moduleId: "scripts", permission: null, hub: "plans", tab: "templates" },
+    { path: "/scripts", handler: "redirect", redirectTo: "/email-templates", moduleId: "scripts", permission: null, hub: "settings", tab: "templates" },
     { pattern: /^\/join(?:\?[\s\S]*)?$/, handler: "teamJoin.render", params: path => [App.pages.teamJoin.tokenFromPath(path)], moduleId: null, permission: null, hub: null, tab: null },
     { path: "/", handler: "redirect", redirectTo: defaultHome, moduleId: null, permission: null, hub: "reports", tab: "overview" },
     { pattern: /^[\s\S]*$/, handler: "comingSoon", params: path => [path], moduleId: null, permission: null, hub: null, tab: null }
@@ -165,8 +165,10 @@ App.app = (function () {
       tabs: ["/pipeline", "/properties", "/commission"] },
     { id: "calendar", section: "main", get label() { return App.i18n.t("Calendar"); },        icon: "cal",
       tabs: ["/calendar", "/tasks", "/scheduler"] },
+    // Plans/Activity only: email templates (and the content/prompt
+    // libraries behind them) live in Settings -> Email & follow-ups.
     { id: "plans", section: "grow",    get label() { return App.i18n.t("Follow-up Plans"); }, icon: "zap",
-      tabs: ["/automation", "/email-templates", "/content", "/prompts", "/automation/activity"] },
+      tabs: ["/automation", "/automation/activity"] },
     { id: "reports", section: "grow", get label() { return App.i18n.t("Reports"); },         icon: "chart",
       tabs: ["/dashboard", "/reports", "/finances", "/goals", "/referrals", "/activities"] }
     // No Team hub: team management lives in Settings -> Team & Access.
@@ -181,8 +183,8 @@ App.app = (function () {
     "/contacts": "All", "/buyer": "Buyers", "/seller": "Sellers", "/past-clients": "Past Clients",
     "/pipeline": "Pipeline", "/properties": "Properties", "/commission": "Commission",
     "/calendar": "Agenda", "/tasks": "Tasks", "/scheduler": "Scheduled",
-    "/automation/activity": "Activity", "/automation": "Plans", "/followup-setup": "Set up", "/email-templates": "Templates",
-    "/content": "Library", "/prompts": "Prompts",
+    "/automation/activity": "Activity", "/automation": "Plans", "/followup-setup": "Set up", "/email-templates": "Email Templates",
+    "/content": "Content Library", "/prompts": "AI Prompts",
     "/dashboard": "Overview", "/reports": "Performance",
     "/finances": "Income & expenses", "/goals": "Goals",
     "/referrals": "Referrals", "/activities": "Activity log",
@@ -213,14 +215,6 @@ App.app = (function () {
   function hubTabs(hubId) {
     const hub = hubById(hubId);
     if (!hub) return [];
-    if (hubId === "plans") {
-      const sections = templateSections();
-      return [
-        ...(pathVisible("/automation") ? [{ path: "/automation", get label() { return App.i18n.t("Plans"); } }] : []),
-        ...(sections.length ? [{ path: sections[0].path, get label() { return App.i18n.t("Templates"); } }] : []),
-        ...(pathVisible("/automation/activity") ? [{ path: "/automation/activity", get label() { return App.i18n.t("Activity"); } }] : [])
-      ];
-    }
     return hub.tabs
       .filter(pathVisible)
       .map(path => ({ path: path, get label() { return App.i18n.t(TAB_LABELS[path] || path); } }));
@@ -666,17 +660,21 @@ App.app = (function () {
   function renderHubTabs(path) {
     const host = document.getElementById("hubTabs");
     if (!host) return;
-    const hubId = isHubListPath(path) ? hubForPath(path) : null;
+    // Template pages are reached from Settings, not from a Plans tab:
+    // they keep only their own section row (Email Templates / Content
+    // Library / AI Prompts), never the Plans/Activity bar.
+    const isTemplatePath = TEMPLATE_PATHS.includes(path);
+    const hubId = !isTemplatePath && isHubListPath(path) ? hubForPath(path) : null;
     const tabs = hubId ? hubTabs(hubId) : [];
-    const sections = hubId === "plans" ? templateSections() : [];
-    const activePath = TEMPLATE_PATHS.includes(path) && sections.length ? sections[0].path : path;
+    const sections = isTemplatePath ? templateSections() : [];
+    const activePath = path;
     if (tabs.length < 2 && !sections.length) {
       host.innerHTML = "";
       host.hidden = true;
       return;
     }
     host.hidden = false;
-    const hub = hubById(hubId);
+    const hub = hubById(hubId) || { get label() { return App.i18n.t("Email Templates"); } };
     const links = tabs.map(tab => {
       const current = tab.path === activePath;
       return App.i18n.html`<a class="hub-tab${App.i18n.value(() => (current ? " active" : ""))}" href="#${App.i18n.value(() => (tab.path))}"
@@ -690,11 +688,12 @@ App.app = (function () {
     const options = tabs.map(tab =>
       App.i18n.html`<option value="${App.i18n.value(() => (tab.path))}"${App.i18n.value(() => (tab.path === activePath ? " selected" : ""))}>${App.i18n.value(() => (escapeHtml(tab.label)))}</option>`).join("");
     host.innerHTML = App.i18n.html`
-      <nav class="hub-tabs" aria-label="${App.i18n.value(() => (escapeHtml(hub.label)))} sections">${App.i18n.value(() => (links))}</nav>
+      ${App.i18n.value(() => (tabs.length ? `
+      <nav class="hub-tabs" aria-label="${escapeHtml(hub.label)} sections">${links}</nav>
       <label class="hub-tabs-select">
-        <span class="sr-only">${App.i18n.value(() => (escapeHtml(hub.label)))} section</span>
-        <select id="hubTabSelect">${App.i18n.value(() => (options))}</select>
-      </label>
+        <span class="sr-only">${escapeHtml(hub.label)} section</span>
+        <select id="hubTabSelect">${options}</select>
+      </label>` : ""))}
       <div class="hub-tab-actions" id="hubTabActions"></div>`;
     if (sections.length) {
       host.insertAdjacentHTML("beforeend", App.i18n.html`<div class="hub-tabs-subrow"><nav class="hub-tabs" aria-label="Template sections">${App.i18n.value(() => (sections.map(tab => App.i18n.html`<a class="hub-tab${App.i18n.value(() => (tab.path === path ? " active" : ""))}" data-hub-tab="${App.i18n.value(() => (tab.path))}" href="#${App.i18n.value(() => (tab.path))}"${App.i18n.value(() => (tab.path === path ? ' aria-current="page"' : ""))}>${App.i18n.value(() => (escapeHtml(tab.label)))}</a>`).join("")))}</nav>

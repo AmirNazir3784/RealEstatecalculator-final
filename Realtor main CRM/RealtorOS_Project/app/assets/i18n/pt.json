@@ -2374,5 +2374,8 @@
   "priority": "prioridade",
   "{0} item(s) need you — the top priorities are first.": "{0} item(ns) precisam de você — as principais prioridades primeiro.",
   "{0} new leads not yet contacted": "{0} novos leads ainda não contatados",
-  "{0} replied": "{0} respondeu"
+  "{0} replied": "{0} respondeu",
+  "Use a template": "Usar um modelo",
+  "Blank plan": "Plano em branco",
+  "More create options": "Mais opções de criação"
 }

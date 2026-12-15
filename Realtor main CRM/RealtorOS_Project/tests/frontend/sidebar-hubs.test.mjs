@@ -228,7 +228,7 @@ domTest("a hub whose every tab is switched off disappears", async () => {
 domTest("a switched-off module loses its tab and nothing else", async () => {
   const p = await shell({ modules: { prompts: false } });
   await p.visit("/automation");
-  assert.deepEqual(p.tabLabels(), ["Plans", "Templates", "Activity"], "template sections live inside Templates");
+  assert.deepEqual(p.tabLabels(), ["Plans", "Activity"], "templates live in Settings, not a Plans tab");
   assert.ok(p.hubLabels().includes("Follow-up Plans"), "the hub stays");
 });
 
@@ -394,11 +394,8 @@ domTest("every visible tab mounts exactly its existing renderer and marks its UR
       assert.deepEqual(p.rendered, [entry.handler], path);
       assert.equal(p.activeHub(), hub.id, path);
       if (p.tabBarShown()) {
-        const template = ["/email-templates", "/content", "/prompts"].includes(path);
-        const topPath = template ? "/email-templates" : path;
-        assert.equal(p.document.querySelector('#hubTabs [aria-current="page"]').getAttribute("data-hub-tab"), topPath);
-        assert.equal(p.document.getElementById("hubTabSelect").value, topPath);
-        if (template) assert.equal(p.document.getElementById("templateSectionSelect").value, path);
+        assert.equal(p.document.querySelector('#hubTabs [aria-current="page"]').getAttribute("data-hub-tab"), path);
+        assert.equal(p.document.getElementById("hubTabSelect").value, path);
       }
     }
   }
@@ -470,16 +467,17 @@ domTest("Past Clients keeps Contacts active and is selectable on narrow screens"
   assert.equal(p.document.getElementById("hubTabSelect").value, "/past-clients");
 });
 
-domTest("Templates keeps legacy renderers and chooses the first accessible section", async () => {
+domTest("Templates live in Settings: section row only, no Plans tab", async () => {
   for (const modules of [{}, { scripts: false }, { scripts: false, content: false }]) {
     const p = await shell({ modules });
     const sections = p.window.App.app.templateSections();
     const paths = Array.from(sections, s => s.path);
     for (const path of paths) {
       await p.visit(path);
-      assert.deepEqual(p.tabLabels(), ["Plans", "Templates", "Activity"]);
-      assert.equal(p.tabPaths()[1], paths[0]);
-      assert.equal(p.activeHub(), "plans");
+      assert.deepEqual(p.tabLabels(), [], "no Plans/Templates/Activity bar on template pages");
+      assert.equal(p.activeHub(), null, "no sidebar hub lit");
+      assert.equal(p.document.getElementById("sidebarSettingsBtn").getAttribute("aria-current"), "page",
+        "Settings is the active destination");
       const sectionNav = p.document.querySelector('nav[aria-label="Template sections"]');
       assert.deepEqual(Array.from(sectionNav.querySelectorAll("a"), a => a.getAttribute("data-hub-tab")), paths);
       assert.equal(sectionNav.querySelector('[aria-current="page"]').getAttribute("data-hub-tab"), path);
@@ -494,10 +492,13 @@ domTest("Templates keeps legacy renderers and chooses the first accessible secti
   const p = await shell({ modules: { scripts: false, content: false, prompts: false } });
   await p.visit("/automation");
   assert.deepEqual(p.tabLabels(), ["Plans", "Activity"]);
+  // Automation off removes the Plans hub entirely; templates stay
+  // reachable from Settings, and their routes still render.
   const q = await shell({ modules: { automation: false, scripts: false, content: false } });
+  assert.ok(!q.hubLabels().includes("Follow-up Plans"));
   await q.visit("/prompts");
-  assert.deepEqual(q.tabLabels(), ["Templates"]);
-  assert.equal(q.hubTargets()[q.hubLabels().indexOf("Follow-up Plans")], "/prompts");
+  assert.deepEqual(q.rendered, ["release.renderPrompts"]);
+  assert.deepEqual(q.tabLabels(), []);
   await q.visit("/automation/activity");
   assert.equal(q.window.location.hash, "#/dashboard");
 });

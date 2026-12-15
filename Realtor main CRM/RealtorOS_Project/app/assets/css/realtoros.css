@@ -4743,6 +4743,9 @@ input:is([type="email"],[type="url"],[type="tel"],[type="number"],[type="date"])
 }
 .plan-overflow-item:hover, .plan-overflow-item:focus-visible { background: var(--surface-sunk); outline: none; }
 .plan-overflow-item-danger { color: var(--danger); }
+.plan-create-menu { position: relative; display: inline-flex; gap: 2px; }
+.plan-create-menu-btn { padding-left: 8px; padding-right: 8px; }
+.plan-create-dropdown { top: calc(100% + 6px); bottom: auto; min-width: 190px; }
 @media (max-width: 1024px) {
   .plan-search { width: 240px; }
 }
