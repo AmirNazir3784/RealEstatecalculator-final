@@ -1841,6 +1841,7 @@ function AutomationPage({ activityOnly = false }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [planSearch, setPlanSearch] = useState("");
   const [openMenuRuleId, setOpenMenuRuleId] = useState(null);
+  const [createMenuOpen, setCreateMenuOpen] = useState(false);
 
   const loadRules = useCallback(async () => {
     await Promise.resolve();
@@ -2068,9 +2069,53 @@ function AutomationPage({ activityOnly = false }) {
             <button type="button" id="autoStarterPackBtn" class="btn" onClick={openStarterPackModal}>
               {t("Add starter sequences")}
             </button>
-            <button type="button" id="autoCreateBtn" class="btn btn-primary" onClick={() => openRuleModal(null)}>
-              {t("Create plan")}
-            </button>
+            <span class="plan-create-menu">
+              <button type="button" id="autoCreateBtn" class="btn btn-primary" onClick={() => openRuleModal(null)}>
+                {t("Create plan")}
+              </button>
+              <button
+                type="button"
+                id="autoCreateMenuBtn"
+                class="btn btn-primary plan-create-menu-btn"
+                aria-haspopup="menu"
+                aria-expanded={String(createMenuOpen)}
+                aria-label={t("More create options")}
+                onClick={() => setCreateMenuOpen(!createMenuOpen)}
+              >
+                ▾
+              </button>
+              {createMenuOpen && (
+                <span class="plan-overflow-menu plan-create-dropdown" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="plan-overflow-item"
+                    data-create-blank
+                    onClick={() => { setCreateMenuOpen(false); openRuleModal(null); }}
+                  >
+                    {t("Blank plan")}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="plan-overflow-item"
+                    data-create-template
+                    onClick={() => { setCreateMenuOpen(false); openStarterPackModal(); }}
+                  >
+                    {t("Use a template")}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="plan-overflow-item"
+                    data-create-email-templates
+                    onClick={() => { setCreateMenuOpen(false); window.App.app.navigate("/email-templates"); }}
+                  >
+                    {t("Email Templates")}
+                  </button>
+                </span>
+              )}
+            </span>
           </PageHeader>
 
           {loaded && !(profileEnabled && personalConnected) && (

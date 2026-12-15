@@ -2374,5 +2374,8 @@
   "priority": "أولوية",
   "{0} item(s) need you — the top priorities are first.": "{0} عنصر يحتاجك — أهم الأولويات أولاً.",
   "{0} new leads not yet contacted": "{0} عميل محتمل جديد لم يتم الاتصال بهم بعد",
-  "{0} replied": "رد {0}"
+  "{0} replied": "رد {0}",
+  "Use a template": "استخدام قالب",
+  "Blank plan": "خطة فارغة",
+  "More create options": "المزيد من خيارات الإنشاء"
 }
