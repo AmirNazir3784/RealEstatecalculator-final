@@ -2295,5 +2295,14 @@
   "Your professional information and contact details. Separate from the account you sign in with (top-right profile menu).": "Your professional information and contact details. Separate from the account you sign in with (top-right profile menu).",
   "Add your phone number": "Add your phone number",
   "Logo and colours used on reports and emails": "Logo and colours used on reports and emails",
-  "Default splits for new deals — set once, edit per deal anytime": "Default splits for new deals — set once, edit per deal anytime"
+  "Default splits for new deals — set once, edit per deal anytime": "Default splits for new deals — set once, edit per deal anytime",
+  "Manage your client follow-up workflows.": "إدارة سير عمل متابعة العملاء.",
+  "Create plan": "إنشاء خطة",
+  "Total plans": "إجمالي الخطط",
+  "Active plans": "الخطط النشطة",
+  "Draft plans": "خطط المسودة",
+  "Search plans by name": "ابحث عن الخطط بالاسم",
+  "No plans match your search.": "لا توجد خطط تطابق بحثك.",
+  "Try a different name or status filter.": "جرّب اسمًا مختلفًا أو عامل تصفية حالة مختلفًا.",
+  "Clear filters": "مسح عوامل التصفية"
 }
