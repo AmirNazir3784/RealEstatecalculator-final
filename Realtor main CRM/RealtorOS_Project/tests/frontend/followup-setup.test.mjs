@@ -255,6 +255,7 @@ domTest("setup page: not connected shows Connect Gmail and starts personal Googl
     mailboxStartError: Object.assign(new Error("mailbox_request_failed"), { code: "mailbox_request_failed" }),
   });
   assert.match(p.pane.textContent, /Connect your Gmail so follow-up emails come from your address/);
+  assert.doesNotMatch(p.pane.textContent, /Outlook/, "Outlook connect option stays hidden (Gmail only)");
   p.pane.querySelector("[data-connect-gmail]").click();
   await settle(p.window);
   assert.deepEqual(p.calls.filter((c) => c[0] === "mailbox.start"), [["mailbox.start", "personal", "gmail"]]);

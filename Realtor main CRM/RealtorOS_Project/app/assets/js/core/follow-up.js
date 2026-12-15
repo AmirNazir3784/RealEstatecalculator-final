@@ -350,7 +350,7 @@ App.followUp = (function () {
       suppressed_recipient: "This contact unsubscribed or is blocked from receiving emails.",
       sender_profile_disabled: "Email sending is currently switched off in Settings → Email Sending.",
       sender_profile_incomplete: "Connect a mailbox or finish your Sender Profile in Settings → Email Sending first.",
-      provider_not_configured: "Connect a Gmail or Outlook mailbox in Settings → Email Sending to send directly from RealtorCRM.",
+      provider_not_configured: "Connect a Gmail mailbox in Settings → Email Sending to send directly from RealtorCRM.",
       invalid_subject: "Enter a subject line (up to 200 characters).",
       invalid_body: "Enter an email message before sending.",
       rate_limited: "Too many direct emails sent recently — please wait before trying again" + retrySuffix,

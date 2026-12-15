@@ -459,7 +459,7 @@ function EmailSendingSettingsPage() {
             )}
           </div>
           <div class="ep-step-title">{t("Connected Mailbox")}</div>
-          <div class="ep-step-sub">{mailboxEmail ? maskEmail(mailboxEmail) : t("Connect Gmail or Outlook below")}</div>
+          <div class="ep-step-sub">{mailboxEmail ? maskEmail(mailboxEmail) : t("Connect Gmail below")}</div>
         </button>
 
         <button
@@ -547,7 +547,7 @@ function EmailSendingSettingsPage() {
 
               <p class="form-help" style={{ marginTop: 0 }}>
                 {t(
-                  "Connect your own Gmail or Outlook so follow-up emails are sent from your address. Replies come back to your own inbox. If no mailbox is connected, RealtorCRM's sending service is used instead.",
+                  "Connect your own Gmail so follow-up emails are sent from your address. Replies come back to your own inbox. If no mailbox is connected, RealtorCRM's sending service is used instead.",
                 )}
               </p>
 
@@ -558,7 +558,7 @@ function EmailSendingSettingsPage() {
               </div>
 
               <div class="mailbox-cards">
-                {MAILBOX_PROVIDERS.map((pm) => {
+                {MAILBOX_PROVIDERS.filter((pm) => pm.id === "gmail" || (mailbox.personal && mailbox.personal[pm.id])).map((pm) => {
                   const conn = mailbox.personal && mailbox.personal[pm.id];
                   const connectLabel = conn
                     ? t(pm.id === "microsoft" ? "Reconnect Outlook" : "Reconnect Gmail")
@@ -582,7 +582,7 @@ function EmailSendingSettingsPage() {
                         </p>
                       )}
                       <div class="mailbox-card-actions">
-                        {(!conn || conn.status !== "connected") && (
+                        {pm.id === "gmail" && (!conn || conn.status !== "connected") && (
                           <button
                             type="button"
                             class="btn btn-primary"
