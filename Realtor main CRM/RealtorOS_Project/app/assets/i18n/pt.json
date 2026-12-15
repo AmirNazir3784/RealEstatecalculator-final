@@ -2377,5 +2377,8 @@
   "{0} replied": "{0} respondeu",
   "Use a template": "Usar um modelo",
   "Blank plan": "Plano em branco",
-  "More create options": "Mais opções de criação"
+  "More create options": "Mais opções de criação",
+  "Connect Gmail below": "Conecte o Gmail abaixo",
+  "Connect your personal Gmail mailbox in Email Sending Settings to send follow-ups from your own inbox first.": "Conecte seu Gmail pessoal nas configurações de envio para enviar acompanhamentos da sua caixa primeiro.",
+  "Connect a Gmail mailbox in Settings → Email Sending to send directly from RealtorCRM.": "Conecte um Gmail em Configurações → Envio de e-mail para enviar diretamente do RealtorCRM."
 }

@@ -431,24 +431,13 @@ function SharedMailboxSection() {
               {(() => {
                 const pm = MAILBOX_PROVIDERS[1];
                 const conn = data.shared[pm.id];
+                if (!conn) return null;
                 return (
                   <p class="form-help team-mailbox-secondary">
-                    {conn
-                      ? `${t("Outlook")}: ${maskEmail(conn.email_address)} \u00b7 ${conn.status === "connected" ? t("Connected") : t("Needs attention")} `
-                      : `${t("Prefer Microsoft?")} `}
-                    {(!conn || conn.status !== "connected") && (
-                      <button type="button" class="team-text-link" disabled={busy} onClick={() => connect(pm.id)}>
-                        {t(conn ? "Reconnect Outlook" : "Connect Outlook instead")}
-                      </button>
-                    )}
-                    {conn && (
-                      <>
-                        {" "}
-                        <button type="button" class="team-text-link" disabled={busy} onClick={() => disconnect(pm.id)}>
-                          {t("Disconnect Outlook")}
-                        </button>
-                      </>
-                    )}
+                    {`${t("Outlook")}: ${maskEmail(conn.email_address)} \u00b7 ${conn.status === "connected" ? t("Connected") : t("Needs attention")} `}
+                    <button type="button" class="team-text-link" disabled={busy} onClick={() => disconnect(pm.id)}>
+                      {t("Disconnect Outlook")}
+                    </button>
                   </p>
                 );
               })()}

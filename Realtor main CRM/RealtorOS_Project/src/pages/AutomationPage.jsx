@@ -2124,7 +2124,7 @@ function AutomationPage({ activityOnly = false }) {
                 <div class="release-callout">
                   <strong>{t("Sender profile enabled (Resend fallback).")}</strong>
                   <p style={{ margin: "6px 0 10px" }}>
-                    {t("Connect your personal Gmail or Outlook mailbox in Email Sending Settings to send follow-ups from your own inbox first.")}
+                    {t("Connect your personal Gmail mailbox in Email Sending Settings to send follow-ups from your own inbox first.")}
                   </p>
                   <button
                     id="autoEmailSettingsBtn"

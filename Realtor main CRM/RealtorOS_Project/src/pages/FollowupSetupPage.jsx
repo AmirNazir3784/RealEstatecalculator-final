@@ -334,14 +334,6 @@ function FollowupSetupPage() {
                       >
                         {needsAttention ? t("Reconnect Gmail") : t("Connect Gmail")}
                       </button>
-                      <button
-                        type="button"
-                        class="btn"
-                        disabled={connectBusy}
-                        onClick={() => connectGmail("microsoft")}
-                      >
-                        {t("Use Outlook instead")}
-                      </button>
                     </div>
                   </>
                 )}
