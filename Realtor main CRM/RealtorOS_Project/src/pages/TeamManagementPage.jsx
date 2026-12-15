@@ -382,122 +382,100 @@ function SharedMailboxSection() {
           )}
 
           <p class="form-help" style={{ marginTop: 0 }}>
-            {t("Workspace admins can connect a shared Gmail or Outlook mailbox for the whole team.")}
+            {t("Optional. Used when a member has not connected their own mailbox.")}
           </p>
 
           {showShared && (
             <>
-              <div class="mailbox-cards">
-                {MAILBOX_PROVIDERS.map((pm) => {
+              <div class="team-mailbox-primary">
+                {(() => {
+                  const pm = MAILBOX_PROVIDERS[0];
                   const conn = data.shared[pm.id];
-                  const connectLabel = conn
-                    ? t(pm.id === "microsoft" ? "Reconnect Outlook" : "Reconnect Gmail")
-                    : t(pm.id === "microsoft" ? "Connect Outlook" : "Connect Gmail");
                   return (
-                    <div key={pm.id} class="mailbox-card">
-                      <div class="mailbox-card-head">
-                        <span class="mailbox-card-name">{pm.label}</span>
-                        {!conn ? (
-                          <span class="mailbox-status"><span class="dot" />{t("Not connected")}</span>
-                        ) : conn.status === "connected" ? (
-                          <span class="mailbox-status is-connected"><span class="dot" />{t("Connected")}</span>
-                        ) : (
-                          <span class="mailbox-status is-attention"><span class="dot" />{t("Needs attention")}</span>
+                    <>
+                      <div class="team-mailbox-main">
+                        <strong>{pm.label}</strong>
+                        <p class="form-help">
+                          {conn
+                            ? `${maskEmail(conn.email_address)} \u00b7 ${t("connected securely")}`
+                            : t("Not connected yet.")}
+                        </p>
+                        {conn && conn.status !== "connected" && (
+                          <p class="form-help" style={{ margin: 0 }}>
+                            {t("This connection needs attention. Reconnect to keep sending from your mailbox.")}
+                          </p>
                         )}
                       </div>
-                      <div class="mailbox-email">{conn ? maskEmail(conn.email_address) : ""}</div>
-                      {conn && conn.status !== "connected" && (
-                        <p class="form-help" style={{ margin: 0 }}>
-                          {t("This connection needs attention. Reconnect to keep sending from your mailbox.")}
-                        </p>
-                      )}
-                      <div class="mailbox-card-actions">
+                      <div class="team-mailbox-actions">
+                        {conn && conn.status === "connected" ? (
+                          <span class="settings-v3-pill">{t("Connected")}</span>
+                        ) : conn ? (
+                          <span class="mailbox-status is-attention"><span class="dot" />{t("Needs attention")}</span>
+                        ) : null}
                         {(!conn || conn.status !== "connected") && (
-                          <button
-                            type="button"
-                            class="btn btn-primary"
-                            disabled={busy}
-                            onClick={() => connect(pm.id)}
-                          >
-                            {connectLabel}
+                          <button type="button" class="btn btn-primary" disabled={busy} onClick={() => connect(pm.id)}>
+                            {t(conn ? "Reconnect Gmail" : "Connect Gmail")}
                           </button>
                         )}
                         {conn && (
-                          <button
-                            type="button"
-                            class="btn btn-mailbox-disconnect"
-                            disabled={busy}
-                            onClick={() => disconnect(pm.id)}
-                          >
+                          <button type="button" class="btn btn-mailbox-disconnect" disabled={busy} onClick={() => disconnect(pm.id)}>
                             {t("Disconnect")}
                           </button>
                         )}
                       </div>
-                    </div>
+                    </>
                   );
-                })}
+                })()}
               </div>
 
-              <div class="mailbox-secure">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  <path d="m9 12 2 2 4-4" />
-                </svg>
-                <span>{t("Secure email connection")}</span>
-              </div>
+              {(() => {
+                const pm = MAILBOX_PROVIDERS[1];
+                const conn = data.shared[pm.id];
+                return (
+                  <p class="form-help team-mailbox-secondary">
+                    {conn
+                      ? `${t("Outlook")}: ${maskEmail(conn.email_address)} \u00b7 ${conn.status === "connected" ? t("Connected") : t("Needs attention")} `
+                      : `${t("Prefer Microsoft?")} `}
+                    {(!conn || conn.status !== "connected") && (
+                      <button type="button" class="team-text-link" disabled={busy} onClick={() => connect(pm.id)}>
+                        {t(conn ? "Reconnect Outlook" : "Connect Outlook instead")}
+                      </button>
+                    )}
+                    {conn && (
+                      <>
+                        {" "}
+                        <button type="button" class="team-text-link" disabled={busy} onClick={() => disconnect(pm.id)}>
+                          {t("Disconnect Outlook")}
+                        </button>
+                      </>
+                    )}
+                  </p>
+                );
+              })()}
 
               {data.canManageShared && (
-                <>
-                  <div class="form-grid" style={{ marginTop: "16px" }}>
-                    <label class="field full">
-                      <span>{t("Sending policy")}</span>
-                      <label class="field" style={{ flexDirection: "row", alignItems: "flex-start", gap: "8px" }}>
-                        <input
-                          type="radio"
-                          name="tmMailboxPolicy"
-                          value="members_own"
-                          checked={policyMode === "members_own"}
-                          onChange={() => setPolicyMode("members_own")}
-                        />
-                        <span>
-                          <strong>{t("Team members' own mailboxes")}</strong>
-                          <br />
-                          <span class="form-help">
-                            {t(
-                              "Each email is sent from the mailbox of the team member responsible for the contact. If they have not connected one, the shared mailbox is used, then RealtorCRM's sending service.",
-                            )}
-                          </span>
-                        </span>
-                      </label>
-                      <label class="field" style={{ flexDirection: "row", alignItems: "flex-start", gap: "8px" }}>
-                        <input
-                          type="radio"
-                          name="tmMailboxPolicy"
-                          value="shared"
-                          checked={policyMode === "shared"}
-                          onChange={() => setPolicyMode("shared")}
-                        />
-                        <span>
-                          <strong>{t("Shared mailbox for everyone")}</strong>
-                          <br />
-                          <span class="form-help">
-                            {t("All emails are sent from the shared mailbox, whoever is responsible for the contact.")}
-                          </span>
-                        </span>
-                      </label>
-                    </label>
-                  </div>
-                  <div style={{ marginTop: "10px" }}>
-                    <button
-                      type="button"
-                      class="btn btn-primary"
-                      disabled={busy}
-                      onClick={savePolicy}
-                    >
-                      {t("Save Sending Policy")}
+                <div class="team-policy">
+                  <h3 class="team-policy-title">{t("Sending policy")}</h3>
+                  <label class="team-policy-option">
+                    <input type="radio" name="tmMailboxPolicy" value="members_own" checked={policyMode === "members_own"} onChange={() => setPolicyMode("members_own")} />
+                    <span>
+                      <strong>{t("Each member's own mailbox")}</strong>
+                      <span class="form-help">{t("Recommended \u2014 emails come from the person responsible for the contact.")}</span>
+                    </span>
+                  </label>
+                  <label class="team-policy-option">
+                    <input type="radio" name="tmMailboxPolicy" value="shared" checked={policyMode === "shared"} onChange={() => setPolicyMode("shared")} />
+                    <span>
+                      <strong>{t("Shared mailbox for everyone")}</strong>
+                      <span class="form-help">{t("All emails come from the shared mailbox, whoever sends them.")}</span>
+                    </span>
+                  </label>
+                  <div class="team-savebar">
+                    <button type="button" class="btn btn-primary" disabled={busy} onClick={savePolicy}>
+                      {t("Save changes")}
                     </button>
                   </div>
-                </>
+                </div>
               )}
             </>
           )}
@@ -805,12 +783,7 @@ function TeamManagementPage() {
     await loadAll();
   }
 
-  const head = (
-    <div class="settings-category-head">
-      <div class="settings-category-title">{t("Team & Access")}</div>
-      <p class="form-help">{t("Who is in this workspace, and what each person can do.")}</p>
-    </div>
-  );
+  const head = null;
 
   if (status === "loading") return <LoadingState label={t("your team")} />;
 
@@ -856,38 +829,48 @@ function TeamManagementPage() {
   ) : null;
 
   const teamOn = status !== "team_off";
-  const teamModeCard = (
-    <Card title={t("Work as a team")}>
+  const teamModeCard = teamOn ? (
+    <Card>
       <div class="split-row">
         <div class="split-row-main">
           <div class="split-row-label">
-            <strong>{t("Team features")}</strong>
+            <strong>{t("Team features are on")}</strong>
             <div class="form-help">
-              {teamOn
-                ? t("On. You can invite people, assign leads, and set what each person can do.")
-                : t("Off. This workspace works as a single agent. Turn this on to invite people and share work.")}
+              {status === "ready"
+                ? `${members.filter((m) => m.status === "active").length + invitations.filter((i) => i.status === "pending").length} ${t("people \u00b7 invites and shared work are active.")}`
+                : t("On. You can invite people, assign leads, and set what each person can do.")}
             </div>
           </div>
         </div>
-        <label class="toggle-switch" title={teamOn ? t("On") : t("Off")}>
-          <input
-            id="teamModeToggle"
-            type="checkbox"
-            checked={teamOn}
-            disabled={teamToggleBusy}
-            onChange={(e) => toggleTeamMode(e.target.checked)}
-            aria-label={t("Team features")}
-          />
+        <label class="toggle-switch" title={t("On")}>
+          <input id="teamModeToggle" type="checkbox" checked disabled={teamToggleBusy} onChange={(e) => toggleTeamMode(e.target.checked)} aria-label={t("Team features")} />
           <span class="toggle-track" />
         </label>
       </div>
-      {!teamOn && (
-        <p class="form-help" style={{ marginTop: "12px" }}>
-          {t(
-            "Turning this on does not change any of your records. It adds the team pages, and lets you give other people their own sign-in.",
-          )}
-        </p>
-      )}
+    </Card>
+  ) : (
+    <Card>
+      <div class="split-row">
+        <div class="split-row-main">
+          <div class="split-row-label">
+            <strong>{t("Working solo")}</strong>
+            <div class="form-help">{t("Team features are off. This workspace works as a single agent \u2014 nothing to set up.")}</div>
+          </div>
+        </div>
+        <label class="toggle-switch" title={t("Off")}>
+          <input id="teamModeToggle" type="checkbox" checked={false} disabled={teamToggleBusy} onChange={(e) => toggleTeamMode(e.target.checked)} aria-label={t("Team features")} />
+          <span class="toggle-track" />
+        </label>
+      </div>
+      <ul class="team-tick-list">
+        <li>{t("Invite teammates")} <span>{t("\u2014 each person gets their own sign-in")}</span></li>
+        <li>{t("Share contacts and deals")} <span>{t("\u2014 see who is responsible for what")}</span></li>
+        <li>{t("Simple roles")} <span>{t("\u2014 Admin or Agent, no permission matrix to learn")}</span></li>
+      </ul>
+      <p class="form-help">{t("Turning this on does not change any of your records.")}</p>
+      <button type="button" class="btn btn-primary" disabled={teamToggleBusy} onClick={() => toggleTeamMode(true)}>
+        {t("Turn on team features")}
+      </button>
     </Card>
   );
 
@@ -897,7 +880,6 @@ function TeamManagementPage() {
         {head}
         {teamModeCard}
         {viewingAsCard}
-        <SharedMailboxSection />
       </div>
     );
   }
@@ -928,189 +910,13 @@ function TeamManagementPage() {
       {head}
       {teamModeCard}
       {viewingAsCard}
-      <SharedMailboxSection />
-
-      {/* ── Members ─────────────────────────────────────────────────────────── */}
-      <section aria-label={t("Members")}>
-        <h2 class="settings-category-title">{t("Members")}</h2>
-        {!active.length ? (
-          <Card title={t("People")}>
-            <EmptyState
-              title={t("You are the only person here")}
-              description={t("Invite someone below to share this workspace with them.")}
-            >
-              <button
-                type="button"
-                class="btn btn-primary"
-                onClick={() => inviteEmailRef.current?.focus()}
-              >
-                {t("Invite someone")}
-              </button>
-            </EmptyState>
-          </Card>
-        ) : (
-          <section class="card" data-card="members">
-            <div class="card-header">
-              <div class="card-title">
-                {t("People")} <span class="badge badge-neutral">{active.length}</span>
-              </div>
-            </div>
-            <div class="card-body zero">
-              <div class="table-wrap">
-                <table class="tbl tbl-responsive">
-                  <thead>
-                    <tr>
-                      <th>{t("Name")}</th>
-                      <th>{t("Role")}</th>
-                      <th class="actions">&nbsp;</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {active.map((m) => {
-                      const self = m.is_self === true;
-                      const owner = m.role === "owner";
-                      const canAct = !self && !owner;
-                      return (
-                        <tr key={m.member_id} data-member-row={m.member_id}>
-                          <td data-label={t("Name")} class="primary-cell">
-                            <strong>{memberName(m)}</strong>
-                            {self && (
-                              <>
-                                {" "}
-                                <span class="badge badge-neutral">{t("You")}</span>
-                              </>
-                            )}
-                            {hasOverrides(m) && (
-                              <>
-                                {" "}
-                                <span
-                                  class="badge badge-info"
-                                  title={t("Some permissions were set just for this person")}
-                                >
-                                  {t("Custom permissions")}
-                                </span>
-                              </>
-                            )}
-                            <div class="form-help">{m.email || ""}</div>
-                          </td>
-                          <td data-label={t("Role")}>
-                            <RoleBadge role={m.role} />
-                          </td>
-                          <td class="actions" data-label="">
-                            <span style={{ display: "inline-flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
-                              {canAct ? (
-                                <>
-                                  <select
-                                    class="member-role"
-                                    value={m.role}
-                                    aria-label={`Role for ${memberName(m)}`}
-                                    onChange={(e) => changeRole(m, e.target.value, e.target)}
-                                  >
-                                    <option value="admin">{t("Admin")}</option>
-                                    <option value="agent">{t("Agent")}</option>
-                                  </select>
-                                  <button
-                                    type="button"
-                                    class="btn btn-sm"
-                                    onClick={() =>
-                                      window.App.app.navigate(
-                                        `/settings/team-permissions?member=${encodeURIComponent(m.member_id)}`,
-                                      )
-                                    }
-                                  >
-                                    {t("What they can do")}
-                                  </button>
-                                  {isOwner && (
-                                    <button
-                                      type="button"
-                                      class="btn btn-sm"
-                                      data-transfer={m.member_id}
-                                      onClick={() => transferOwnership(m)}
-                                    >
-                                      {t("Make owner")}
-                                    </button>
-                                  )}
-                                  <button
-                                    type="button"
-                                    class="btn btn-sm btn-danger"
-                                    data-remove={m.member_id}
-                                    onClick={() => removeMember(m)}
-                                  >
-                                    {t("Remove")}
-                                  </button>
-                                </>
-                              ) : (
-                                <span class="form-help">
-                                  {owner ? t("Owners cannot be changed here") : t("This is you")}
-                                </span>
-                              )}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {former.length > 0 && (
-          <section class="card" data-card="former">
-            <details>
-              <summary class="card-header" style={{ cursor: "pointer" }}>
-                <div class="card-title">
-                  {t("People who have left")} <span class="badge badge-neutral">{former.length}</span>
-                </div>
-              </summary>
-              <div class="card-body zero">
-                <p class="form-help" style={{ padding: "12px 16px 0" }}>
-                  {t("Their records stay in the workspace, and their name still shows on anything they worked on.")}
-                </p>
-                <div class="table-wrap">
-                  <table class="tbl tbl-responsive">
-                    <thead>
-                      <tr>
-                        <th>{t("Name")}</th>
-                        <th>{t("Role")}</th>
-                        <th>{t("Status")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {former.map((m) => (
-                        <tr key={m.member_id}>
-                          <td data-label={t("Name")} class="primary-cell">
-                            <strong>{memberName(m)}</strong>
-                            <div class="form-help">{m.email || ""}</div>
-                          </td>
-                          <td data-label={t("Role")}>
-                            <RoleBadge role={m.role} />
-                          </td>
-                          <td data-label={t("Status")}>
-                            {m.status === "suspended" ? (
-                              <span class="badge badge-warning">{t("Paused")}</span>
-                            ) : (
-                              <span class="badge badge-neutral">{t("No longer here")}</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </details>
-          </section>
-        )}
-      </section>
 
       {/* ── Invitations ─────────────────────────────────────────────────────── */}
       <section aria-label={t("Invitations")}>
         <h2 class="settings-category-title">{t("Invitations")}</h2>
-        <Card title={t("Invite someone")} data-card="invite">
+        <Card title={t("Invite a teammate")} data-card="invite">
           <p class="form-help">
-            {t("You will get a link to send them yourself. We do not email it for you.")}
+            {t("They get their own sign-in. You will get a link to send them yourself \u2014 we do not email it for you.")}
           </p>
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "flex-end" }}>
             <label class="field" style={{ flex: "1 1 240px", margin: 0 }}>
@@ -1121,7 +927,7 @@ function TeamManagementPage() {
                 type="email"
                 value={inviteEmail}
                 autoComplete="off"
-                placeholder="name@example.com"
+                placeholder="teammate@agency.com"
                 onInput={(e) => {
                   setInviteEmail(e.target.value);
                   setInviteError("");
@@ -1144,6 +950,12 @@ function TeamManagementPage() {
             <button type="button" id="inviteBtn" class="btn btn-primary" disabled={inviting} onClick={handleInvite}>
               {t("Create invite link")}
             </button>
+          </div>
+
+          <div class="team-presets">
+            <div><strong>{t("Admin")}</strong><p class="form-help">{t("Everything, including settings and the team.")}</p></div>
+            <div><strong>{t("Agent")}</strong><p class="form-help">{t("Contacts, deals, tasks and follow-ups.")}</p></div>
+            <div><strong>{t("Custom")}</strong><p class="form-help">{t("Fine-tune one person later in Settings \u2192 Advanced.")}</p></div>
           </div>
 
           {inviteError && (
@@ -1295,6 +1107,188 @@ function TeamManagementPage() {
           </div>
         </section>
       </section>
+
+      {/* ── Members ─────────────────────────────────────────────────────────── */}
+      <section aria-label={t("Members")}>
+        <h2 class="settings-category-title">{t("Members")}</h2>
+        {!active.length ? (
+          <Card title={t("People")}>
+            <EmptyState
+              title={t("You are the only person here")}
+              description={t("Invite someone below to share this workspace with them.")}
+            >
+              <button
+                type="button"
+                class="btn btn-primary"
+                onClick={() => inviteEmailRef.current?.focus()}
+              >
+                {t("Invite someone")}
+              </button>
+            </EmptyState>
+          </Card>
+        ) : (
+          <section class="card" data-card="members">
+            <div class="card-header">
+              <div class="card-title">
+                {t("People")} <span class="badge badge-neutral">{active.length}</span>
+              </div>
+            </div>
+            <div class="card-body zero">
+              <div class="table-wrap">
+                <table class="tbl tbl-responsive">
+                  <thead>
+                    <tr>
+                      <th>{t("Name")}</th>
+                      <th>{t("Role")}</th>
+                      <th class="actions">&nbsp;</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {active.map((m) => {
+                      const self = m.is_self === true;
+                      const owner = m.role === "owner";
+                      const canAct = !self && !owner;
+                      return (
+                        <tr key={m.member_id} data-member-row={m.member_id}>
+                          <td data-label={t("Name")} class="primary-cell">
+                            <span class="team-member-cell">
+                              <span class="team-avatar" aria-hidden="true">{memberName(m).split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                              <span>
+                            <strong>{memberName(m)}{self ? ` (${t("you")})` : ""}</strong>
+                            {self && (
+                              <>
+                                {" "}
+                                <span class="badge badge-neutral">{t("You")}</span>
+                              </>
+                            )}
+                            {hasOverrides(m) && (
+                              <>
+                                {" "}
+                                <span
+                                  class="badge badge-info"
+                                  title={t("Some permissions were set just for this person")}
+                                >
+                                  {t("Custom permissions")}
+                                </span>
+                              </>
+                            )}
+                            <div class="form-help">{m.email || ""}</div>
+                              </span>
+                            </span>
+                          </td>
+                          <td data-label={t("Role")}>
+                            <RoleBadge role={m.role} />
+                          </td>
+                          <td class="actions" data-label="">
+                            <span style={{ display: "inline-flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
+                              {canAct ? (
+                                <>
+                                  <select
+                                    class="member-role"
+                                    value={m.role}
+                                    aria-label={`Role for ${memberName(m)}`}
+                                    onChange={(e) => changeRole(m, e.target.value, e.target)}
+                                  >
+                                    <option value="admin">{t("Admin")}</option>
+                                    <option value="agent">{t("Agent")}</option>
+                                  </select>
+                                  <button
+                                    type="button"
+                                    class="btn btn-sm"
+                                    onClick={() =>
+                                      window.App.app.navigate(
+                                        `/settings/team-permissions?member=${encodeURIComponent(m.member_id)}`,
+                                      )
+                                    }
+                                  >
+                                    {t("What they can do")}
+                                  </button>
+                                  {isOwner && (
+                                    <button
+                                      type="button"
+                                      class="btn btn-sm"
+                                      data-transfer={m.member_id}
+                                      onClick={() => transferOwnership(m)}
+                                    >
+                                      {t("Make owner")}
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    class="btn btn-sm btn-danger"
+                                    data-remove={m.member_id}
+                                    onClick={() => removeMember(m)}
+                                  >
+                                    {t("Remove")}
+                                  </button>
+                                </>
+                              ) : (
+                                <span class="form-help">
+                                  {owner ? t("Owners cannot be changed here") : t("This is you")}
+                                </span>
+                              )}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {former.length > 0 && (
+          <section class="card" data-card="former">
+            <details>
+              <summary class="card-header" style={{ cursor: "pointer" }}>
+                <div class="card-title">
+                  {t("People who have left")} <span class="badge badge-neutral">{former.length}</span>
+                </div>
+              </summary>
+              <div class="card-body zero">
+                <p class="form-help" style={{ padding: "12px 16px 0" }}>
+                  {t("Their records stay in the workspace, and their name still shows on anything they worked on.")}
+                </p>
+                <div class="table-wrap">
+                  <table class="tbl tbl-responsive">
+                    <thead>
+                      <tr>
+                        <th>{t("Name")}</th>
+                        <th>{t("Role")}</th>
+                        <th>{t("Status")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {former.map((m) => (
+                        <tr key={m.member_id}>
+                          <td data-label={t("Name")} class="primary-cell">
+                            <strong>{memberName(m)}</strong>
+                            <div class="form-help">{m.email || ""}</div>
+                          </td>
+                          <td data-label={t("Role")}>
+                            <RoleBadge role={m.role} />
+                          </td>
+                          <td data-label={t("Status")}>
+                            {m.status === "suspended" ? (
+                              <span class="badge badge-warning">{t("Paused")}</span>
+                            ) : (
+                              <span class="badge badge-neutral">{t("No longer here")}</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+        )}
+      </section>
+
+      <SharedMailboxSection />
 
       {/* ── Assignments & Permissions ───────────────────────────────────────── */}
       <section aria-label={t("Assignments")}>
