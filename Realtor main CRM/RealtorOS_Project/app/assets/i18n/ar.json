@@ -825,6 +825,7 @@
   "Email delivery is set up separately, later. This just records the name and address your follow-ups will use when it is.": "يعد تسليم البريد الإلكتروني بشكل منفصل لاحقا. يسجل هذا فقط الاسم والعنوان اللذين ستستخدمهما متابعاتك عند اكتمال الإعداد.",
   "Email delivery is still being set up for this workspace. Until it is ready, test sends will tell you so clearly instead of silently failing.": "لا يزال تسليم البريد الإلكتروني قيد الإعداد لمساحة العمل هذه. حتى يصبح جاهزا، ستوضح رسائل الاختبار ذلك بدلا من أن تفشل دون إشعار.",
   "Email follow-ups have stopped for this contact.": "توقفت رسائل المتابعة الإلكترونية لجهة الاتصال هذه.",
+  "Email is required.": "البريد الإلكتروني مطلوب.",
   "Email or password is incorrect.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   "Email Sending": "إرسال البريد الإلكتروني",
   "Email sending is currently switched off in Settings → Email Sending.": "إرسال البريد الإلكتروني متوقف حالياً في الإعدادات ← إرسال البريد الإلكتروني.",

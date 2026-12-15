@@ -825,6 +825,7 @@
   "Email delivery is set up separately, later. This just records the name and address your follow-ups will use when it is.": "L'invio email si configura separatamente, in seguito. Qui vengono registrati solo il nome e l'indirizzo che useranno i tuoi ricontatti quando sarà pronto.",
   "Email delivery is still being set up for this workspace. Until it is ready, test sends will tell you so clearly instead of silently failing.": "L'invio email è ancora in fase di configurazione per questo spazio di lavoro. Finché non sarà pronto, gli invii di prova lo indicheranno chiaramente, senza errori silenziosi.",
   "Email follow-ups have stopped for this contact.": "Le email di follow-up per questo contatto sono state interrotte.",
+  "Email is required.": "L'email è obbligatoria.",
   "Email or password is incorrect.": "L'email o la password non sono corretti.",
   "Email Sending": "Invio email",
   "Email sending is currently switched off in Settings → Email Sending.": "L'invio di email è attualmente disattivato in Impostazioni → Invio email.",

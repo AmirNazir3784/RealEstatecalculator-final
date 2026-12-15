@@ -1539,6 +1539,36 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
   }
 }
 
+/* Compact Add a contact: Name and Email are the only required fields
+   (marked with a red asterisk, no "(optional)" wording), fields are
+   short enough that the whole form fits without scrolling on desktop
+   and mobile. The paste box stays, collapsed behind its summary. */
+.quick-add-modal .modal-header { padding: 13px 18px; }
+.quick-add-modal .modal-body { padding: 16px 18px; }
+.quick-add-modal .modal-footer { padding: 10px 18px; }
+.quick-add-grid { gap: 11px 12px; }
+.quick-add-grid .field { gap: 3px; }
+.quick-add-grid .field > span .req { color: var(--danger); }
+.quick-add-grid input,
+.quick-add-grid select { height: 38px; padding: 7px 10px; }
+.quick-add-grid textarea { min-height: 52px; padding: 7px 10px; }
+.quick-add-grid .qa-paste summary {
+  font-size: var(--font-size-xs); font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  cursor: pointer; padding: 2px 0;
+}
+.quick-add-grid .qa-paste[open] summary { margin-bottom: 6px; }
+.quick-add-grid .qa-paste .form-help { margin: 6px 0 0; }
+@media (max-width: 640px) {
+  /* Keep two columns on a phone (the generic form-grid stacks to one,
+     which is what forced scrolling): Email and Source take a full row,
+     Phone pairs with Type, exactly like the approved mockup. */
+  .quick-add-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick-add-grid .qa-email,
+  .quick-add-grid .qa-source { grid-column: 1 / -1; }
+  .quick-add-modal .modal-body { padding: 14px 16px; }
+}
+
 /* ---------- EMPTY STATE ---------- */
 .empty {
   text-align: center;

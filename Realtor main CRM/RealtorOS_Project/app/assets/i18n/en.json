@@ -825,6 +825,7 @@
   "Email delivery is set up separately, later. This just records the name and address your follow-ups will use when it is.": "Email delivery is set up separately, later. This just records the name and address your follow-ups will use when it is.",
   "Email delivery is still being set up for this workspace. Until it is ready, test sends will tell you so clearly instead of silently failing.": "Email delivery is still being set up for this workspace. Until it is ready, test sends will tell you so clearly instead of silently failing.",
   "Email follow-ups have stopped for this contact.": "Email follow-ups have stopped for this contact.",
+  "Email is required.": "Email is required.",
   "Email or password is incorrect.": "Email or password is incorrect.",
   "Email Sending": "Email Sending",
   "Email sending is currently switched off in Settings → Email Sending.": "Email sending is currently switched off in Settings → Email Sending.",

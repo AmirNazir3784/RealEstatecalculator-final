@@ -138,7 +138,7 @@ domTest("quick add saves the six fields and nothing else", async () => {
   });
 });
 
-domTest("Enter saves from a single-line field, and a name is required", async () => {
+domTest("Enter saves from a single-line field, and name and email are required", async () => {
   const p = await app();
   const m = await openForm(p);
   const phone = m.querySelector("#qaPhone");
@@ -149,7 +149,14 @@ domTest("Enter saves from a single-line field, and a name is required", async ()
   assert.equal(p.calls.filter((c) => c[0] === "create").length, 0);
   assert.ok(p.toasts.some((t) => /name/i.test(t.message || "")), JSON.stringify(p.toasts));
 
+  // A name on its own is not enough any more: email is required too.
   type(m, "#qaName", "Tom Byrne");
+  phone.dispatchEvent(new p.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  await settle(p.window);
+  assert.equal(p.calls.filter((c) => c[0] === "create").length, 0);
+  assert.ok(p.toasts.some((t) => /email is required/i.test(t.message || "")), JSON.stringify(p.toasts));
+
+  type(m, "#qaEmail", "tom@example.com");
   phone.dispatchEvent(new p.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
   await settle(p.window);
   assert.equal(p.calls.filter((c) => c[0] === "create").length, 1, "Enter saved it");
@@ -159,6 +166,7 @@ domTest("after saving, the toast offers Open and the Phase 2B quick log", async 
   const p = await app();
   const m = await openForm(p);
   type(m, "#qaName", "Sarah Khan");
+  type(m, "#qaEmail", "sarah@example.com");
   m.querySelector('[data-role="save"]').click();
   await settle(p.window);
 
@@ -205,6 +213,7 @@ domTest("a matching email or phone asks before saving a second copy", async () =
   // number however it was typed.
   m = await openForm(p);
   type(m, "#qaName", "Sarah K");
+  type(m, "#qaEmail", "sarah.k@example.com");
   type(m, "#qaPhone", "07700 900123");
   m.querySelector('[data-role="save"]').click();
   await settle(p.window);
@@ -541,6 +550,50 @@ autoDomTest("editing a rule keeps the audience it already has", async () => {
     "saving an untouched form changes nothing about who it reaches");
 });
 
+
+domTest("compact form: Name and Email marked required, the rest plain, paste collapsed", async () => {
+  const p = await app();
+  const m = await openForm(p);
+  assert.ok(m.classList.contains("quick-add-modal"), "compact modal class");
+  assert.ok(m.querySelector(".quick-add-grid"), "compact grid class");
+
+  const labelOf = (id) => m.querySelector(id).closest("label").querySelector("span").textContent.trim();
+  assert.equal(labelOf("#qaName"), "Name *");
+  assert.equal(labelOf("#qaEmail"), "Email *");
+  for (const id of ["#qaPhone", "#qaType", "#qaSource", "#qaNote"]) {
+    assert.ok(!labelOf(id).includes("*"), id + " has no asterisk: " + labelOf(id));
+  }
+  assert.ok(!/optional/i.test(m.textContent), "no (optional) wording anywhere");
+  assert.equal(m.querySelector("#qaName").required, true);
+  assert.equal(m.querySelector("#qaEmail").required, true);
+  for (const id of ["#qaPhone", "#qaType", "#qaSource", "#qaNote"]) {
+    assert.equal(m.querySelector(id).required, false, id + " stays optional");
+  }
+  // Defaults preserved.
+  assert.equal(m.querySelector("#qaType").value, "Buyer");
+  assert.equal(m.querySelector("#qaSource").value, "Referral");
+  // Paste box preserved but collapsed, so the form fits without scrolling.
+  const paste = m.querySelector("details.qa-paste");
+  assert.ok(paste && paste.querySelector("#qaPaste"), "paste box still there");
+  assert.equal(paste.open, false, "collapsed by default");
+
+  // Compact sizing is in the stylesheet, scoped to this form.
+  const css = readFileSync(new URL("../../app/assets/css/realtoros.css", import.meta.url), "utf8");
+  assert.match(css, /\.quick-add-grid input,[\s\S]*?height:\s*38px/);
+  assert.match(css, /@media \(max-width: 640px\)[\s\S]*?\.quick-add-grid \{ grid-template-columns: repeat\(2,/);
+
+  // Name + email alone saves; phone/note stay empty, defaults stand.
+  type(m, "#qaName", "Only Required");
+  type(m, "#qaEmail", "only@example.com");
+  m.querySelector('[data-role="save"]').click();
+  await settle(p.window);
+  const created = p.calls.find((c) => c[0] === "create");
+  assert.ok(created, "saved with only the required fields: " + JSON.stringify(p.calls));
+  assert.deepEqual(JSON.parse(JSON.stringify(created[1])), {
+    name: "Only Required", role: "Buyer", email: "only@example.com",
+    phone: "", source: "Referral", notes: "",
+  });
+});
 
 domTest("quick add buttons are solid emerald, FAB included", async () => {
   const p = await app();
