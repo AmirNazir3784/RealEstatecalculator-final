@@ -2142,8 +2142,16 @@ function AutomationPage({ activityOnly = false }) {
         ) : !rules.length ? (
           <div key="empty-rules">
             <EmptyState
+              icon={<Icon name="zap" />}
               title={t("No follow-up plans yet")}
               description={t("The easy way: connect Gmail, switch on ready-made follow-ups, and add your leads — about two minutes. Or build your own plan below.")}
+              exampleLabel={t("Example")}
+              example={(
+                <>
+                  <strong>{t("New Buyer Lead")}</strong>
+                  <span>{t("3 emails · over 14 days")}</span>
+                </>
+              )}
             >
               <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap", marginTop: "12px" }}>
                 <button

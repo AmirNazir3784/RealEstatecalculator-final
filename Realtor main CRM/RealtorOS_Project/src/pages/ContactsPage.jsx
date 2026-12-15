@@ -4,6 +4,7 @@ import { useI18n } from "../hooks/useI18n.js";
 import {
   Card,
   CustomFieldsSection,
+  EmptyState,
   FormField,
   Icon,
   LoadingState,
@@ -1281,16 +1282,20 @@ function ContactsListView({ pastOnly, container }) {
                 </p>
               </div>
             ) : all.length === 0 ? (
-              <div class="empty">
-                <div class="empty-icon">
-                  <Icon name="plus" />
-                </div>
-                <h3>{t("No contacts yet")}</h3>
-                <p>
-                  {t(
-                    "Import leads from a file or Google Sheets, or add your first contact manually. Leads, past clients, and referral partners all belong here.",
-                  )}
-                </p>
+              <EmptyState
+                icon={<Icon name="users" />}
+                title={t("No contacts yet")}
+                description={t(
+                  "Import leads from a file or Google Sheets, or add your first contact manually. Leads, past clients, and referral partners all belong here.",
+                )}
+                exampleLabel={t("Example")}
+                example={(
+                  <>
+                    <strong>{t("Sarah Khan")}</strong>
+                    <span>{t("Buyer · New Lead")}</span>
+                  </>
+                )}
+                action={(
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", justifyContent: "center" }}>
                   <button type="button" class="btn btn-primary" onClick={() => openContactModal(null)}>
                     {t("Add Your First Contact")}
@@ -1306,7 +1311,8 @@ function ContactsListView({ pastOnly, container }) {
                     {t("Import from Google Sheets")}
                   </button>
                 </div>
-              </div>
+                )}
+              />
             ) : (
               <div class="empty">
                 <h3>{t("No matches")}</h3>
@@ -1352,8 +1358,8 @@ function ContactsListView({ pastOnly, container }) {
                 </div>
               )}
 
-              <div class="table-wrap">
-                <table class="tbl tbl-responsive">
+              <div class="table-wrap table-wrap-mobile-cards">
+                <table class="tbl tbl-responsive tbl-mobile-cards contacts-mobile-cards">
                   <thead>
                     <tr>
                       {assignAllowed && (
@@ -1443,6 +1449,15 @@ function ContactsListView({ pastOnly, container }) {
                             )}
                           </td>
                           <td class="actions" data-label="">
+                            {c.email && (
+                              <a
+                                href={`mailto:${c.email}`}
+                                class="btn btn-sm mobile-card-action"
+                                aria-label={`${t("Email")} ${c.name || ""}`.trim()}
+                              >
+                                {t("Email")}
+                              </a>
+                            )}{" "}
                             {!c.assignedToId && claimAllowed && (
                               <button
                                 type="button"

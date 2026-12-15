@@ -4826,3 +4826,274 @@ input:is([type="email"],[type="url"],[type="tel"],[type="number"],[type="date"])
 [dir="rtl"] .plan-search .search-icon { left: auto; right: 11px; }
 [dir="rtl"] .plan-search input[type="search"] { padding-left: 12px; padding-right: 34px; }
 @media (max-width: 720px) { .plan-search { flex: 1 1 100%; } }
+
+/* easiness: reports */
+
+/* Reports plain (simple design 03): headline card above the detail grid. */
+.simple-glance { margin-bottom: 16px; }
+.simple-glance-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.simple-glance-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--surface-sunk);
+  border: 1px solid var(--border-inset);
+  border-radius: 10px;
+  padding: 18px;
+  min-width: 0;
+}
+.simple-glance-num {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--text-strong);
+}
+.simple-glance-label { font-size: var(--font-size-xs); color: var(--text-muted); }
+.simple-glance-sub {
+  margin-top: 6px;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+.simple-glance-sub-warn { color: var(--warning); }
+.simple-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--warning-soft);
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--warning-soft));
+  border-radius: 10px;
+}
+.simple-action-text {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--text);
+}
+.simple-action-btn { flex: none; }
+.simple-glance .simple-empty { text-align: center; padding: 12px 16px 4px; }
+.simple-glance .simple-empty-icon {
+  width: 56px; height: 56px;
+  margin: 0 auto 14px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--font-size-xl);
+}
+.simple-glance .simple-empty-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+  color: var(--text);
+  margin: 0 0 6px;
+}
+.simple-glance .simple-empty-text {
+  margin: 0 auto 16px;
+  max-width: 420px;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
+}
+.simple-glance .simple-empty-example {
+  max-width: 560px;
+  margin: 0 auto 18px;
+  padding: 14px 16px;
+  background: var(--surface-sunk);
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+.simple-glance .simple-empty-example-tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+@media (max-width: 900px) {
+  .simple-glance-stats { grid-template-columns: 1fr; }
+  .simple-action { flex-direction: column; align-items: flex-start; }
+}
+
+/* easiness: onb */
+/* Merged onboarding wizard (DESIGN.md §4): step bar reuses
+   .fu-steps above; this adds the two-column body, the
+   "What you get" card and the Gmail-step actions. */
+.simple-onboarding-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.simple-onboarding-main { min-width: 0; }
+.simple-onboarding-get { margin: 0; }
+.simple-onboarding-get-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-inset);
+}
+.simple-onboarding-get-item strong { display: block; font-size: var(--font-size-sm); color: var(--text-strong); }
+.simple-onboarding-get-item span { display: block; font-size: var(--font-size-xs); color: var(--text-muted); margin-top: 2px; }
+.simple-onboarding-get-item .badge { flex: none; }
+.simple-onboarding-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+@media (max-width: 900px) {
+  .simple-onboarding-layout { grid-template-columns: 1fr; }
+}
+
+/* easiness: empty */
+
+/* Simple-design empty pattern (DESIGN.md section 5): icon, plain title,
+   one-line explanation, dashed EXAMPLE card, one primary button. */
+.simple-empty .empty-icon {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  font-size: var(--font-size-xl);
+}
+.simple-empty-example {
+  max-width: 420px;
+  margin: 0 auto 18px;
+  padding: 14px 16px;
+  text-align: left;
+  background: var(--surface-sunk);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg, 10px);
+  opacity: 0.85;
+}
+.simple-empty-example-label {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.simple-empty-example-body strong { display: block; color: var(--text); font-size: var(--font-size-sm); }
+.simple-empty-example-body span { display: block; margin-top: 2px; color: var(--text-muted); font-size: var(--font-size-xs); }
+.simple-empty-action { display: flex; justify-content: center; }
+
+/* easiness: mobile */
+
+/* ===== MOBILE CONTACTS / DEALS CARDS (<=720px) =====
+   Contacts and closed/lost Deals already stack via .tbl-responsive
+   below 900px; at phone width each row becomes a real card (border,
+   radius, gap) instead of a ruled list, long values wrap instead of
+   forcing horizontal scroll, and tap targets reach 44px. The Deals
+   pipeline board stacks its stage columns vertically for the same
+   reason. Desktop (>720px) is untouched: the only markup hooks are
+   the .tbl-mobile-cards / .table-wrap-mobile-cards classes and a
+   mobile-only email action, hidden above this breakpoint. */
+.mobile-card-action { display: none; }
+@media (max-width: 720px) {
+  .table-wrap-mobile-cards {
+    overflow-x: visible;
+    overflow-y: visible;
+    max-height: none;
+    scrollbar-gutter: auto;
+  }
+  .tbl-mobile-cards,
+  .tbl-mobile-cards tbody { display: block; width: 100%; }
+  .tbl-mobile-cards tbody tr {
+    display: block;
+    margin: 10px;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .tbl-mobile-cards tbody td {
+    gap: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .tbl-mobile-cards tbody td::before { flex: none; margin-right: 0; }
+  .tbl-mobile-cards .badge,
+  .tbl-mobile-cards .stage-pill {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  /* Name / deal title heads the card; its column label would be noise. */
+  .tbl-mobile-cards tbody td.primary-cell {
+    font-size: var(--font-size-md);
+    padding-bottom: 8px;
+  }
+  .tbl-mobile-cards tbody td.primary-cell::before { display: none; }
+  .tbl-mobile-cards td.primary-cell .link {
+    display: block;
+    min-width: 0;
+    padding: 6px 0;
+    overflow-wrap: anywhere;
+  }
+  /* Bulk-select checkbox sits at the card's top corner, not in the
+     right-aligned actions row it shares a class with. */
+  .contacts-mobile-cards tbody td.actions:first-child {
+    justify-content: flex-start;
+    margin-top: 0;
+    padding: 0 0 4px;
+  }
+  .contacts-mobile-cards .c-pick { width: 20px; height: 20px; }
+  /* Call / email / edit / claim: full tap targets, wrapping if needed. */
+  .tbl-mobile-cards tbody td.actions {
+    flex-wrap: wrap;
+    gap: 8px;
+    white-space: normal;
+  }
+  .tbl-mobile-cards td.actions .btn,
+  .tbl-mobile-cards .mobile-card-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+  .contacts-mobile-cards td[data-label] .link[href^="tel:"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 2px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Deals pipeline: stage columns stack, cards take the full width,
+     no sideways board scroll. Stage order and card content unchanged. */
+  .kanban-scroll { overflow-x: visible; overflow-y: visible; padding-bottom: 0; }
+  .kanban {
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    min-width: 0;
+    gap: 12px;
+  }
+  .kanban-col { min-height: 0; width: 100%; min-width: 0; }
+  .kanban-empty { padding: 14px 10px; }
+  .kanban-card { padding: 14px 16px; min-width: 0; }
+  .kanban-card-name { font-size: var(--font-size-md); overflow-wrap: anywhere; }
+  .kanban-card-line {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+}

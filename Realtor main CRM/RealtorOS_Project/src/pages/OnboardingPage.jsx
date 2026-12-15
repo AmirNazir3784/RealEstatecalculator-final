@@ -1,8 +1,24 @@
 import { useEffect, useState } from "preact/hooks";
 import { openPreactModal } from "../ui/mount.js";
 import { useI18n } from "../hooks/useI18n.js";
+import {
+  DEFAULT_PACK_IDS,
+  mailboxConnected,
+  openAddLeads,
+  personalMailbox,
+  plainFollowupError,
+  turnOnFollowups,
+} from "../components/followup.js";
 
-const LAST_STEP = 5;
+// Simple design (DESIGN.md §4): one merged 3-step wizard —
+// 1 Your profile, 2 Connect Gmail, 3 Add leads. It replaces the
+// old 5-step guide plus the separate follow-up setup entry: the
+// Gmail step reuses the existing mailbox connect and the same
+// turn-on helper as #/followup-setup, and Add leads reuses the
+// existing lead-file import / quick-add. Completion is the same
+// flag as before (settings.onboardingDone), so maybeOpen logic
+// and workspaces that already finished are unaffected.
+const LAST_STEP = 3;
 const COUNTRY_CODE = /^\+?[0-9]{1,4}$/;
 let draft = null;
 
@@ -14,9 +30,24 @@ export function isDone() {
   return getSettings().onboardingDone === true;
 }
 
+// Legacy 5-step places map onto the merged wizard: old step 4
+// (sender details) resumes at Connect Gmail, old step 5 (done
+// screen) at Add leads. New places are only ever saved as 1-3.
+function normalizeStep(n) {
+  if (n === 4) return 2;
+  if (Number.isInteger(n) && n >= 1 && n <= LAST_STEP) return n;
+  if (n === 5) return LAST_STEP;
+  return 1;
+}
+
 function storedStep() {
-  const n = Number(getSettings().onboardingStep);
-  return Number.isInteger(n) && n >= 1 && n <= LAST_STEP ? n : 1;
+  return normalizeStep(Number(getSettings().onboardingStep));
+}
+
+function cloudUser() {
+  return window.App.cloud && typeof window.App.cloud.getUser === "function"
+    ? window.App.cloud.getUser()
+    : null;
 }
 
 export function browserZone() {
@@ -263,44 +294,74 @@ export function wireChecklist(container, onChanged) {
   });
 }
 
-function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
+function WhatYouGetCard() {
+  const { t } = useI18n();
+  const items = [
+    [t("Welcome email in minutes"), t("Every new lead, from your Gmail")],
+    [t("Call reminders"), t("Day 2 and day 5, on your Today page")],
+    [t("Reply alerts"), t("Plan pauses, you get a notification")],
+  ];
+  return (
+    <aside class="card simple-onboarding-get">
+      <div class="card-body">
+        <div class="card-title">{t("What you get")}</div>
+        {items.map(([title, sub]) => (
+          <div key={title} class="simple-onboarding-get-item">
+            <div>
+              <strong>{title}</strong>
+              <span>{sub}</span>
+            </div>
+            <span class="badge badge-success">{t("Auto")}</span>
+          </div>
+        ))}
+        <p class="form-help">{t("Skip anything and finish later from Settings.")}</p>
+      </div>
+    </aside>
+  );
+}
+
+function WizardStepBody({ initialStep, handle }) {
   const { t } = useI18n();
   const s = getSettings();
-  if (draft === null) draft = { packs: [] };
+  const user = cloudUser();
+  const meta = (user && user.user_metadata) || {};
+  if (draft === null) draft = {};
 
   const [step, setStep] = useState(initialStep);
-  const [optional, setOptional] = useState(initialOptional);
-  const [agentName, setAgentName] = useState(draft.agentName != null ? draft.agentName : (s.agentName || ""));
+  const [agentName, setAgentName] = useState(
+    draft.agentName != null ? draft.agentName : (s.agentName || meta.full_name || meta.name || ""),
+  );
+  const [agencyName, setAgencyName] = useState(
+    draft.agencyName != null ? draft.agencyName : (s.agencyName || ""),
+  );
+  const [agentEmail, setAgentEmail] = useState(
+    draft.agentEmail != null ? draft.agentEmail : (s.agentEmail || (user && user.email) || ""),
+  );
   const [defaultCountryCode, setDefaultCountryCode] = useState(
     draft.defaultCountryCode != null ? draft.defaultCountryCode : (s.defaultCountryCode || ""),
   );
   const [timezone, setTimezone] = useState(draft.timezone || s.timezone || browserZone() || "UTC");
   const [zoneList, setZoneList] = useState([]);
-  const [packs, setPacks] = useState(draft.packs || []);
-  const [senderName, setSenderName] = useState(draft.senderName != null ? draft.senderName : (draft.agentName || s.agentName || ""));
-  const [senderReply, setSenderReply] = useState(draft.senderReply != null ? draft.senderReply : (s.agentEmail || ""));
   const [stepError, setStepError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [mailbox, setMailbox] = useState(null);
+  const [mailboxChecked, setMailboxChecked] = useState(false);
+  const [connectBusy, setConnectBusy] = useState(false);
+  const [connectError, setConnectError] = useState("");
+  const [turnOnBusy, setTurnOnBusy] = useState(false);
+  const [turnOnMsg, setTurnOnMsg] = useState("");
+  const [turnOnFailures, setTurnOnFailures] = useState([]);
+  const [autoTurnOnTried, setAutoTurnOnTried] = useState(false);
 
-  const nextStep = () => (solo && !optional && step === 2 ? LAST_STEP : step + 1);
-  const allPacks = (window.App.starterPacks && window.App.starterPacks.all()) || [];
+  const connected = mailboxConnected(mailbox);
+  const mailboxInfo = personalMailbox(mailbox);
+  const stepTitles = [t("Your profile"), t("Connect Gmail"), t("Add your leads")];
 
   useEffect(() => {
     setStepError("");
     const titleEl = handle.modal && handle.modal.querySelector(".modal-title");
-    if (titleEl) {
-      const titles = {
-        1: t("Your business"),
-        2: t("Bring in your contacts"),
-        3: t("Follow-ups to start from"),
-        4: t("Who your emails come from"),
-        5: t("That is it"),
-      };
-      const curNum = solo && !optional ? (step === LAST_STEP ? 3 : step) : step;
-      const totNum = solo && !optional ? 3 : LAST_STEP;
-      titleEl.textContent = `${titles[step]}  (${curNum} of ${totNum})`;
-    }
-  }, [step, optional]);
+    if (titleEl) titleEl.textContent = `${stepTitles[step - 1]}  (${step} of ${LAST_STEP})`;
+  }, [step]);
 
   useEffect(() => {
     if (step !== 1 || zoneList.length || !window.App.store.settings.listTimezones) return;
@@ -308,6 +369,22 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
       if (Array.isArray(names)) setZoneList(names);
     }).catch(() => {});
   }, [step]);
+
+  // Step 2 shows the real mailbox state, same status call the
+  // follow-up setup page and Email Sending settings use.
+  useEffect(() => {
+    if (step !== 2 || mailboxChecked) return;
+    const api = window.App.store.mailbox;
+    if (!api || typeof api.status !== "function") {
+      setMailboxChecked(true);
+      return;
+    }
+    let live = true;
+    api.status()
+      .then((mb) => { if (live) { setMailbox(mb); setMailboxChecked(true); } })
+      .catch(() => { if (live) setMailboxChecked(true); });
+    return () => { live = false; };
+  }, [step, mailboxChecked]);
 
   async function saveStepNumber(next) {
     try { await window.App.store.settings.update({ onboardingStep: next }); } catch (_) { /* ignore */ }
@@ -321,20 +398,79 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
       return false;
     }
     if (!skipped) window.App.app.toast(t("You are set up. This is your day."), "success");
-    window.App.app.navigate("/daily");
+    const dailyOn = !window.App.customization
+      || typeof window.App.customization.isRouteEnabled !== "function"
+      || window.App.customization.isRouteEnabled("/daily");
+    window.App.app.navigate(dailyOn ? "/daily" : "/dashboard");
     return true;
   }
 
-  async function handleActionStep2(what) {
+  async function connectGmail() {
+    if (connectBusy) return;
+    const api = window.App.store.mailbox;
+    if (!api || typeof api.start !== "function") {
+      setConnectError(t("Gmail connecting is not available here yet. Open follow-up setup to connect."));
+      return;
+    }
+    setConnectBusy(true);
+    setConnectError("");
+    // Resume on this step when Google sends the agent back.
+    await saveStepNumber(2);
+    try {
+      const { authUrl } = await api.start("personal", "gmail");
+      try { window.location.assign(authUrl); } catch (_) { /* test / blocked navigation */ }
+    } catch (err) {
+      setConnectBusy(false);
+      setConnectError(plainFollowupError(err));
+    }
+  }
+
+  async function turnOn() {
+    if (turnOnBusy) return;
+    setTurnOnBusy(true);
+    setTurnOnMsg("");
+    setTurnOnFailures([]);
+    try {
+      const result = await turnOnFollowups({
+        store: window.App.store,
+        starterPacks: window.App.starterPacks,
+        pickedIds: DEFAULT_PACK_IDS,
+        mailbox,
+      });
+      setTurnOnFailures(result.failures || []);
+      if (!result.failures || !result.failures.length) {
+        setTurnOnMsg(t("Follow-ups are ON. Nothing sends until a new lead is added."));
+      }
+    } catch (err) {
+      setTurnOnFailures([{ packLabel: t("Follow-ups"), message: plainFollowupError(err) }]);
+    } finally {
+      setTurnOnBusy(false);
+    }
+  }
+
+  // Mockup §4: follow-ups turn on automatically once Gmail is
+  // connected. Only while onboarding is unfinished (the return
+  // from Google sign-in resumes here); reopening the guide later
+  // keeps the explicit button. turnOnFollowups is idempotent for
+  // plans already on, and failures stay named inline.
+  useEffect(() => {
+    if (step !== 2 || !mailboxChecked || !connected || autoTurnOnTried) return;
+    if (isDone()) return;
+    setAutoTurnOnTried(true);
+    turnOn();
+  }, [step, mailboxChecked, connected, autoTurnOnTried]);
+
+  async function openFollowupSetup() {
     await saveStepNumber(2);
     handle.close();
+    window.App.app.navigate("/followup-setup");
+  }
+
+  async function handleLeadAction(what) {
+    await saveStepNumber(LAST_STEP);
+    handle.close();
     if (what === "file") {
-      if (!window.App.pages.leadFileImport && typeof window.App.loadPage === "function") {
-        await window.App.loadPage("leadFileImport");
-      }
-      if (window.App.pages.leadFileImport) window.App.pages.leadFileImport.open();
-    } else if (what === "sheets") {
-      window.App.app.navigate("/settings/google-sheets");
+      await openAddLeads();
     } else if (what === "manual" && window.App.quickAdd && (!window.App.workspace || window.App.workspace.canCreate("contacts"))) {
       window.App.quickAdd.open();
     } else {
@@ -344,78 +480,44 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
 
   async function commitCurrentStep() {
     setStepError("");
+    if (step !== 1) return true;
     try {
-      if (step === 1) {
-        const m = handle.modal;
-        const rawName = m && m.querySelector("#obName") ? m.querySelector("#obName").value : agentName;
-        const rawCode = m && m.querySelector("#obCountry") ? m.querySelector("#obCountry").value : defaultCountryCode;
-        const rawZone = m && m.querySelector("#obZone") ? m.querySelector("#obZone").value : timezone;
-        setAgentName(rawName);
-        setDefaultCountryCode(rawCode);
-        setTimezone(rawZone);
-        const name = rawName.trim();
-        const code = rawCode.trim();
-        const zone = rawZone.trim();
-        if (code && !COUNTRY_CODE.test(code)) {
-          setStepError(t("A country code is an optional + and 1 to 4 digits, like +971."));
-          return false;
-        }
-        draft.agentName = name;
-        draft.defaultCountryCode = code;
-        draft.timezone = zone;
-        const patch = { onboardingStep: 2 };
-        if (name) patch.agentName = name;
-        if (code) patch.defaultCountryCode = code.charAt(0) === "+" ? code : `+${code}`;
-        if (zone) { patch.timezone = zone; patch.timezoneConfirmed = true; }
-        await window.App.store.settings.update(patch);
-        return true;
+      const m = handle.modal;
+      const read = (sel, fallback) => (m && m.querySelector(sel) ? m.querySelector(sel).value : fallback);
+      const rawName = read("#obName", agentName);
+      const rawAgency = read("#obAgency", agencyName);
+      const rawEmail = read("#obEmail", agentEmail);
+      const rawCode = read("#obCountry", defaultCountryCode);
+      const rawZone = read("#obZone", timezone);
+      setAgentName(rawName);
+      setAgencyName(rawAgency);
+      setAgentEmail(rawEmail);
+      setDefaultCountryCode(rawCode);
+      setTimezone(rawZone);
+      const name = rawName.trim();
+      const agency = rawAgency.trim();
+      const email = rawEmail.trim();
+      const code = rawCode.trim();
+      const zone = rawZone.trim();
+      if (code && !COUNTRY_CODE.test(code)) {
+        setStepError(t("A country code is an optional + and 1 to 4 digits, like +971."));
+        return false;
       }
-
-      if (step === 3) {
-        draft.packs = packs;
-        if (!packs.length) return true;
-        const result = await window.App.starterPacks.install(packs, {
-          timezone: draft.timezone || getSettings().timezone || "UTC",
-        });
-        const summary = window.App.starterPacks.summarize(result);
-        window.App.app.toast(summary, result.failed.length ? "danger" : "success");
-        if (result.failed.length) {
-          // Stay on this step with the reason showing, rather than
-          // advancing as if the sequences were added. Skip still works.
-          setStepError(summary);
-          return false;
-        }
-        return true;
-      }
-
-      if (step === 4) {
-        const m = handle.modal;
-        const rawName = m && m.querySelector("#obSenderName") ? m.querySelector("#obSenderName").value : senderName;
-        const rawReply = m && m.querySelector("#obSenderReply") ? m.querySelector("#obSenderReply").value : senderReply;
-        setSenderName(rawName);
-        setSenderReply(rawReply);
-        const name = rawName.trim();
-        const reply = rawReply.trim();
-        draft.senderName = name;
-        draft.senderReply = reply;
-        if (!name && !reply) return true;
-        if (!name || !reply) {
-          setStepError(t("Fill in both, or leave both blank to do this later."));
-          return false;
-        }
-        await window.App.store.emailSenderProfile.save({
-          displayName: name,
-          replyToEmail: reply,
-          isEnabled: false,
-        });
-        return true;
-      }
-
+      draft.agentName = name;
+      draft.agencyName = agency;
+      draft.agentEmail = email;
+      draft.defaultCountryCode = code;
+      draft.timezone = zone;
+      const patch = { onboardingStep: 2 };
+      if (name) patch.agentName = name;
+      if (agency) patch.agencyName = agency;
+      if (email) patch.agentEmail = email;
+      if (code) patch.defaultCountryCode = code.charAt(0) === "+" ? code : `+${code}`;
+      if (zone) { patch.timezone = zone; patch.timezoneConfirmed = true; }
+      await window.App.store.settings.update(patch);
       return true;
     } catch (err) {
-      const message = (err && err.message) || "Unknown error";
-      if (step === 1 || step === 4) setStepError(message);
-      else window.App.app.toast(t("Could not save: ") + message, "danger");
+      setStepError((err && err.message) || "Unknown error");
       return false;
     }
   }
@@ -430,7 +532,7 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
       else setBusy(false);
       return;
     }
-    const target = nextStep();
+    const target = step + 1;
     await saveStepNumber(target);
     setBusy(false);
     setStep(target);
@@ -441,7 +543,7 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
       if (await finish(true)) handle.close();
       return;
     }
-    const target = nextStep();
+    const target = step + 1;
     await saveStepNumber(target);
     setStep(target);
   }
@@ -449,168 +551,164 @@ function WizardStepBody({ initialStep, solo, initialOptional, handle }) {
   return (
     <>
       <div class="modal-body">
-        {step === 1 ? (
-          <>
-            <p class="form-help">{t("Three things, then we are out of your way.")}</p>
-            <div class="form-grid">
-              <label class="field full">
-                <span>{t("Your name")}</span>
-                <input id="obName" maxlength="120" defaultValue={agentName} onInput={(e) => setAgentName(e.target.value)} />
-                <span class="form-help">{t("Used to sign the emails you send.")}</span>
-              </label>
-              <label class="field">
-                <span>{t("Default country code")}</span>
-                <input
-                  id="obCountry"
-                  maxlength="5"
-                  inputmode="tel"
-                  placeholder="e.g. +971"
-                  defaultValue={defaultCountryCode}
-                  onInput={(e) => setDefaultCountryCode(e.target.value)}
-                />
-                <span class="form-help">{t("So Call and WhatsApp reach numbers stored without one.")}</span>
-              </label>
-              <label class="field">
-                <span>{t("Time zone")}</span>
-                <input
-                  id="obZone"
-                  list="obZoneList"
-                  maxlength="64"
-                  defaultValue={timezone}
-                  onInput={(e) => setTimezone(e.target.value)}
-                />
-                <datalist id="obZoneList">
-                  {zoneList.map((n) => <option key={n} value={n} />)}
-                </datalist>
-                <span class="form-help">{t("Decides what counts as \"today\".")}</span>
-              </label>
-            </div>
-            {stepError ? (
-              <span class="field-error" id="obStep1Error" role="alert" style={{ display: "block", color: "var(--danger)" }}>
-                {stepError}
-              </span>
-            ) : null}
-          </>
-        ) : step === 2 ? (
-          <>
-            <p class="form-help">{t("However you have them now. You can do this later, or more than once.")}</p>
-            <div class="form-grid">
-              <button type="button" class="btn btn-block" data-ob-action="file" onClick={() => handleActionStep2("file")}>
-                {t("Import a spreadsheet or CSV")}
-              </button>
-              <button type="button" class="btn btn-block" data-ob-action="sheets" onClick={() => handleActionStep2("sheets")}>
-                {t("Connect a Google Sheet")}
-              </button>
-              <button type="button" class="btn btn-block" data-ob-action="manual" onClick={() => handleActionStep2("manual")}>
-                {t("Add one by hand")}
-              </button>
-            </div>
-            <p class="form-help">
-              {t("Each of these opens the normal screen for it. Your place is saved. Reopen the Setup Guide in Settings when you are ready to continue.")}
-            </p>
-          </>
-        ) : step === 3 ? (
-          <>
-            <p class="form-help">
-              {t("Added as")} <strong>{t("drafts")}</strong>. {t("Nothing sends until you read it and switch it on.")}
-            </p>
-            {stepError ? (
-              <div class="release-callout release-callout-warning" role="alert" data-role="install-error" style={{ marginBottom: "12px" }}>
-                {stepError}
-              </div>
-            ) : null}
-            <div class="form-grid">
-              {allPacks.map((pack) => {
-                const checked = packs.indexOf(pack.id) >= 0;
-                return (
-                  <label key={pack.id} class="field full" style={{ flexDirection: "row", alignItems: "flex-start", gap: "10px" }}>
-                    <input
-                      type="checkbox"
-                      class="ob-pack"
-                      value={pack.id}
-                      checked={checked}
-                      style={{ marginTop: "4px" }}
-                      onChange={(e) => {
-                        if (e.target.checked) setPacks((prev) => [...prev, pack.id]);
-                        else setPacks((prev) => prev.filter((x) => x !== pack.id));
-                      }}
-                    />
-                    <span style={{ fontWeight: 400 }}>
-                      <strong>{pack.name}</strong>
-                      <div class="form-help" style={{ margin: "2px 0 0" }}>{pack.blurb}</div>
-                    </span>
+        <ol class="fu-steps" aria-label={t("Setup steps")}>
+          {stepTitles.map((title, i) => {
+            const n = i + 1;
+            const state = n < step ? "done" : n === step ? "active" : "";
+            return (
+              <li key={title} class={`fu-step${state ? ` is-${state}` : ""}`}
+                aria-current={state === "active" ? "step" : undefined}>
+                <span class="fu-step-num" aria-hidden="true">{n < step ? "\u2713" : n}</span>
+                <strong>{n} · {title}</strong>
+              </li>
+            );
+          })}
+        </ol>
+        <div class="simple-onboarding-layout">
+          <div class="simple-onboarding-main">
+            {step === 1 ? (
+              <>
+                <p class="form-help">{t("Pre-filled from your sign-in where we could — change anything that is wrong.")}</p>
+                <div class="form-grid">
+                  <label class="field full">
+                    <span>{t("Your name")}</span>
+                    <input id="obName" maxlength="120" defaultValue={agentName} onInput={(e) => setAgentName(e.target.value)} />
+                    <span class="form-help">{t("Used to sign the emails you send.")}</span>
                   </label>
-                );
-              })}
-              {allPacks.length ? null : <p class="form-help">{t("No starter sequences are available.")}</p>}
-            </div>
-          </>
-        ) : step === 4 ? (
-          <>
-            <div class="release-callout release-callout-warning" style={{ marginBottom: "12px" }}>
-              <strong>{t("This does not start sending.")}</strong>
-              <p style={{ margin: "6px 0 0" }}>
-                {t("Email delivery is set up separately, later. This just records the name and address your follow-ups will use when it is.")}
-              </p>
-            </div>
-            <div class="form-grid">
-              <label class="field full">
-                <span>{t("From name")}</span>
-                <input id="obSenderName" maxlength="120" defaultValue={senderName} onInput={(e) => setSenderName(e.target.value)} />
-              </label>
-              <label class="field full">
-                <span>{t("Reply-to address")}</span>
-                <input id="obSenderReply" type="email" maxlength="254" defaultValue={senderReply} onInput={(e) => setSenderReply(e.target.value)} />
-                <span class="form-help">{t("Where replies go. Your own address is fine.")}</span>
-              </label>
-            </div>
-            {stepError ? (
-              <span class="field-error" id="obStep4Error" role="alert" style={{ display: "block", color: "var(--danger)" }}>
-                {stepError}
-              </span>
-            ) : null}
-          </>
-        ) : (
-          <>
-            <p>
-              {t("You are set up. Next stop is")} <strong>{t("Today")}</strong> - {t("who to contact, and what is due.")}
-            </p>
-            <p class="form-help">
-              {t("Anything you skipped is in Settings, and you can reopen this guide from Settings. Follow-up plans and email setup are optional and available there later.")}
-            </p>
-          </>
-        )}
+                  <label class="field full">
+                    <span>{t("Agency")}</span>
+                    <input id="obAgency" maxlength="120" defaultValue={agencyName} onInput={(e) => setAgencyName(e.target.value)} />
+                  </label>
+                  <label class="field full">
+                    <span>{t("Your email")}</span>
+                    <input id="obEmail" type="email" maxlength="254" defaultValue={agentEmail} onInput={(e) => setAgentEmail(e.target.value)} />
+                    <span class="form-help">{t("Where replies go. Your own address is fine.")}</span>
+                  </label>
+                  <label class="field">
+                    <span>{t("Default country code")}</span>
+                    <input
+                      id="obCountry"
+                      maxlength="5"
+                      inputmode="tel"
+                      placeholder="e.g. +971"
+                      defaultValue={defaultCountryCode}
+                      onInput={(e) => setDefaultCountryCode(e.target.value)}
+                    />
+                    <span class="form-help">{t("So Call and WhatsApp reach numbers stored without one.")}</span>
+                  </label>
+                  <label class="field">
+                    <span>{t("Time zone")}</span>
+                    <input
+                      id="obZone"
+                      list="obZoneList"
+                      maxlength="64"
+                      defaultValue={timezone}
+                      onInput={(e) => setTimezone(e.target.value)}
+                    />
+                    <datalist id="obZoneList">
+                      {zoneList.map((n) => <option key={n} value={n} />)}
+                    </datalist>
+                    <span class="form-help">{t("Decides what counts as \"today\".")}</span>
+                  </label>
+                </div>
+                {stepError ? (
+                  <span class="field-error" id="obStep1Error" role="alert" style={{ display: "block", color: "var(--danger)" }}>
+                    {stepError}
+                  </span>
+                ) : null}
+              </>
+            ) : step === 2 ? (
+              <>
+                <p class="form-help">
+                  {t("One click. Follow-up emails go from your own Gmail, signed with your name. No passwords shared, disconnect anytime.")}
+                </p>
+                {connected ? (
+                  <>
+                    <p class="form-help">
+                      <span class="badge badge-success"><span class="dot" />{t("Connected")}</span>{" "}
+                      {mailboxInfo && mailboxInfo.email}
+                    </p>
+                    <p class="form-help">
+                      {t("Turn follow-ups on now — Buyer, Seller and Past-client plans switch on here. Pause anytime.")}
+                    </p>
+                    <div class="simple-onboarding-actions">
+                      <button type="button" class="btn btn-primary" data-ob-turn-on disabled={turnOnBusy} onClick={turnOn}>
+                        {turnOnBusy ? t("Turning on…") : t("Turn on follow-ups")}
+                      </button>
+                    </div>
+                    {turnOnMsg ? <p class="form-help" role="status">{turnOnMsg}</p> : null}
+                    {turnOnFailures.length ? (
+                      <div class="release-callout release-callout-warning" role="alert" data-ob-turn-on-failures>
+                        <strong>{t("These plans couldn't be switched on:")}</strong>
+                        <ul>
+                          {turnOnFailures.map((f, i) => (
+                            <li key={i}><strong>{f.packLabel}:</strong> {f.message}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                  </>
+                ) : (
+                  <div class="simple-onboarding-actions">
+                    <button
+                      type="button"
+                      class="btn btn-primary"
+                      data-ob-connect-gmail
+                      disabled={connectBusy}
+                      onClick={connectGmail}
+                    >
+                      {connectBusy ? t("Opening Google sign-in…") : t("Connect Gmail")}
+                    </button>
+                    <button type="button" class="btn" data-ob-action="followup-setup" onClick={openFollowupSetup}>
+                      {t("Open follow-up setup")}
+                    </button>
+                  </div>
+                )}
+                {connectError ? (
+                  <div class="release-callout release-callout-warning" role="alert" style={{ marginTop: "12px" }}>
+                    <p style={{ margin: 0 }}>{connectError}</p>
+                  </div>
+                ) : null}
+                <p class="form-help">
+                  {t("Follow-ups turn on once Gmail is connected. You can skip this and connect later in Settings.")}
+                </p>
+              </>
+            ) : (
+              <>
+                <p class="form-help">
+                  {t("Import an Excel or CSV file, or add leads one by one. Only include people who agreed to hear from you.")}
+                </p>
+                <div class="form-grid">
+                  <button type="button" class="btn btn-block" data-ob-action="file" onClick={() => handleLeadAction("file")}>
+                    {t("Import a spreadsheet or CSV")}
+                  </button>
+                  <button type="button" class="btn btn-block" data-ob-action="manual" onClick={() => handleLeadAction("manual")}>
+                    {t("Add one by hand")}
+                  </button>
+                </div>
+                <p class="form-help">
+                  {t("Each of these opens the normal screen for it. Your place is saved. Reopen the Setup Guide in Settings when you are ready to continue.")}
+                </p>
+                <p class="form-help">
+                  {t("Anything you skipped is in Settings, and you can reopen this guide from Settings.")}
+                </p>
+              </>
+            )}
+          </div>
+          <WhatYouGetCard />
+        </div>
       </div>
       <div class="modal-footer">
-        {solo && step === 2 ? (
-          <button
-            type="button"
-            class="btn"
-            data-role="optional"
-            onClick={async () => {
-              setOptional(true);
-              setStep(3);
-              await saveStepNumber(3);
-            }}
-          >
-            {t("Optional follow-up setup")}
-          </button>
-        ) : null}
         {step > 1 ? (
-          <button
-            type="button"
-            class="btn"
-            data-role="back"
-            onClick={() => setStep(solo && !optional && step === LAST_STEP ? 2 : step - 1)}
-          >
+          <button type="button" class="btn" data-role="back" onClick={() => setStep(step - 1)}>
             {t("Back")}
           </button>
         ) : null}
         <button type="button" class="btn" data-role="skip" onClick={onSkip}>
-          {step === LAST_STEP ? t("Close") : t("Skip for now")}
+          {t("Skip for now")}
         </button>
         <button type="button" class="btn btn-primary" data-role="next" disabled={busy} onClick={onNext}>
-          {step === LAST_STEP ? t("Go to Today") : t("Continue")}
+          {step === LAST_STEP ? t("Finish") : t("Continue")}
         </button>
       </div>
     </>
@@ -630,26 +728,26 @@ export function open(startStep) {
 }
 
 function openWizard(startStep) {
-  const initialStep = Number.isInteger(startStep) ? startStep : storedStep();
-  const s = getSettings();
-  const solo = !(window.App.customization
-    ? window.App.customization.isTeamMode()
-    : (s.customization && s.customization.teamMode));
-  const initialOptional = !solo || initialStep === 3 || initialStep === 4;
-  if (draft === null) draft = { packs: [] };
+  const initialStep = Number.isInteger(startStep) ? normalizeStep(startStep) : storedStep();
+  if (draft === null) draft = {};
 
   return openPreactModal({
-    title: window.App.i18n.t("Your business"),
+    title: window.App.i18n.t("Your profile"),
     wide: true,
     renderContent: (handle) => (
-      <WizardStepBody
-        initialStep={initialStep}
-        solo={solo}
-        initialOptional={initialOptional}
-        handle={handle}
-      />
+      <WizardStepBody initialStep={initialStep} handle={handle} />
     ),
   });
+}
+
+// Old /onboarding route: land on Today (or Dashboard) with the
+// merged wizard open at the saved step — no separate page.
+export function render() {
+  const dailyOn = !window.App.customization
+    || typeof window.App.customization.isRouteEnabled !== "function"
+    || window.App.customization.isRouteEnabled("/daily");
+  window.App.app.navigate(dailyOn ? "/daily" : "/dashboard");
+  open(storedStep());
 }
 
 export function maybeOpen() {
@@ -663,6 +761,7 @@ export function maybeOpen() {
 window.App = window.App || {};
 window.App.pages = window.App.pages || {};
 window.App.pages.onboarding = {
+  render,
   maybeOpen,
   open,
   isDone,

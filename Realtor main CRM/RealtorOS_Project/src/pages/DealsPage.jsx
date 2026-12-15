@@ -4,6 +4,7 @@ import { useI18n } from "../hooks/useI18n.js";
 import {
   Card,
   CustomFieldsSection,
+  EmptyState,
   FilterBar,
   FormField,
   Icon,
@@ -524,8 +525,8 @@ function DealsTable({ deals, cur, showNet, state }) {
   const U = window.App.util;
   const C = window.App.commission;
   return (
-    <div class="table-wrap table-wrap-scroll">
-      <table class="tbl tbl-responsive">
+    <div class="table-wrap table-wrap-scroll table-wrap-mobile-cards">
+      <table class="tbl tbl-responsive tbl-mobile-cards deals-mobile-cards">
         <thead>
           <tr>
             <th>{t("Deal")}</th>
@@ -724,20 +725,23 @@ function PipelineView({ container }) {
       {view === "pipeline" ? (
         activeOnly.length === 0 && !searchQ ? (
           <div class="card">
-            <div class="empty">
-              <div class="empty-icon">
-                <Icon name="columns" />
-              </div>
-              <h3>{t("No deals yet")}</h3>
-              <p>
-                {t(
-                  "Create your first deal to start tracking your pipeline. Link it to a contact and property to see everything connect — you can also add deals from any contact's detail page.",
-                )}
-              </p>
-              <button id="addDealBtn" type="button" class="btn btn-primary" onClick={() => openDealModal(null)}>
-                {t("Create Your First Deal")}
-              </button>
-            </div>
+            <EmptyState
+              icon={<Icon name="columns" />}
+              title={t("No deals yet")}
+              description={t("When you add a deal it shows here with its stage, value and next step.")}
+              exampleLabel={t("Example")}
+              example={(
+                <>
+                  <strong>{t("123 Maple Street")}</strong>
+                  <span>{t("Ahmed Khan · Viewing · $450,000")}</span>
+                </>
+              )}
+              action={(
+                <button id="addDealBtn" type="button" class="btn btn-primary" onClick={() => openDealModal(null)}>
+                  {t("+ Add your first deal")}
+                </button>
+              )}
+            />
           </div>
         ) : (
           <div class="kanban-scroll">
