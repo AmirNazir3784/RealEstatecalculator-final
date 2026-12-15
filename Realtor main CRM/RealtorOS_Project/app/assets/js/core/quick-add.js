@@ -292,7 +292,11 @@ App.quickAdd = (function () {
       const fab = d.createElement("button");
       fab.type = "button";
       fab.id = FAB_ID;
-      fab.className = "quick-add-fab";
+      fab.className = "quick-add-fab simple-quick-add-fab";
+      // Solid emerald even if the stylesheet token is missing (the FAB
+      // once rendered transparent from an undefined --primary).
+      fab.style.background = "var(--primary, #0F766E)";
+      fab.style.color = "var(--accent-text, #FFFFFF)";
       fab.setAttribute("aria-label", "Add a contact");
       fab.title = "Add a contact";
       App.i18n.setText(fab, App.i18n.value(() => ("+")));
