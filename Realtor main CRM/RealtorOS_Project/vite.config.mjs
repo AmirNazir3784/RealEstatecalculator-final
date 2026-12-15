@@ -26,7 +26,15 @@ function devStaticFallback(appDir) {
       server.middlewares.use((req, res, next) => {
         const pathname = (req.url || "/").split("?")[0];
         if (!pathname || pathname === "/" || pathname === "/index.html") return next();
-        const rel = pathname.replace(/^\/+/, "");
+        // index.html links the stylesheet as ../app/assets/css/realtoros.css
+        // (so the production build can bundle it). Browsers normalize that
+        // to /app/assets/css/realtoros.css before requesting, so strip a
+        // leading app/ (or ../) segment or the CSS request falls through
+        // to the SPA HTML fallback and the dev login page renders unstyled.
+        const rel = pathname
+          .replace(/^\/+/, "")
+          .replace(/^(\.\.\/)+/, "")
+          .replace(/^app\//, "");
         const candidate = path.resolve(appDir, rel);
         if (!candidate.startsWith(appDir) || !fs.existsSync(candidate) || fs.statSync(candidate).isDirectory()) {
           return next();
