@@ -3354,7 +3354,7 @@ function SettingsView({ category, renderTick }) {
   }
 
   const activeMeta = SETTINGS_CATEGORIES.find((c) => c.id === activeCat);
-  const narrow = activeCat === "overview" || activeCat === "business-profile";
+  const narrow = activeCat === "overview" || activeCat === "business-profile" || activeCat === "team-access";
 
   return (
     <div class={`settings-v3-shell${narrow ? " settings-v3-narrow" : ""}`}>
@@ -3374,6 +3374,8 @@ function SettingsView({ category, renderTick }) {
             ? t("Four groups, in order. The everyday things first — everything else tucked into Advanced.")
             : activeCat === "business-profile"
               ? t("Who you are — this appears on your deals, reports and every email signature.")
+              : activeCat === "team-access"
+                ? t("Who is in this workspace, and what each person can do.")
               : t("Manage your profile and workspace.")
         }
       />

@@ -55,6 +55,9 @@ test("team features off: only the toggle, and turning it on saves", async (t) =>
   if (!b) return t.skip(SKIP_DOM);
   try {
     assert.ok(b.pane.querySelector("#teamModeToggle"), "the toggle is there");
+    assert.match(text(b.pane), /Working solo/);
+    assert.match(text(b.pane), /Turn on team features/);
+    assert.doesNotMatch(text(b.pane), /Shared mailbox|Sending policy|Connect Gmail|Connect Outlook/, "mailbox and policy stay hidden while solo");
     assert.equal(b.pane.querySelector('[data-card="members"]'), null, "no roster while off");
     assert.deepEqual(b.team.calls, [], "and nothing is asked of the server");
 
@@ -531,7 +534,7 @@ test("manager areas reuse workflows and use effective assignment permissions", a
     assert.ok(b);
     try {
       assert.deepEqual(Array.from(b.pane.querySelectorAll("section[aria-label]"), el => el.getAttribute("aria-label")),
-        ["Members", "Invitations", "Assignments", "Permissions"]);
+        ["Invitations", "Members", "Assignments", "Permissions"]);
       assert.equal(b.pane.querySelectorAll("[data-go-permissions]").length, 1);
       assert.equal(b.pane.querySelectorAll("#inviteBtn").length, 1);
       assert.equal(!!b.pane.querySelector("[data-go-assignments]"), assign);
