@@ -4998,6 +4998,81 @@ input:is([type="email"],[type="url"],[type="tel"],[type="number"],[type="date"])
 
 /* easiness: mobile */
 
+/* ===== LANGUAGE & APPEARANCE — narrow card + preview options (approved mockup) =====
+   Card/labels use tokens (dark-safe). Preview swatches keep fixed
+   light/dark colours on purpose: each preview must show its own
+   theme regardless of the theme currently applied. */
+.appearance-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.appearance-label {
+  font-size: var(--font-size-xs); font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 10px;
+}
+.appearance-options {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px; margin-bottom: 20px;
+}
+.appearance-option {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 12px;
+  font: inherit; text-align: left; cursor: pointer; color: var(--text);
+}
+.appearance-option:hover { border-color: var(--accent); }
+.appearance-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.appearance-option.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.appearance-preview {
+  display: flex; width: 100%; height: 72px; overflow: hidden;
+  border-radius: var(--radius-md); margin-bottom: 8px;
+}
+.appearance-preview-side { width: 26%; flex: none; background: #102131; }
+.appearance-preview-lines {
+  flex: 1; display: flex; flex-direction: column; gap: 8px;
+  padding: 16px 14px;
+}
+.appearance-preview-line { display: block; height: 7px; border-radius: 4px; }
+.appearance-preview-line.is-accent { width: 55%; }
+.appearance-preview-line.is-short { width: 70%; }
+.appearance-preview-light { background: #F7F5EF; }
+.appearance-preview-light .appearance-preview-line { background: #D8D2C4; }
+.appearance-preview-light .appearance-preview-line.is-accent { background: #0F766E; }
+.appearance-preview-dark { background: #0B1B2A; }
+.appearance-preview-dark .appearance-preview-line { background: #2A3B54; }
+.appearance-preview-dark .appearance-preview-line.is-accent { background: #34D399; }
+.appearance-preview-system { background: linear-gradient(90deg, #F7F5EF 50%, #0B1B2A 50%); }
+.appearance-preview-system .appearance-preview-line { background: #9AA5B1; }
+.appearance-preview-system .appearance-preview-line.is-accent { background: #0F766E; }
+.appearance-option-name {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: var(--font-size-sm); color: var(--text-strong);
+}
+.appearance-radio {
+  width: 16px; height: 16px; border-radius: 50%; flex: none;
+  border: 2px solid var(--border-strong); box-sizing: border-box;
+}
+.appearance-option.is-selected .appearance-radio {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 0 4px, transparent 5px);
+}
+.appearance-option-desc { font-size: var(--font-size-xs); color: var(--text-muted); }
+.appearance-language label {
+  font-size: var(--font-size-xs); font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+}
+.appearance-note { margin-top: 14px; }
+@media (max-width: 640px) {
+  .appearance-card { padding: 16px 14px; }
+  .appearance-options { gap: 8px; }
+  .appearance-option { padding: 8px; }
+  .appearance-preview { height: 52px; }
+  .appearance-preview-lines { padding: 10px 8px; gap: 6px; }
+  .appearance-option-desc { display: none; }
+}
+
 /* ===== MOBILE CONTACTS / DEALS CARDS (<=720px) =====
    Contacts and closed/lost Deals already stack via .tbl-responsive
    below 900px; at phone width each row becomes a real card (border,
@@ -5101,3 +5176,4 @@ input:is([type="email"],[type="url"],[type="tel"],[type="number"],[type="date"])
     overflow-wrap: anywhere;
   }
 }
+
