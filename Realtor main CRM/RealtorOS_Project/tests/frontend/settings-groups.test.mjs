@@ -180,3 +180,13 @@ dom("Language & Appearance: narrow card, preview option cards, native language n
   assert.equal(JSON.stringify(toasts), JSON.stringify([["Saved.", "success"]]));
   assert.equal(p.pane.querySelector('[data-theme-option="dark"]').getAttribute("aria-checked"), "true");
 });
+
+dom("Notifications: narrow 800px shell with plain subtitle", async () => {
+  const p = await settings();
+  p.window.App.pages.pushSettings = { render: async pane => { pane.textContent = "Push settings body"; } };
+  await p.window.App.pages.release.renderSettings(p.pane, "notifications");
+  await settle(p.window);
+  assert.ok(p.pane.querySelector(".settings-v3-narrow"), "800px narrow shell");
+  assert.match(p.pane.textContent, /Get told when a lead replies, without having RealtorCRM open\./);
+  assert.match(p.pane.querySelector("#settingsContent").textContent, /Push settings body/);
+});

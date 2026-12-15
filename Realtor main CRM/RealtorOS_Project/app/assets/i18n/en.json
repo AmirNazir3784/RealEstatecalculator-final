@@ -2461,5 +2461,12 @@
   "Easy on eyes at night": "Easy on eyes at night",
   "Follows your device": "Follows your device",
   "Personal preferences for this device and your account.": "Personal preferences for this device and your account.",
-  "Changes apply instantly — no Save button needed. Workspace records and currencies stay unchanged.": "Changes apply instantly — no Save button needed. Workspace records and currencies stay unchanged."
+  "Changes apply instantly — no Save button needed. Workspace records and currencies stay unchanged.": "Changes apply instantly — no Save button needed. Workspace records and currencies stay unchanged.",
+  "This device is ready. Choose below what you want to be told about.": "This device is ready. Choose below what you want to be told about.",
+  "Renew so this device can receive notifications again.": "Renew so this device can receive notifications again.",
+  "Check your connection, refresh this page, then try again.": "Check your connection, refresh this page, then try again.",
+  "Test on its way. It may wait until quiet hours end.": "Test on its way. It may wait until quiet hours end.",
+  "A follow-up step fails": "A follow-up step fails",
+  "One step in a follow-up plan could not run.": "One step in a follow-up plan could not run.",
+  "Quiet hours": "Quiet hours"
 }

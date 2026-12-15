@@ -2461,5 +2461,12 @@
   "Easy on eyes at night": "Reposant pour les yeux la nuit",
   "Follows your device": "Suit votre appareil",
   "Personal preferences for this device and your account.": "Préférences personnelles pour cet appareil et votre compte.",
-  "Changes apply instantly — no Save button needed. Workspace records and currencies stay unchanged.": "Les changements s'appliquent instantanément — aucun bouton Enregistrer nécessaire. Les données de l'espace de travail et les devises restent inchangées."
+  "Changes apply instantly — no Save button needed. Workspace records and currencies stay unchanged.": "Les changements s'appliquent instantanément — aucun bouton Enregistrer nécessaire. Les données de l'espace de travail et les devises restent inchangées.",
+  "This device is ready. Choose below what you want to be told about.": "Cet appareil est prêt. Choisissez ci-dessous ce dont vous voulez être informé.",
+  "Renew so this device can receive notifications again.": "Renouvelez pour que cet appareil puisse à nouveau recevoir des notifications.",
+  "Check your connection, refresh this page, then try again.": "Vérifiez votre connexion, actualisez cette page, puis réessayez.",
+  "Test on its way. It may wait until quiet hours end.": "Test en cours d'envoi. Il peut attendre la fin des heures silencieuses.",
+  "A follow-up step fails": "Une étape de suivi échoue",
+  "One step in a follow-up plan could not run.": "Une étape d'un plan de suivi n'a pas pu s'exécuter.",
+  "Quiet hours": "Heures silencieuses"
 }

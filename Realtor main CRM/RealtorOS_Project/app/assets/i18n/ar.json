@@ -2461,5 +2461,12 @@
   "Easy on eyes at night": "مريح للعينين ليلًا",
   "Follows your device": "يتبع جهازك",
   "Personal preferences for this device and your account.": "تفضيلات شخصية لهذا الجهاز وحسابك.",
-  "Changes apply instantly — no Save button needed. Workspace records and currencies stay unchanged.": "تُطبَّق التغييرات فورًا — لا حاجة لزر حفظ. تبقى سجلات مساحة العمل والعملات دون تغيير."
+  "Changes apply instantly — no Save button needed. Workspace records and currencies stay unchanged.": "تُطبَّق التغييرات فورًا — لا حاجة لزر حفظ. تبقى سجلات مساحة العمل والعملات دون تغيير.",
+  "This device is ready. Choose below what you want to be told about.": "هذا الجهاز جاهز. اختر أدناه ما تريد أن يتم إعلامك به.",
+  "Renew so this device can receive notifications again.": "جدّد حتى يتمكن هذا الجهاز من تلقي الإشعارات مرة أخرى.",
+  "Check your connection, refresh this page, then try again.": "تحقق من اتصالك، وحدّث هذه الصفحة، ثم حاول مرة أخرى.",
+  "Test on its way. It may wait until quiet hours end.": "الاختبار في الطريق. قد ينتظر حتى تنتهي ساعات الهدوء.",
+  "A follow-up step fails": "فشل خطوة متابعة",
+  "One step in a follow-up plan could not run.": "تعذّر تشغيل خطوة واحدة في خطة المتابعة.",
+  "Quiet hours": "ساعات الهدوء"
 }

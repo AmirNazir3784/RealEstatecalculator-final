@@ -3686,7 +3686,7 @@ function SettingsView({ category, renderTick }) {
   }
 
   const activeMeta = SETTINGS_CATEGORIES.find((c) => c.id === activeCat);
-  const narrow = activeCat === "overview" || activeCat === "business-profile" || activeCat === "team-access" || activeCat === "appearance";
+  const narrow = activeCat === "overview" || activeCat === "business-profile" || activeCat === "team-access" || activeCat === "appearance" || activeCat === "notifications";
 
   return (
     <div class={`settings-v3-shell${narrow ? " settings-v3-narrow" : ""}`}>
@@ -3710,6 +3710,8 @@ function SettingsView({ category, renderTick }) {
                 ? t("Who is in this workspace, and what each person can do.")
                 : activeCat === "appearance"
                   ? t("Personal preferences for this device and your account.")
+                  : activeCat === "notifications"
+                    ? t("Get told when a lead replies, without having RealtorCRM open.")
               : t("Manage your profile and workspace.")
         }
       />
