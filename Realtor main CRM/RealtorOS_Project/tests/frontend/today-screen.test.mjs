@@ -68,7 +68,15 @@ function world(overrides = {}) {
         if (c) { c.lastContact = lastContact; c.nextFollowUp = nextFollowUp; }
         return { activity, contact: c };
       },
-      tasks: { get: async (id) => tasks.find((t) => t.id === id) || null },
+      tasks: {
+        get: async (id) => tasks.find((t) => t.id === id) || null,
+        update: async (id, patch) => {
+          writes.push(["tasks.update", id, patch]);
+          const task = tasks.find((t) => t.id === id);
+          if (task) Object.assign(task, patch);
+          return task;
+        },
+      },
     },
   };
 }
@@ -120,7 +128,7 @@ const contact = (over = {}) => Object.assign({
 
 // ---------------------------------------------------------------- sections
 
-domTest("the five sections appear in working order, each with its count", async () => {
+domTest("the working sections appear in order, each with its count", async () => {
   const p = await today({
     contacts: [
       contact({ id: "o1", name: "Overdue One", nextFollowUp: d("2026-10-12") }),
@@ -130,13 +138,15 @@ domTest("the five sections appear in working order, each with its count", async 
     ],
     tasks: [{ id: "tk1", title: "Ring the lender", status: "Open", dueDate: "2026-10-14", priority: "High" }],
   });
+  // Tasks moved into the Today's tasks & calls card; the contact
+  // working lists keep their order and counts below the summary.
   assert.deepEqual(sectionTitles(p), [
     "Overdue follow-ups 1",
     "Follow-ups due today 1",
     "New, not yet contacted 1",
     "Replied recently 1",
-    "Tasks due or overdue 1",
   ]);
+  assert.match(p.pane.querySelector("[data-today-tasks]").textContent, /Ring the lender/);
 });
 
 domTest("an empty section is hidden, and a completely clear day says so", async () => {
@@ -147,7 +157,10 @@ domTest("an empty section is hidden, and a completely clear day says so", async 
 
   const clear = await today({ contacts: [contact({ id: "x", name: "Nothing Due" })], tasks: [] });
   assert.deepEqual(sectionTitles(clear), []);
-  assert.match(clear.pane.textContent, /all caught up/i);
+  assert.match(clear.pane.textContent, /All clear for today/);
+  assert.ok(clear.pane.querySelector("[data-today-allclear]"), "honest all-clear card");
+  assert.match(clear.pane.querySelector("[data-today-pipeline]").textContent, /No deals yet/);
+  assert.match(clear.pane.querySelector("[data-today-tasks]").textContent, /No tasks today/);
 });
 
 domTest("rows run Hot, then Warm, then Cold, and oldest due first inside a temperature", async () => {
@@ -415,8 +428,52 @@ domTest("deadlines, closings and showings needs-attention counts show on Today",
       { id: "sh_1", notes: "Elm Street showing", date: "2026-10-16", time: "10:00", status: "Scheduled" },
     ],
   });
-  assert.deepEqual(rowNames(p, "pastDueClosings"), ["Late Closing Deal"]);
-  assert.deepEqual(rowNames(p, "dealDeadlines"), ["Inspection deadline"]);
-  assert.deepEqual(rowNames(p, "upcomingClosings"), ["Soon Closing Deal"]);
-  assert.deepEqual(rowNames(p, "upcomingShowings"), ["Elm Street showing"]);
+  const deadlineNames = (kind) =>
+    Array.from(p.pane.querySelectorAll(`[data-deadline-kind="${kind}"] .today-row-name`)).map((el) => el.textContent.trim());
+  assert.deepEqual(deadlineNames("pastDueClosings"), ["Late Closing Deal"]);
+  assert.deepEqual(deadlineNames("dealDeadlines"), ["Inspection deadline"]);
+  assert.deepEqual(deadlineNames("upcomingClosings"), ["Soon Closing Deal"]);
+  assert.deepEqual(deadlineNames("upcomingShowings"), ["Elm Street showing"]);
+});
+
+// ---------------------------------------------------------------- easy layout
+
+domTest("greeting, max 3 priorities, pipeline bars from real deals", async () => {
+  const p = await today({
+    settings: { pipelineStages: [{ name: "New", order: 1 }, { name: "Under Contract", order: 2 }, { name: "Closed", order: 3, terminal: "won" }] },
+    contacts: [
+      contact({ id: "o1", name: "Overdue One", nextFollowUp: "2026-10-12", phone: "5551234567" }),
+      contact({ id: "r1", name: "Replied One", replyDetectedAt: "2026-10-14T09:00:00Z", lastContact: "2026-10-01" }),
+      contact({ id: "n1", name: "New One", createdAt: "2026-10-14T09:00:00Z" }),
+      contact({ id: "n2", name: "New Two", createdAt: "2026-10-14T10:00:00Z" }),
+    ],
+    deals: [
+      { id: "d1", name: "Deal A", stage: "New" },
+      { id: "d2", name: "Deal B", stage: "New" },
+      { id: "d3", name: "Deal C", stage: "Under Contract" },
+      { id: "d4", name: "Deal D", stage: "Closed" },
+    ],
+  });
+  assert.match(p.pane.querySelector(".today-greeting").textContent, /Good (morning|afternoon|evening), Dana/);
+  const prios = Array.from(p.pane.querySelectorAll("[data-today-priority]"));
+  assert.equal(prios.length, 3, "never more than 3 priority cards");
+  assert.match(prios[0].textContent, /Past due/);
+  assert.match(prios[0].textContent, /Overdue One/);
+  assert.match(prios[1].textContent, /Reply waiting/);
+  assert.match(prios[2].textContent, /2 new leads not yet contacted/);
+  const pipe = p.pane.querySelector("[data-today-pipeline]").textContent.replace(/\s+/g, " ");
+  assert.match(pipe, /New\s*2 deals/);
+  assert.match(pipe, /Under Contract\s*1 deal/);
+  assert.doesNotMatch(pipe, /Closed/, "terminal stages are not pipeline");
+});
+
+domTest("task checkbox completes through the store and shows Done", async () => {
+  const p = await today({
+    tasks: [{ id: "tk1", title: "Ring the lender", status: "Open", dueDate: TODAY, priority: "High" }],
+  });
+  const box = p.pane.querySelector('[data-today-task-toggle="tk1"]');
+  assert.ok(box, "checkbox present");
+  box.click();
+  await settle(p.window);
+  assert.equal(JSON.stringify(p.writes), JSON.stringify([["tasks.update", "tk1", { status: "Completed" }]]));
 });

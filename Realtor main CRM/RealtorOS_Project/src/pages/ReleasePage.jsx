@@ -3,6 +3,7 @@ import { mountPage, openPreactModal } from "../ui/mount.js";
 import { useI18n } from "../hooks/useI18n.js";
 import { Icon, LoadingState, PageHeader } from "../components/index.js";
 import { FollowupStatusCard } from "../components/FollowupStatusCard.jsx";
+import { openAddLeads } from "../components/followup.js";
 
 const DASHBOARD_DEPS = [
   "contacts",
@@ -866,12 +867,171 @@ function todaySections(state) {
   ].filter((sec) => sec.rows.length > 0);
 }
 
+/* Today easy layout helpers. All rows come from todaySections(state)
+   and the loaded state — nothing here invents data. Where the CRM
+   has no field (task clock times, a reply thread), the card shows
+   the honest due label / opens the contact instead. */
+function sectionRows(sections, id) {
+  const sec = sections.find((s) => s.id === id);
+  return sec ? sec.rows : [];
+}
+
+function greetingText(t, state) {
+  const hour = new Date().getHours();
+  const base = hour < 12 ? t("Good morning") : hour < 17 ? t("Good afternoon") : t("Good evening");
+  const full = String(
+    (state.settings && state.settings.agentName) ||
+      (state.metadata && state.metadata.agentName) ||
+      "",
+  ).trim();
+  const first = full ? full.split(/\s+/)[0] : "";
+  return first ? `${base}, ${first}` : base;
+}
+
+function pipelineRows(state) {
+  const deals = Array.isArray(state.deals) ? state.deals : [];
+  const stages = state.settings && Array.isArray(state.settings.pipelineStages)
+    ? state.settings.pipelineStages.slice().sort((a, b) => (a.order || 0) - (b.order || 0))
+    : [];
+  let rows;
+  if (stages.length) {
+    rows = stages
+      .filter((s) => !s.terminal)
+      .map((s) => ({ name: s.name, count: deals.filter((d) => d.stage === s.name).length }));
+  } else {
+    const counts = Object.create(null);
+    deals.forEach((d) => {
+      if (d.stage) counts[d.stage] = (counts[d.stage] || 0) + 1;
+    });
+    rows = Object.keys(counts).map((name) => ({ name, count: counts[name] }));
+  }
+  const max = rows.reduce((m, r) => Math.max(m, r.count), 0);
+  return rows.map((r) => Object.assign({}, r, { pct: max ? Math.max(4, Math.round((r.count / max) * 100)) : 0 }));
+}
+
+function deadlineRows(sections, today) {
+  const U = window.App.util;
+  const in7 = U.addDaysISO(today, 7);
+  const t = window.App.i18n.t;
+  const rows = [];
+  sectionRows(sections, "pastDueClosings").forEach((r) =>
+    rows.push({ id: `close-${r.id}`, kind: "pastDueClosings", title: r.name || t("Untitled deal"), sub: r.stage || "", due: r.__due, href: `#/deals/${r.id}` }),
+  );
+  sectionRows(sections, "dealDeadlines").forEach((r) =>
+    rows.push({ id: `ms-${r.id}`, kind: "dealDeadlines", title: r.title || r.name || t("Deal deadline"), sub: r.__dealName || "", due: r.__due, href: r.dealId ? `#/deals/${r.dealId}` : null }),
+  );
+  sectionRows(sections, "upcomingClosings")
+    .filter((r) => r.__due && r.__due <= in7)
+    .forEach((r) =>
+      rows.push({ id: `soon-${r.id}`, kind: "upcomingClosings", title: r.name || t("Untitled deal"), sub: r.stage || "", due: r.__due, href: `#/deals/${r.id}` }),
+    );
+  sectionRows(sections, "upcomingShowings").forEach((r) =>
+    rows.push({
+      id: `sh-${r.id}`,
+      kind: "upcomingShowings",
+      title: r.notes || t("Scheduled showing"),
+      sub: r.time || "",
+      due: r.__due,
+      href: r.dealId ? `#/deals/${r.dealId}` : r.propertyId ? `#/properties/${r.propertyId}` : r.contactId ? `#/contacts/${r.contactId}` : null,
+    }),
+  );
+  return rows.sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
+}
+
+function priorityCards(sections, t, today) {
+  const U = window.App.util;
+  const cards = [];
+  const pastClosing = sectionRows(sections, "pastDueClosings")[0];
+  const overdue = sectionRows(sections, "overdue")[0];
+  if (pastClosing) {
+    cards.push({
+      id: "past-due-deal",
+      tag: t("Past due"),
+      tone: "danger",
+      title: pastClosing.name || t("Untitled deal"),
+      desc: [pastClosing.stage, dueText(pastClosing.__due, today)].filter(Boolean).join(" · "),
+      href: `#/deals/${pastClosing.id}`,
+      hrefLabel: t("Open deal"),
+    });
+  } else if (overdue) {
+    cards.push({
+      id: "past-due-contact",
+      tag: t("Past due"),
+      tone: "danger",
+      title: overdue.name || t("Unnamed contact"),
+      desc: [
+        dueText(overdue.__due, today),
+        overdue.lastContact ? `${t("Last contact")} ${U.formatDate(overdue.lastContact)}` : t("Never contacted"),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      contact: overdue,
+      href: `#/contacts/${overdue.id}`,
+      hrefLabel: t("Open contact"),
+    });
+  }
+  const replied = sectionRows(sections, "replied")[0];
+  if (replied) {
+    cards.push({
+      id: "reply-waiting",
+      tag: t("Reply waiting"),
+      tone: "warning",
+      title: t("{0} replied", replied.name || t("Unnamed contact")),
+      desc: t("Reply detected {0}. Follow-ups pause on reply — answer while it is warm.", U.formatDate(replied.__due)),
+      contact: replied,
+      href: `#/contacts/${replied.id}`,
+      hrefLabel: t("Open contact"),
+    });
+  }
+  const fresh = sectionRows(sections, "new");
+  if (fresh.length) {
+    cards.push({
+      id: "new-leads",
+      tag: t("New lead"),
+      tone: "accent",
+      title:
+        fresh.length === 1
+          ? t("1 new lead not yet contacted")
+          : t("{0} new leads not yet contacted", fresh.length),
+      desc: fresh[0].name || "",
+      href: "#/contacts",
+      hrefLabel: t("See leads"),
+    });
+  }
+  const dueToday = sectionRows(sections, "today")[0];
+  if (cards.length < 3 && dueToday) {
+    cards.push({
+      id: "due-today",
+      tag: t("Due today"),
+      tone: "accent",
+      title: dueToday.name || t("Unnamed contact"),
+      desc: [dueToday.stage, dueToday.temperature].filter(Boolean).join(" · "),
+      contact: dueToday,
+      href: `#/contacts/${dueToday.id}`,
+      hrefLabel: t("Open contact"),
+    });
+  }
+  const task = sectionRows(sections, "tasks")[0];
+  if (cards.length < 3 && task) {
+    cards.push({
+      id: "task-due",
+      tag: task.__due < today ? t("Past due") : t("Due today"),
+      tone: task.__due < today ? "danger" : "accent",
+      title: task.title || t("Untitled task"),
+      desc: dueText(task.__due, today),
+      href: "#/tasks",
+      hrefLabel: t("Open task"),
+    });
+  }
+  return cards.slice(0, 3);
+}
+
 function DailyView() {
   const { t } = useI18n();
   const S = () => window.App.store;
   const U = () => window.App.util;
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [shownBySection, setShownBySection] = useState({});
   const [, setVersion] = useState(0);
   const rootRef = useRef(null);
@@ -904,20 +1064,249 @@ function DailyView() {
   const today = U().todayISO();
   const sections = todaySections(state);
   const total = sections.reduce((n, sec) => n + sec.rows.length, 0);
+  const priorities = priorityCards(sections, t, today);
+  const deadlines = deadlineRows(sections, today);
+  const pipeline = pipelineRows(state);
+  const dealCount = pipeline.reduce((n, r) => n + r.count, 0);
+  const allTasks = Array.isArray(state.tasks) ? state.tasks : [];
+  const openTasks = sectionRows(sections, "tasks");
+  const doneToday = allTasks.filter(
+    (task) => task.status === "Completed" && task.completedAt && String(task.completedAt).slice(0, 10) === today,
+  );
+  const taskRows = openTasks.concat(doneToday).slice(0, 10);
+  // Full working lists stay below the summary. Tasks and the next-7-days
+  // deadlines already have their own cards above, so they are not repeated.
+  const listSections = sections.filter(
+    (sec) => !["tasks", "pastDueClosings", "dealDeadlines", "upcomingShowings"].includes(sec.id),
+  );
+
+  function addLead() {
+    if (window.App.quickAdd && typeof window.App.quickAdd.open === "function") {
+      window.App.quickAdd.open();
+    } else {
+      window.App.app.navigate("/contacts");
+    }
+  }
+
+  async function toggleTask(task) {
+    const store = S();
+    if (!store.tasks || typeof store.tasks.update !== "function") return;
+    await store.tasks.update(task.id, {
+      status: task.status === "Completed" ? "To Do" : "Completed",
+    });
+    setVersion((v) => v + 1);
+  }
 
   return (
-    <div ref={rootRef}>
-      <PageHeader
-        title={t("Today")}
-        subtitle={`${U().formatDate(today, "long")} · ${
-          total ? t("who to contact, and what is due.") : t("nothing needs you right now.")
-        }`}
-      />
+    <div ref={rootRef} class="today-easy">
+      <div class="today-head">
+        <div>
+          <h1 class="today-greeting">{greetingText(t, state)}</h1>
+          <div class="today-sub">
+            {U().formatDate(today, "long")} ·{" "}
+            {total
+              ? t("{0} item(s) need you — the top priorities are first.", total)
+              : t("Nothing urgent. Follow-ups are working for you.")}
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" data-today-add-lead onClick={addLead}>
+          {t("Add lead")}
+        </button>
+      </div>
 
-      <FollowupStatusCard />
+      {priorities.length ? (
+        <section class="today-priorities" aria-label={t("Top priorities")}>
+          {priorities.map((card) => (
+            <article key={card.id} class="card today-prio" data-today-priority={card.id}>
+              <span class={`today-prio-tag today-prio-${card.tone}`}>● {card.tag}</span>
+              <div class="today-prio-title">{card.title}</div>
+              {card.desc && <p class="today-prio-desc">{card.desc}</p>}
+              <div class="today-prio-actions">
+                {card.contact && window.App.followUp && (
+                  <div dangerouslySetInnerHTML={{ __html: window.App.followUp.barHtml(card.contact) }} />
+                )}
+                <a class="btn btn-sm" href={card.href}>
+                  {card.hrefLabel}
+                </a>
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : (
+        <section class="card today-allclear" data-today-allclear>
+          <div class="today-allclear-mark" aria-hidden="true">✓</div>
+          <h2>{t("All clear for today")}</h2>
+          <p>
+            {t(
+              "No past-due closings, no replies waiting, no tasks due. When something needs you, it will appear here — one clear action, not a long list.",
+            )}
+          </p>
+          <div class="today-prio-actions">
+            <button type="button" class="btn btn-primary" onClick={addLead}>
+              {t("Add a lead")}
+            </button>
+            <button type="button" class="btn" onClick={() => openAddLeads()}>
+              {t("Import leads")}
+            </button>
+          </div>
+        </section>
+      )}
 
-      {sections.length ? (
-        sections.map((sec) => {
+      <div class="today-cols">
+        <div class="today-stack">
+          <FollowupStatusCard />
+
+          <section class="card today-tasks" data-today-tasks>
+            <div class="card-body">
+              <div class="card-title">{t("Today's tasks & calls")}</div>
+              <p class="form-help" style={{ margin: "4px 0 0" }}>
+                {t("Due today or overdue — nothing from next week.")}
+              </p>
+              {taskRows.length ? (
+                <div>
+                  {taskRows.map((task) => {
+                    const done = task.status === "Completed";
+                    const late = !done && task.dueDate && task.dueDate < today;
+                    return (
+                      <div key={task.id} class="today-task-row">
+                        <button
+                          type="button"
+                          class={`today-check${done ? " today-check-done" : ""}`}
+                          role="checkbox"
+                          aria-checked={done}
+                          aria-label={task.title || t("Untitled task")}
+                          data-today-task-toggle={task.id}
+                          onClick={() => toggleTask(task)}
+                        >
+                          {done ? "✓" : ""}
+                        </button>
+                        <div class="today-task-main">
+                          <button
+                            type="button"
+                            class={`today-task-title${done ? " today-task-done" : ""}`}
+                            onClick={() => window.App.pages.tasks && window.App.pages.tasks.openTaskModal(task.id)}
+                          >
+                            {task.title || t("Untitled task")}
+                          </button>
+                          {(task.notes || task.priority) && (
+                            <div class="today-row-last">{task.notes || `${task.priority} ${t("priority")}`}</div>
+                          )}
+                        </div>
+                        <span class={late ? "today-due-late" : "today-due"}>
+                          {done ? t("Done") : late ? t("Overdue") : t("Today")}
+                        </span>
+                      </div>
+                    );
+                  })}
+                  {openTasks.length > taskRows.length && (
+                    <a class="btn btn-sm" href="#/tasks">
+                      {t("See all tasks")}
+                    </a>
+                  )}
+                </div>
+              ) : (
+                <div class="today-empty-inline">
+                  <strong>{t("No tasks today")}</strong>
+                  <p>{t("Call reminders from follow-up plans will land here automatically.")}</p>
+                  <a class="btn btn-sm" href="#/automation">
+                    {t("See follow-up plans")}
+                  </a>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+
+        <div class="today-stack">
+          <section class="card today-pipeline" data-today-pipeline>
+            <div class="card-body">
+              <div class="card-title">{t("Your pipeline")}</div>
+              <p class="form-help" style={{ margin: "4px 0 0" }}>
+                {t("Deals by stage — tap a stage to open Deals.")}
+              </p>
+              {dealCount ? (
+                <div class="today-pipe">
+                  {pipeline.map((row, i) => (
+                    <a key={row.name} class="today-pipe-row" href="#/deals">
+                      <span class="today-pipe-label">
+                        <strong>{row.name}</strong>
+                        <span>
+                          {row.count} {row.count === 1 ? t("deal") : t("deals")}
+                        </span>
+                      </span>
+                      <span class="today-pipe-bar">
+                        <span
+                          class={`today-pipe-fill today-pipe-fill-${i % 3}`}
+                          style={{ width: `${row.pct}%` }}
+                        />
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <div class="today-empty-inline">
+                  <strong>{t("No deals yet")}</strong>
+                  <p>{t("Add your first deal in seconds — address, client, stage. Everything else can wait.")}</p>
+                  <a class="btn btn-sm btn-primary" href="#/deals">
+                    {t("Add a deal")}
+                  </a>
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section class="card today-deadlines" data-today-deadlines>
+            <div class="card-body">
+              <div class="card-title">{t("Coming deadlines")}</div>
+              <p class="form-help" style={{ margin: "4px 0 0" }}>
+                {t("Next 7 days only.")}
+              </p>
+              {deadlines.length ? (
+                <div>
+                  {deadlines.slice(0, 7).map((row) => {
+                    const late = row.due && row.due < today;
+                    const inner = (
+                      <>
+                        <span class="today-deadline-main">
+                          <strong class="today-row-name">{row.title}</strong>
+                          {row.sub && <span class="today-row-last">{row.sub}</span>}
+                        </span>
+                        <span class={late ? "today-due-late" : "today-due"}>
+                          {late ? (U().daysBetween(today, row.due) === -1 ? t("Yesterday") : dueText(row.due, today)) : U().formatDate(row.due)}
+                        </span>
+                      </>
+                    );
+                    return row.href ? (
+                      <a key={row.id} class="today-deadline-row" data-deadline-kind={row.kind} href={row.href}>
+                        {inner}
+                      </a>
+                    ) : (
+                      <div key={row.id} class="today-deadline-row" data-deadline-kind={row.kind}>
+                        {inner}
+                      </div>
+                    );
+                  })}
+                  {deadlines.length > 7 && (
+                    <a class="btn btn-sm" href="#/calendar">
+                      {t("See calendar")}
+                    </a>
+                  )}
+                </div>
+              ) : (
+                <div class="today-empty-inline">
+                  <strong>{t("No deadlines this week")}</strong>
+                  <p>{t("Closings, inspections and showings in the next 7 days will appear here.")}</p>
+                  <a class="btn btn-sm" href="#/calendar">
+                    {t("See calendar")}
+                  </a>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {listSections.map((sec) => {
           const cap = shownBySection[sec.id] || initialCap();
           const rows = sec.rows.slice(0, cap);
           const more = sec.rows.length - rows.length;
@@ -951,82 +1340,6 @@ function DailyView() {
                           <a class="btn btn-sm" href={`#/deals/${r.id}`}>
                             {t("Open deal")}
                           </a>
-                        </div>
-                      </div>
-                    );
-                  }
-                  if (sec.kind === "milestone") {
-                    const due = dueText(r.__due, today);
-                    const late = r.__due && r.__due < today;
-                    return (
-                      <div key={r.id} class="today-row">
-                        <div class="today-row-main">
-                          {r.dealId ? (
-                            <a class="today-row-name link" href={`#/deals/${r.dealId}`}>
-                              {r.title || r.name || t("Deal deadline")}
-                            </a>
-                          ) : (
-                            <div class="today-row-name">{r.title || r.name || t("Deal deadline")}</div>
-                          )}
-                          <div class="today-row-meta">
-                            {r.__dealName && <span class="badge badge-neutral">{r.__dealName}</span>}
-                            {due && <span class={late ? "today-due-late" : "today-due"}>{due}</span>}
-                          </div>
-                        </div>
-                        {r.dealId && (
-                          <div class="fu-bar">
-                            <a class="btn btn-sm" href={`#/deals/${r.dealId}`}>
-                              {t("Open deal")}
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  }
-                  if (sec.kind === "showing") {
-                    const due = dueText(r.__due, today);
-                    return (
-                      <div key={r.id} class="today-row">
-                        <div class="today-row-main">
-                          <div class="today-row-name">{r.notes || t("Scheduled showing")}</div>
-                          <div class="today-row-meta">
-                            {due && <span class="today-due">{due}</span>}
-                            {r.time && <span class="today-row-last">{r.time}</span>}
-                          </div>
-                        </div>
-                        {(r.dealId || r.propertyId || r.contactId) && (
-                          <div class="fu-bar">
-                            <a
-                              class="btn btn-sm"
-                              href={r.dealId ? `#/deals/${r.dealId}` : r.propertyId ? `#/properties/${r.propertyId}` : `#/contacts/${r.contactId}`}
-                            >
-                              {t("View")}
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  }
-                  if (sec.kind === "task") {
-                    const due = dueText(r.__due, today);
-                    const late = r.__due && r.__due < today;
-                    return (
-                      <div key={r.id} class="today-row">
-                        <div class="today-row-main">
-                          <div class="today-row-name">{r.title || t("Untitled task")}</div>
-                          <div class="today-row-meta">
-                            <span class="badge badge-neutral">{r.priority || ""} priority</span>
-                            {due && <span class={late ? "today-due-late" : "today-due"}>{due}</span>}
-                          </div>
-                        </div>
-                        <div class="fu-bar">
-                          <button
-                            type="button"
-                            class="btn btn-sm"
-                            onClick={() => window.App.pages.tasks && window.App.pages.tasks.openTaskModal(r.id)}
-                          >
-                            {t("Open task")}
-                          </button>
                         </div>
                       </div>
                     );
@@ -1105,17 +1418,7 @@ function DailyView() {
               </div>
             </section>
           );
-        })
-      ) : (
-        <section class="card">
-          <div class="card-body">
-            <EmptyBox
-              title={t("You are all caught up")}
-              text={t("Nothing is overdue and nothing is due today. New leads and follow-ups appear here as they come in.")}
-            />
-          </div>
-        </section>
-      )}
+        })}
     </div>
   );
 }
