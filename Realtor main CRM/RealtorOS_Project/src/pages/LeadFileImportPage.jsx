@@ -27,7 +27,12 @@ function LeadFileImportModal({ handle, onImportedRef }) {
   const [mapping, setMapping] = useState([]);
   const [analysis, setAnalysis] = useState(null);
   const [importId, setImportId] = useState(null);
-  const [startAutomation, setStartAutomation] = useState(false);
+  // Easy follow-up Phase 2: follow-ups default ON (consent wording below
+  // stays explicit; unticking, or "Import without emails", imports only).
+  // Existing contacts are still never auto-enrolled (server-side).
+  const [startAutomation, setStartAutomation] = useState(true);
+  const [submittedAutomation, setSubmittedAutomation] = useState(false);
+  const [showColumns, setShowColumns] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const [quota, setQuota] = useState(null);
@@ -98,10 +103,25 @@ function LeadFileImportModal({ handle, onImportedRef }) {
       resetFileInput();
       return;
     }
+    const nextMapping = L().autoMap(split.headers);
     setHeaders(split.headers);
     setDataRows(split.dataRows);
-    setMapping(L().autoMap(split.headers));
+    setMapping(nextMapping);
     setError("");
+    setShowColumns(false);
+    // Auto-mapped columns stay collapsed behind "Check columns" on the
+    // review step; only a file with no email/phone column needs the
+    // matching step up front.
+    if (L().hasContactColumn(nextMapping)) {
+      try {
+        setAnalysis(L().analyze(split.dataRows, nextMapping, S().getState().contacts || []));
+        setImportId(L().newImportId());
+        setStep("review");
+        return;
+      } catch {
+        // fall through to the matching step
+      }
+    }
     setStep("map");
   }
 
@@ -149,14 +169,21 @@ function LeadFileImportModal({ handle, onImportedRef }) {
   }
 
   function handleMappingChange(colIdx, nextValue) {
-    setMapping((prev) =>
-      prev.map((m, j) => {
-        if (j === colIdx) return nextValue;
-        if (nextValue && m === nextValue) return "";
-        return m;
-      }),
-    );
+    const nextMapping = mapping.map((m, j) => {
+      if (j === colIdx) return nextValue;
+      if (nextValue && m === nextValue) return "";
+      return m;
+    });
+    setMapping(nextMapping);
     setError("");
+    // Changing a column from the review step re-checks the rows at once.
+    if (step === "review") {
+      try {
+        setAnalysis(L().analyze(dataRows, nextMapping, S().getState().contacts || []));
+      } catch (err) {
+        setError(err && err.userMessage ? err.userMessage : t("This file couldn't be checked."));
+      }
+    }
   }
 
   function goReview() {
@@ -176,7 +203,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
     }
   }
 
-  async function submit() {
+  async function submit(withFollowups = startAutomation) {
     if (busy) return;
     setBusy(true);
     setError("");
@@ -186,8 +213,9 @@ function LeadFileImportModal({ handle, onImportedRef }) {
         importId,
         fileName,
         rows: L().toSubmission(analysis),
-        startAutomation,
+        startAutomation: withFollowups,
       });
+      setSubmittedAutomation(withFollowups);
       setResult(res);
       if (res.quota) setQuota(res.quota);
       if (res && (res.imported || res.updated)) {
@@ -220,6 +248,55 @@ function LeadFileImportModal({ handle, onImportedRef }) {
   }
 
   const quotaMsg = quotaMessage(quota, L());
+
+  function renderMappingTable() {
+    const sample = (i) => {
+      const v = (dataRows.find((r) => r[i]) || [])[i] || "";
+      return v.length > 40 ? `${v.slice(0, 40)}…` : v;
+    };
+    return (
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th scope="col">{t("Column in your file")}</th>
+                <th scope="col">{t("Example")}</th>
+                <th scope="col">{t("Import as")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {headers.map((h, i) => {
+                const s = sample(i);
+                return (
+                  <tr key={i}>
+                    <td class="primary-cell" id={`lfi-col-${i}`}>
+                      {h}
+                    </td>
+                    <td>{s || <span class="form-help">—</span>}</td>
+                    <td>
+                      <select
+                        data-col={i}
+                        aria-labelledby={`lfi-col-${i}`}
+                        value={mapping[i] || ""}
+                        onChange={(e) => handleMappingChange(i, e.target.value)}
+                      >
+                        <option value="">{t("Don't import")}</option>
+                        {L().FIELDS.map((f) => (
+                          <option key={f.key} value={f.key}>
+                            {f.label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+    );
+  }
+
 
   /* ── Step 1: Choose ──────────────────────────────────────────────────────── */
   if (step === "choose") {
@@ -308,10 +385,6 @@ function LeadFileImportModal({ handle, onImportedRef }) {
 
   /* ── Step 2: Match columns ───────────────────────────────────────────────── */
   if (step === "map") {
-    const sample = (i) => {
-      const v = (dataRows.find((r) => r[i]) || [])[i] || "";
-      return v.length > 40 ? `${v.slice(0, 40)}…` : v;
-    };
     const formatInfo = L().detectFormat(headers);
     const unsupported = L().unsupportedColumns(headers, mapping);
     const mappedCount = mapping.filter(Boolean).length;
@@ -343,45 +416,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
           </div>
         )}
 
-        <div class="table-wrap">
-          <table class="tbl">
-            <thead>
-              <tr>
-                <th scope="col">{t("Column in your file")}</th>
-                <th scope="col">{t("Example")}</th>
-                <th scope="col">{t("Import as")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {headers.map((h, i) => {
-                const s = sample(i);
-                return (
-                  <tr key={i}>
-                    <td class="primary-cell" id={`lfi-col-${i}`}>
-                      {h}
-                    </td>
-                    <td>{s || <span class="form-help">—</span>}</td>
-                    <td>
-                      <select
-                        data-col={i}
-                        aria-labelledby={`lfi-col-${i}`}
-                        value={mapping[i] || ""}
-                        onChange={(e) => handleMappingChange(i, e.target.value)}
-                      >
-                        <option value="">{t("Don't import")}</option>
-                        {L().FIELDS.map((f) => (
-                          <option key={f.key} value={f.key}>
-                            {f.label}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        {renderMappingTable()}
 
         {error && (
           <p class="release-callout release-callout-warning" data-role="lfi-error" role="alert" style={{ marginTop: "12px" }}>
@@ -422,7 +457,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
     const invalid = a.rows.filter((r) => !r.valid);
     const shownInvalid = invalid.slice(0, 50);
     const overQuota = quota && quota.remaining > 0 && a.newCount > quota.remaining;
-    const importDisabled = busy || !a.validCount || Boolean(quota && quota.remaining <= 0);
+    const importDisabled = busy || !a.validCount || !L().hasContactColumn(mapping) || Boolean(quota && quota.remaining <= 0);
 
     return (
       <div>
@@ -450,6 +485,19 @@ function LeadFileImportModal({ handle, onImportedRef }) {
             "People already in your contacts are matched by email or phone: only their empty details are filled in, nothing is overwritten. Row 1 is the first row under your headings.",
           )}
         </p>
+
+        <div style={{ margin: "0 0 12px" }}>
+          <button
+            type="button"
+            class="btn"
+            data-role="lfi-check-columns"
+            aria-expanded={showColumns}
+            onClick={() => setShowColumns((v) => !v)}
+          >
+            {showColumns ? t("Hide columns") : t("Check columns")}
+          </button>
+          {showColumns && <div style={{ marginTop: "10px" }}>{renderMappingTable()}</div>}
+        </div>
 
         <div class="table-wrap">
           <table class="tbl tbl-compact">
@@ -525,9 +573,9 @@ function LeadFileImportModal({ handle, onImportedRef }) {
             onChange={(e) => setStartAutomation(e.target.checked)}
           />
           <span>
-            <strong>{t("Start automated follow-up for these contacts")}</strong>
-            <br />
-            <span class="form-help">{t("Only include people who agreed to receive emails from you.")}</span>
+            <strong>
+              {t("Start follow-up emails for these leads — only include people who agreed to hear from you")}
+            </strong>
           </span>
         </label>
 
@@ -563,23 +611,34 @@ function LeadFileImportModal({ handle, onImportedRef }) {
             disabled={busy}
             onClick={() => {
               setError("");
-              setStep("map");
+              setStep("choose");
             }}
           >
             {t("Back")}
           </button>
           <button
             type="button"
+            class="btn"
+            data-role="lfi-import-no-emails"
+            disabled={importDisabled}
+            onClick={() => submit(false)}
+          >
+            {t("Import without emails")}
+          </button>
+          <button
+            type="button"
             class="btn btn-primary"
             data-role="lfi-import"
             disabled={importDisabled}
-            onClick={submit}
+            onClick={() => submit()}
           >
             {busy
               ? t("Importing…")
               : error
                 ? t("Try again")
-                : `Import ${a.validCount} contact${a.validCount === 1 ? "" : "s"}`}
+                : startAutomation
+                  ? `Import ${a.validCount} lead${a.validCount === 1 ? "" : "s"} & start follow-ups`
+                  : `Import ${a.validCount} lead${a.validCount === 1 ? "" : "s"}`}
           </button>
         </div>
       </div>
@@ -659,7 +718,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
       )}
 
       <p class="form-help" style={{ margin: "12px 0 0" }}>
-        {startAutomation
+        {submittedAutomation
           ? t("Automated follow-up will start for the new contacts that match an active automation.")
           : t("No automated follow-up was started for these contacts.")}
       </p>

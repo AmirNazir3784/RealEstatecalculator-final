@@ -119,6 +119,17 @@ test("header auto-matching handles common variations; one column per field", asy
     ["first_name", "last_name", "email", "phone", ""], "the second phone-like column is not used twice");
   deq(LF.autoMap(["name", "EMAIL", "Tel", "Area", "Favorite colour"]),
     ["full_name", "email", "phone", "preferred_area", ""]);
+  // Easy follow-up Phase 2: a Type column must map (seller plans never
+  // matched file imports when everything landed as Buyer).
+  deq(LF.autoMap(["Name", "Email", "Type", "Stage"]),
+    ["full_name", "email", "type", "status"]);
+  deq(LF.autoMap(["Name", "Email", "Lead Type"]), ["full_name", "email", "type"]);
+  assert.equal(LF.normalizeType("seller"), "Seller");
+  assert.equal(LF.normalizeType(" Buyer "), "Buyer");
+  assert.equal(LF.normalizeType("Referral Partner"), "Referral Partner");
+  assert.equal(LF.normalizeType("Investor"), "Investor");
+  assert.equal(LF.normalizeType("landlord"), "", "unknown types fall back to the server default");
+  assert.equal(LF.normalizeType(""), "");
   b.close();
 });
 
@@ -139,7 +150,14 @@ test("each row needs an email or a phone; bad values explained in plain words", 
   // Phase 2E added `status` to the payload: blank when no column is mapped
   // to it, which the server reads as its own default rather than as a blank
   // status.
-  deq(a.rows[0].data, { full_name: "Ann Lee", email: "ann@example.com", phone: "", source: "", notes: "", tags: ["buyer", "hot"], budget: "", preferred_area: "", status: "" });
+  deq(a.rows[0].data, { full_name: "Ann Lee", email: "ann@example.com", phone: "", source: "", notes: "", tags: ["buyer", "hot"], budget: "", preferred_area: "", status: "", type: "" });
+  const typed = LF.analyze([
+    ["Sue Seller", "sue@example.com", "seller", "Qualified"],
+    ["Bob Buyer", "bob@example.com", "BUYER", ""],
+    ["Uma Unknown", "uma@example.com", "landlord", ""],
+  ], ["full_name", "email", "type", "status"], []);
+  deq(typed.rows.map((r) => [r.data.type, r.data.status]),
+    [["Seller", "Qualified"], ["Buyer", ""], ["", ""]]);
   deq(a.rows.filter((r) => !r.valid).map((r) => [r.rowNumber, r.reason]), [
     [3, "Needs an email address or a phone number."],
     [4, "The email address doesn't look right."],
@@ -181,7 +199,7 @@ test("limits: 500 rows per file, 5 MB per file, Excel/CSV only", async (t) => {
   assert.match(LF.checkFile(mk("leads.numbers", 10)).reason, /Excel/);
   assert.match(LF.checkFile(mk("empty.xlsx", 0)).reason, /empty/);
   assert.equal(LF.checkFile(mk("OLD.XLS", 10)).ok, true);
-  assert.equal(LF.templateCsv(), "Full name,Email,Phone,Lead source,Notes,Tags,Budget,Preferred area\r\n");
+  assert.equal(LF.templateCsv(), "Full name,Email,Phone,Type,Stage,Lead source,Notes,Tags,Budget,Preferred area\r\n");
   b.close();
 });
 
@@ -235,16 +253,17 @@ test("dialog: file -> match columns -> review -> import; hostile cells render as
   assert.match(d.$('a[download]').getAttribute("download"), /template\.csv$/);
   await d.chooseFile("leads.csv", HOSTILE_CSV);
 
-  assert.equal(d.document.activeElement.textContent, "Match your columns");
+  // Easy follow-up Phase 2: auto-mapped columns are collapsed behind
+  // "Check columns" and the file goes straight to review.
+  assert.equal(d.document.activeElement.textContent, "Review before importing");
+  assert.equal(d.modal.querySelector("select[data-col]"), null, "columns collapsed by default");
+  d.$('[data-role="lfi-check-columns"]').click();
+  await settle(d.window);
   const selects = [...d.modal.querySelectorAll("select[data-col]")];
   deq(selects.map((s) => s.value), ["full_name", "email", "phone", "notes"]);
   assert.ok(selects.every((s) => s.getAttribute("aria-labelledby")), "each select is labelled by its column");
   assert.equal(d.modal.querySelector("script"), null);
   assert.equal(d.modal.querySelector("img"), null);
-  d.$('[data-role="lfi-next"]').click();
-  await settle(d.window);
-
-  assert.equal(d.document.activeElement.textContent, "Review before importing");
   const text = d.modal.textContent.replace(/\s+/g, " ");
   assert.match(text, /Ready to import\s*2/);
   assert.match(text, /Need attention\s*1/);
@@ -253,15 +272,18 @@ test("dialog: file -> match columns -> review -> import; hostile cells render as
   assert.equal(d.modal.querySelector("script"), null);
   assert.equal(d.modal.querySelector("img"), null);
   const auto = d.$('[data-role="lfi-automation"]');
-  assert.equal(auto.checked, false, "automated follow-up is off by default");
-  assert.match(auto.closest("label").textContent, /Only include people who agreed to receive emails from you\./);
+  assert.equal(auto.checked, true, "follow-up emails are on by default");
+  assert.match(auto.closest("label").textContent,
+    /Start follow-up emails for these leads — only include people who agreed to hear from you/);
+  assert.equal(d.$('[data-role="lfi-import"]').textContent.trim(), "Import 2 leads & start follow-ups");
+  assert.equal(d.$('[data-role="lfi-import-no-emails"]').textContent.trim(), "Import without emails");
 
   d.$('[data-role="lfi-import"]').click();
   await settle(d.window, 5);
   const payload = d.calls[0];
   assert.match(payload.importId, /^[0-9a-f-]{36}$/);
   assert.equal(payload.fileName, "leads.csv");
-  assert.equal(payload.startAutomation, false);
+  assert.equal(payload.startAutomation, true);
   assert.equal(payload.rows.length, 3, "every row is sent so rejected ones are recorded too");
   assert.equal(payload.rows[0].full_name, "<script>alert(1)</script>");
 
@@ -275,18 +297,35 @@ test("dialog: file -> match columns -> review -> import; hostile cells render as
   d.close();
 });
 
-test("dialog: automation checkbox on is passed through", async (t) => {
+test("dialog: unticking follow-ups renames the primary button and imports without emails", async (t) => {
+  const d = await importDialog(t);
+  if (!d) return;
+  await d.chooseFile("leads.csv", "Email,Type\nsue@example.com,Seller\n");
+  await settle(d.window);
+  assert.equal(d.$('[data-role="lfi-import"]').textContent.trim(), "Import 1 lead & start follow-ups");
+  const box = d.$('[data-role="lfi-automation"]');
+  box.checked = false;
+  box.dispatchEvent(new d.window.Event("change"));
+  await settle(d.window);
+  assert.equal(d.$('[data-role="lfi-import"]').textContent.trim(), "Import 1 lead");
+  d.$('[data-role="lfi-import"]').click();
+  await settle(d.window, 5);
+  assert.equal(d.calls[0].startAutomation, false);
+  assert.equal(d.calls[0].rows[0].type, "Seller", "the Type column reaches the payload");
+  assert.match(d.modal.textContent, /No automated follow-up was started/);
+  d.close();
+});
+
+test("dialog: 'Import without emails' imports only, even with the checkbox on", async (t) => {
   const d = await importDialog(t);
   if (!d) return;
   await d.chooseFile("leads.csv", "Email\na@example.com\n");
-  d.$('[data-role="lfi-next"]').click();
   await settle(d.window);
-  const box = d.$('[data-role="lfi-automation"]');
-  box.checked = true;
-  box.dispatchEvent(new d.window.Event("change"));
-  d.$('[data-role="lfi-import"]').click();
+  assert.equal(d.$('[data-role="lfi-automation"]').checked, true);
+  d.$('[data-role="lfi-import-no-emails"]').click();
   await settle(d.window, 5);
-  assert.equal(d.calls[0].startAutomation, true);
+  assert.equal(d.calls[0].startAutomation, false);
+  assert.match(d.modal.textContent, /No automated follow-up was started/);
   d.close();
 });
 
@@ -302,7 +341,6 @@ test("dialog: a server hiccup says 'try again' and the retry reuses the same imp
   });
   if (!d) return;
   await d.chooseFile("leads.csv", "Email\na@example.com\n");
-  d.$('[data-role="lfi-next"]').click();
   await settle(d.window);
   d.$('[data-role="lfi-import"]').click();
   await settle(d.window, 5);
@@ -430,7 +468,6 @@ const Q = (remaining, resetsAt = null) => ({ limit: 200, used: 200 - remaining, 
 
 async function toReview(d, csv = FIVE_NEW) {
   await d.chooseFile("leads.csv", csv);
-  d.$('[data-role="lfi-next"]').click();
   await settle(d.window);
 }
 

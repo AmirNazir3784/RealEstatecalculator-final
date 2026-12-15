@@ -2122,11 +2122,19 @@ function AutomationPage({ activityOnly = false }) {
         ) : !rules.length ? (
           <div key="empty-rules">
             <EmptyState
-              title={t("No draft sequences yet")}
-              description={t("Build your first sequence: choose a trigger, add email and task steps, then activate it when you're ready. Editing a draft never sends anything.")}
+              title={t("No follow-up plans yet")}
+              description={t("The easy way: connect Gmail, switch on ready-made follow-ups, and add your leads — about two minutes. Or build your own plan below.")}
             >
               <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap", marginTop: "12px" }}>
-                <button type="button" class="btn btn-primary" onClick={() => openRuleModal(null)}>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  data-followup-setup
+                  onClick={() => window.App.app.navigate("/followup-setup")}
+                >
+                  {t("Set up follow-ups")}
+                </button>
+                <button type="button" class="btn" onClick={() => openRuleModal(null)}>
                   <Icon name="plus" /> {t("Create Draft Sequence")}
                 </button>
                 <button type="button" class="btn" onClick={openStarterPackModal}>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { mountPage, openPreactModal } from "../ui/mount.js";
 import { useI18n } from "../hooks/useI18n.js";
 import { Icon, LoadingState, PageHeader } from "../components/index.js";
+import { FollowupStatusCard } from "../components/FollowupStatusCard.jsx";
 
 const DASHBOARD_DEPS = [
   "contacts",
@@ -887,6 +888,8 @@ function DailyView() {
           total ? t("who to contact, and what is due.") : t("nothing needs you right now.")
         }`}
       />
+
+      <FollowupStatusCard />
 
       {sections.length ? (
         sections.map((sec) => {

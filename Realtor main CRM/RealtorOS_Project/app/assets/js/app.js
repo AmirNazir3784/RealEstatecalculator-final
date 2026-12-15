@@ -95,6 +95,10 @@ App.app = (function () {
     { path: "/automation/activity", handler: "automation.renderActivity", moduleId: "automation", permission: null, hub: "plans", tab: "activity" },
     { path: "/automation", handler: "automation.render", moduleId: "automation", permission: null, hub: "plans", tab: "plans",
       moduleInfo: { get label() { return App.i18n.t("Automation"); }, icon: "zap", group: "Automation" } },
+    // Easy follow-up setup: same module gate as Follow-up Plans,
+    // lazy-loaded via page-loaders (followupSetup). Not a hub tab —
+    // reached from Today / the Plans empty state.
+    { path: "/followup-setup", handler: "followupSetup.render", moduleId: "automation", permission: null, hub: "plans", tab: "setup" },
     { path: "/email-templates", handler: "emailTemplates.render", moduleId: "scripts", permission: null, hub: "plans", tab: "templates",
       moduleInfo: { get label() { return App.i18n.t("Email Templates"); }, icon: "quote", group: "Automation" } },
     { path: "/scheduler", handler: "scheduler.render", moduleId: "scheduler", permission: null, hub: "calendar", tab: "scheduled",
@@ -176,7 +180,7 @@ App.app = (function () {
     "/contacts": "All", "/buyer": "Buyers", "/seller": "Sellers", "/past-clients": "Past Clients",
     "/pipeline": "Pipeline", "/properties": "Properties", "/commission": "Commission",
     "/calendar": "Agenda", "/tasks": "Tasks", "/scheduler": "Scheduled",
-    "/automation/activity": "Activity", "/automation": "Plans", "/email-templates": "Templates",
+    "/automation/activity": "Activity", "/automation": "Plans", "/followup-setup": "Set up", "/email-templates": "Templates",
     "/content": "Library", "/prompts": "Prompts",
     "/dashboard": "Overview", "/reports": "Performance",
     "/finances": "Income & expenses", "/goals": "Goals",

@@ -4231,3 +4231,117 @@ input:is([type="email"],[type="url"],[type="tel"],[type="number"],[type="date"])
 }
 
 
+
+/* ===== EASY FOLLOW-UP SETUP + TODAY STATUS CARD =====
+   Reuses the Broker's Book tokens only (card, btn, badge,
+   stat-card, release-callout); these classes add just the
+   step bar, pack toggles, email preview and card layout.
+   ep-step-pill (Email Sending) generalized into a step bar. */
+.fu-steps {
+  display: flex;
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+}
+.fu-step {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunk);
+  min-width: 0;
+}
+.fu-step:first-child { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+.fu-step:last-child { border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+.fu-step + .fu-step { border-left: 0; }
+.fu-step.is-active { background: var(--accent-soft); border-color: var(--accent); }
+.fu-step.is-active + .fu-step { border-left: 1px solid var(--border); }
+.fu-step strong { display: block; font-size: var(--font-size-sm); color: var(--text-strong); }
+.fu-step-sub { display: block; font-size: var(--font-size-xs); color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; }
+.fu-step-num {
+  width: 28px; height: 28px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  font-weight: 700; font-size: var(--font-size-sm);
+  background: var(--border); color: var(--text-muted);
+}
+.fu-step.is-done .fu-step-num,
+.fu-step.is-active .fu-step-num { background: var(--accent); color: var(--accent-text); }
+
+.fu-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.fu-pack {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border-inset);
+}
+.fu-pack:last-of-type { border-bottom: 0; }
+.fu-pack strong { font-size: var(--font-size-sm); color: var(--text-strong); }
+.fu-pack-outcome { display: block; font-size: var(--font-size-xs); color: var(--text-muted); margin-top: 2px; }
+
+.fu-toggle {
+  width: 44px; height: 24px; flex: none;
+  border: 0; border-radius: 999px; padding: 0;
+  background: var(--border-strong);
+  position: relative; cursor: pointer;
+  transition: background 0.15s ease;
+}
+.fu-toggle.is-on { background: var(--accent); }
+.fu-toggle:focus-visible { box-shadow: var(--shadow-focus); outline: none; }
+.fu-toggle[disabled] { opacity: 0.55; cursor: not-allowed; }
+.fu-toggle-knob {
+  position: absolute; top: 3px; left: 3px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--card);
+  transition: left 0.15s ease;
+}
+.fu-toggle.is-on .fu-toggle-knob { left: 23px; }
+
+.fu-mail {
+  background: var(--surface-sunk);
+  border: 1px solid var(--border-inset);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+.fu-mail-from {
+  font-size: var(--font-size-xs); color: var(--text-muted);
+  border-bottom: 1px solid var(--border-inset);
+  padding-bottom: 10px; margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.fu-mail-subject { font-size: var(--font-size-md); font-weight: 600; color: var(--text-strong); margin-bottom: 8px; }
+.fu-mail-body { font-size: var(--font-size-sm); color: var(--text-muted); line-height: 1.55; white-space: pre-wrap; margin: 0; }
+.fu-mail-agency { font-size: var(--font-size-sm); color: var(--text-soft); margin: 4px 0 0; }
+
+.fu-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.fu-card-head .badge { flex: none; margin-top: 2px; }
+.fu-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.fu-stat-row { margin: 18px 0 0; }
+.fu-stat { background: var(--surface-sunk); padding: 16px; }
+.fu-stat .v { font-size: var(--font-size-2xl); overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .fu-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 780px) {
+  .fu-steps { flex-direction: column; }
+  .fu-step { border-radius: 0; }
+  .fu-step:first-child { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .fu-step:last-child { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+  .fu-step + .fu-step { border-left: 1px solid var(--border); border-top: 0; }
+  .fu-stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

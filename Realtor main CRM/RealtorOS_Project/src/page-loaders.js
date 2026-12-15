@@ -3,6 +3,7 @@ const loaders = {
   // (Core pages contacts, deals, pipeline, release, properties, activities,
   //  tasks, onboarding, notifications are eagerly imported in src/main.js.)
   automation: () => import("./pages/AutomationPage.jsx"),
+  followupSetup: () => import("./pages/FollowupSetupPage.jsx"),
   buyer: () => import("./pages/BuyerPage.jsx"),
   calendar: () => import("./pages/CalendarPage.jsx"),
   commission: () => import("./pages/CommissionPage.jsx"),
