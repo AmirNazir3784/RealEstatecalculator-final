@@ -1,0 +1,21 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const read = (p) => readFileSync(new URL("../../" + p, import.meta.url), "utf8");
+test("live-test dark/menu/theme/toast/truncation fixes", () => {
+  const css = read("app/assets/css/realtoros.css");
+  assert.match(css, /data-theme="dark"\] \.btn-primary:hover/);
+  assert.match(css, /data-theme="dark"\] #globalNewMenu/);
+  assert.doesNotMatch(css, /\.settings-nav-item > span:not\(\.settings-chevron\) \{[^}]*text-overflow: ellipsis/);
+  const app = read("app/assets/js/app.js");
+  assert.match(app, /Switch to " \+ next\.toLowerCase\(\) \+ " theme/);
+  assert.doesNotMatch(app, /cur === "dark" \? "system"/);
+  assert.match(app, /kind === "success" \? 5000/);
+  const pref = read("app/assets/js/core/preferences.js");
+  assert.match(pref, /appliedLanguage !== current\.language/);
+  const ha = read("app/assets/js/core/header-actions.js");
+  assert.match(ha, /event\.stopPropagation\(\); refreshControls\(\)/);
+  const reports = read("src/pages/ReportsPage.jsx");
+  assert.match(reports, /Report summary exported/);
+  assert.match(reports, /Section exported/);
+});

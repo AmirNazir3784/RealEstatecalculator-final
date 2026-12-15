@@ -492,10 +492,10 @@ App.app = (function () {
     // settings.ui.theme via the existing settings API.
     applyThemeFromSettings();
     renderThemeToggleIcon();
-    document.getElementById("themeToggle").addEventListener("click", async () => {
-      const cur = App.preferences ? App.preferences.get().theme : (App.store.getState().settings.ui && App.store.getState().settings.ui.theme) || "light";
-      const next = cur === "light" ? "dark" : cur === "dark" ? "system" : "light";
-      await setTheme(next);
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      // Apply + relabel immediately; account sync continues in background.
+      setTheme(isDark ? "light" : "dark");
     });
 
     // One level, so one job: follow the link. (The icon-rail group
@@ -753,15 +753,16 @@ App.app = (function () {
     // is legible: sun icon in dark mode, moon icon in light mode.
     btn.innerHTML = isDark ? THEME_ICONS.sun : THEME_ICONS.moon;
     btn.setAttribute("aria-pressed", isDark ? "true" : "false");
-    const preference = App.preferences ? App.preferences.get().theme : isDark ? "dark" : "light";
-    const next = preference === "light" ? "Dark" : preference === "dark" ? "System default" : "Light";
-    btn.setAttribute("title", "Appearance: " + (preference === "system" ? "System default" : preference) + ". Switch to " + next);
+    const next = isDark ? "Light" : "Dark";
+    btn.setAttribute("title", "Switch to " + next.toLowerCase() + " theme");
     btn.setAttribute("aria-label", btn.title);
   }
 
   async function setTheme(theme) {
     if (App.preferences) {
-      try { await App.preferences.set({ theme }); }
+      const saving = App.preferences.set({ theme });
+      renderThemeToggleIcon();
+      try { await saving; }
       catch (err) { toast(App.i18n.t("Appearance saved on this device. Account sync failed; try again when online."), "danger"); }
       renderThemeToggleIcon();
       return;
@@ -1601,7 +1602,7 @@ App.app = (function () {
       el.style.opacity = "0";
       setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 220);
     };
-    setTimeout(dismiss, actions.length ? 8000 : 2800);
+    setTimeout(dismiss, actions.length ? 8000 : kind === "success" ? 5000 : 3500);
   }
 
   // ---------- INIT ----------
