@@ -1521,6 +1521,7 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
   font-size: 20px; line-height: 1;
   cursor: pointer;
 }
+:root:not([data-theme="dark"]) .quick-add-btn { background: var(--accent); }
 .quick-add-btn:hover { filter: brightness(1.06); }
 .quick-add-fab { display: none; }
 @media (max-width: 900px) {

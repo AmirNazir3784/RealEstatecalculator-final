@@ -542,6 +542,28 @@ autoDomTest("editing a rule keeps the audience it already has", async () => {
 });
 
 
+domTest("quick add buttons are solid emerald, FAB included", async () => {
+  const p = await app();
+  const button = p.document.getElementById("quickAddBtn");
+  const fab = p.document.getElementById("quickAddFab");
+  assert.equal(button.textContent, "+");
+  assert.ok(fab.classList.contains("simple-quick-add-fab"), "FAB carries the simple-design class");
+  assert.match(fab.style.background, /var\(--primary,\s*#0F766E\)/i,
+    "FAB has an inline emerald token fallback so it can never render transparent");
+  const css = readFileSync(new URL("../../app/assets/css/realtoros.css", import.meta.url), "utf8");
+  for (const sel of [".quick-add-btn", ".quick-add-fab"]) {
+    const rules = [...css.matchAll(new RegExp(sel.replace(".", "\\.") + "\\s*\\{([^}]+)\\}", "g"))]
+      .map((m) => m[1]).join(";");
+    assert.match(rules, /background:\s*#0F766E/i, sel + " is solid emerald in CSS");
+    assert.match(rules, /color:\s*#FFFFFF/i, sel + " has white text");
+  }
+  // #0F766E on white text clears 4.5:1.
+  const lum = [0x0F, 0x76, 0x6E].map((v) => v / 255)
+    .map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  assert.ok(1.05 / (lum + 0.05) >= 4.5, "white plus has at least 4.5:1 contrast");
+});
+
 domTest("header Quick Add has a contrasting light background without changing dark mode", async () => {
   const p = await app();
   const button = p.document.getElementById("quickAddBtn");
