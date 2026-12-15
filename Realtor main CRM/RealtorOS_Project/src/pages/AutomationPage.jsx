@@ -1838,6 +1838,9 @@ function AutomationPage({ activityOnly = false }) {
   const [expandedActivityRuleId, setExpandedActivityRuleId] = useState(null);
   const [activityReloadSignal, setActivityReloadSignal] = useState(0);
   const [resumingId, setResumingId] = useState(null);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [planSearch, setPlanSearch] = useState("");
+  const [openMenuRuleId, setOpenMenuRuleId] = useState(null);
 
   const loadRules = useCallback(async () => {
     await Promise.resolve();
@@ -2033,6 +2036,21 @@ function AutomationPage({ activityOnly = false }) {
   );
 
   const visibleRules = activityOnly ? rules.filter((r) => r.status !== "draft") : rules;
+  const planCounts = {
+    all: rules.length,
+    active: rules.filter((r) => r.status === "active").length,
+    draft: rules.filter((r) => r.status === "draft").length,
+    paused: rules.filter((r) => r.status === "paused").length,
+    archived: rules.filter((r) => r.status === "archived").length,
+  };
+  const planSearchTerm = planSearch.trim().toLowerCase();
+  const filteredRules = activityOnly
+    ? visibleRules
+    : rules.filter(
+        (r) =>
+          (statusFilter === "all" || r.status === statusFilter) &&
+          (!planSearchTerm || String(r.name || "").toLowerCase().includes(planSearchTerm)),
+      );
 
   return (
     <div>
@@ -2045,13 +2063,13 @@ function AutomationPage({ activityOnly = false }) {
         <div>
           <PageHeader
             title={t("Follow-up Plans")}
-            subtitle={t("Create and run follow-up plans using your Email Templates and tasks.")}
+            subtitle={t("Manage your client follow-up workflows.")}
           >
-            <button type="button" id="autoCreateBtn" class="btn btn-primary" onClick={() => openRuleModal(null)}>
-              <Icon name="plus" /> {t("Create Draft Sequence")}
-            </button>
             <button type="button" id="autoStarterPackBtn" class="btn" onClick={openStarterPackModal}>
-              <Icon name="plus" /> {t("Add starter sequences")}
+              {t("Add starter sequences")}
+            </button>
+            <button type="button" id="autoCreateBtn" class="btn btn-primary" onClick={() => openRuleModal(null)}>
+              {t("Create plan")}
             </button>
           </PageHeader>
 
@@ -2145,154 +2163,260 @@ function AutomationPage({ activityOnly = false }) {
           </div>
         ) : (
           <div key="rules-list">
-          {visibleRules.map((rule) => {
-            const isDraft = rule.status === "draft";
-            const expanded = expandedRuleId === rule.id;
-            const activityExpanded = expandedActivityRuleId === rule.id;
-            const statusMeta = safeLookup(RULE_STATUS_META, rule.status) || { label: "Unknown", cls: "badge-neutral" };
-            const readOnlyNote = {
-              active: "This sequence is active: its steps are locked so an already-running sequence can't silently change. Pause or archive it to stop it.",
-              paused: "This sequence is paused: no new contacts are being enrolled and no further steps run until you resume it. Its steps stay locked while paused.",
-              archived: "This sequence is archived: it can never run again. Its history stays visible below.",
-            }[rule.status];
-
-            return (
-              <div key={rule.id} class="gsih-batch-card" data-rule-id={rule.id}>
-                <div class="gsih-batch-head">
-                  <div>
-                    <div class="gsih-batch-conn">{rule.name}</div>
-                    <div class="form-help">
-                      Trigger: {safeLookup(TRIGGER_LABELS, rule.trigger_type) || t("Unknown")} · Timezone:{" "}
-                      {rule.timezone}
-                    </div>
-                    <div class="form-help">
-                      {triggerSummaryText(rule.trigger_type, rule.trigger_config, rule.timezone, rule.audience_filter)}
-                    </div>
+            {!activityOnly && (
+              <>
+                <section class="plan-stats" data-plan-stats aria-label={t("Follow-up Plans")}>
+                  <div class="plan-stat" data-plan-stat="total">
+                    <span>{t("Total plans")}</span>
+                    <strong>{planCounts.all}</strong>
                   </div>
-                  <span class={`badge ${statusMeta.cls}`}>
-                    <span class="dot" />
-                    {statusMeta.label}
-                  </span>
-                </div>
-
-                <div class="settings-status-grid">
-                  <div class="settings-status-card">
-                    <div class="k">{t("Daily limit")}</div>
-                    <div class="v">{rule.daily_enrollment_limit}</div>
+                  <div class="plan-stat" data-plan-stat="active">
+                    <span>{t("Active plans")}</span>
+                    <strong>{planCounts.active}</strong>
                   </div>
-                  <div class="settings-status-card">
-                    <div class="k">{t("Stop on reply")}</div>
-                    <div class="v">
-                      {isDraft ? (
-                        rule.stop_on_reply ? t("Yes") : "No"
-                      ) : (
-                        <span class={`badge ${rule.stop_on_reply ? "badge-success" : "badge-neutral"}`}>
-                          <span class="dot" />
-                          {rule.stop_on_reply ? "On" : t("Off")}
-                        </span>
-                      )}
-                    </div>
+                  <div class="plan-stat" data-plan-stat="draft">
+                    <span>{t("Draft plans")}</span>
+                    <strong>{planCounts.draft}</strong>
                   </div>
-                  <div class="settings-status-card">
-                    <div class="k">{t("Stop on unsubscribe")}</div>
-                    <div class="v">
-                      {isDraft ? (
-                        rule.stop_on_unsubscribe ? t("Yes") : "No"
-                      ) : (
-                        <span class={`badge ${rule.stop_on_unsubscribe ? "badge-success" : "badge-neutral"}`}>
-                          <span class="dot" />
-                          {rule.stop_on_unsubscribe ? "On" : t("Off")}
-                        </span>
-                      )}
-                    </div>
+                </section>
+                <div class="plan-toolbar">
+                  <div class="plan-filters" role="group" aria-label={t("Follow-up Plans")}>
+                    {[
+                      ["all", t("All")],
+                      ["active", t("Active")],
+                      ["draft", t("Draft")],
+                      ["paused", t("Paused")],
+                      ["archived", t("Archived")],
+                    ].map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        class={`plan-filter${statusFilter === key ? " is-active" : ""}`}
+                        data-plan-filter={key}
+                        aria-pressed={String(statusFilter === key)}
+                        onClick={() => setStatusFilter(key)}
+                      >
+                        {label} · {planCounts[key]}
+                      </button>
+                    ))}
+                  </div>
+                  <div class="plan-search search-wrap">
+                    <Icon name="search" />
+                    <input
+                      id="autoPlanSearch"
+                      type="search"
+                      value={planSearch}
+                      onInput={(e) => setPlanSearch(e.target.value)}
+                      placeholder={t("Search plans by name")}
+                      aria-label={t("Search plans by name")}
+                    />
                   </div>
                 </div>
+              </>
+            )}
+            {!filteredRules.length ? (
+              <EmptyState
+                title={t("No plans match your search.")}
+                description={t("Try a different name or status filter.")}
+              >
+                <button
+                  type="button"
+                  class="btn"
+                  style={{ marginTop: "12px" }}
+                  onClick={() => {
+                    setStatusFilter("all");
+                    setPlanSearch("");
+                  }}
+                >
+                  {t("Clear filters")}
+                </button>
+              </EmptyState>
+            ) : (
+              <div class="plan-grid">
+                {filteredRules.map((rule) => {
+                  const isDraft = rule.status === "draft";
+                  const expanded = expandedRuleId === rule.id;
+                  const activityExpanded = expandedActivityRuleId === rule.id;
+                  const isExpanded = expanded || activityExpanded;
+                  const statusMeta = safeLookup(RULE_STATUS_META, rule.status) || { label: "Unknown", cls: "badge-neutral" };
+                  const readOnlyNote = {
+                    active: "This sequence is active: its steps are locked so an already-running sequence can't silently change. Pause or archive it to stop it.",
+                    paused: "This sequence is paused: no new contacts are being enrolled and no further steps run until you resume it. Its steps stay locked while paused.",
+                    archived: "This sequence is archived: it can never run again. Its history stays visible below.",
+                  }[rule.status];
+                  const audience = rule.audience_filter || {};
+                  const audienceParts = []
+                    .concat(Array.isArray(audience.type_in) ? audience.type_in : [])
+                    .concat(Array.isArray(audience.tags_any) ? audience.tags_any : [])
+                    .concat(Array.isArray(audience.temperature_in) ? audience.temperature_in : []);
 
-                {readOnlyNote && (
-                  <div class="release-callout release-callout-warning" style={{ marginTop: "10px" }}>
-                    <p style={{ margin: 0 }}>{readOnlyNote}</p>
-                  </div>
-                )}
-
-                <div class="gsih-batch-actions">
-                  <button
-                    type="button"
-                    class="btn btn-sm"
-                    data-view-steps={rule.id}
-                    onClick={() => setExpandedRuleId(expanded ? null : rule.id)}
-                  >
-                    {expanded ? t("Hide Steps") : t("View Steps")}
-                  </button>
-                  {!isDraft && (
-                    <button
-                      type="button"
-                      class="btn btn-sm"
-                      data-view-activity={rule.id}
-                      onClick={() => setExpandedActivityRuleId(activityExpanded ? null : rule.id)}
+                  return (
+                    <article
+                      key={rule.id}
+                      class={`plan-card${isExpanded ? " is-expanded" : ""}`}
+                      data-rule-id={rule.id}
+                      data-rule-status={rule.status}
                     >
-                      {activityExpanded ? t("Hide Activity") : t("View Activity")}
-                    </button>
-                  )}
-                  {isDraft && (
-                    <>
-                      <button type="button" class="btn btn-sm" data-edit-rule={rule.id} onClick={() => openRuleModal(rule)}>
-                        {t("Edit")}
-                      </button>
-                      <button type="button" class="btn btn-sm btn-danger" onClick={() => confirmDeleteRule(rule)}>
-                        {t("Delete")}
-                      </button>
-                      <button type="button" class="btn btn-sm btn-primary" onClick={() => confirmActivateRule(rule)}>
-                        {t("Activate")}
-                      </button>
-                    </>
-                  )}
-                  {rule.status === "active" && (
-                    <button type="button" class="btn btn-sm" onClick={() => confirmPauseRule(rule)}>
-                      {t("Pause")}
-                    </button>
-                  )}
-                  {rule.status === "active" && rule.trigger_type === "manual" && (
-                    <button type="button" class="btn btn-sm" onClick={() => openManualEnroll(rule)}>
-                      {t("Manually Enroll…")}
-                    </button>
-                  )}
-                  {rule.status === "paused" && (
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-primary"
-                      disabled={resumingId === rule.id}
-                      onClick={() => resumeRule(rule)}
-                    >
-                      {t("Resume")}
-                    </button>
-                  )}
-                  {(rule.status === "active" || rule.status === "paused") && (
-                    <button type="button" class="btn btn-sm btn-danger" onClick={() => confirmArchiveRule(rule)}>
-                      {t("Archive")}
-                    </button>
-                  )}
-                </div>
+                      <div class="plan-card-head">
+                        <h2 class="plan-card-title">{rule.name}</h2>
+                        <span class={`badge plan-status-badge plan-status-${rule.status}`}>
+                          {statusMeta.label}
+                        </span>
+                      </div>
+                      <p class="plan-card-desc">
+                        {triggerSummaryText(rule.trigger_type, rule.trigger_config, rule.timezone, rule.audience_filter)}
+                      </p>
+                      <div class="plan-meta">
+                        {audienceParts.length > 0 && (
+                          <span class="plan-meta-badge">
+                            <strong>{audienceParts.join(" · ")}</strong>
+                          </span>
+                        )}
+                        <span class="plan-meta-badge">
+                          {t("Trigger")}:{" "}
+                          <strong>{safeLookup(TRIGGER_LABELS, rule.trigger_type) || t("Unknown")}</strong>
+                        </span>
+                        <span class="plan-meta-badge">
+                          {t("Timezone")}: <strong>{rule.timezone}</strong>
+                        </span>
+                      </div>
+                      <div class="plan-settings">
+                        <span>
+                          {t("Daily limit")} <strong>{rule.daily_enrollment_limit}</strong>
+                        </span>
+                        <span>
+                          <span class="plan-setting-mark" aria-hidden="true">
+                            {rule.stop_on_reply ? "✓" : "—"}
+                          </span>{" "}
+                          {t("Stop on reply")}
+                          {rule.stop_on_reply ? "" : ` (${t("Off")})`}
+                        </span>
+                        <span>
+                          <span class="plan-setting-mark" aria-hidden="true">
+                            {rule.stop_on_unsubscribe ? "✓" : "—"}
+                          </span>{" "}
+                          {t("Stop on unsubscribe")}
+                          {rule.stop_on_unsubscribe ? "" : ` (${t("Off")})`}
+                        </span>
+                      </div>
 
-                {expanded && (
-                  <StepsPanel
-                    rule={rule}
-                    templates={templates}
-                    onTemplateCreated={(created) =>
-                      setTemplates((prev) =>
-                        prev
-                          .filter((item) => item.id !== created.id)
-                          .concat([created])
-                          .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""))),
-                      )
-                    }
-                  />
-                )}
-                {activityExpanded && (
-                  <ActivityPanel rule={rule} reloadSignal={activityReloadSignal} />
-                )}
+                      <div class="plan-card-actions">
+                        <button
+                          type="button"
+                          class="btn btn-sm"
+                          data-view-steps={rule.id}
+                          aria-expanded={String(expanded)}
+                          onClick={() => setExpandedRuleId(expanded ? null : rule.id)}
+                        >
+                          {expanded ? t("Hide Steps") : t("View Steps")}
+                        </button>
+                        {!isDraft && (
+                          <button
+                            type="button"
+                            class="btn btn-sm"
+                            data-view-activity={rule.id}
+                            aria-expanded={String(activityExpanded)}
+                            onClick={() => setExpandedActivityRuleId(activityExpanded ? null : rule.id)}
+                          >
+                            {activityExpanded ? t("Hide Activity") : t("View Activity")}
+                          </button>
+                        )}
+                        {isDraft && (
+                          <button type="button" class="btn btn-sm" data-edit-rule={rule.id} onClick={() => openRuleModal(rule)}>
+                            {t("Edit")}
+                          </button>
+                        )}
+                        <span class="plan-actions-spacer" />
+                        {rule.status === "active" && rule.trigger_type === "manual" && (
+                          <button type="button" class="btn btn-sm" onClick={() => openManualEnroll(rule)}>
+                            {t("Manually Enroll…")}
+                          </button>
+                        )}
+                        {isDraft && (
+                          <button type="button" class="btn btn-sm btn-primary" onClick={() => confirmActivateRule(rule)}>
+                            {t("Activate")}
+                          </button>
+                        )}
+                        {rule.status === "active" && (
+                          <button type="button" class="btn btn-sm" onClick={() => confirmPauseRule(rule)}>
+                            {t("Pause")}
+                          </button>
+                        )}
+                        {rule.status === "paused" && (
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-primary"
+                            disabled={resumingId === rule.id}
+                            onClick={() => resumeRule(rule)}
+                          >
+                            {t("Resume")}
+                          </button>
+                        )}
+                        {(rule.status === "active" || rule.status === "paused") && (
+                          <button type="button" class="btn btn-sm" onClick={() => confirmArchiveRule(rule)}>
+                            {t("Archive")}
+                          </button>
+                        )}
+                        {isDraft && (
+                          <span class="plan-overflow">
+                            <button
+                              type="button"
+                              class="btn btn-sm plan-overflow-btn"
+                              data-plan-overflow={rule.id}
+                              aria-label={t("More actions")}
+                              aria-haspopup="menu"
+                              aria-expanded={String(openMenuRuleId === rule.id)}
+                              onClick={() => setOpenMenuRuleId(openMenuRuleId === rule.id ? null : rule.id)}
+                            >
+                              ⋯
+                            </button>
+                            {openMenuRuleId === rule.id && (
+                              <span class="plan-overflow-menu" role="menu">
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  class="plan-overflow-item plan-overflow-item-danger"
+                                  data-delete-rule={rule.id}
+                                  onClick={() => {
+                                    setOpenMenuRuleId(null);
+                                    confirmDeleteRule(rule);
+                                  }}
+                                >
+                                  {t("Delete")}
+                                </button>
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </div>
+
+                      {isExpanded && readOnlyNote && (
+                        <div class="release-callout release-callout-warning" style={{ marginTop: "14px" }}>
+                          <p style={{ margin: 0 }}>{readOnlyNote}</p>
+                        </div>
+                      )}
+                      {expanded && (
+                        <StepsPanel
+                          rule={rule}
+                          templates={templates}
+                          onTemplateCreated={(created) =>
+                            setTemplates((prev) =>
+                              prev
+                                .filter((item) => item.id !== created.id)
+                                .concat([created])
+                                .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""))),
+                            )
+                          }
+                        />
+                      )}
+                      {activityExpanded && (
+                        <ActivityPanel rule={rule} reloadSignal={activityReloadSignal} />
+                      )}
+                    </article>
+                  );
+                })}
               </div>
-            );
-          })}
+            )}
           </div>
         )}
       </div>

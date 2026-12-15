@@ -2295,5 +2295,14 @@
   "Your professional information and contact details. Separate from the account you sign in with (top-right profile menu).": "Your professional information and contact details. Separate from the account you sign in with (top-right profile menu).",
   "Add your phone number": "Add your phone number",
   "Logo and colours used on reports and emails": "Logo and colours used on reports and emails",
-  "Default splits for new deals — set once, edit per deal anytime": "Default splits for new deals — set once, edit per deal anytime"
+  "Default splits for new deals — set once, edit per deal anytime": "Default splits for new deals — set once, edit per deal anytime",
+  "Manage your client follow-up workflows.": "Manage your client follow-up workflows.",
+  "Create plan": "Create plan",
+  "Total plans": "Total plans",
+  "Active plans": "Active plans",
+  "Draft plans": "Draft plans",
+  "Search plans by name": "Search plans by name",
+  "No plans match your search.": "No plans match your search.",
+  "Try a different name or status filter.": "Try a different name or status filter.",
+  "Clear filters": "Clear filters"
 }
