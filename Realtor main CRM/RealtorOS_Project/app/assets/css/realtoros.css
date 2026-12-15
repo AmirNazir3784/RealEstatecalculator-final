@@ -3015,6 +3015,21 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 900px) { .settings-nav-section-title { width: 100%; padding: 4px 6px; } .settings-save-bar { position: sticky; bottom: 8px; flex-direction: column; align-items: stretch; } .stage-compact-row { align-items: flex-start; } }
 
 /* ===== GOOGLE SHEETS SETTINGS (Phase 3B) ===== */
+/* Compact Sheets settings: one narrow flow, no duplicate actions. */
+.gs-settings .card { margin-bottom: 12px; }
+.gs-settings .card-body { padding: 14px 16px; }
+.gs-settings .empty-state { padding: 18px 16px; }
+.gs-settings .form-grid { gap: 10px 14px; }
+.gs-settings .field input { min-height: 38px; }
+.gs-tab-help { margin: 10px 0 0; }
+.gs-setup-guide summary {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 12px 16px; cursor: pointer; list-style: none;
+}
+.gs-setup-guide summary::-webkit-details-marker { display: none; }
+.gs-setup-guide summary .card-title::after { content: " \25B8"; color: var(--text-muted); }
+.gs-setup-guide details[open] summary .card-title::after { content: " \25BE"; }
+.gs-setup-guide .card-body { border-top: 1px solid var(--border); }
 .gs-explainer-list { margin: 0; padding-left: 20px; color: var(--text-muted); font-size: var(--font-size-sm); line-height: 1.65; }
 .gs-explainer-list li + li { margin-top: 4px; }
 .gs-install-steps { margin: 0; padding-left: 22px; color: var(--text); font-size: var(--font-size-sm); line-height: 1.7; }

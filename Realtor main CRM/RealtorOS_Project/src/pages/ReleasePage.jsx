@@ -3686,7 +3686,7 @@ function SettingsView({ category, renderTick }) {
   }
 
   const activeMeta = SETTINGS_CATEGORIES.find((c) => c.id === activeCat);
-  const narrow = activeCat === "overview" || activeCat === "business-profile" || activeCat === "team-access" || activeCat === "appearance" || activeCat === "notifications";
+  const narrow = activeCat === "overview" || activeCat === "business-profile" || activeCat === "team-access" || activeCat === "appearance" || activeCat === "notifications" || activeCat === "google-sheets";
 
   return (
     <div class={`settings-v3-shell${narrow ? " settings-v3-narrow" : ""}`}>
@@ -3712,6 +3712,8 @@ function SettingsView({ category, renderTick }) {
                   ? t("Personal preferences for this device and your account.")
                   : activeCat === "notifications"
                     ? t("Get told when a lead replies, without having RealtorCRM open.")
+                    : activeCat === "google-sheets"
+                      ? t("New leads in your Sheet arrive here automatically.")
               : t("Manage your profile and workspace.")
         }
       />

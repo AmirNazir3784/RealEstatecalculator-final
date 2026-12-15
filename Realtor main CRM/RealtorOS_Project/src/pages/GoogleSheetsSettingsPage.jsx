@@ -14,9 +14,9 @@ const DEFAULT_RAW_TAB = "Raw Leads";
 const DEFAULT_READY_TAB = "Ready";
 
 const ROTATION_CONFIRM_MESSAGE =
-  "The previous token for this connection will stop working immediately. The new token is shown only " +
+  "The old setup code for this connection will stop working immediately. The new code is shown only " +
   "once — you must run RealtorCRM → Setup Connection inside the Google Sheet with the new " +
-  "token afterward. Only continue if you're ready to update the Sheet right away.";
+  "code afterward. Only continue if you're ready to update the Sheet right away.";
 
 const ERROR_MESSAGES = {
   authentication_required: "Your session has expired. Sign in again and retry.",
@@ -133,7 +133,7 @@ function friendlyErrorMessage(err) {
   const code = err && err.code;
   if (code === "token_rotation_too_frequent") {
     const seconds = err && typeof err.retryAfterSeconds === "number" && err.retryAfterSeconds > 0 ? err.retryAfterSeconds : 60;
-    return `This connection was rotated too recently. Wait about ${seconds} second${seconds === 1 ? "" : "s"} and try again.`;
+    return `This connection got a new setup code too recently. Wait about ${seconds} second${seconds === 1 ? "" : "s"} and try again.`;
   }
   if (code && ERROR_MESSAGES[code]) return ERROR_MESSAGES[code];
   if (err && err.message) return err.message;
@@ -244,6 +244,9 @@ function CredentialModalContent({ payload, handle }) {
       <div class="modal-body">
         <p>
           <strong>{t("This connector token is shown only once. Save it now before closing.")}</strong>
+        </p>
+        <p class="form-help">
+          {t("Paste these two details into your Sheet under RealtorCRM → Setup Connection.")}
         </p>
         <label class="field full">
           <span>{t("Ingest URL")}</span>
@@ -430,9 +433,9 @@ function GoogleSheetsSettingsPage() {
     if (matchedConnection) {
       window.App.app.confirmDialog(
         {
-          title: t("Rotate connector token?"),
+          title: t("Get a new setup code?"),
           message: ROTATION_CONFIRM_MESSAGE,
-          okLabel: t("Rotate token"),
+          okLabel: t("Get new code"),
           danger: true,
         },
         () => runSubmit(payload, onError),
@@ -494,14 +497,47 @@ function GoogleSheetsSettingsPage() {
     );
   }
 
-  return (
-    <div>
-      <div class="settings-category-head">
-        <div class="settings-category-title">{t("Google Sheets")}</div>
-        <p class="form-help">
-          {t("Automatically import leads from a permanent Google Sheet into RealtorCRM.")}
-        </p>
+  const installGuide = (
+    <>
+      <ol class="gs-install-steps">
+        <li>{t("Open your lead Google Sheet.")}</li>
+        <li>
+          {t("Open")} <strong>Extensions → Apps Script</strong>.
+        </li>
+        <li>
+          {t("Add the supplied RealtorCRM")} <code>Code.gs</code> {t("and")} <code>appsscript.json</code> {t("files.")}
+        </li>
+        <li>{t("Reload the spreadsheet.")}</li>
+        <li>
+          {t("Open")} <strong>RealtorCRM → Setup Connection</strong>.
+        </li>
+        <li>{t("Paste the setup address and code shown after connecting.")}</li>
+        <li>{t("Confirm the Raw Leads and Ready tab names.")}</li>
+        <li>
+          {t("Open")} <strong>RealtorCRM → Install 15-Minute Trigger</strong>.
+        </li>
+        <li>{t("Complete Google's authorization prompt.")}</li>
+        <li>{t("Paste new leads only into Raw Leads.")}</li>
+      </ol>
+      <div class="release-callout" style={{ marginTop: "10px" }}>
+        <strong>{t("A few things worth knowing:")}</strong>
+        <ul class="gs-explainer-list">
+          <li>{t("Ready is prepared automatically — please don't edit it by hand.")}</li>
+          <li>{t("Fix mistakes in Raw Leads, including rows that were rejected.")}</li>
+          <li>
+            <strong>Sync Now</strong> {t("in the Sheet's RealtorCRM menu syncs immediately, any time.")}
+          </li>
+          <li>{t("The Sheet can stay closed — checking runs in the background.")}</li>
+          <li>{t("Google's 15-minute schedule is approximate, not exact.")}</li>
+          <li>{t("Only the connection owner should set up the code and the schedule.")}</li>
+          <li>{t("Other editors of the spreadsheet should not add their own schedule.")}</li>
+        </ul>
       </div>
+    </>
+  );
+
+  return (
+    <div class="gs-settings">
 
       <Card title={t("Two ways to import leads")}>
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -535,16 +571,10 @@ function GoogleSheetsSettingsPage() {
         <ul class="gs-explainer-list">
           <li>{t("RealtorCRM does not scrape or find leads for you.")}</li>
           <li>{t("You supply lead data you're permitted to use, in your own Google Sheet.")}</li>
-          <li>
-            Leads are pasted into a <strong>Raw Leads</strong> tab.
-          </li>
-          <li>
-            A <strong>Ready</strong> tab is rebuilt automatically from Raw Leads before every sync.
-          </li>
-          <li>{t("New or changed content is synchronized securely, over HTTPS, with a per-connection token.")}</li>
-          <li>
-            {t("Existing contacts are deduplicated by normalized email and phone — a sync never creates duplicates for a lead you already have.")}
-          </li>
+          <li>{t("Paste leads into the Raw Leads tab in your Sheet.")}</li>
+          <li>{t("The Ready tab is prepared automatically from Raw Leads — please don't edit it.")}</li>
+          <li>{t("RealtorCRM checks your Sheet about every 15 minutes.")}</li>
+          <li>{t("Leads you already have are skipped — no duplicates are created.")}</li>
         </ul>
       </Card>
 
@@ -555,18 +585,6 @@ function GoogleSheetsSettingsPage() {
             <div class="empty-desc">
               {t("Connect a Google Sheet below to start importing leads automatically.")}
             </div>
-            <button
-              type="button"
-              class="btn btn-primary"
-              onClick={() => {
-                if (nameFieldRef.current) nameFieldRef.current.focus();
-                if (createCardRef.current && createCardRef.current.scrollIntoView) {
-                  createCardRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-                }
-              }}
-            >
-              <Icon name="plus" /> {t("Connect Google Sheet")}
-            </button>
           </div>
         ) : (
           connections.map((conn) => (
@@ -610,7 +628,7 @@ function GoogleSheetsSettingsPage() {
                   <div class="v">Every {conn.sync_interval_minutes || 15} min (automatic)</div>
                 </div>
                 <div class="settings-status-card">
-                  <div class="k">{t("Connector token")}</div>
+                  <div class="k">{t("Setup code")}</div>
                   <div class="v">{conn.connector_token_prefix || "—"}…</div>
                 </div>
                 <div class="settings-status-card">
@@ -618,7 +636,7 @@ function GoogleSheetsSettingsPage() {
                   <div class="v">{formatTimestamp(conn.last_synced_at)}</div>
                 </div>
                 <div class="settings-status-card">
-                  <div class="k">{t("Token rotated")}</div>
+                  <div class="k">{t("Code last renewed")}</div>
                   <div class="v">{formatTimestamp(conn.token_rotated_at)}</div>
                 </div>
                 {conn.last_error && (
@@ -637,7 +655,7 @@ function GoogleSheetsSettingsPage() {
                   disabled={busy}
                   onClick={() => handleRotate(conn)}
                 >
-                  {t("Rotate Token")}
+                  {t("Get a new setup code")}
                 </button>
               </div>
             </div>
@@ -652,7 +670,7 @@ function GoogleSheetsSettingsPage() {
         <div class="card-body">
           <p class="form-help">
             {t(
-              "Using the same Sheet and the same Ready tab name as an existing connection rotates that connection's token instead of creating a duplicate.",
+              "Connecting the same Sheet and Ready tab again updates that connection instead of creating a duplicate.",
             )}
           </p>
           <form onSubmit={handleCreateSubmit} noValidate>
@@ -723,7 +741,11 @@ function GoogleSheetsSettingsPage() {
               </label>
             </div>
 
-            <button type="submit" class="btn btn-primary" disabled={busy} style={{ marginTop: "14px" }}>
+            <p class="form-help gs-tab-help">
+              {t("Paste leads into the Raw Leads tab in your Sheet.")}{" "}
+              {t("The Ready tab is prepared automatically from Raw Leads — please don't edit it.")}
+            </p>
+            <button type="submit" class="btn btn-primary" disabled={busy} style={{ marginTop: "10px" }}>
               {busy ? t("Connecting…") : <><Icon name="plus" /> {t("Connect Google Sheet")}</>}
             </button>
             <p
@@ -736,42 +758,21 @@ function GoogleSheetsSettingsPage() {
         </div>
       </section>
 
-      <Card title={t("Installing the Apps Script connector")}>
-        <ol class="gs-install-steps">
-          <li>Open the permanent lead-intake Google Sheet.</li>
-          <li>
-            Open <strong>Extensions → Apps Script</strong>.
-          </li>
-          <li>
-            Install the supplied RealtorCRM <code>Code.gs</code> and <code>appsscript.json</code> files.
-          </li>
-          <li>Reload the spreadsheet.</li>
-          <li>
-            Open <strong>RealtorCRM → Setup Connection</strong>.
-          </li>
-          <li>Paste the ingest URL and the one-time connector token shown below after connecting.</li>
-          <li>Confirm the Raw Leads and Ready tab names.</li>
-          <li>
-            Open <strong>RealtorCRM → Install 15-Minute Trigger</strong>.
-          </li>
-          <li>Complete Google's authorization prompt.</li>
-          <li>Paste leads only into Raw Leads.</li>
-        </ol>
-        <div class="release-callout" style={{ marginTop: "10px" }}>
-          <strong>A few things worth knowing:</strong>
-          <ul class="gs-explainer-list">
-            <li>Ready is script-managed and must not be edited by hand — every sync rebuilds it from Raw Leads.</li>
-            <li>All corrections belong in Raw Leads, including corrections to rejected rows.</li>
-            <li>
-              <strong>Sync Now</strong> in the Sheet's RealtorCRM menu can be used for an immediate sync at any time.
-            </li>
-            <li>The Sheet can stay closed while the scheduled 15-minute sync runs in the background.</li>
-            <li>Google's 15-minute schedule is approximate, not exact.</li>
-            <li>Only the connection owner should configure the token and install the trigger.</li>
-            <li>Other editors of the spreadsheet must not install their own additional RealtorCRM trigger.</li>
-          </ul>
-        </div>
-      </Card>
+      {connections.length > 0 ? (
+        <Card title={t("Finish setting up your Sheet")}>{installGuide}</Card>
+      ) : (
+        <section class="card gs-setup-guide">
+          <details>
+            <summary>
+              <span class="card-title">{t("Advanced setup guide")}</span>
+              <span class="form-help">
+                {t("You'll need this after connecting — it links your Sheet to RealtorCRM.")}
+              </span>
+            </summary>
+            <div class="card-body">{installGuide}</div>
+          </details>
+        </section>
+      )}
     </div>
   );
 }
