@@ -65,6 +65,25 @@ export function planRoute(
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
+// Provider secrets a mailbox step needs before it can actually send.
+export function mailboxSecretsReady(via: string): boolean {
+  if (!Deno.env.get("MAILBOX_TOKEN_ENCRYPTION_KEY")) return false;
+  return via === "gmail"
+    ? Boolean(Deno.env.get("GOOGLE_CLIENT_ID") && Deno.env.get("GOOGLE_CLIENT_SECRET"))
+    : Boolean(Deno.env.get("MICROSOFT_CLIENT_ID") && Deno.env.get("MICROSOFT_CLIENT_SECRET"));
+}
+
+// True when the policy route for this user has at least one mailbox step
+// whose provider secrets are configured — i.e. automation mail can send
+// with NO Resend configuration at all. Used by the activation gate.
+export async function hasUsableMailboxRoute(
+  admin: AdminClient,
+  userId: string,
+): Promise<boolean> {
+  const route = await resolveRoute(admin, userId);
+  return route.steps.some((s) => s.via !== "resend" && mailboxSecretsReady(s.via));
+}
+
 // Resolves the route for the user a job belongs to (the automation owner =
 // the member responsible for the contact in this data model). Never throws:
 // any lookup problem degrades to the plain Resend route, which is the

@@ -191,8 +191,23 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ error: "template_inactive" }, 422);
     }
     const templateName = typeof template.name === "string" ? template.name.trim() : "";
-    const templateSubject = typeof template.subject === "string" ? template.subject.trim() : "";
-    const templateBody = typeof template.body_text === "string" ? template.body_text.trim() : "";
+    const rawSubject = typeof template.subject === "string" ? template.subject.trim() : "";
+    const rawBody = typeof template.body_text === "string" ? template.body_text.trim() : "";
+    // A test send goes to the agent themself, so merge tags render with
+    // sample/agent values — never literal {{first_name}} in the inbox or
+    // the Recent Test Sends list. Same allowlisted tags as automation.
+    const agentFirstName = senderProfile.display_name.trim().split(/\s+/)[0] || "there";
+    const sampleValues: Record<string, string> = {
+      first_name: agentFirstName,
+      full_name: senderProfile.display_name,
+      email: replyToEmail,
+      agent_name: senderProfile.display_name,
+    };
+    const renderSample = (text: string): string =>
+      text.replace(/\{\{\s*(first_name|full_name|email|agent_name)\s*\}\}/g,
+        (_m, tag: string) => sampleValues[tag] ?? "");
+    const templateSubject = renderSample(rawSubject);
+    const templateBody = renderSample(rawBody);
     if (
       !templateName || templateName.length > 100 ||
       !templateSubject || templateSubject.length > 200 ||

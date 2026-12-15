@@ -57,16 +57,18 @@ App.leadFile = (function () {
     { key: "preferred_area", label: "Preferred area" },
     // Phase 2E. The deployed importer already reads `status`, so a Stage
     // column from another CRM lands where the agent expects it.
-    { key: "status", label: "Stage" }
+    { key: "status", label: "Stage" },
+    // Easy follow-up Phase 2: without a Type column every file import
+    // landed as Buyer, so seller follow-up plans never matched them.
+    { key: "type", label: "Type (Buyer / Seller)" }
   ];
 
   // Phase 2E. Columns we RECOGNISE but cannot import, so the preview can
   // name them instead of leaving the agent to wonder why their data went
-  // nowhere. import-lead-file is deployed and reads a fixed set of keys
-  // (full_name, email, phone, type, status, source, temperature, budget,
-  // preferred_area, notes, tags) - anything else it silently ignores, and
-  // offering a mapping that silently does nothing would be worse than
-  // saying so.
+  // nowhere. import-lead-file reads a fixed set of keys (full_name, email,
+  // phone, type, status, source, budget, preferred_area, notes, tags) -
+  // anything else it silently ignores, and offering a mapping that
+  // silently does nothing would be worse than saying so.
   const UNSUPPORTED_FIELDS = {
     birthday: "Birthday"
   };
@@ -89,6 +91,8 @@ App.leadFile = (function () {
     // Phase 2E. "Stage" is what Follow Up Boss calls it, "Status" and
     // "Category" what most others do.
     status: ["stage", "status", "leadstatus", "contactstatus", "pipelinestage", "leadstage"],
+    // "Lead Type" is what the Google Sheets importer calls it too.
+    type: ["type", "contacttype", "leadtype", "clienttype", "buyerseller", "role"],
     birthday: ["birthday", "birthdate", "dateofbirth", "dob", "bday"]
   };
 
@@ -103,7 +107,7 @@ App.leadFile = (function () {
       "phone2", "mobilephone1", "primaryphonenumber"],
     notes: ["background", "description", "details", "additionalnotes", "generalnotes"],
     // Wise Agent: "Categories", "Referred By".
-    source: ["referredby", "referral", "leadtype", "howtheyfoundyou"],
+    source: ["referredby", "referral", "howtheyfoundyou"],
     tags: ["categories", "groups", "group", "lists", "list"],
     preferred_area: ["mailingcity", "homecity", "town"],
     status: ["ranking", "rating"]
@@ -305,6 +309,20 @@ App.leadFile = (function () {
     return mapping.indexOf("email") !== -1 || mapping.indexOf("phone") !== -1;
   }
 
+  // The contact types the CRM (and its follow-up plan audiences) use.
+  // Anything else becomes "" so the server default (Buyer) applies rather
+  // than an unrecognised type no plan can ever match.
+  const CONTACT_TYPES = {
+    buyer: "Buyer", buy: "Buyer",
+    seller: "Seller", sell: "Seller",
+    investor: "Investor",
+    referralpartner: "Referral Partner", referral: "Referral Partner"
+  };
+  function normalizeType(value) {
+    const key = String(value || "").toLowerCase().replace(/[^a-z]+/g, "");
+    return CONTACT_TYPES[key] || "";
+  }
+
   function buildRow(cells, mapping) {
     const pick = (key) => {
       const i = mapping.indexOf(key);
@@ -323,7 +341,11 @@ App.leadFile = (function () {
       // Only sent when the agent mapped a column to it, so an unmapped
       // import keeps the server's own default ("New Lead") rather than
       // overwriting it with a blank.
-      status: pick("status")
+      status: pick("status"),
+      // Blank when unmapped/unrecognised: server defaults to Buyer.
+      // Existing contacts are never re-typed by an import (DB fills only
+      // empty fields and does not touch type/status).
+      type: normalizeType(pick("type"))
     };
   }
 
@@ -407,7 +429,7 @@ App.leadFile = (function () {
   }
 
   function templateCsv() {
-    return "Full name,Email,Phone,Lead source,Notes,Tags,Budget,Preferred area\r\n";
+    return "Full name,Email,Phone,Type,Stage,Lead source,Notes,Tags,Budget,Preferred area\r\n";
   }
 
   function newImportId() {
@@ -422,7 +444,7 @@ App.leadFile = (function () {
   return {
     MAX_FILE_BYTES, MAX_ROWS, ROW_LIMIT_MESSAGE, resetTimeText, PREVIEW_ROWS, EXTENSIONS, FIELDS, LIBRARIES, REASONS,
     checkFile, loadLibrary, readFile, parseCsvText, parseWorkbook, splitSheet,
-    normalizeHeader, autoMap, hasContactColumn, buildRow, checkRow, analyze,
+    normalizeHeader, autoMap, hasContactColumn, buildRow, checkRow, analyze, normalizeType,
     unsupportedColumns, detectFormat, UNSUPPORTED_FIELDS, EXPORT_FORMATS,
     toSubmission, templateCsv, newImportId
   };

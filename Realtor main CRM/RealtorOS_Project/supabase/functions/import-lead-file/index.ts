@@ -45,6 +45,23 @@ const FIELD_LIMITS: Record<string, number> = {
   budget: 50,
   preferred_area: 300,
 };
+// The contact types the CRM (and its follow-up plan audiences) use.
+// Anything else becomes "" so the database default (Buyer) applies rather
+// than an unrecognised type no plan can ever match. Mirrors lead-file.js.
+const CONTACT_TYPES: Record<string, string> = {
+  buyer: "Buyer",
+  buy: "Buyer",
+  seller: "Seller",
+  sell: "Seller",
+  investor: "Investor",
+  referralpartner: "Referral Partner",
+  referral: "Referral Partner",
+};
+export function cleanType(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const key = value.toLowerCase().replace(/[^a-z]+/g, "");
+  return CONTACT_TYPES[key] ?? "";
+}
 const MAX_TAGS = 20;
 const MAX_TAG_LENGTH = 50;
 
@@ -89,6 +106,13 @@ export function sanitizeRow(raw: unknown): Record<string, unknown> {
     budget: cleanText(raw.budget, FIELD_LIMITS.budget),
     preferred_area: cleanText(raw.preferred_area, FIELD_LIMITS.preferred_area),
     tags: cleanTags(raw.tags),
+    // Easy follow-up Phase 2: these were dropped here, so every file
+    // import landed as Buyer / New Lead whatever the file said and
+    // seller follow-up plans never matched. The database already reads
+    // both (defaults Buyer / New Lead when blank) and never re-types or
+    // re-stages an existing contact on a file import.
+    type: cleanType(raw.type),
+    status: cleanText(raw.status, 100),
   };
   const email = row.email as string;
   const phoneDigits = (row.phone as string).replace(/[^0-9]+/g, "");

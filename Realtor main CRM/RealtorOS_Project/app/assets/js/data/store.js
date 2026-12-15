@@ -829,6 +829,7 @@ App.store = (function () {
     // resend-webhook, email-unsubscribe or process-automation Edge
     // Functions, and pages can only ever read the result.
     stopSummary: (ruleId, opts) => D().getAutomationStopSummary(ruleId, opts),
+    followupStats: () => D().getFollowupStats(),
     contactLifecycle: (contactId) => D().getContactLifecycleStatus(contactId),
     contactEmailStatus: (contactId) => D().getContactEmailStatus(contactId),
     // Phase 4E.2: the owner's manual fallbacks. Both go through the

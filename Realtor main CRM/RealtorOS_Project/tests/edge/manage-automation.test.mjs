@@ -148,3 +148,52 @@ test("mark action: contact lookup fails -> 503 try_again", async () => {
   assert.equal(r.body.error, "try_again");
   assert.equal(s.db.rpcCalls("realtoros_record_contact_stop_event").length, 0);
 });
+
+function seedActivatable(s) {
+  Object.assign(s.db.table("message_templates")[0], {
+    channel: "email", subject: "Hi {{first_name}}", body_text: "Hello {{first_name}}",
+  });
+  s.db.seed("automation_steps", [{
+    id: randomUUID(), user_id: OWNER, rule_id: s.ruleId, template_id: s.templateId,
+    step_order: 1, action_type: "send_email", delay_minutes: 0,
+    subject_override: null, config: {}, is_active: true,
+  }]);
+  s.db.rpc("realtoros_validate_trigger_config", () => ({ ok: true, config: {} }));
+}
+
+test("activate: Gmail mailbox route alone suffices — no Resend secrets", async () => {
+  const s = world({ ruleStatus: "draft" });
+  seedActivatable(s);
+  // Strip every Resend secret; keep worker + unsubscribe + Gmail secrets.
+  const { RESEND_API_KEY, RESEND_SENDING_DOMAIN, ...rest } = WORKER_ENV;
+  globalThis.__edge.setEnv({
+    ...rest, SUPABASE_ANON_KEY: "anon",
+    GOOGLE_CLIENT_ID: "gid", GOOGLE_CLIENT_SECRET: "gsecret",
+    MAILBOX_TOKEN_ENCRYPTION_KEY: Buffer.from(new Uint8Array(32).fill(7)).toString("base64"),
+  });
+  handler = await globalThis.__edge.load("manage-automation");
+  s.db.seed("workspace_members", [{
+    id: randomUUID(), workspace_id: s.db.table("automation_rules")[0].workspace_id,
+    user_id: OWNER, role: "owner", status: "active", created_at: "2026-09-01T00:00:00Z",
+  }]);
+  s.db.seed("mailbox_connections", [{
+    id: randomUUID(), workspace_id: s.db.table("automation_rules")[0].workspace_id,
+    user_id: OWNER, kind: "personal", provider: "gmail",
+    email_address: "agent@gmail.com", refresh_token_ciphertext: "x",
+    refresh_token_iv: "y", status: "connected",
+  }]);
+  const r = await call({ action: "activate_rule", rule_id: s.ruleId });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(s.db.table("automation_rules")[0].status, "active");
+});
+
+test("activate: no mailbox and no Resend -> provider_not_configured", async () => {
+  const s = world({ ruleStatus: "draft" });
+  seedActivatable(s);
+  const { RESEND_API_KEY, RESEND_SENDING_DOMAIN, ...rest } = WORKER_ENV;
+  globalThis.__edge.setEnv({ ...rest, SUPABASE_ANON_KEY: "anon" });
+  handler = await globalThis.__edge.load("manage-automation");
+  const r = await call({ action: "activate_rule", rule_id: s.ruleId });
+  assert.equal(r.status, 422);
+  assert.equal(r.body.error, "provider_not_configured");
+});

@@ -78,7 +78,8 @@ test("start_automation defaults to false and must be a boolean", async () => {
 test("server-side re-validation and sanitizing of every field", async () => {
   const db = fakeDb();
   await call(valid({ rows: [
-    { full_name: "  Ann\u0000\u0007  Lee ", email: " ANN@Example.COM ", phone: "(555) 100-2000", notes: "line1\nline2\u0001", tags: "buyer, hot ,buyer", budget: 450000, extra: "dropped" },
+    { full_name: "  Ann\u0000\u0007  Lee ", email: " ANN@Example.COM ", phone: "(555) 100-2000", notes: "line1\nline2\u0001", tags: "buyer, hot ,buyer", budget: 450000, extra: "dropped", type: "seller", status: " Qualified " },
+    { email: "uma@example.com", type: "landlord", status: 42 },
     { email: "not-an-email" },
     { phone: "12" },
     { full_name: "Nobody" },
@@ -89,8 +90,12 @@ test("server-side re-validation and sanitizing of every field", async () => {
   assert.deepEqual(rows[0], {
     full_name: "Ann Lee", email: "ann@example.com", phone: "(555) 100-2000", source: "",
     notes: "line1\nline2", budget: "450000", preferred_area: "", tags: ["buyer", "hot"],
+    // Easy follow-up Phase 2: type/status are no longer dropped here.
+    type: "Seller", status: "Qualified",
   });
-  assert.deepEqual(rows.slice(1).map((r) => r._invalid), ["invalid_email", "invalid_phone", "missing_contact_channel", "row_not_object", "invalid_email"]);
+  assert.equal(rows[1].type, "", "unknown type falls back to the database default (Buyer)");
+  assert.equal(rows[1].status, "42");
+  assert.deepEqual(rows.slice(2).map((r) => r._invalid), ["invalid_email", "invalid_phone", "missing_contact_channel", "row_not_object", "invalid_email"]);
 });
 
 test("limits: 500 rows per file in one request, request byte cap, bad ids / names", async () => {
@@ -201,4 +206,42 @@ test("end to end (real SQL): the daily limit of 200 new contacts, reported apart
 
   const after = await call({ action: "quota" }, { token: "quota-owner" });
   assert.deepEqual(after.body.quota, r.body.quota);
+});
+
+test("end to end (real SQL): a Seller row imports as Seller with its stage; an existing contact is never re-typed or auto-enrolled", async (t) => {
+  if (!pg) return t.skip("PGlite not installed");
+  const owner = randomUUID();
+  await pg.query(`insert into auth.users (id) values ($1)`, [owner]);
+  const db = pgBackedDb();
+  db.users.set("seller-owner", owner);
+
+  const first = await call({ import_id: randomUUID(), file_name: "sellers.csv", start_automation: true, rows: [
+    { full_name: "Sue Seller", email: "sue@example.com", type: "seller", status: "Qualified" },
+    { full_name: "Bob Buyer", email: "bob@example.com" },
+  ] }, { token: "seller-owner" });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.imported, 2);
+  const sue = (await pg.query(`select type, status from public.contacts where user_id = $1 and email = 'sue@example.com'`, [owner])).rows[0];
+  assert.deepEqual(sue, { type: "Seller", status: "Qualified" });
+  const bob = (await pg.query(`select type, status from public.contacts where user_id = $1 and email = 'bob@example.com'`, [owner])).rows[0];
+  assert.deepEqual(bob, { type: "Buyer", status: "New Lead" }, "no Type column keeps the old defaults");
+
+  // Re-importing an existing contact as Seller with follow-ups on must
+  // not re-type/re-stage them, and must not create a contact_created
+  // automation event for them (existing contacts never auto-enrolled).
+  const before = (await pg.query(
+    `select count(*)::int n from public.automation_trigger_events e
+       join public.contacts c on c.id = e.contact_id
+      where e.user_id = $1 and c.email = 'bob@example.com' and e.event_type = 'contact_created'`, [owner])).rows[0].n;
+  const again = await call({ import_id: randomUUID(), file_name: "sellers.csv", start_automation: true, rows: [
+    { full_name: "Bob Buyer", email: "bob@example.com", type: "Seller", status: "Qualified" },
+  ] }, { token: "seller-owner" });
+  assert.equal(again.body.imported, 0);
+  const bobAfter = (await pg.query(`select type, status from public.contacts where user_id = $1 and email = 'bob@example.com'`, [owner])).rows[0];
+  assert.deepEqual(bobAfter, { type: "Buyer", status: "New Lead" });
+  const after = (await pg.query(
+    `select count(*)::int n from public.automation_trigger_events e
+       join public.contacts c on c.id = e.contact_id
+      where e.user_id = $1 and c.email = 'bob@example.com' and e.event_type = 'contact_created'`, [owner])).rows[0].n;
+  assert.equal(after, before, "no new automation event for an existing contact");
 });

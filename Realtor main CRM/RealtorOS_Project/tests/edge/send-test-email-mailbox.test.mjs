@@ -43,7 +43,7 @@ function scenario({ mailbox = false } = {}) {
   }]);
   db.seed("message_templates", [{
     id: TEMPLATE, user_id: USER, name: "Intro", channel: "email",
-    subject: "Hello there", body_text: "Test body", is_active: true,
+    subject: "How is the new place, {{first_name}}?", body_text: "Hi {{first_name}}, from {{agent_name}}", is_active: true,
   }]);
   if (mailbox) {
     db.seed("workspace_members", [{
@@ -118,6 +118,8 @@ test("mailbox test send: fresh claim sends via Gmail — Resend not configured, 
   assert.equal(body.message.provider_message_id, "gmail_msg_9");
   assert.equal(calls.filter((u) => u.includes("api.resend.com")).length, 0);
   const row = db.table("outbound_messages")[0];
+  assert.equal(row.subject, "How is the new place, Agent?", "test send renders merge tags with sample/agent values");
+  assert.equal(row.body_snapshot, "Hi Agent, from Agent Smith");
   assert.equal(row.provider, "gmail");
   assert.equal(row.status, "sent");
 });

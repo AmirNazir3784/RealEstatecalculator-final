@@ -2103,6 +2103,38 @@ App.data = (function () {
     };
   }
 
+  // Easy follow-up Today card counts (Phase 3). Read-only
+  // head-counts over the existing enrollment / outbound / job
+  // tables under the same RLS as the list reads above — no new
+  // table, RPC or migration, and no body/subject/recipient column
+  // is ever selected. leadsInFollowup counts distinct contacts
+  // with an active enrollment (one column, capped read).
+  async function getFollowupStats() {
+    requireUser();
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const [activeContacts, sent, replies, nextJob] = await Promise.all([
+      client().from("automation_enrollments").select("contact_id")
+        .eq("status", "active").range(0, 1999),
+      client().from("outbound_messages").select("id", { count: "exact", head: true })
+        .eq("message_kind", "automation").gte("sent_at", weekAgo),
+      client().from("automation_enrollments").select("id", { count: "exact", head: true })
+        .eq("status", "stopped").eq("stop_reason", "reply"),
+      client().from("automation_jobs").select("scheduled_at")
+        .eq("job_type", "send_email").eq("status", "pending")
+        .order("scheduled_at", { ascending: true }).range(0, 0),
+    ]);
+    for (const res of [activeContacts, sent, replies, nextJob]) {
+      if (res.error) throw res.error;
+    }
+    const distinct = new Set((activeContacts.data || []).map((row) => row.contact_id));
+    return {
+      leadsInFollowup: distinct.size,
+      sentThisWeek: sent.count || 0,
+      repliesPaused: replies.count || 0,
+      nextEmailAt: nextJob.data && nextJob.data[0] ? nextJob.data[0].scheduled_at : null,
+    };
+  }
+
   const CONTACT_LIFECYCLE_COLUMNS = "id,reply_detected_at,unsubscribe_detected_at";
   async function getContactLifecycleStatus(contactId) {
     if (typeof contactId !== "string" || !contactId.trim()) throw new Error("A valid contact id is required.");
@@ -3128,7 +3160,7 @@ App.data = (function () {
     manualEnrollContact, retryAutomationJob,
     getContactEmailStatus, markContactReplied, markContactUnsubscribed,
     listAutomationEnrollments, listAutomationJobs, listAutomationRuns, listAutomationFailuresForRule,
-    getAutomationStopSummary, getContactLifecycleStatus,
+    getAutomationStopSummary, getContactLifecycleStatus, getFollowupStats,
     getEmailSenderProfile, saveEmailSenderProfile, listRecentTestOutboundMessages, sendTestEmail, sendDirectEmail,
     getMailboxStatus, startMailboxConnect, disconnectMailbox, setMailboxPolicy,
     listMembers, listInvitations, inviteMember, revokeInvitation,
