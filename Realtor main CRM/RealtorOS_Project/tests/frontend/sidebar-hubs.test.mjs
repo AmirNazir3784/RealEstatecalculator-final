@@ -125,10 +125,15 @@ domTest("a solo owner sees the six hubs, in order, and no Team", async () => {
   assert.ok(p.document.getElementById("sidebarSettingsBtn"), "and Settings, pinned below");
 });
 
-domTest("a team owner with team_manage gets Team as well", async () => {
+domTest("a team owner with team_manage gets no Team hub in the sidebar", async () => {
   const p = await shell({ team: true, manage: true });
-  assert.deepEqual(p.hubLabels(), SOLO.concat(["Team"]));
-  assert.ok(p.hubTargets().includes("/team"));
+  assert.deepEqual(p.hubLabels(), SOLO,
+    "Team lives in Settings -> Team & Access, not the sidebar");
+  assert.ok(!p.hubTargets().includes("/team"));
+  // The /team route itself is preserved and still renders.
+  await p.visit("/team");
+  assert.deepEqual(p.rendered, ["teamDashboard.render"]);
+  assert.equal(p.tabBarShown(), false);
 });
 
 domTest("an agent in team mode without team_manage does not get Team", async () => {
@@ -199,7 +204,7 @@ domTest("every page in the old menu remains reachable through hubs and template 
     "/dashboard", "/daily", "/contacts", "/buyer", "/seller", "/referrals",
     "/properties", "/pipeline", "/commission", "/automation", "/email-templates",
     "/scheduler", "/content", "/prompts", "/activities", "/tasks", "/calendar",
-    "/finances", "/goals", "/reports", "/settings", "/team",
+    "/finances", "/goals", "/reports", "/settings",
   ];
   const lost = OLD_MENU.filter((path) => !reachable.has(path));
   assert.deepEqual(lost, [], "pages with no way in: " + JSON.stringify(lost));
@@ -246,7 +251,7 @@ domTest("the tab bar is on list pages and absent on detail pages", async () => {
   assert.equal(p.tabBarShown(), false);
   assert.equal(p.activeHub(), "deals");
 
-  // Today and Team have one page each, so a bar would be a row of one.
+  // Today has one page, and /team has no hub, so neither gets a bar.
   await p.visit("/daily");
   assert.equal(p.tabBarShown(), false);
   await p.visit("/team");

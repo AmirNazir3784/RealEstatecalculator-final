@@ -137,7 +137,7 @@ App.app = (function () {
   /* ============================================================
      HUBS — the one-level sidebar, and the tab bar under it.
 
-     Seven destinations, each a HUB. A hub is not a new kind of page:
+     Six destinations, each a HUB. A hub is not a new kind of page:
      it is a name for a group of pages that already exist, and it links
      to the first of them the person is allowed to see. The pages below
      it become tabs. Two levels of menu became one level plus a tab bar,
@@ -168,8 +168,9 @@ App.app = (function () {
     { id: "plans", section: "grow",    get label() { return App.i18n.t("Follow-up Plans"); }, icon: "zap",
       tabs: ["/automation", "/email-templates", "/content", "/prompts", "/automation/activity"] },
     { id: "reports", section: "grow", get label() { return App.i18n.t("Reports"); },         icon: "chart",
-      tabs: ["/dashboard", "/reports", "/finances", "/goals", "/referrals", "/activities"] },
-    { id: "team", section: "grow", get label() { return App.i18n.t("Team"); },            icon: "users",   tabs: ["/team"] }
+      tabs: ["/dashboard", "/reports", "/finances", "/goals", "/referrals", "/activities"] }
+    // No Team hub: team management lives in Settings -> Team & Access.
+    // The /team route itself is preserved in ROUTES above.
   ];
 
   // The tab's own name. Short, because it sits next to five others -
@@ -585,7 +586,7 @@ App.app = (function () {
     }).filter(Boolean);
   }
 
-  // One level. Seven items at most, each going straight to a page.
+  // One level. Six items at most, each going straight to a page.
   //
   // The two-rail version that was here put every destination two clicks
   // away and hid which section you were in behind a selected rail
