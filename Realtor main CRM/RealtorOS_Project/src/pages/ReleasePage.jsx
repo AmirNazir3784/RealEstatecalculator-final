@@ -1104,9 +1104,11 @@ function DailyView() {
           <h1 class="today-greeting">{greetingText(t, state)}</h1>
           <div class="today-sub">
             {U().formatDate(today, "long")} ·{" "}
-            {total
-              ? t("{0} item(s) need you — the top priorities are first.", total)
-              : t("Nothing urgent. Follow-ups are working for you.")}
+            {total === 1
+              ? t("{0} item needs you — the top priorities are first.", total)
+              : total
+                ? t("{0} items need you — the top priorities are first.", total)
+                : t("Nothing urgent. Follow-ups are working for you.")}
           </div>
         </div>
         <button type="button" class="btn btn-primary" data-today-add-lead onClick={addLead}>

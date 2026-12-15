@@ -3638,9 +3638,12 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---- Today easy (approved mockup): greeting, max 3 priorities,
    follow-ups + tasks | pipeline + deadlines, lists below ---- */
-.today-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 4px 0 16px; flex-wrap: wrap; }
-.today-greeting { font-family: var(--font-display); font-size: 32px; font-weight: 600; color: var(--text-strong); margin: 0; line-height: 1.15; }
-.today-sub { color: var(--text-muted); font-size: 14px; margin-top: 5px; }
+/* Pull Today up toward the topbar: the shell's 28px top padding left a
+   visible empty band above the greeting on this screen only. */
+#page:has(.today-easy) { padding-top: 14px; }
+.today-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 0 0 16px; flex-wrap: wrap; }
+.today-greeting { font-family: var(--font-display); font-size: 40px; font-weight: 600; color: var(--text-strong); margin: 0; line-height: 1.12; letter-spacing: -0.01em; }
+.today-sub { color: var(--text-muted); font-size: 15px; margin-top: 6px; }
 .today-priorities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
 .today-prio { padding: 16px 18px; display: flex; flex-direction: column; margin: 0; }
 .today-prio-tag { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
@@ -3684,7 +3687,8 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 900px) {
   .today-priorities { grid-template-columns: 1fr; }
   .today-cols { grid-template-columns: 1fr; }
-  .today-greeting { font-size: 26px; }
+  #page:has(.today-easy) { padding-top: 10px; }
+  .today-greeting { font-size: 30px; }
   .today-head .btn { min-height: 44px; }
 }
 

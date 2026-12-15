@@ -10,6 +10,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { browser, settle, SKIP_DOM } from "../helpers/browser.mjs";
+import { readFileSync } from "node:fs";
 
 const SCRIPTS = [
   "assets/js/core/utils.js",
@@ -455,6 +456,8 @@ domTest("greeting, max 3 priorities, pipeline bars from real deals", async () =>
     ],
   });
   assert.match(p.pane.querySelector(".today-greeting").textContent, /Good (morning|afternoon|evening), Dana/);
+  assert.match(p.pane.querySelector(".today-sub").textContent, /\d+ items need you/, "plural subtitle");
+  assert.doesNotMatch(p.pane.querySelector(".today-sub").textContent, /item\(s\)/);
   const prios = Array.from(p.pane.querySelectorAll("[data-today-priority]"));
   assert.equal(prios.length, 3, "never more than 3 priority cards");
   assert.match(prios[0].textContent, /Past due/);
@@ -467,6 +470,13 @@ domTest("greeting, max 3 priorities, pipeline bars from real deals", async () =>
   assert.doesNotMatch(pipe, /Closed/, "terminal stages are not pipeline");
 });
 
+domTest("subtitle uses singular for exactly one item", async () => {
+  const p = await today({
+    contacts: [contact({ id: "o1", name: "Overdue One", nextFollowUp: "2026-10-12" })],
+  });
+  assert.match(p.pane.querySelector(".today-sub").textContent, /1 item needs you/);
+});
+
 domTest("task checkbox completes through the store and shows Done", async () => {
   const p = await today({
     tasks: [{ id: "tk1", title: "Ring the lender", status: "Open", dueDate: TODAY, priority: "High" }],
@@ -476,4 +486,12 @@ domTest("task checkbox completes through the store and shows Done", async () => 
   box.click();
   await settle(p.window);
   assert.equal(JSON.stringify(p.writes), JSON.stringify([["tasks.update", "tk1", { status: "Completed" }]]));
+});
+
+test("greeting is larger and Today top spacing is tightened", () => {
+  const css = readFileSync(new URL("../../app/assets/css/realtoros.css", import.meta.url), "utf8");
+  assert.match(css, /#page:has\(\.today-easy\) \{ padding-top: 14px; \}/);
+  assert.match(css, /\.today-greeting \{[^}]*font-size: 40px;/);
+  assert.match(css, /\.today-greeting \{ font-size: 30px; \}/);
+  assert.match(css, /\.today-head \{[^}]*margin: 0 0 16px;/);
 });
