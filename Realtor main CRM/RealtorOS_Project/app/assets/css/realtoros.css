@@ -3560,6 +3560,58 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 
 .today-more { padding: 12px 16px; }
 
+/* ---- Today easy (approved mockup): greeting, max 3 priorities,
+   follow-ups + tasks | pipeline + deadlines, lists below ---- */
+.today-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 4px 0 16px; flex-wrap: wrap; }
+.today-greeting { font-family: var(--font-display); font-size: 32px; font-weight: 600; color: var(--text-strong); margin: 0; line-height: 1.15; }
+.today-sub { color: var(--text-muted); font-size: 14px; margin-top: 5px; }
+.today-priorities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.today-prio { padding: 16px 18px; display: flex; flex-direction: column; margin: 0; }
+.today-prio-tag { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.today-prio-danger { color: var(--danger); }
+.today-prio-warning { color: var(--warning); }
+.today-prio-accent { color: var(--accent-ink); }
+.today-prio-title { font-size: 15px; font-weight: 700; color: var(--text-strong); margin: 7px 0 4px; line-height: 1.35; overflow-wrap: anywhere; }
+.today-prio-desc { font-size: 12px; color: var(--text-muted); line-height: 1.45; flex: 1; margin: 0; }
+.today-prio-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.today-prio-actions .btn { min-height: 44px; }
+.today-prio .fu-btn { min-width: 0; padding-left: 12px; padding-right: 12px; }
+.today-allclear { text-align: center; padding: 34px 24px; margin-bottom: 14px; }
+.today-allclear-mark { width: 52px; height: 52px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; font-size: 24px; margin: 0 auto 14px; }
+.today-allclear h2 { font-family: var(--font-display); font-size: 22px; color: var(--text-strong); margin: 0 0 6px; }
+.today-allclear p { font-size: 13px; color: var(--text-muted); line-height: 1.55; max-width: 460px; margin: 0 auto; }
+.today-allclear .today-prio-actions { justify-content: center; }
+.today-cols { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; align-items: start; margin-bottom: 14px; }
+.today-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.today-stack > .card, .today-stack > section.card { margin: 0; }
+.today-task-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--border-inset); }
+.today-check { width: 24px; height: 24px; min-width: 24px; border: 1.5px solid var(--border-strong); border-radius: 6px; background: var(--card); color: var(--accent-text); cursor: pointer; display: grid; place-items: center; font-size: 13px; margin-top: 2px; padding: 0; }
+.today-check-done { background: var(--accent); border-color: var(--accent); }
+.today-task-main { flex: 1; min-width: 0; }
+.today-task-title { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--text-strong); cursor: pointer; text-align: left; min-height: 24px; overflow-wrap: anywhere; }
+.today-task-done { color: var(--text-muted); text-decoration: line-through; }
+.today-empty-inline { margin-top: 12px; }
+.today-empty-inline strong { color: var(--text-strong); font-size: 14px; }
+.today-empty-inline p { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 4px 0 12px; }
+.today-pipe { display: flex; flex-direction: column; gap: 11px; margin-top: 14px; }
+.today-pipe-row { display: block; text-decoration: none; font-size: 12px; min-height: 32px; }
+.today-pipe-label { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+.today-pipe-label strong { color: var(--text-strong); }
+.today-pipe-label span { color: var(--text-muted); white-space: nowrap; }
+.today-pipe-bar { display: block; height: 8px; background: var(--border-inset); border-radius: 99px; overflow: hidden; }
+.today-pipe-fill { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.today-pipe-fill-1 { background: var(--info); }
+.today-pipe-fill-2 { background: var(--warning); }
+.today-deadline-row { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 11px 0; border-top: 1px solid var(--border-inset); font-size: 13px; text-decoration: none; color: inherit; min-height: 44px; }
+.today-deadline-main { min-width: 0; }
+.today-deadline-main .today-row-last { display: block; font-size: 12px; margin-top: 2px; }
+@media (max-width: 900px) {
+  .today-priorities { grid-template-columns: 1fr; }
+  .today-cols { grid-template-columns: 1fr; }
+  .today-greeting { font-size: 26px; }
+  .today-head .btn { min-height: 44px; }
+}
+
 /* ---- the one-tap bar ---- */
 .fu-bar {
   display: flex;
