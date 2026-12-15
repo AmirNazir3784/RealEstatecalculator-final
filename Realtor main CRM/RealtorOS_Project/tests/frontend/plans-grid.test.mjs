@@ -155,6 +155,17 @@ test("activity keeps its list without plan stats or filters", async (t) => {
   }
 });
 
+test("loading shows one message: the centered spinner only", () => {
+  const src = readFileSync(
+    new URL("../../src/pages/AutomationPage.jsx", import.meta.url),
+    "utf8",
+  );
+  assert.doesNotMatch(src, /Loading sequences…/,
+    "no duplicate top live-status line while loading");
+  assert.match(src, /<LoadingState label=\{t\("automation sequences"\)\} \/>/,
+    "centered spinner kept");
+});
+
 test("plan grid CSS is two-column, token-based and responsive", () => {
   const css = readFileSync(
     new URL("../../app/assets/css/realtoros.css", import.meta.url),

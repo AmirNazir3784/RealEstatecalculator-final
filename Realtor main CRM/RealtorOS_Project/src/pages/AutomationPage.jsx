@@ -1846,7 +1846,9 @@ function AutomationPage({ activityOnly = false }) {
     await Promise.resolve();
     setExpandedRuleId(null);
     setExpandedActivityRuleId(null);
-    setLiveStatus({ text: t("Loading sequences…"), kind: "" });
+    // No live-status text while loading: the centered LoadingState
+    // spinner below already says "Loading automation sequences…".
+    setLiveStatus({ text: "", kind: "" });
     try {
       const [rulesRes, templatesRes, profileRes, mailboxRes] = await Promise.all([
         S().automationRules.list(),
