@@ -4,6 +4,7 @@ import { useI18n } from "../hooks/useI18n.js";
 import {
   Card,
   CustomFieldsSection,
+  EmptyState,
   FilterBar,
   FormField,
   Icon,
@@ -174,9 +175,10 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
     <>
       <div class="modal-body">
         <form ref={formRef} id="dealForm" onSubmit={onSubmit} noValidate>
-          <div class="form-grid">
+          <div class="form-grid deal-grid">
             <FormField
               label={t("Deal Name")}
+              htmlFor="dfName"
               required
               full
               error={errors.name ? t("Deal name is required.") : ""}
@@ -188,16 +190,18 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
                 onInput={(e) => setName(e.target.value)}
                 placeholder="e.g. John Smith — 123 Oak Street"
                 required
+                aria-required="true"
                 autoFocus
               />
             </FormField>
 
             <FormField
               label={t("Client (Contact)")}
+              htmlFor="dfContact"
               required
               error={errors.contactId ? t("Client is required.") : ""}
             >
-              <select id="dfContact" value={contactId} onChange={(e) => setContactId(e.target.value)} required>
+              <select id="dfContact" value={contactId} onChange={(e) => setContactId(e.target.value)} required aria-required="true">
                 <option value="">— select —</option>
                 {contactOptions.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -246,7 +250,7 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
               </select>
             </FormField>
 
-            <FormField label={t("Probability (%)")} hint={t("Auto-fills from stage; edit to override.")}>
+            <FormField label={t("Probability (%)")} >
               <input
                 type="number"
                 min={0}
@@ -257,8 +261,23 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
               />
             </FormField>
 
+            <div class="deal-assigned">
+            <FormField label={t("Assigned To")}>
+              <select value={assignedToId} onChange={(e) => setAssignedToId(e.target.value)}>
+                <option value="">— unassigned —</option>
+                {teamMemberOptions.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                    {m.active === false ? t(" (inactive)") : ""}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+            </div>
+
             <FormField
               label={`${t("Sale Price")} (${U().currencySymbol(cur)})`}
+              htmlFor="dfSalePrice"
               required
               error={errors.salePrice ? t("Sale price must be greater than zero.") : ""}
             >
@@ -270,11 +289,13 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
                 value={salePrice}
                 onInput={(e) => setSalePrice(e.target.value)}
                 required
+                aria-required="true"
               />
             </FormField>
 
             <FormField
               label={t("Commission Rate (%)")}
+              htmlFor="dfRate"
               required
               error={errors.commissionRate ? t("Commission rate must be greater than zero.") : ""}
             >
@@ -287,7 +308,12 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
                 value={commissionRate}
                 onInput={(e) => setCommissionRate(e.target.value)}
                 required
+                aria-required="true"
               />
+            </FormField>
+
+            <FormField label={t("Close Date")}>
+              <input type="date" value={closeDate} onInput={(e) => setCloseDate(e.target.value)} />
             </FormField>
 
             <FormField label={t("Offer Date")}>
@@ -296,10 +322,6 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
 
             <FormField label={t("Contract Date")}>
               <input type="date" value={contractDate} onInput={(e) => setContractDate(e.target.value)} />
-            </FormField>
-
-            <FormField label={t("Close Date")}>
-              <input type="date" value={closeDate} onInput={(e) => setCloseDate(e.target.value)} />
             </FormField>
 
             <FormField label={t("Team Split (%)")}>
@@ -365,20 +387,8 @@ function DealModalBody({ editing, id, initial, cur, contactOptions, propertyOpti
               </div>
             </div>
 
-            <FormField label={t("Assigned To")}>
-              <select value={assignedToId} onChange={(e) => setAssignedToId(e.target.value)}>
-                <option value="">— unassigned —</option>
-                {teamMemberOptions.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                    {m.active === false ? t(" (inactive)") : ""}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-
             <FormField label={t("Notes")} full>
-              <textarea rows={3} value={notes} onInput={(e) => setNotes(e.target.value)} />
+              <textarea rows={2} value={notes} onInput={(e) => setNotes(e.target.value)} />
             </FormField>
           </div>
           <CustomFieldsSection entity="deal" recordId={editing ? id : null} />
@@ -453,6 +463,7 @@ async function openDealModal(id, prefill) {
   openPreactModal({
     title: editing ? "Edit Deal" : "Add Deal",
     wide: true,
+    extraClass: "deal-modal",
     renderContent: (handle) => (
       <DealModalBody
         editing={editing}
@@ -514,8 +525,8 @@ function DealsTable({ deals, cur, showNet, state }) {
   const U = window.App.util;
   const C = window.App.commission;
   return (
-    <div class="table-wrap table-wrap-scroll">
-      <table class="tbl tbl-responsive">
+    <div class="table-wrap table-wrap-scroll table-wrap-mobile-cards">
+      <table class="tbl tbl-responsive tbl-mobile-cards deals-mobile-cards">
         <thead>
           <tr>
             <th>{t("Deal")}</th>
@@ -714,20 +725,23 @@ function PipelineView({ container }) {
       {view === "pipeline" ? (
         activeOnly.length === 0 && !searchQ ? (
           <div class="card">
-            <div class="empty">
-              <div class="empty-icon">
-                <Icon name="columns" />
-              </div>
-              <h3>{t("No deals yet")}</h3>
-              <p>
-                {t(
-                  "Create your first deal to start tracking your pipeline. Link it to a contact and property to see everything connect — you can also add deals from any contact's detail page.",
-                )}
-              </p>
-              <button id="addDealBtn" type="button" class="btn btn-primary" onClick={() => openDealModal(null)}>
-                {t("Create Your First Deal")}
-              </button>
-            </div>
+            <EmptyState
+              icon={<Icon name="columns" />}
+              title={t("No deals yet")}
+              description={t("When you add a deal it shows here with its stage, value and next step.")}
+              exampleLabel={t("Example")}
+              example={(
+                <>
+                  <strong>{t("123 Maple Street")}</strong>
+                  <span>{t("Ahmed Khan · Viewing · $450,000")}</span>
+                </>
+              )}
+              action={(
+                <button id="addDealBtn" type="button" class="btn btn-primary" onClick={() => openDealModal(null)}>
+                  {t("+ Add your first deal")}
+                </button>
+              )}
+            />
           </div>
         ) : (
           <div class="kanban-scroll">

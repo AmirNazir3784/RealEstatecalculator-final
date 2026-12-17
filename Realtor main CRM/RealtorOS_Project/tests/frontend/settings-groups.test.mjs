@@ -146,3 +146,47 @@ dom("empty AI Prompts library says No AI prompts found", async () => {
   assert.match(p.pane.textContent, /No AI prompts found/);
   assert.doesNotMatch(p.pane.textContent, /No ai prompts found/);
 });
+
+dom("Language & Appearance: narrow card, preview option cards, native language names, instant Saved toast", async () => {
+  const p = await settings();
+  const saved = [];
+  const toasts = [];
+  p.window.App.preferences = {
+    get: () => ({ theme: "light", language: "en" }),
+    set: async (patch) => { saved.push(patch); return patch; },
+  };
+  p.window.App.app.toast = (msg, kind) => toasts.push([msg, kind]);
+  await p.window.App.pages.release.renderSettings(p.pane, "appearance");
+  await settle(p.window);
+  assert.ok(p.pane.querySelector(".settings-v3-narrow"), "800px narrow shell");
+  assert.match(p.pane.textContent, /Personal preferences for this device and your account\./);
+  const options = Array.from(p.pane.querySelectorAll("[data-theme-option]"));
+  assert.deepEqual(options.map((e) => e.dataset.themeOption), ["light", "dark", "system"]);
+  assert.equal(options[0].getAttribute("aria-checked"), "true");
+  assert.equal(options[1].getAttribute("aria-checked"), "false");
+  assert.match(p.pane.textContent, /Bright, like paper/);
+  assert.match(p.pane.textContent, /Easy on eyes at night/);
+  assert.match(p.pane.textContent, /Follows your device/);
+  assert.equal(p.pane.querySelector("#appearanceTheme"), null, "old theme dropdown gone");
+  const langOptions = Array.from(p.pane.querySelectorAll("#appearanceLanguage option"), (e) => e.textContent.trim());
+  assert.deepEqual(langOptions, [
+    "English · English", "العربية · Arabic", "Deutsch · German", "Español · Spanish",
+    "Français · French", "Italiano · Italian", "Português · Portuguese",
+  ]);
+  assert.match(p.pane.textContent, /Changes apply instantly/);
+  options[1].click();
+  await settle(p.window);
+  assert.equal(JSON.stringify(saved), JSON.stringify([{ theme: "dark", language: "en" }]));
+  assert.equal(JSON.stringify(toasts), JSON.stringify([["Saved.", "success"]]));
+  assert.equal(p.pane.querySelector('[data-theme-option="dark"]').getAttribute("aria-checked"), "true");
+});
+
+dom("Notifications: narrow 800px shell with plain subtitle", async () => {
+  const p = await settings();
+  p.window.App.pages.pushSettings = { render: async pane => { pane.textContent = "Push settings body"; } };
+  await p.window.App.pages.release.renderSettings(p.pane, "notifications");
+  await settle(p.window);
+  assert.ok(p.pane.querySelector(".settings-v3-narrow"), "800px narrow shell");
+  assert.match(p.pane.textContent, /Get told when a lead replies, without having RealtorCRM open\./);
+  assert.match(p.pane.querySelector("#settingsContent").textContent, /Push settings body/);
+});

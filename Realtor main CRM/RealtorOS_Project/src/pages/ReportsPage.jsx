@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { mountPage } from "../ui/mount.js";
 import { useI18n } from "../hooks/useI18n.js";
-import { Card, Icon, LoadingState, PageHeader } from "../components/index.js";
+import { Card, EmptyState, Icon, LoadingState, PageHeader } from "../components/index.js";
+import { loadFollowupStats, openAddLeads } from "../components/followup.js";
 
 const DEPS = ["deals", "contacts", "activities", "tasks", "referrals", "income", "expenses", "milestones", "properties"];
 
@@ -70,7 +71,25 @@ function ReportCard({ title, badge, kpis, onExportSection, children }) {
 export function ReportsView() {
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [fuStats, setFuStats] = useState(null);
   const exportWrapRef = useRef(null);
+
+  // Real follow-up counts (leads in follow-up, emails sent this week,
+  // replies that paused a plan) from the same aggregate the Today card
+  // uses. Only when that facade exists: loadFollowupStats' per-plan
+  // fallback needs the rule list and would under-count without it, so
+  // without the aggregate the glance card derives honest numbers from
+  // the contacts/activities already loaded below instead.
+  useEffect(() => {
+    const store = window.App.store;
+    const runtime = store && store.automationRuntime;
+    if (!runtime || typeof runtime.followupStats !== "function") return undefined;
+    let cancelled = false;
+    loadFollowupStats(store, [])
+      .then((stats) => { if (!cancelled) setFuStats(stats); })
+      .catch(() => { /* keep the derived numbers */ });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -264,11 +283,91 @@ export function ReportsView() {
 
   const trendRows = overview.monthlyTrend.filter((m) => m.amount > 0 || m.count > 0);
 
+  // ---- "This week at a glance" (simple design 03) ----
+  // Headline numbers prefer the follow-up aggregate; the fallbacks are
+  // counted from rows this page already loaded, never invented.
+  const weekAgo = util.addDaysISO(today, -6);
+  const in7Days = util.addDaysISO(today, 7);
+  const in30Days = util.addDaysISO(today, 30);
+  const liveContacts = contacts.filter((c) => c.stage !== "Past Client" && c.stage !== "Lost");
+  const derivedLeadsInFollowup = liveContacts.filter((c) => c.nextFollowUp).length;
+  const newLeadsThisWeek = contacts.filter((c) => {
+    const created = c.createdAt ? String(c.createdAt).slice(0, 10) : "";
+    return created >= weekAgo && created <= today;
+  }).length;
+  const derivedEmailsSent = activities.filter((a) => {
+    const date = a.date ? String(a.date).slice(0, 10) : "";
+    return a.type === "Email" && date >= weekAgo && date <= today;
+  }).length;
+  const leadsInFollowup = fuStats && fuStats.leadsInFollowup != null
+    ? fuStats.leadsInFollowup : derivedLeadsInFollowup;
+  const emailsSent = fuStats && fuStats.sentThisWeek != null
+    ? fuStats.sentThisWeek : derivedEmailsSent;
+  const repliesPaused = fuStats ? fuStats.repliesPaused : null;
+  const overdueFollowUps = respStats
+    ? respStats.overdueNow
+    : liveContacts.filter((c) => c.nextFollowUp && c.nextFollowUp < today).length;
+
+  const closingSoon = activeDeals.filter(
+    (d) => d.closeDate && d.closeDate >= today && d.closeDate <= in30Days,
+  ).length;
+  const closingThisWeek = activeDeals.filter(
+    (d) => d.closeDate && d.closeDate >= today && d.closeDate <= in7Days,
+  ).length;
+  const pastDueClosings = activeDeals.filter(
+    (d) => d.closeDate && d.closeDate < today,
+  ).length;
+
+  // One plain action line, most urgent first, capped at three parts so
+  // it stays a sentence. The button goes to the first part's page.
+  const actionParts = [];
+  if (repliesPaused) {
+    actionParts.push({
+      text: t("call the {0} leads who replied", repliesPaused),
+      path: "/contacts",
+      button: t("View contacts"),
+    });
+  }
+  if (overdueFollowUps) {
+    actionParts.push({
+      text: t("follow up with {0} overdue leads", overdueFollowUps),
+      path: "/contacts",
+      button: t("View contacts"),
+    });
+  }
+  if (pastDueClosings) {
+    actionParts.push({
+      text: t("chase {0} deals past their closing date", pastDueClosings),
+      path: "/pipeline",
+      button: t("View deals"),
+    });
+  } else if (closingThisWeek) {
+    actionParts.push({
+      text: t("chase {0} deals closing this week", closingThisWeek),
+      path: "/pipeline",
+      button: t("View deals"),
+    });
+  }
+  if (overdueTasks) {
+    actionParts.push({
+      text: t("clear {0} overdue tasks", overdueTasks),
+      path: "/tasks",
+      button: t("View tasks"),
+    });
+  }
+  const shownActionParts = actionParts.slice(0, 3);
+  const actionSentence = shownActionParts.length
+    ? shownActionParts.map((part) => part.text).join(", ")
+      + (repliesPaused ? `. ${t("Everything else is handled automatically.")}` : ".")
+    : t("Nothing needs you right now — everything is handled automatically.");
+
+  const hasReportData = contacts.length > 0 || s.deals.length > 0 || activities.length > 0;
+
   return (
     <div>
       <PageHeader
         title={t("Reports")}
-        description={t("Business intelligence across your pipeline, commission, contacts, activities, tasks, referrals, and finances — every number is calculated live.")}
+        description={t("The headline first. Details below, only if you want them.")}
         actions={(
           <span class="action-more" id="reportExport" ref={exportWrapRef}>
             <button
@@ -305,6 +404,78 @@ export function ReportsView() {
           </span>
         )}
       />
+
+      <Card className="simple-glance" title={t("This week at a glance")}>
+        {hasReportData ? (
+          <>
+            <div class="simple-glance-stats">
+              <div class="simple-glance-stat">
+                <span class="simple-glance-num">{leadsInFollowup}</span>
+                <span class="simple-glance-label">{t("leads in follow-up")}</span>
+                <span class="simple-glance-sub">{t("▲ {0} new this week", newLeadsThisWeek)}</span>
+              </div>
+              <div class="simple-glance-stat">
+                <span class="simple-glance-num">{emailsSent}</span>
+                <span class="simple-glance-label">
+                  {fuStats && fuStats.sentThisWeek != null
+                    ? t("follow-up emails sent")
+                    : t("emails sent this week")}
+                </span>
+                <span class="simple-glance-sub">
+                  {repliesPaused != null
+                    ? t("{0} replies — plans paused", repliesPaused)
+                    : t("{0} overdue follow-ups", overdueFollowUps)}
+                </span>
+              </div>
+              <div class="simple-glance-stat">
+                <span class="simple-glance-num">{closingSoon}</span>
+                <span class="simple-glance-label">{t("deals closing soon")}</span>
+                {pastDueClosings ? (
+                  <span class="simple-glance-sub simple-glance-sub-warn">
+                    {t("{0} past their closing date", pastDueClosings)}
+                  </span>
+                ) : (
+                  <span class="simple-glance-sub">
+                    {t("{0} closing this week", closingThisWeek)}
+                  </span>
+                )}
+              </div>
+            </div>
+            <div class="simple-action">
+              <p class="simple-action-text">
+                <strong>{t("What to do:")}</strong> {actionSentence}
+              </p>
+              {shownActionParts.length ? (
+                <button
+                  type="button"
+                  class="btn btn-sm simple-action-btn"
+                  onClick={() => window.App.app.navigate(shownActionParts[0].path)}
+                >
+                  {shownActionParts[0].button}
+                </button>
+              ) : null}
+            </div>
+          </>
+        ) : (
+          <EmptyState
+            icon={<Icon name="chart" />}
+            title={t("Nothing to report yet")}
+            description={t("Add your first leads and your pipeline, follow-ups and closings will show here.")}
+            exampleLabel={t("Example")}
+            example={(
+              <>
+                <strong>{t("This week at a glance")}</strong>
+                <span>{t("12 leads in follow-up · 9 emails sent this week · 2 deals closing soon")}</span>
+              </>
+            )}
+            action={(
+              <button type="button" class="btn btn-primary simple-empty-btn" onClick={() => openAddLeads()}>
+                {t("Add leads")}
+              </button>
+            )}
+          />
+        )}
+      </Card>
 
       <div class="reports-grid">
         <ReportCard title={sections[0].title} kpis={sections[0].kpis} onExportSection={exportSectionCsv}>

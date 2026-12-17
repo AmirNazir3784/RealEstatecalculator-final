@@ -285,6 +285,19 @@ domTest("the preferences save as plain names, times and nothing else", async () 
   assert.match(list, /Follow-ups are overdue/);
   assert.ok(!/overdue_followups/.test(list), "no database identifiers on screen: " + list);
 
+  // Every checkbox carries its label beside it. Regression: the
+  // fieldset used class "field", whose ".field input { width: 100% }"
+  // rule stretched each checkbox across the row and pushed the
+  // label text out of view, leaving lonely ticks.
+  const rows = Array.from(p.pane.querySelectorAll(".push-type"));
+  assert.equal(rows.length, 3);
+  for (const row of rows) {
+    assert.ok(row.querySelector(".push-type-box"), "checkbox in row");
+    assert.ok(row.querySelector(".push-type-text strong").textContent.trim(), "label beside checkbox");
+  }
+  assert.equal(p.pane.querySelector("fieldset.field"), null, "no .field fieldset stretching checkboxes");
+  assert.doesNotMatch(p.pane.textContent, /worker|browser is registered/i, "plain wording, no jargon");
+
   const boxes = Array.from(p.pane.querySelectorAll(".push-type-box"));
   assert.deepEqual(boxes.filter((b) => b.checked).map((b) => b.value),
     ["lead_replied", "hot_reply"], "what is stored is what is ticked");

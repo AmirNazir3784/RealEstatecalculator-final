@@ -1104,9 +1104,11 @@ function DailyView() {
           <h1 class="today-greeting">{greetingText(t, state)}</h1>
           <div class="today-sub">
             {U().formatDate(today, "long")} ·{" "}
-            {total
-              ? t("{0} item(s) need you — the top priorities are first.", total)
-              : t("Nothing urgent. Follow-ups are working for you.")}
+            {total === 1
+              ? t("{0} item needs you — the top priorities are first.", total)
+              : total
+                ? t("{0} items need you — the top priorities are first.", total)
+                : t("Nothing urgent. Follow-ups are working for you.")}
           </div>
         </div>
         <button type="button" class="btn btn-primary" data-today-add-lead onClick={addLead}>
@@ -1885,13 +1887,18 @@ function AppearanceCategory() {
   const { t } = useI18n();
   const prefs = window.App.preferences ? window.App.preferences.get() : { theme: "system", language: "en" };
   const languages = [
-    ["en", "English"],
-    ["de", "Deutsch"],
-    ["fr", "Français"],
-    ["es", "Español"],
-    ["it", "Italiano"],
-    ["pt", "Português"],
-    ["ar", "العربية"],
+    ["en", "English", "English"],
+    ["ar", "العربية", "Arabic"],
+    ["de", "Deutsch", "German"],
+    ["es", "Español", "Spanish"],
+    ["fr", "Français", "French"],
+    ["it", "Italiano", "Italian"],
+    ["pt", "Português", "Portuguese"],
+  ];
+  const themeOptions = [
+    ["light", t("Light"), t("Bright, like paper")],
+    ["dark", t("Dark"), t("Easy on eyes at night")],
+    ["system", t("System"), t("Follows your device")],
   ];
   const [theme, setTheme] = useState(prefs.theme);
   const [language, setLanguage] = useState(prefs.language);
@@ -1899,43 +1906,51 @@ function AppearanceCategory() {
 
   async function save(nextTheme, nextLang) {
     if (!window.App.preferences) return;
-    setStatus(t("Saving preferences…"));
+    setStatus("");
     try {
       await window.App.preferences.set({ theme: nextTheme, language: nextLang });
-      setStatus(
-        window.App.cloud && window.App.cloud.getUser()
-          ? t("Preferences saved to this device and your account.")
-          : t("Preferences saved on this device."),
-      );
+      if (window.App.app && typeof window.App.app.toast === "function") {
+        window.App.app.toast(t("Saved."), "success");
+      }
     } catch {
       setStatus(t("Saved on this device. Account sync failed; try again when online."));
     }
   }
 
   return (
-    <div>
-      <div class="settings-category-head">
-        <div class="settings-category-title">{t("Language & Appearance")}</div>
-        <p class="form-help">
-          {t("Personal preferences for this device and your account. Workspace records and currencies stay unchanged.")}
-        </p>
+    <div class="appearance-card">
+      <div class="appearance-label" id="appearanceThemeLabel">{t("Appearance")}</div>
+      <div class="appearance-options" role="radiogroup" aria-labelledby="appearanceThemeLabel">
+        {themeOptions.map(([value, name, desc]) => (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={theme === value ? "true" : "false"}
+            data-theme-option={value}
+            class={`appearance-option${theme === value ? " is-selected" : ""}`}
+            onClick={() => {
+              setTheme(value);
+              save(value, language);
+            }}
+          >
+            <span class={`appearance-preview appearance-preview-${value}`} aria-hidden="true">
+              <span class="appearance-preview-side" />
+              <span class="appearance-preview-lines">
+                <span class="appearance-preview-line is-accent" />
+                <span class="appearance-preview-line" />
+                <span class="appearance-preview-line is-short" />
+              </span>
+            </span>
+            <span class="appearance-option-name">
+              <span class="appearance-radio" aria-hidden="true" />
+              {name}
+            </span>
+            <span class="appearance-option-desc">{desc}</span>
+          </button>
+        ))}
       </div>
-      <div class="form-field">
-        <label for="appearanceTheme">{t("Appearance")}</label>
-        <select
-          id="appearanceTheme"
-          value={theme}
-          onChange={(e) => {
-            setTheme(e.target.value);
-            save(e.target.value, language);
-          }}
-        >
-          <option value="light">{t("Light")}</option>
-          <option value="dark">{t("Dark")}</option>
-          <option value="system">{t("System default")}</option>
-        </select>
-      </div>
-      <div class="form-field">
+      <div class="form-field appearance-language">
         <label for="appearanceLanguage">{t("Language")}</label>
         <select
           id="appearanceLanguage"
@@ -1946,15 +1961,15 @@ function AppearanceCategory() {
             save(theme, e.target.value);
           }}
         >
-          {languages.map(([code, name]) => (
+          {languages.map(([code, native, english]) => (
             <option key={code} value={code} lang={code}>
-              {name}
+              {`${native} · ${english}`}
             </option>
           ))}
         </select>
       </div>
-      <p class="form-help">
-        {t("System default follows your device's appearance. Choose a language to override browser detection.")}
+      <p class="form-help appearance-note">
+        {t("Changes apply instantly — no Save button needed. Workspace records and currencies stay unchanged.")}
       </p>
       <p role="status" class="form-help">
         {status}
@@ -3671,7 +3686,7 @@ function SettingsView({ category, renderTick }) {
   }
 
   const activeMeta = SETTINGS_CATEGORIES.find((c) => c.id === activeCat);
-  const narrow = activeCat === "overview" || activeCat === "business-profile" || activeCat === "team-access";
+  const narrow = activeCat === "overview" || activeCat === "business-profile" || activeCat === "team-access" || activeCat === "appearance" || activeCat === "notifications" || activeCat === "google-sheets";
 
   return (
     <div class={`settings-v3-shell${narrow ? " settings-v3-narrow" : ""}`}>
@@ -3693,6 +3708,12 @@ function SettingsView({ category, renderTick }) {
               ? t("Who you are — this appears on your deals, reports and every email signature.")
               : activeCat === "team-access"
                 ? t("Who is in this workspace, and what each person can do.")
+                : activeCat === "appearance"
+                  ? t("Personal preferences for this device and your account.")
+                  : activeCat === "notifications"
+                    ? t("Get told when a lead replies, without having RealtorCRM open.")
+                    : activeCat === "google-sheets"
+                      ? t("New leads in your Sheet arrive here automatically.")
               : t("Manage your profile and workspace.")
         }
       />

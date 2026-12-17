@@ -99,6 +99,9 @@ App.app = (function () {
     // lazy-loaded via page-loaders (followupSetup). Not a hub tab —
     // reached from Today / the Plans empty state.
     { path: "/followup-setup", handler: "followupSetup.render", moduleId: "automation", permission: null, hub: "plans", tab: "setup" },
+    // Merged onboarding wizard (DESIGN.md §4): the old onboarding
+    // path redirects into the one 3-step wizard; no separate page.
+    { path: "/onboarding", handler: "onboarding.render", moduleId: null, permission: null, hub: null, tab: null },
     { path: "/email-templates", handler: "emailTemplates.render", moduleId: "scripts", permission: null, hub: "settings", tab: "templates",
       moduleInfo: { get label() { return App.i18n.t("Email Templates"); }, icon: "quote", group: "Automation" } },
     { path: "/scheduler", handler: "scheduler.render", moduleId: "scheduler", permission: null, hub: "calendar", tab: "scheduled",

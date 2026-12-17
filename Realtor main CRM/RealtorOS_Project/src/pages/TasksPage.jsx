@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "preact/hooks";
 import { mountPage, openPreactModal } from "../ui/mount.js";
 import { useI18n } from "../hooks/useI18n.js";
-import { Card, CustomFieldsSection, FilterBar, FormField, Icon, LoadingState, PageHeader, StatRow } from "../components/index.js";
+import { Card, CustomFieldsSection, EmptyState, FilterBar, FormField, Icon, LoadingState, PageHeader, StatRow } from "../components/index.js";
 
 const DEPS = ["tasks", "contacts", "deals", "teamMembers"];
 const TASK_STATUSES = ["To Do", "In Progress", "Completed"];
@@ -387,14 +387,23 @@ export function TasksView() {
       <Card title={countLabel} zeroPadding>
         {filtered.length === 0 ? (
           all.length === 0 ? (
-            <div class="empty">
-              <div class="empty-icon"><Icon name="check" /></div>
-              <h3>{t("No tasks yet")}</h3>
-              <p>{t("Add your first task to start staying on top of your to-do list. Tasks are also created automatically by automation sequences with a Create Task step.")}</p>
-              <button type="button" class="btn btn-primary" onClick={() => openTaskModal(null)}>
-                {t("Add Task")}
-              </button>
-            </div>
+            <EmptyState
+              icon={<Icon name="check" />}
+              title={t("No tasks yet")}
+              description={t("Add your first task and it will show here with its due date.")}
+              exampleLabel={t("Example")}
+              example={(
+                <>
+                  <strong>{t("Call Sarah Khan back")}</strong>
+                  <span>{t("Due today · High priority")}</span>
+                </>
+              )}
+              action={(
+                <button type="button" class="btn btn-primary" onClick={() => openTaskModal(null)}>
+                  {t("+ Add your first task")}
+                </button>
+              )}
+            />
           ) : (
             <div class="empty">
               <h3>{t("No matches")}</h3>

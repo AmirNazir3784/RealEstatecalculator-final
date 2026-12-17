@@ -61,15 +61,11 @@ test("plans grid shows real stats, filters and per-status actions", async (t) =>
     assert.equal(p.pane.querySelector(".page-title").textContent.trim(), "Follow-up Plans");
     assert.ok(p.pane.querySelector("#autoCreateBtn"), "create action kept");
     assert.ok(p.pane.querySelector("#autoStarterPackBtn"), "starter action kept");
-    // Create menu: Blank plan / Use a template / Email Templates.
-    assert.equal(p.pane.querySelector("[data-create-template]"), null, "menu closed by default");
-    p.pane.querySelector("#autoCreateMenuBtn").click();
-    await settle(p.window);
-    assert.match(p.pane.querySelector("[data-create-blank]").textContent, /Blank plan/);
-    assert.match(p.pane.querySelector("[data-create-template]").textContent, /Use a template/);
-    p.pane.querySelector("[data-create-email-templates]").click();
-    await settle(p.window);
-    assert.deepEqual(p.navigated, ["/email-templates"], "email wording edits live with the templates page");
+    // Header has only the two actions: no Create plan dropdown menu.
+    assert.equal(p.pane.querySelector("#autoCreateMenuBtn"), null, "no create dropdown button");
+    assert.equal(p.pane.querySelector("[data-create-blank]"), null, "no Blank plan menu item");
+    assert.equal(p.pane.querySelector("[data-create-template]"), null, "no Use a template menu item");
+    assert.equal(p.pane.querySelector("[data-create-email-templates]"), null, "no Email Templates menu item");
 
     // Stats come from the loaded rules, not constants.
     assert.match(p.pane.querySelector('[data-plan-stat="total"]').textContent, /Total plans\s*6/);
@@ -157,6 +153,17 @@ test("activity keeps its list without plan stats or filters", async (t) => {
   } finally {
     p.close();
   }
+});
+
+test("loading shows one message: the centered spinner only", () => {
+  const src = readFileSync(
+    new URL("../../src/pages/AutomationPage.jsx", import.meta.url),
+    "utf8",
+  );
+  assert.doesNotMatch(src, /Loading sequences…/,
+    "no duplicate top live-status line while loading");
+  assert.match(src, /<LoadingState label=\{t\("automation sequences"\)\} \/>/,
+    "centered spinner kept");
 });
 
 test("plan grid CSS is two-column, token-based and responsive", () => {

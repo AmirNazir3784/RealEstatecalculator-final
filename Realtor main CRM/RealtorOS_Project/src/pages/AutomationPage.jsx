@@ -1841,13 +1841,14 @@ function AutomationPage({ activityOnly = false }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [planSearch, setPlanSearch] = useState("");
   const [openMenuRuleId, setOpenMenuRuleId] = useState(null);
-  const [createMenuOpen, setCreateMenuOpen] = useState(false);
 
   const loadRules = useCallback(async () => {
     await Promise.resolve();
     setExpandedRuleId(null);
     setExpandedActivityRuleId(null);
-    setLiveStatus({ text: t("Loading sequences…"), kind: "" });
+    // No live-status text while loading: the centered LoadingState
+    // spinner below already says "Loading automation sequences…".
+    setLiveStatus({ text: "", kind: "" });
     try {
       const [rulesRes, templatesRes, profileRes, mailboxRes] = await Promise.all([
         S().automationRules.list(),
@@ -2069,53 +2070,9 @@ function AutomationPage({ activityOnly = false }) {
             <button type="button" id="autoStarterPackBtn" class="btn" onClick={openStarterPackModal}>
               {t("Add starter sequences")}
             </button>
-            <span class="plan-create-menu">
-              <button type="button" id="autoCreateBtn" class="btn btn-primary" onClick={() => openRuleModal(null)}>
-                {t("Create plan")}
-              </button>
-              <button
-                type="button"
-                id="autoCreateMenuBtn"
-                class="btn btn-primary plan-create-menu-btn"
-                aria-haspopup="menu"
-                aria-expanded={String(createMenuOpen)}
-                aria-label={t("More create options")}
-                onClick={() => setCreateMenuOpen(!createMenuOpen)}
-              >
-                ▾
-              </button>
-              {createMenuOpen && (
-                <span class="plan-overflow-menu plan-create-dropdown" role="menu">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    class="plan-overflow-item"
-                    data-create-blank
-                    onClick={() => { setCreateMenuOpen(false); openRuleModal(null); }}
-                  >
-                    {t("Blank plan")}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    class="plan-overflow-item"
-                    data-create-template
-                    onClick={() => { setCreateMenuOpen(false); openStarterPackModal(); }}
-                  >
-                    {t("Use a template")}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    class="plan-overflow-item"
-                    data-create-email-templates
-                    onClick={() => { setCreateMenuOpen(false); window.App.app.navigate("/email-templates"); }}
-                  >
-                    {t("Email Templates")}
-                  </button>
-                </span>
-              )}
-            </span>
+            <button type="button" id="autoCreateBtn" class="btn btn-primary" onClick={() => openRuleModal(null)}>
+              {t("Create plan")}
+            </button>
           </PageHeader>
 
           {loaded && !(profileEnabled && personalConnected) && (
@@ -2185,8 +2142,16 @@ function AutomationPage({ activityOnly = false }) {
         ) : !rules.length ? (
           <div key="empty-rules">
             <EmptyState
+              icon={<Icon name="zap" />}
               title={t("No follow-up plans yet")}
               description={t("The easy way: connect Gmail, switch on ready-made follow-ups, and add your leads — about two minutes. Or build your own plan below.")}
+              exampleLabel={t("Example")}
+              example={(
+                <>
+                  <strong>{t("New Buyer Lead")}</strong>
+                  <span>{t("3 emails · over 14 days")}</span>
+                </>
+              )}
             >
               <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap", marginTop: "12px" }}>
                 <button

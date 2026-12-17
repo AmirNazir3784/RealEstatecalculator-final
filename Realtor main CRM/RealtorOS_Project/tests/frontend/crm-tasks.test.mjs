@@ -41,6 +41,8 @@ const dom = (name, fn) => domTest(test, SCRIPTS, name, fn);
 dom("an empty list says so, and a full one lists every task", async () => {
   const empty = await board([]);
   assert.match(empty.text(), /No tasks|first task/i, empty.text());
+  assert.ok(empty.pane.querySelector(".simple-empty-example"), "empty tasks show the dashed EXAMPLE card");
+  assert.match(empty.text(), /Add your first task/i, "with one primary add button");
 
   const p = await board([
     task({ id: "tk_1", title: "Call Sarah back" }),

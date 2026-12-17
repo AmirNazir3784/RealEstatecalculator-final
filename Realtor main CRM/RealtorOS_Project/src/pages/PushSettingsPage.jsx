@@ -10,7 +10,7 @@ const TYPE_WORDS = {
   spam_report:       ["An email is marked as spam", "Worth knowing quickly."],
   email_bounced:     ["An email bounces", "The address did not accept it."],
   import_finished:   ["An import finishes", "A Google Sheet or file import is done."],
-  followup_failed:   ["A sequence step fails", "Something in an automation could not run."],
+  followup_failed:   ["A follow-up step fails", "One step in a follow-up plan could not run."],
   contact_untouched: ["A new lead goes untouched", "Nobody has replied to them yet."],
   overdue_followups: ["Follow-ups are overdue", "Your daily summary of what is late."],
   new_lead:          ["A new lead arrives", "A new lead you can access is ready to review."],
@@ -38,7 +38,7 @@ const STATE_WORDS = {
   },
   on: {
     get line() { return window.App.i18n.t("Notifications are on for this device."); },
-    get help() { return window.App.i18n.t("This browser is registered. Delivery also depends on your preferences and device settings."); },
+    get help() { return window.App.i18n.t("This device is ready. Choose below what you want to be told about."); },
   },
   off: {
     get line() { return window.App.i18n.t("Notifications are off for this device."); },
@@ -46,11 +46,11 @@ const STATE_WORDS = {
   },
   renew: {
     get line() { return window.App.i18n.t("This device needs notification renewal."); },
-    get help() { return window.App.i18n.t("Renew to register this browser again. This also replaces an expired subscription."); },
+    get help() { return window.App.i18n.t("Renew so this device can receive notifications again."); },
   },
   unknown: {
     get line() { return window.App.i18n.t("Device registration could not be checked."); },
-    get help() { return window.App.i18n.t("Check your connection and refresh. Browser permission alone does not confirm delivery."); },
+    get help() { return window.App.i18n.t("Check your connection, refresh this page, then try again."); },
   },
 };
 
@@ -160,7 +160,7 @@ function PushSettingsPage() {
     setBusy(true);
     const result = await window.App.push.test(window);
     const messages = {
-      queued: t("Test queued. It will arrive when the worker runs outside quiet hours."),
+      queued: t("Test on its way. It may wait until quiet hours end."),
       rate_limited: t("Wait a minute before sending another test notification."),
       notifications_off: t("Turn on Send notifications to my devices before testing."),
       no_device: t("Renew this device before sending a test notification."),
@@ -237,17 +237,13 @@ function PushSettingsPage() {
   const live = deviceState !== "not_configured";
 
   return (
-    <div>
-      <div class="settings-category-head">
-        <div class="settings-category-title">{t("Notifications")}</div>
-        <p class="form-help">{t("Get told when a lead replies, without having RealtorCRM open.")}</p>
-      </div>
+    <div class="push-settings">
 
       {loading ? (
         <LoadingState label={t("your notification settings")} />
       ) : (
         <div>
-          <Card id="pushDeviceCard" title={t("This device")}>
+          <Card id="pushDeviceCard" className="push-card" title={t("This device")}>
             <p>
               <strong>{words.line}</strong>
             </p>
@@ -259,17 +255,14 @@ function PushSettingsPage() {
               </button>
             )}
             {deviceState === "on" && (
-              <>
-                <button id="pushDisableBtn" type="button" class="btn" disabled={busy} onClick={handleDisable}>
-                  {t("Turn off on this device")}
-                </button>{" "}
-                <button id="pushTestBtn" type="button" class="btn" disabled={busy} onClick={handleTest}>
+              <div class="push-actions">
+                <button id="pushTestBtn" type="button" class="btn btn-primary" disabled={busy} onClick={handleTest}>
                   {t("Send test notification")}
                 </button>
-                <p class="form-help">
-                  {t("A test is queued for this device. Delivery depends on the worker and your quiet hours.")}
-                </p>
-              </>
+                <button id="pushDisableBtn" type="button" class="btn" disabled={busy} onClick={handleDisable}>
+                  {t("Turn off on this device")}
+                </button>
+              </div>
             )}
             {deviceState === "renew" && (
               <button type="button" class="btn btn-primary" disabled={busy} onClick={handleRenew}>
@@ -279,9 +272,11 @@ function PushSettingsPage() {
             <button type="button" class="btn btn-sm" disabled={busy} onClick={loadAll}>
               {t("Refresh status")}
             </button>
-            <p class="form-help" role="status" aria-live="polite">
-              {actionStatus}
-            </p>
+            {actionStatus && (
+              <p class="form-help push-status" role="status" aria-live="polite">
+                {actionStatus}
+              </p>
+            )}
           </Card>
 
           {loadFailed && (
@@ -292,7 +287,7 @@ function PushSettingsPage() {
 
           {live && !loadFailed && (
             <>
-              <Card id="pushDevicesCard" title={t("My devices")}>
+              <Card id="pushDevicesCard" className="push-card" title={t("My devices")}>
                 {devices.length ? (
                   <ul class="push-device-list">
                     {devices.map((device) => {
@@ -327,8 +322,8 @@ function PushSettingsPage() {
                 )}
               </Card>
 
-              <Card id="pushPrefsCard" title={t("What and when")}>
-                <label class="field" style={{ flexDirection: "row", alignItems: "center", gap: "10px" }}>
+              <Card id="pushPrefsCard" className="push-card" title={t("What and when")}>
+                <label class="push-master">
                   <span>{t("Send notifications to my devices")}</span>
                   <span class="toggle-switch">
                     <input
@@ -341,8 +336,8 @@ function PushSettingsPage() {
                   </span>
                 </label>
 
-                <fieldset class="field" style={{ border: 0, padding: 0, margin: "12px 0 0" }}>
-                  <legend style={{ font: "inherit", padding: 0 }}>{t("Tell me when")}</legend>
+                <fieldset class="push-fieldset">
+                  <legend>{t("Tell me when")}</legend>
                   <div id="pushTypeList" class="push-type-list">
                     {allTypes.map((typeKey) => {
                       const pair = TYPE_WORDS[typeKey] || [typeKey, ""];
@@ -355,7 +350,7 @@ function PushSettingsPage() {
                             defaultChecked={selectedTypes.includes(typeKey)}
                             onChange={() => toggleType(typeKey)}
                           />
-                          <span>
+                          <span class="push-type-text">
                             <strong>{t(pair[0])}</strong>
                             {pair[1] && <span class="form-help">{t(pair[1])}</span>}
                           </span>
@@ -365,15 +360,15 @@ function PushSettingsPage() {
                   </div>
                 </fieldset>
 
-                <fieldset class="field" style={{ border: 0, padding: 0, margin: "12px 0 0" }}>
-                  <legend style={{ font: "inherit", padding: 0 }}>{t("Quiet hours (optional)")}</legend>
+                <fieldset class="push-fieldset">
+                  <legend>{t("Quiet hours")}</legend>
                   <p class="form-help">
                     {t(
                       "Nothing buzzes between these times. Anything that happens meanwhile arrives when they end — it is held, not dropped. Uses your workspace's time zone.",
                     )}
                   </p>
-                  <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
-                    <label class="field" style={{ margin: 0 }}>
+                  <div class="push-quiet-row">
+                    <label class="push-time">
                       <span>{t("From")}</span>
                       <input
                         id="pushQuietStart"
@@ -382,7 +377,7 @@ function PushSettingsPage() {
                         onInput={(e) => setQuietStart(e.target.value)}
                       />
                     </label>
-                    <label class="field" style={{ margin: 0 }}>
+                    <label class="push-time">
                       <span>{t("Until")}</span>
                       <input
                         id="pushQuietEnd"
@@ -408,7 +403,7 @@ function PushSettingsPage() {
                   </div>
                 </fieldset>
 
-                <div style={{ marginTop: "14px" }}>
+                <div class="push-save-row">
                   <button
                     id="pushSavePrefs"
                     type="button"

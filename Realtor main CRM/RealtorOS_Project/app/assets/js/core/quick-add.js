@@ -334,25 +334,28 @@ App.quickAdd = (function () {
     let h;
     h = App.app.openModal({
       get title() { return App.i18n.t("Add a contact"); },
+      extraClass: "quick-add-modal",
       body: ''
         + App.i18n.markup('<form id="quickAddForm" novalidate>')
-        + App.i18n.markup('  <div class="form-grid">')
-        + App.i18n.markup('    <label class="field full"><span>Name</span>')
-        + '      <input id="qaName" maxlength="120" value="' + U().esc(prefill.name || "") + '" required></label>'
+        + App.i18n.markup('  <div class="form-grid quick-add-grid">')
+        + App.i18n.markup('    <label class="field full"><span>Name <span class="req" aria-hidden="true">*</span></span>')
+        + '      <input id="qaName" maxlength="120" autocomplete="name" value="' + U().esc(prefill.name || "") + '" required aria-required="true"></label>'
+        + App.i18n.markup('    <label class="field qa-email"><span>Email <span class="req" aria-hidden="true">*</span></span>')
+        + '      <input id="qaEmail" type="email" maxlength="200" autocomplete="email" value="' + U().esc(prefill.email || "") + '" required aria-required="true"></label>'
         + App.i18n.markup('    <label class="field"><span>Phone</span>')
-        + '      <input id="qaPhone" type="tel" maxlength="40" value="' + U().esc(prefill.phone || "") + '"></label>'
-        + App.i18n.markup('    <label class="field"><span>Email</span>')
-        + '      <input id="qaEmail" type="email" maxlength="200" value="' + U().esc(prefill.email || "") + '"></label>'
+        + '      <input id="qaPhone" type="tel" maxlength="40" autocomplete="tel" value="' + U().esc(prefill.phone || "") + '"></label>'
         + App.i18n.markup('    <label class="field"><span>Type</span><select id="qaType">') + options(types, "Buyer") + '</select></label>'
-        + App.i18n.markup('    <label class="field"><span>Source</span><select id="qaSource">') + options(sources, sources[0]) + '</select></label>'
+        + App.i18n.markup('    <label class="field qa-source"><span>Source</span><select id="qaSource">') + options(sources, sources[0]) + '</select></label>'
         + App.i18n.markup('    <label class="field full"><span>Note</span>')
         + App.i18n.markup('      <textarea id="qaNote" rows="2" maxlength="2000"></textarea></label>')
-        + App.i18n.markup('    <fieldset class="field full" style="border:0;padding:0;margin:0">')
-        + App.i18n.markup('      <legend style="font:inherit;padding:0">Paste a message</legend>')
-        + '      <textarea id="qaPaste" rows="3" maxlength="8000"'
+        // Collapsed by default so the whole form fits without scrolling;
+        // the paste box is one tap away and works exactly as before.
+        + App.i18n.markup('    <details class="field full qa-paste">')
+        + App.i18n.markup('      <summary>Paste a message</summary>')
+        + '      <textarea id="qaPaste" rows="2" maxlength="8000"'
         + '        placeholder="Paste the portal email or text message here and the fields above fill in."></textarea>'
         + App.i18n.markup('      <p class="form-help" id="qaPasteNote" aria-live="polite">Nothing is saved until you press Save — check what it filled in first.</p>')
-        + '    </fieldset>'
+        + '    </details>'
         + '  </div>'
         + App.i18n.markup('  <div id="qaDuplicate" hidden></div>')
         + '</form>',
@@ -445,10 +448,21 @@ App.quickAdd = (function () {
     async function save() {
       if (saveBtn.disabled) return;
       const name = nameEl.value.trim();
-      if (!name) { App.app.toast(App.i18n.t("A name is the one thing this needs."), "danger"); return; }
+      if (!name) {
+        App.app.toast(App.i18n.t("A name is the one thing this needs."), "danger");
+        nameEl.focus();
+        return;
+      }
       const email = emailEl.value.trim();
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        App.app.toast(App.i18n.t("That email address does not look right."), "danger"); return;
+      if (!email) {
+        App.app.toast(App.i18n.t("Email is required."), "danger");
+        emailEl.focus();
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        App.app.toast(App.i18n.t("That email address does not look right."), "danger");
+        emailEl.focus();
+        return;
       }
       const phone = phoneEl.value.trim();
 

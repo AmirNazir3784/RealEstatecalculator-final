@@ -269,7 +269,9 @@ const OB_SCRIPTS = [
   "assets/js/pages/onboarding.js",
 ];
 
-function obStore(settings, saved, rules) {
+function obStore(settings, saved, rules, mailbox) {
+  const ruleRows = rules || [];
+  const templateRows = [];
   return {
     ensureLoaded: async () => {},
     getState: () => ({
@@ -282,16 +284,33 @@ function obStore(settings, saved, rules) {
       update: async (patch) => { saved.push(patch); Object.assign(settings, patch); return patch; },
       listTimezones: async () => ["UTC", "Asia/Dubai", "Europe/London"],
     },
-    messageTemplates: { list: async () => [], create: async (m) => ({ id: "t1", ...m }) },
-    automationRules: { list: async () => (rules || []), create: async (m) => ({ id: "r1", status: "draft", ...m }) },
+    messageTemplates: {
+      list: async () => templateRows.slice(),
+      create: async (m) => { const row = { id: "t" + (templateRows.length + 1), ...m }; templateRows.push(row); return row; },
+    },
+    automationRules: {
+      list: async () => ruleRows.slice(),
+      create: async (m) => { const row = { id: "r" + (ruleRows.length + 1), status: "draft", ...m }; ruleRows.push(row); return row; },
+    },
     automationSteps: { create: async () => ({}) },
-    emailSenderProfile: { save: async (m) => { saved.push(["sender", m]); return m; } },
+    automationRuntime: {
+      activate: async (id) => { saved.push(["activate", id]); const r = ruleRows.find((x) => x.id === id); if (r) r.status = "active"; return r; },
+      resume: async (id) => { saved.push(["resume", id]); return { id }; },
+    },
+    mailbox: {
+      status: async () => mailbox || { personal: { gmail: null, microsoft: null }, shared: { gmail: null, microsoft: null } },
+      start: async (kind, provider) => { saved.push(["mailbox.start", kind, provider]); return { authUrl: "https://accounts.example.test/oauth" }; },
+    },
+    emailSenderProfile: {
+      get: async () => null,
+      save: async (m) => { saved.push(["sender", m]); return m; },
+    },
   };
 }
 
-async function wizard(settings = {}, rules) {
+async function wizard(settings = {}, rules, mailbox) {
   const saved = [];
-  const b = await load(OB_SCRIPTS, { store: obStore(settings, saved, rules) });
+  const b = await load(OB_SCRIPTS, { store: obStore(settings, saved, rules, mailbox) });
   if (!b) return null;
   return Object.assign({}, b, { saved, settings, O: b.window.App.pages.onboarding });
 }
@@ -317,16 +336,25 @@ domTest("the guide only shows when it has not been done, and resumes where it st
   const fresh = await wizard({});
   assert.equal(fresh.O.maybeOpen(), true);
   await settle(fresh.window);
-  assert.match(modal(fresh).textContent, /Your business/);
+  assert.match(modal(fresh).textContent, /Your profile/);
   assert.match(modal(fresh).textContent, /1 of 3/);
+  assert.match(modal(fresh).textContent, /What you get/, "outcome card rides along");
   closeAll();
 
   // Closed the browser on step 3: it comes back on step 3, not step 1.
   const resumed = await wizard({ onboardingStep: 3 });
   resumed.O.maybeOpen();
   await settle(resumed.window);
-  assert.match(modal(resumed).textContent, /3 of 5/);
-  assert.match(modal(resumed).textContent, /Follow-ups to start from/);
+  assert.match(modal(resumed).textContent, /3 of 3/);
+  assert.match(modal(resumed).textContent, /Add your leads/);
+  closeAll();
+
+  // Legacy 5-step places map onto the merged wizard.
+  const legacySender = await wizard({ onboardingStep: 4 });
+  legacySender.O.maybeOpen();
+  await settle(legacySender.window);
+  assert.match(modal(legacySender).textContent, /Connect Gmail/);
+  assert.match(modal(legacySender).textContent, /2 of 3/);
 });
 
 domTest("step 1 saves the basics, and refuses a bad country code", OB_SCRIPTS, async () => {
@@ -336,6 +364,8 @@ domTest("step 1 saves the basics, and refuses a bad country code", OB_SCRIPTS, a
   const m = modal(p);
 
   m.querySelector("#obName").value = "Dana Reed";
+  m.querySelector("#obAgency").value = "Reed & Co";
+  m.querySelector("#obEmail").value = "dana@example.com";
   m.querySelector("#obCountry").value = "971501234567";   // a whole number
   m.querySelector("#obZone").value = "Asia/Dubai";
   footerBtn(p, "next").click();
@@ -351,9 +381,25 @@ domTest("step 1 saves the basics, and refuses a bad country code", OB_SCRIPTS, a
   const patch = p.saved.find((x) => x && x.agentName);
   assert.ok(patch, JSON.stringify(p.saved));
   assert.equal(patch.agentName, "Dana Reed");
+  assert.equal(patch.agencyName, "Reed & Co");
+  assert.equal(patch.agentEmail, "dana@example.com");
   assert.equal(patch.defaultCountryCode, "+971");
   assert.equal(patch.timezone, "Asia/Dubai");
   assert.equal(patch.timezoneConfirmed, true, "choosing a zone is confirming it");
+  assert.match(modal(p).textContent, /Connect Gmail/, "profile leads into the Gmail step");
+  assert.match(modal(p).textContent, /2 of 3/);
+});
+
+domTest("step 1 is pre-filled from the Google sign-in", OB_SCRIPTS, async () => {
+  const p = await wizard({});
+  p.window.App.cloud = {
+    getUser: () => ({ email: "naveed@example.com", user_metadata: { full_name: "Naveed Aslam" } }),
+  };
+  p.O.open(1);
+  await settle(p.window);
+  const m = modal(p);
+  assert.equal(m.querySelector("#obName").value, "Naveed Aslam");
+  assert.equal(m.querySelector("#obEmail").value, "naveed@example.com");
 });
 
 domTest("skipping a step moves on and remembers the place", OB_SCRIPTS, async () => {
@@ -364,42 +410,56 @@ domTest("skipping a step moves on and remembers the place", OB_SCRIPTS, async ()
   await settle(p.window);
 
   assert.match(modal(p).textContent, /2 of 3/);
+  assert.match(modal(p).textContent, /Connect Gmail/, "Gmail step is skip-able, not a wall");
   assert.ok(p.saved.some((x) => x && x.onboardingStep === 2),
     "the place is recorded, so closing now resumes here");
   // Step 1 collected nothing, so nothing about the business was written.
   assert.ok(!p.saved.some((x) => x && x.agentName));
 });
 
-domTest("step 4 takes both halves of a sender or neither, and never enables sending", OB_SCRIPTS, async () => {
-  const p = await wizard({ onboardingStep: 4 });
-  p.O.open(4);
+domTest("step 2 connects Gmail through the existing mailbox flow", OB_SCRIPTS, async () => {
+  const p = await wizard({});
+  p.O.open(2);
   await settle(p.window);
   const m = modal(p);
-  assert.match(m.textContent, /does not start sending/i, "it says so plainly");
-
-  m.querySelector("#obSenderName").value = "Dana Reed";
-  m.querySelector("#obSenderReply").value = "";
-  footerBtn(p, "next").click();
+  assert.match(m.textContent, /Connect Gmail/);
+  assert.match(m.textContent, /Follow-ups turn on once Gmail is connected/);
+  m.querySelector("[data-ob-connect-gmail]").click();
   await settle(p.window);
-  assert.equal(m.querySelector("#obStep4Error").style.display, "block");
-  assert.ok(!p.saved.some((x) => Array.isArray(x) && x[0] === "sender"));
+  assert.ok(p.saved.some((x) => Array.isArray(x) && x[0] === "mailbox.start" && x[1] === "personal" && x[2] === "gmail"),
+    JSON.stringify(p.saved));
+  assert.ok(p.saved.some((x) => x && x.onboardingStep === 2),
+    "place saved before leaving for Google, so the return resumes here");
+  assert.notEqual(p.settings.onboardingDone, true);
+});
 
-  m.querySelector("#obSenderReply").value = "dana@example.com";
-  footerBtn(p, "next").click();
+domTest("step 2 with Gmail connected turns follow-ups on in place", OB_SCRIPTS, async () => {
+  const mailbox = {
+    personal: {
+      gmail: { provider: "gmail", email_address: "dana@gmail.com", status: "connected" },
+      microsoft: null,
+    },
+    shared: { gmail: null, microsoft: null },
+  };
+  const p = await wizard({ agentName: "Dana Reed", agentEmail: "dana@example.com" }, [], mailbox);
+  p.O.open(2);
   await settle(p.window);
-  const sender = p.saved.find((x) => Array.isArray(x) && x[0] === "sender");
-  assert.ok(sender, JSON.stringify(p.saved));
-  assert.equal(sender[1].displayName, "Dana Reed");
-  assert.equal(sender[1].replyToEmail, "dana@example.com");
-  assert.equal(sender[1].isEnabled, false,
-    "nothing may be able to send until the agent sets up delivery and turns it on");
+  const m = modal(p);
+  assert.match(m.textContent, /Connected/);
+  assert.match(m.textContent, /dana@gmail\.com/);
+  m.querySelector("[data-ob-turn-on]").click();
+  await settle(p.window);
+  assert.ok(p.saved.some((x) => Array.isArray(x) && x[0] === "activate"),
+    "default plans installed and switched on via the shared helper: " + JSON.stringify(p.saved));
+  assert.match(modal(p).textContent, /Follow-ups are ON/);
 });
 
 domTest("the last step marks the guide done", OB_SCRIPTS, async () => {
-  const p = await wizard({ onboardingStep: 5 });
-  p.O.open(5);
+  const p = await wizard({ onboardingStep: 3 });
+  p.O.open(3);
   await settle(p.window);
   assert.match(modal(p).textContent, /3 of 3/);
+  assert.match(modal(p).textContent, /Add your leads/);
   footerBtn(p, "next").click();
   await settle(p.window);
   assert.ok(p.saved.some((x) => x && x.onboardingDone === true));
@@ -469,43 +529,41 @@ domTest("the checklist reflects real data and hides when dismissed", OB_SCRIPTS,
     { settings: { gettingStartedDismissed: true } })), "", "and dismissing hides it");
 });
 
-domTest("solo essentials skip optional setup and preserve all module preferences", OB_SCRIPTS, async () => {
+domTest("merged wizard is three steps and preserves all module preferences", OB_SCRIPTS, async () => {
   for (const enabledModules of [{}, { prompts: true, scheduler: true }, { prompts: false, scheduler: false }]) {
     const p = await wizard({ customization: { teamMode: false, enabledModules } });
     const before = JSON.stringify(p.settings.customization);
     p.O.open(1);
     footerBtn(p, "skip").click(); await settle(p.window);
-    assert.match(modal(p).textContent, /Bring in your contacts/);
-    assert.ok(footerBtn(p, "optional"));
-    footerBtn(p, "next").click(); await settle(p.window);
-    assert.match(modal(p).textContent, /3 of 3/);
-    assert.equal(p.settings.onboardingStep, 5, "legacy completion step id retained");
-    footerBtn(p, "back").click(); await settle(p.window);
-    assert.match(modal(p).textContent, /Bring in your contacts/);
+    assert.match(modal(p).textContent, /Connect Gmail/);
+    assert.equal(footerBtn(p, "optional"), null, "no separate optional setup any more");
     footerBtn(p, "skip").click(); await settle(p.window);
+    assert.match(modal(p).textContent, /Add your leads/);
+    assert.match(modal(p).textContent, /3 of 3/);
+    assert.equal(p.settings.onboardingStep, 3);
+    footerBtn(p, "back").click(); await settle(p.window);
+    assert.match(modal(p).textContent, /Connect Gmail/);
+    footerBtn(p, "next").click(); await settle(p.window);
     footerBtn(p, "next").click(); await settle(p.window);
     assert.equal(p.settings.onboardingDone, true);
     assert.equal(JSON.stringify(p.settings.customization), before);
-    assert.equal(p.saved.some(x => Array.isArray(x) && x[0] === "sender"), false);
+    assert.equal(p.saved.some(x => Array.isArray(x) && x[0] === "sender"), false,
+      "skipping Gmail never writes a sender profile");
     assert.equal(p.window.App.store.getState().contacts.length, 0, "no sample contacts added");
     closeAll();
   }
 });
 
-domTest("optional setup remains available and team flow retains all five steps", OB_SCRIPTS, async () => {
-  const p = await wizard({});
-  p.O.open(2);
-  footerBtn(p, "optional").click(); await settle(p.window);
-  assert.match(modal(p).textContent, /Follow-ups to start from/);
-  assert.equal(p.settings.onboardingStep, 3);
-  footerBtn(p, "skip").click(); await settle(p.window);
-  assert.match(modal(p).textContent, /Who your emails come from/);
-  closeAll();
+domTest("team workspaces get the same three steps", OB_SCRIPTS, async () => {
   const team = await wizard({ customization: { teamMode: true } });
-  team.O.open(2);
-  assert.equal(footerBtn(team, "optional"), null);
+  team.O.open(1);
+  await settle(team.window);
+  assert.match(modal(team).textContent, /1 of 3/);
   footerBtn(team, "skip").click(); await settle(team.window);
-  assert.match(modal(team).textContent, /3 of 5/);
+  assert.match(modal(team).textContent, /Connect Gmail/);
+  footerBtn(team, "skip").click(); await settle(team.window);
+  assert.match(modal(team).textContent, /Add your leads/);
+  assert.match(modal(team).textContent, /3 of 3/);
 });
 
 domTest("invitation and non-editing member entry never starts workspace setup", OB_SCRIPTS, async () => {
@@ -527,11 +585,11 @@ domTest("contact actions reuse Quick Add and file import, saving the resume poin
     const calls = [];
     p.window.App.quickAdd = { open: () => calls.push("manual") };
     p.window.App.pages.leadFileImport = { open: () => calls.push("file") };
-    p.O.open(2);
+    p.O.open(3);
     modal(p).querySelector('[data-ob-action="' + action + '"]').click();
     await settle(p.window);
     assert.deepEqual(calls, [action]);
-    assert.equal(p.settings.onboardingStep, 2);
+    assert.equal(p.settings.onboardingStep, 3);
     assert.notEqual(p.settings.onboardingDone, true);
     closeAll();
   }
@@ -539,7 +597,7 @@ domTest("contact actions reuse Quick Add and file import, saving the resume poin
 
 domTest("completion failure stays retryable and Today-disabled completion uses Dashboard", OB_SCRIPTS, async () => {
   const p = await wizard({});
-  p.O.open(5);
+  p.O.open(3);
   const update = p.window.App.store.settings.update;
   p.window.App.store.settings.update = async () => { throw new Error("offline"); };
   footerBtn(p, "next").click(); await settle(p.window);
