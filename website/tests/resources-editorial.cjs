@@ -20,6 +20,7 @@ const wholesale = read('70-percent-rule-wholesale-real-estate/index.html');
 const bridgeloan = read('bridge-loan-cost/index.html');
 const howto = read('how-to-calculate-real-estate-commission/index.html');
 const cashflow = read('how-to-calculate-cash-flow-on-a-rental-property/index.html');
+const realestatetools = read('real-estate-tools/index.html');
 const articles = { commission, mortgage, affordability };
 
 // 1. Live calculator verification of the nine worked-example outputs in guide articles.
@@ -61,7 +62,8 @@ check('hub H1', hub.includes('<h1>Real Estate Resources</h1>'));
 check('hub no eyebrow', !hub.includes('<span class="eyebrow">Resources</span>'));
 check('hub intro copy', hub.includes('Practical guides to buying, selling, financing and investing in real estate.'));
 check('hub no pre-launch notice', !/No standalone guides|Before launch|Working name|Static demonstration/.test(hub));
-equal('exactly nine article cards', (hub.match(/class="article-card"/g) || []).length, 9);
+equal('exactly ten article cards', (hub.match(/class="article-card"/g) || []).length, 10);
+check('real estate tools card', hub.includes('<h2 id="real-estate-tools-title">Real Estate Tools: Which Calculator to Use</h2>') && hub.includes('href="../real-estate-tools/"'));
 check('mortgage card', hub.includes('<h2 id="mortgage-title">Understanding Mortgage Payments</h2>') && hub.includes('href="../mortgage-payments/"'));
 check('commission card', hub.includes('<h2 id="commission-title">Understanding Real Estate Commission</h2>') && hub.includes('href="../real-estate-commission/"'));
 check('affordability card', hub.includes('<h2 id="affordability-title">How Much House Can I Afford?</h2>') && hub.includes('href="../how-much-house-can-i-afford/"'));
@@ -110,6 +112,7 @@ for (const [name, page, slug, title] of [
   ['bridge loan', bridgeloan, 'bridge-loan-cost', 'How Much Does a Bridge Loan Cost?'],
   ['commission how-to', howto, 'how-to-calculate-real-estate-commission', 'How to Calculate Real Estate Commission'],
   ['cash flow how-to', cashflow, 'how-to-calculate-cash-flow-on-a-rental-property', 'How to Calculate Cash Flow on a Rental Property: Formula & Example'],
+  ['real estate tools', realestatetools, 'real-estate-tools', 'Real Estate Tools: Which Calculator to Use for Buying, Investing and Selling'],
 ]) {
   equal(`${name} exactly one H1`, (page.match(/<h1>/g) || []).length, 1);
   check(`${name} H1 text`, page.includes(`<h1>${title}</h1>`));
@@ -132,6 +135,8 @@ check('wholesale article links its calculator', wholesale.includes('href="../who
 check('bridge loan article links its calculator', bridgeloan.includes('href="../bridge-loan-calculator/"'));
 check('commission how-to article links its calculator', howto.includes('href="../commission-calculator/"'));
 check('cash flow how-to article links its calculator', cashflow.includes('href="../cash-flow-calculator/"'));
+check('real estate tools links weak pages', ['commercial-loan-calculator','cash-flow-calculator','down-payment-calculator','buy-and-hold-calculator','value-add-calculator','absorption-rate-calculator','mao-calculator','avm-calculator','bridge-loan-calculator','commission-calculator'].every((slug) => realestatetools.includes(`href="../${slug}/"`)));
+check('real estate tools FAQ schema', realestatetools.includes('FAQPage'));
 check('rent vs buy links affordability guide', rentvsbuy.includes('href="../how-much-house-can-i-afford/"'));
 check('cap rate links affordability guide', caprate.includes('href="../how-much-house-can-i-afford/"'));
 check('articles cross-link', mortgage.includes('href="../how-much-house-can-i-afford/"') && commission.includes('href="../mortgage-payments/"'));
@@ -145,7 +150,7 @@ for (const title of [
   'How Much House Can I Afford?', 'What Is a Good Cap Rate?',
   'Should I Rent or Buy a House?', 'The 70% Rule in Wholesale Real Estate',
   'How Much Does a Bridge Loan Cost?', 'How to Calculate Real Estate Commission',
-  'How to Calculate Cash Flow on a Rental Property',
+  'How to Calculate Cash Flow on a Rental Property', 'Real Estate Tools: Which Calculator to Use',
 ]) {
   check(`${title} distinct aria-label`, hub.includes(`aria-label="Read article: ${title}"`));
 }
@@ -155,7 +160,7 @@ for (const [id, category, minutes] of [
   ['affordability-guide', 'Buying', '8'], ['cap-rate-guide', 'Investing', '10'],
   ['rent-vs-buy-guide', 'Buying', '15'], ['wholesale-guide', 'Investing', '9'],
   ['bridge-loan-guide', 'Buying', '7'], ['calculate-commission-guide', 'For agents', '10'],
-  ['cash-flow-guide', 'Investing', '9'],
+  ['cash-flow-guide', 'Investing', '9'], ['real-estate-tools-guide', 'Guides', '9'],
 ]) {
   const card = hub.match(new RegExp(`<article class="article-card" id="${id}">[\\s\\S]*?</article>`))[0];
   check(`${id} card badge`, card.includes(`<span class="chip">${category}</span>`));
@@ -164,7 +169,7 @@ for (const [id, category, minutes] of [
 
 // 4. Sitemap & centralized Resources CSS.
 const sm = read('sitemap.xml');
-equal('sitemap 47 URLs', (sm.match(/<loc>/g) || []).length, 47); // 47 content pages; custom 404 excluded
+equal('sitemap 48 URLs', (sm.match(/<loc>/g) || []).length, 48); // 48 content pages; custom 404 excluded
 check('sitemap excludes 404', !sm.includes('/404'));
 for (const urlPath of [
   'privacy-policy/', 'terms/',
@@ -177,7 +182,7 @@ for (const urlPath of [
   'cash-flow-calculator/', 'how-to-calculate-cash-flow-on-a-rental-property/', 'arv-calculator/',
   'rental-property-calculator/', 'commercial-loan-calculator/', 'cost-segregation-calculator/', 'cma-calculator/',
   'fair-market-value-calculator/', 'absorption-rate-calculator/', '1-percent-rule-calculator/', 'carrying-costs-calculator/',
-  'mao-calculator/', 'buy-and-hold-calculator/', 'avm-calculator/', 'value-add-calculator/',
+  'mao-calculator/', 'buy-and-hold-calculator/', 'avm-calculator/', 'value-add-calculator/', 'real-estate-tools/',
 ]) {
   check(`sitemap includes ${urlPath}`, sm.includes(`<loc>https://everyrealestatecalculator.com/${urlPath}</loc>`));
 }
