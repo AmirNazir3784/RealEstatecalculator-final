@@ -436,29 +436,20 @@ domTest("the install offer is captured from page load, before init runs", async 
     "an offer fired before init is still captured");
 });
 
-domTest("the install banner shows once on mobile and remembers being dismissed", async () => {
+domTest("no install banner is mounted in the shell", async () => {
   const p = await app();
   const win = p.window;
-  try { win.localStorage.removeItem(p.window.App.pwa.BANNER_DISMISSED_KEY); } catch (e) {}
-
-  // Nothing to offer yet: no banner rather than a banner that cannot act.
-  assert.equal(p.window.App.pwa.mountBanner(p.document, win), null);
-
   p.window.App.pwa.captureInstallPrompt(win);
   const event = new win.Event("beforeinstallprompt");
   event.prompt = () => {};
   event.userChoice = Promise.resolve({ outcome: "dismissed" });
   win.dispatchEvent(event);
   await settle(win);
-
-  const bar = p.window.App.pwa.mountBanner(p.document, win);
-  assert.ok(bar && p.document.getElementById("pwaInstallBanner"), "it is on the page");
-  assert.match(bar.textContent, /Install RealtorCRM/);
-
-  bar.querySelector("#pwaBannerDismiss").click();
-  assert.equal(p.document.getElementById("pwaInstallBanner"), null, "dismissed");
-  assert.equal(p.window.App.pwa.mountBanner(p.document, win), null,
-    "and it stays dismissed - Settings carries the card for second thoughts");
+  p.window.App.pwa.init(p.document, win);
+  await settle(win);
+  assert.equal(p.document.getElementById("pwaInstallBanner"), null, "banner UI removed");
+  assert.equal(p.window.App.pwa.mountBanner, undefined, "mountBanner no longer exported");
+  assert.equal(p.window.App.pwa.installState(win).canPrompt, true, "install offer still captured for Settings card");
 });
 
 // ---------------------------------------------------------------- bottom bar

@@ -159,6 +159,13 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
   const [saving, setSaving] = useState(false);
   const formRef = useRef(null);
 
+  // Email is required for a new contact, matching quick-add. Editing a
+  // legacy contact that has no email must not trap unrelated edits, so an
+  // unchanged empty email is allowed there; clearing an existing email, or
+  // typing an invalid one, is still refused.
+  const initialEmail = (initial.email || "").trim();
+  const emailRequired = !editing || Boolean(initialEmail);
+
   async function onSubmit(e) {
     if (e) e.preventDefault();
     if (saving) return;
@@ -166,8 +173,31 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const nextErrors = {};
-    if (!trimmedName) nextErrors.name = true;
-    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) nextErrors.email = true;
+    if (!trimmedName) nextErrors.name = "required";
+    if (!trimmedEmail && emailRequired) nextErrors.email = "required";
+    else if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      nextErrors.email = "invalid";
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) {
+      // Same toast + focus behaviour as quick-add, first failing field first.
+      const root = formRef.current || document;
+      if (nextErrors.name) {
+        window.App.app.toast(t("Name is required."), "danger");
+        const el = root.querySelector("#fName");
+        if (el) el.focus();
+      } else if (nextErrors.email === "required") {
+        window.App.app.toast(t("Email is required."), "danger");
+        const el = root.querySelector("#fEmail");
+        if (el) el.focus();
+      } else if (nextErrors.email === "invalid") {
+        window.App.app.toast(t("That email address does not look right."), "danger");
+        const el = root.querySelector("#fEmail");
+        if (el) el.focus();
+      }
+      return;
+    }
 
     const rootEl = formRef.current || document;
     const missingCustom = window.App.customFieldsUI.findMissingRequired(rootEl, "contact");
@@ -176,10 +206,8 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
         `${missingCustom.join(", ")} ${missingCustom.length === 1 ? "is" : "are"} required.`,
         "danger",
       );
+      return;
     }
-
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length || missingCustom.length) return;
 
     const patch = {
       name: trimmedName,
@@ -268,9 +296,23 @@ function ContactModalBody({ editing, id, initial, settings, handle }) {
 
             <FormField
               label={t("Email")}
-              error={errors.email ? t("Please enter a valid email address.") : ""}
+              required={emailRequired}
+              error={
+                errors.email === "required"
+                  ? t("Email is required.")
+                  : errors.email === "invalid"
+                    ? t("That email address does not look right.")
+                    : ""
+              }
             >
-              <input id="fEmail" type="email" value={email} onInput={(e) => setEmail(e.target.value)} />
+              <input
+                id="fEmail"
+                type="email"
+                value={email}
+                onInput={(e) => setEmail(e.target.value)}
+                required={emailRequired}
+                aria-required={emailRequired ? "true" : undefined}
+              />
             </FormField>
 
             <FormField label={t("Phone")}>

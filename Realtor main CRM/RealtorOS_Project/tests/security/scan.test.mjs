@@ -99,32 +99,10 @@ test("no browser storage of tokens (localStorage / sessionStorage / IndexedDB)",
     }
 
     if (rel(file) === approvedPwaFile) {
-      // Only the fixed PWA installation-banner preference is allowed.
-      // No authentication data, session details or tokens are stored.
-      assert.match(
-        source,
-        /const\s+BANNER_DISMISSED_KEY\s*=\s*["']realtoros\.install\.banner\.dismissed["']\s*;/,
-        "The PWA preference key must remain the approved fixed value"
-      );
-
-      // The existing PWA implementation performs exactly two writes.
-      assert.equal(
-        countOccurrences(source, approvedWrite),
-        2,
-        "Only two approved PWA banner writes are permitted"
-      );
-
-      // The existing PWA implementation performs exactly one read.
-      assert.equal(
-        countOccurrences(source, approvedRead),
-        1,
-        "Only one approved PWA banner read is permitted"
-      );
-
-      // Exclude only the three explicitly verified harmless operations.
-      source = source
-        .split(approvedWrite).join("")
-        .split(approvedRead).join("");
+      // Install banner removed: pwa.js must not use browser storage at all.
+      assert.equal(countOccurrences(source, approvedWrite), 0);
+      assert.equal(countOccurrences(source, approvedRead), 0);
+      assert.doesNotMatch(source, /BANNER_DISMISSED_KEY|pwaInstallBanner/);
     }
 
     // Continue rejecting every other storage access recognized

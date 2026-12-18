@@ -1866,17 +1866,9 @@ function AutomationPage({ activityOnly = false }) {
       setTemplates(templatesRes || []);
       setLoaded(true);
       setError("");
-      const visibleCount = activityOnly
-        ? (rulesRes || []).filter((r) => r.status !== "draft").length
-        : (rulesRes ? rulesRes.length : 0);
-      setLiveStatus({
-        text: visibleCount
-          ? `Loaded ${visibleCount} sequence${visibleCount === 1 ? "" : "s"}.`
-          : activityOnly
-            ? t("No plan activity yet.")
-            : t("No draft sequences yet."),
-        kind: "",
-      });
+      // No visible "Loaded N sequences." line: the cards themselves
+      // show the result, and empty states explain themselves below.
+      setLiveStatus({ text: "", kind: "" });
     } catch (err) {
       setError((err && err.message) || "Unknown error");
       setLiveStatus({ text: t("Could not load automation sequences."), kind: "error" });
@@ -1884,14 +1876,8 @@ function AutomationPage({ activityOnly = false }) {
   }, [t]);
 
   useEffect(() => {
-    if (activityOnly) {
-      window.App.app.setBreadcrumbs([
-        { get label() { return window.App.i18n.t("Follow-up Plans"); }, route: "/automation" },
-        { get label() { return window.App.i18n.t("Activity"); } },
-      ]);
-    } else {
-      window.App.app.setBreadcrumbs([{ get label() { return window.App.i18n.t("Automation"); } }]);
-    }
+    // Single title like other pages; Plans/Activity tabs show the view.
+    window.App.app.setBreadcrumbs([{ get label() { return window.App.i18n.t("Follow-up Plans"); } }]);
     window.App.app.setTopActions("");
     loadRules();
   }, [activityOnly, loadRules]);
