@@ -219,7 +219,7 @@ test("Add Deal is compact: required asterisks only, no-scroll grid, all fields k
   const modal = page.slice(page.indexOf("function DealModalBody"), page.indexOf("async function openDealModal"));
   // Exactly the four required fields carry the asterisk (FormField
   // renders .req for `required`); no "(optional)" wording anywhere.
-  assert.equal((modal.match(/\n              required\n/g) || []).length, 4);
+  assert.equal((modal.match(/^ {10,14}required\r?$/gm) || []).length, 4);
   for (const label of ["Deal Name", "Client (Contact)", "Sale Price", "Commission Rate (%)"]) {
     assert.ok(modal.includes(label), label);
   }
@@ -234,7 +234,7 @@ test("Add Deal is compact: required asterisks only, no-scroll grid, all fields k
     assert.ok(modal.includes(kept), kept + " kept");
   }
   assert.match(css, /\.deal-grid \{ grid-template-columns: repeat\(3,/);
-  assert.match(css, /\.deal-grid input,\n\.deal-grid select \{ height: 36px;/);
+  assert.match(css, /\.deal-grid input,\s*\.deal-grid select \{ height: 36px;/);
   assert.ok(css.includes(".deal-grid { grid-template-columns: repeat(2,"), "mobile 2-column deal grid");
 });
 

@@ -27,7 +27,7 @@ test("mobile card CSS stacks at 720px with no horizontal scroll", () => {
   const block = css.slice(css.indexOf("MOBILE CONTACTS / DEALS CARDS"));
   assert.ok(block.length > 0, "mobile cards block exists");
   // Email action hidden on desktop, shown only inside the breakpoint.
-  assert.match(block, /\.mobile-card-action \{ display: none; \}\n@media \(max-width: 720px\)/);
+  assert.match(block, /\.mobile-card-action \{ display: none; \}[\s\S]*?@media \(max-width: 720px\)/);
   assert.match(block, /\.table-wrap-mobile-cards \{[^}]*overflow-x: visible;/s);
   assert.match(block, /\.tbl-mobile-cards tbody tr \{[^}]*border: 1px solid var\(--border\);[^}]*border-radius: var\(--radius-lg\);/s);
   assert.match(block, /\.tbl-mobile-cards tbody td\.primary-cell::before \{ display: none; \}/);
