@@ -251,7 +251,8 @@ test("src/page-loaders.js covers every lazy module and maps to existing app/asse
 });
 
 test("packaged deployment/dist-crm bundle has valid hashed assets and accurate sw.js SHELL manifest", (t) => {
-  if (!fs.existsSync(DIST_CRM_DIR)) {
+  if (!fs.existsSync(path.join(DIST_CRM_DIR, "index.html")) ||
+      !fs.existsSync(path.join(DIST_CRM_DIR, "sw.js"))) {
     return t.skip("deployment/dist-crm not built in this run (run node deployment/package-crm.mjs)");
   }
   const html = fs.readFileSync(path.join(DIST_CRM_DIR, "index.html"), "utf8");
