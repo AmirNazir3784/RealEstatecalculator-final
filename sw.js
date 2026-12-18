@@ -35,7 +35,7 @@
 // (deployment/package-crm.mjs) stamps a unique version into the deployed
 // copy on every build, so a shipped shell can never reuse this cache
 // name; this in-repo value is the fallback for unpackaged copies.
-const VERSION = "crm-20261218-19221fd";
+const VERSION = "crm-20261218-557a74d";
 const CACHE = "realtoros-shell-" + VERSION;
 
 // Everything the app needs to render its first screen without a network.
@@ -43,29 +43,29 @@ const CACHE = "realtoros-shell-" + VERSION;
 // index.html grows a script this list does not have.
 const SHELL = [
   "./",
-  "./assets/chunk-AutomationPage-DtdRX076.js",
-  "./assets/chunk-BuyerPage-Bcox_bxD.js",
-  "./assets/chunk-CalendarPage-D7gUSsBh.js",
-  "./assets/chunk-CommissionPage-DxBaELlj.js",
-  "./assets/chunk-CustomFieldsSettingsPage-CmCPpkAf.js",
-  "./assets/chunk-EmailSendingSettingsPage-BdKnXGSv.js",
-  "./assets/chunk-EmailTemplatesPage-BfDC0FTf.js",
-  "./assets/chunk-FinancesPage-CPkN8rxx.js",
-  "./assets/chunk-FollowupSetupPage-CYr3bC5G.js",
-  "./assets/chunk-GoalsPage-Cr9kGphD.js",
-  "./assets/chunk-GoogleSheetsImportHistoryPage-BqK5YGJI.js",
-  "./assets/chunk-GoogleSheetsSettingsPage-BwGmH4fj.js",
-  "./assets/chunk-LeadFileImportPage-wrd6IXbQ.js",
-  "./assets/chunk-PushSettingsPage-DKzgbwlx.js",
-  "./assets/chunk-ReferralsPage-DNH3QvQH.js",
-  "./assets/chunk-ReportsPage-6lAMsCFf.js",
-  "./assets/chunk-RoleWorkspaceCards-ZQ5jIjyu.js",
-  "./assets/chunk-SchedulerPage-B1bBlx7D.js",
-  "./assets/chunk-SellerPage-C5JcGHZ2.js",
-  "./assets/chunk-TeamDashboardPage-Cqy_Ai7b.js",
-  "./assets/chunk-TeamJoinPage-BEufg2lQ.js",
-  "./assets/chunk-TeamManagementPage-BB5DZTQ5.js",
-  "./assets/chunk-TeamPermissionsPage-DaHfswK9.js",
+  "./assets/chunk-AutomationPage-CARo709E.js",
+  "./assets/chunk-BuyerPage-DU14rseR.js",
+  "./assets/chunk-CalendarPage-1xkZR_8d.js",
+  "./assets/chunk-CommissionPage-CfU0_whJ.js",
+  "./assets/chunk-CustomFieldsSettingsPage-Els99Wet.js",
+  "./assets/chunk-EmailSendingSettingsPage-CNEGaGdt.js",
+  "./assets/chunk-EmailTemplatesPage-BYH807oz.js",
+  "./assets/chunk-FinancesPage-pfu4QAB0.js",
+  "./assets/chunk-FollowupSetupPage-BC31WLA0.js",
+  "./assets/chunk-GoalsPage-xObK5hz0.js",
+  "./assets/chunk-GoogleSheetsImportHistoryPage-wXL1w9Rh.js",
+  "./assets/chunk-GoogleSheetsSettingsPage-Bjccjm_P.js",
+  "./assets/chunk-LeadFileImportPage-Ku9tzrXj.js",
+  "./assets/chunk-PushSettingsPage-DfAK7RI4.js",
+  "./assets/chunk-ReferralsPage-BSE1i1LX.js",
+  "./assets/chunk-ReportsPage-B8P3KX1N.js",
+  "./assets/chunk-RoleWorkspaceCards-CvDe9O87.js",
+  "./assets/chunk-SchedulerPage-Bqy_FCJJ.js",
+  "./assets/chunk-SellerPage-CUjv5-31.js",
+  "./assets/chunk-TeamDashboardPage-B4TUi2uK.js",
+  "./assets/chunk-TeamJoinPage-B-QohVPb.js",
+  "./assets/chunk-TeamManagementPage-CMaylW_Y.js",
+  "./assets/chunk-TeamPermissionsPage-j6Zw46sR.js",
   "./assets/chunk-usePermissions-C_esGM1d.js",
   "./assets/fonts/dm-serif-display-latin.woff2",
   "./assets/fonts/inter-latin.woff2",
@@ -90,7 +90,7 @@ const SHELL = [
   "./assets/index-DYNRYUQo.css",
   "./assets/js/config.js",
   "./assets/js/core/preferences.js",
-  "./assets/main-C7aSHto2.js",
+  "./assets/main-CZ7ZS8Rj.js",
   "./index.html",
   "./manifest.webmanifest",
 ];

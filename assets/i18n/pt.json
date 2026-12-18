@@ -2493,5 +2493,17 @@
   "Get new code": "Obter novo código",
   "Setup code": "Código de configuração",
   "Code last renewed": "Código renovado pela última vez",
-  "Paste these two details into your Sheet under RealtorCRM → Setup Connection.": "Cole estes dois detalhes na sua planilha em RealtorCRM → Setup Connection."
+  "Paste these two details into your Sheet under RealtorCRM → Setup Connection.": "Cole estes dois detalhes na sua planilha em RealtorCRM → Setup Connection.",
+  "New — ready to import": "Novos — prontos para importar",
+  "Already exist — will be skipped": "Já existem — serão ignorados",
+  "People already in your contacts are matched by email or phone and will be skipped — nothing is overwritten. Row 1 is the first row under your headings.": "As pessoas que já estão nos seus contatos são identificadas por e-mail ou telefone e serão ignoradas — nada é sobrescrito. A linha 1 é a primeira linha abaixo dos cabeçalhos.",
+  "Emails will be sent to the {0} new people in this import. Turn this off, or use Import without emails, if you do not want emails sent.": "E-mails serão enviados para as {0} novas pessoas desta importação. Desative isto, ou use Importar sem e-mails, se não quiser enviar e-mails.",
+  "Delete {0} selected contacts?": "Excluir {0} contatos selecionados?",
+  "This permanently deletes the selected contacts and their related records. This cannot be undone.": "Isso exclui permanentemente os contatos selecionados e seus registros relacionados. Não pode ser desfeito.",
+  "Delete selected": "Excluir selecionados",
+  "{0} contacts deleted.": "{0} contatos excluídos.",
+  "{0} deleted, {1} could not be deleted.": "{0} excluídos, {1} não puderam ser excluídos.",
+  "Add price & commission to {0} deal(s) to see this": "Adicione preço e comissão a {0} negócio(s) para ver isto",
+  "Export your data": "Exportar seus dados",
+  "Download a backup of all your data, or restore one": "Baixe um backup de todos os seus dados ou restaure um"
 }
