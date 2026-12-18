@@ -45,7 +45,7 @@ const SETTINGS_CATEGORIES = [
   { id: "modules",          get label() { return window.App.i18n.t("Modules"); }, icon: "spark", group: "Advanced" },
   { id: "dashboard",        get label() { return window.App.i18n.t("Dashboard"); }, icon: "chart", group: "Advanced" },
   { id: "pipeline",         get label() { return window.App.i18n.t("Pipeline"); }, icon: "columns", group: "Advanced" },
-  { id: "data-safety",      get label() { return window.App.i18n.t("Data & Safety"); }, icon: "save", group: "Advanced" },
+  { id: "data-safety",      get label() { return window.App.i18n.t("Export your data"); }, icon: "save", group: "Advanced" },
   { id: "team-permissions", get label() { return window.App.i18n.t("What people can do"); }, icon: "lock", group: "Advanced", needsTeam: true },
 ];
 
@@ -1774,7 +1774,7 @@ function SettingsOverviewPane() {
     "sheet-imports": t("Review imports and fix rejected leads"),
     "custom-fields": t("Extra fields and page switches"),
     "modules": t("Choose what appears in your navigation"),
-    "data-safety": t("Backup and data export"),
+    "data-safety": t("Download a backup of all your data, or restore one"),
     "team-permissions": t("What each role can see and do"),
   };
   const groupDesc = {
@@ -3515,7 +3515,7 @@ function DataSafetyCategory({ onSaved }) {
   return (
     <div>
       <div class="settings-category-head">
-        <div class="settings-category-title">{t("Data & Safety")}</div>
+        <div class="settings-category-title">{t("Export your data")}</div>
         <p class="form-help">
           {t("Your data is stored in your account and synced live — regular exports are still a good idea before major changes.")}
         </p>

@@ -237,3 +237,10 @@ test("Add Deal is compact: required asterisks only, no-scroll grid, all fields k
   assert.match(css, /\.deal-grid input,\n\.deal-grid select \{ height: 36px;/);
   assert.ok(css.includes(".deal-grid { grid-template-columns: repeat(2,"), "mobile 2-column deal grid");
 });
+
+test("pipeline money stats explain $0 when price/commission missing", () => {
+  const page = readFileSync(new URL("../../src/pages/DealsPage.jsx", import.meta.url), "utf8");
+  assert.match(page, /dealsMissingMoney/);
+  assert.match(page, /Add price & commission to \{0\} deal\(s\) to see this/);
+  assert.match(page, /expectedWeightedCommission > 0 \? t\("probability-adjusted"\) : moneySub/);
+});

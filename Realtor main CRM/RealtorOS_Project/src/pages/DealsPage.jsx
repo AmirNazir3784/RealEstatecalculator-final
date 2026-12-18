@@ -621,6 +621,14 @@ function PipelineView({ container }) {
   const s = S().getState();
   const cur = s.settings.currency;
   const glance = D().businessAtAGlance(s);
+  const activeForStats = s.deals.filter((d) => !D().isTerminalStage(s, d.stage));
+  const dealsMissingMoney = activeForStats.filter(
+    (d) => !(U().num(d.salePrice) > 0) || !(U().num(d.commissionRate) > 0),
+  ).length;
+  const moneySub = (fallback) =>
+    glance.activeDealsCount > 0 && dealsMissingMoney > 0
+      ? t("Add price & commission to {0} deal(s) to see this", dealsMissingMoney)
+      : fallback;
 
   const q = searchQ.toLowerCase().trim();
   const filtered = !q
@@ -679,17 +687,17 @@ function PipelineView({ container }) {
           {
             label: t("Pipeline Value"),
             value: U().formatCompact(glance.activePipelineValue, cur),
-            sub: U().formatCurrency(glance.activePipelineValue, cur),
+            sub: glance.activePipelineValue > 0 ? U().formatCurrency(glance.activePipelineValue, cur) : moneySub(U().formatCurrency(glance.activePipelineValue, cur)),
           },
           {
             label: t("Expected Net"),
             value: U().formatCompact(glance.expectedNetCommission, cur),
-            sub: t("if all deals close"),
+            sub: glance.expectedNetCommission > 0 ? t("if all deals close") : moneySub(t("if all deals close")),
           },
           {
             label: t("Weighted Pipeline"),
             value: U().formatCompact(glance.expectedWeightedCommission, cur),
-            sub: t("probability-adjusted"),
+            sub: glance.expectedWeightedCommission > 0 ? t("probability-adjusted") : moneySub(t("probability-adjusted")),
           },
         ]}
       />
