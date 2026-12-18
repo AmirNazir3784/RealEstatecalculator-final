@@ -2505,5 +2505,10 @@
   "{0} deleted, {1} could not be deleted.": "{0} deleted, {1} could not be deleted.",
   "Add price & commission to {0} deal(s) to see this": "Add price & commission to {0} deal(s) to see this",
   "Export your data": "Export your data",
-  "Download a backup of all your data, or restore one": "Download a backup of all your data, or restore one"
+  "Download a backup of all your data, or restore one": "Download a backup of all your data, or restore one",
+  "Excel or CSV file, up to 500 rows.": "Excel or CSV file, up to 500 rows.",
+  "Choose file": "Choose file",
+  "Check leads": "Check leads",
+  "Drag your file here": "Drag your file here",
+  "or": "or"
 }

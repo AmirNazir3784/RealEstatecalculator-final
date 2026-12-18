@@ -1841,6 +1841,7 @@ function AutomationPage({ activityOnly = false }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [planSearch, setPlanSearch] = useState("");
   const [openMenuRuleId, setOpenMenuRuleId] = useState(null);
+  const [openMenuPos, setOpenMenuPos] = useState(null);
 
   const loadRules = useCallback(async () => {
     await Promise.resolve();
@@ -2032,6 +2033,8 @@ function AutomationPage({ activityOnly = false }) {
     archived: rules.filter((r) => r.status === "archived").length,
   };
   const planSearchTerm = planSearch.trim().toLowerCase();
+  // Compact plan-card actions: one nowrap row pinned to the card bottom.
+  const planActionBtnStyle = { padding: "7px 11px", fontSize: "13px", whiteSpace: "nowrap", flex: "none" };
   const filteredRules = activityOnly
     ? visibleRules
     : rules.filter(
@@ -2049,10 +2052,9 @@ function AutomationPage({ activityOnly = false }) {
         />
       ) : (
         <div>
-          <PageHeader
-            title={t("Follow-up Plans")}
-            subtitle={t("Manage your client follow-up workflows.")}
-          >
+          {/* No subtitle/stat cards: the shell relocates these actions
+              into the Plans/Activity hub-tab row, counts live in chips. */}
+          <PageHeader title={t("Follow-up Plans")}>
             <button type="button" id="autoStarterPackBtn" class="btn" onClick={openStarterPackModal}>
               {t("Add starter sequences")}
             </button>
@@ -2161,22 +2163,16 @@ function AutomationPage({ activityOnly = false }) {
           <div key="rules-list">
             {!activityOnly && (
               <>
-                <section class="plan-stats" data-plan-stats aria-label={t("Follow-up Plans")}>
-                  <div class="plan-stat" data-plan-stat="total">
-                    <span>{t("Total plans")}</span>
-                    <strong>{planCounts.all}</strong>
-                  </div>
-                  <div class="plan-stat" data-plan-stat="active">
-                    <span>{t("Active plans")}</span>
-                    <strong>{planCounts.active}</strong>
-                  </div>
-                  <div class="plan-stat" data-plan-stat="draft">
-                    <span>{t("Draft plans")}</span>
-                    <strong>{planCounts.draft}</strong>
-                  </div>
-                </section>
-                <div class="plan-toolbar">
-                  <div class="plan-filters" role="group" aria-label={t("Follow-up Plans")}>
+                <div
+                  class="plan-toolbar"
+                  style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "nowrap", marginBottom: "14px" }}
+                >
+                  <div
+                    class="plan-filters"
+                    role="group"
+                    aria-label={t("Follow-up Plans")}
+                    style={{ display: "flex", gap: "8px", flexWrap: "nowrap", overflowX: "auto", minWidth: 0 }}
+                  >
                     {[
                       ["all", t("All")],
                       ["active", t("Active")],
@@ -2188,6 +2184,7 @@ function AutomationPage({ activityOnly = false }) {
                         key={key}
                         type="button"
                         class={`plan-filter${statusFilter === key ? " is-active" : ""}`}
+                        style={{ whiteSpace: "nowrap", flex: "none", padding: "7px 14px" }}
                         data-plan-filter={key}
                         aria-pressed={String(statusFilter === key)}
                         onClick={() => setStatusFilter(key)}
@@ -2196,7 +2193,10 @@ function AutomationPage({ activityOnly = false }) {
                       </button>
                     ))}
                   </div>
-                  <div class="plan-search search-wrap">
+                  <div
+                    class="plan-search search-wrap"
+                    style={{ marginLeft: "auto", width: "300px", flex: "0 1 300px", minWidth: "150px" }}
+                  >
                     <Icon name="search" />
                     <input
                       id="autoPlanSearch"
@@ -2228,7 +2228,7 @@ function AutomationPage({ activityOnly = false }) {
                 </button>
               </EmptyState>
             ) : (
-              <div class="plan-grid">
+              <div class="plan-grid" style={{ gap: "14px", alignItems: "stretch" }}>
                 {filteredRules.map((rule) => {
                   const isDraft = rule.status === "draft";
                   const expanded = expandedRuleId === rule.id;
@@ -2250,19 +2250,20 @@ function AutomationPage({ activityOnly = false }) {
                     <article
                       key={rule.id}
                       class={`plan-card${isExpanded ? " is-expanded" : ""}`}
+                      style={{ padding: "16px 18px", height: "100%", boxSizing: "border-box" }}
                       data-rule-id={rule.id}
                       data-rule-status={rule.status}
                     >
-                      <div class="plan-card-head">
-                        <h2 class="plan-card-title">{rule.name}</h2>
+                      <div class="plan-card-head" style={{ alignItems: "center", gap: "10px" }}>
+                        <h2 class="plan-card-title" style={{ fontSize: "1.0625rem", lineHeight: 1.25 }}>{rule.name}</h2>
                         <span class={`badge plan-status-badge plan-status-${rule.status}`}>
                           {statusMeta.label}
                         </span>
                       </div>
-                      <p class="plan-card-desc">
+                      <p class="plan-card-desc" style={{ margin: "6px 0 10px", lineHeight: 1.45 }}>
                         {triggerSummaryText(rule.trigger_type, rule.trigger_config, rule.timezone, rule.audience_filter)}
                       </p>
-                      <div class="plan-meta">
+                      <div class="plan-meta" style={{ gap: "6px", marginBottom: "10px" }}>
                         {audienceParts.length > 0 && (
                           <span class="plan-meta-badge">
                             <strong>{audienceParts.join(" · ")}</strong>
@@ -2276,7 +2277,10 @@ function AutomationPage({ activityOnly = false }) {
                           {t("Timezone")}: <strong>{rule.timezone}</strong>
                         </span>
                       </div>
-                      <div class="plan-settings">
+                      <div
+                        class="plan-settings"
+                        style={{ marginTop: "auto", paddingTop: "10px", gap: "6px 12px" }}
+                      >
                         <span>
                           {t("Daily limit")} <strong>{rule.daily_enrollment_limit}</strong>
                         </span>
@@ -2296,10 +2300,13 @@ function AutomationPage({ activityOnly = false }) {
                         </span>
                       </div>
 
-                      <div class="plan-card-actions">
+                      <div
+                        class="plan-card-actions"
+                        style={{ flexWrap: "nowrap", overflowX: "auto", gap: "8px", marginTop: "12px", scrollbarWidth: "none" }}
+                      >
                         <button
                           type="button"
-                          class="btn btn-sm"
+                          class="btn btn-sm" style={planActionBtnStyle}
                           data-view-steps={rule.id}
                           aria-expanded={String(expanded)}
                           onClick={() => setExpandedRuleId(expanded ? null : rule.id)}
@@ -2309,7 +2316,7 @@ function AutomationPage({ activityOnly = false }) {
                         {!isDraft && (
                           <button
                             type="button"
-                            class="btn btn-sm"
+                            class="btn btn-sm" style={planActionBtnStyle}
                             data-view-activity={rule.id}
                             aria-expanded={String(activityExpanded)}
                             onClick={() => setExpandedActivityRuleId(activityExpanded ? null : rule.id)}
@@ -2318,30 +2325,30 @@ function AutomationPage({ activityOnly = false }) {
                           </button>
                         )}
                         {isDraft && (
-                          <button type="button" class="btn btn-sm" data-edit-rule={rule.id} onClick={() => openRuleModal(rule)}>
+                          <button type="button" class="btn btn-sm" style={planActionBtnStyle} data-edit-rule={rule.id} onClick={() => openRuleModal(rule)}>
                             {t("Edit")}
                           </button>
                         )}
-                        <span class="plan-actions-spacer" />
+                        <span class="plan-actions-spacer" style={{ flex: "1 1 auto", minWidth: "4px" }} />
                         {rule.status === "active" && rule.trigger_type === "manual" && (
-                          <button type="button" class="btn btn-sm" onClick={() => openManualEnroll(rule)}>
+                          <button type="button" class="btn btn-sm" style={planActionBtnStyle} onClick={() => openManualEnroll(rule)}>
                             {t("Manually Enroll…")}
                           </button>
                         )}
                         {isDraft && (
-                          <button type="button" class="btn btn-sm btn-primary" onClick={() => confirmActivateRule(rule)}>
+                          <button type="button" class="btn btn-sm btn-primary" style={planActionBtnStyle} onClick={() => confirmActivateRule(rule)}>
                             {t("Activate")}
                           </button>
                         )}
                         {rule.status === "active" && (
-                          <button type="button" class="btn btn-sm" onClick={() => confirmPauseRule(rule)}>
+                          <button type="button" class="btn btn-sm" style={planActionBtnStyle} onClick={() => confirmPauseRule(rule)}>
                             {t("Pause")}
                           </button>
                         )}
                         {rule.status === "paused" && (
                           <button
                             type="button"
-                            class="btn btn-sm btn-primary"
+                            class="btn btn-sm btn-primary" style={planActionBtnStyle}
                             disabled={resumingId === rule.id}
                             onClick={() => resumeRule(rule)}
                           >
@@ -2349,7 +2356,7 @@ function AutomationPage({ activityOnly = false }) {
                           </button>
                         )}
                         {(rule.status === "active" || rule.status === "paused") && (
-                          <button type="button" class="btn btn-sm" onClick={() => confirmArchiveRule(rule)}>
+                          <button type="button" class="btn btn-sm" style={planActionBtnStyle} onClick={() => confirmArchiveRule(rule)}>
                             {t("Archive")}
                           </button>
                         )}
@@ -2357,17 +2364,30 @@ function AutomationPage({ activityOnly = false }) {
                           <span class="plan-overflow">
                             <button
                               type="button"
-                              class="btn btn-sm plan-overflow-btn"
+                              class="btn btn-sm plan-overflow-btn" style={{ flex: "none" }}
                               data-plan-overflow={rule.id}
                               aria-label={t("More actions")}
                               aria-haspopup="menu"
                               aria-expanded={String(openMenuRuleId === rule.id)}
-                              onClick={() => setOpenMenuRuleId(openMenuRuleId === rule.id ? null : rule.id)}
+                              onClick={(e) => {
+                                // Fixed menu: the nowrap actions row scrolls
+                                // horizontally and would clip an absolute menu.
+                                const r = e.currentTarget.getBoundingClientRect();
+                                setOpenMenuPos({ top: r.top - 6, left: r.right });
+                                setOpenMenuRuleId(openMenuRuleId === rule.id ? null : rule.id);
+                              }}
                             >
                               ⋯
                             </button>
                             {openMenuRuleId === rule.id && (
-                              <span class="plan-overflow-menu" role="menu">
+                              <span
+                                class="plan-overflow-menu"
+                                role="menu"
+                                style={openMenuPos ? {
+                                  position: "fixed", top: `${openMenuPos.top}px`, left: `${openMenuPos.left}px`,
+                                  right: "auto", bottom: "auto", transform: "translate(-100%, -100%)",
+                                } : undefined}
+                              >
                                 <button
                                   type="button"
                                   role="menuitem"

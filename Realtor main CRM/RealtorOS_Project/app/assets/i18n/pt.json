@@ -2505,5 +2505,10 @@
   "{0} deleted, {1} could not be deleted.": "{0} excluídos, {1} não puderam ser excluídos.",
   "Add price & commission to {0} deal(s) to see this": "Adicione preço e comissão a {0} negócio(s) para ver isto",
   "Export your data": "Exportar seus dados",
-  "Download a backup of all your data, or restore one": "Baixe um backup de todos os seus dados ou restaure um"
+  "Download a backup of all your data, or restore one": "Baixe um backup de todos os seus dados ou restaure um",
+  "Excel or CSV file, up to 500 rows.": "Arquivo Excel ou CSV, até 500 linhas.",
+  "Choose file": "Escolher arquivo",
+  "Check leads": "Verificar leads",
+  "Drag your file here": "Arraste seu arquivo para cá",
+  "or": "ou"
 }

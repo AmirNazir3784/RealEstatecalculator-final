@@ -251,11 +251,27 @@ test("dialog: file -> match columns -> review -> import; hostile cells render as
   if (!d) return;
   assert.equal(d.document.activeElement.textContent, "Choose a file", "focus on the step heading");
   assert.match(d.$('a[download]').getAttribute("download"), /template\.csv$/);
+  // Simple step 1: one line, steps bar, drag-and-drop area with a teal
+  // button; the native file input is hidden and the long paragraph is gone.
+  const step1Text = d.modal.textContent.replace(/\s+/g, " ");
+  assert.match(step1Text, /Excel or CSV file, up to 500 rows\./);
+  assert.doesNotMatch(step1Text, /one-time upload/i);
+  assert.match(step1Text, /Drag your file here/);
+  const steps = [...d.modal.querySelectorAll('[data-role="lfi-steps"] li')];
+  deq(steps.map((li) => li.textContent), ["1Choose file", "2Check leads", "3Import"]);
+  deq(steps.map((li) => li.getAttribute("aria-current")), ["step", null, null]);
+  assert.equal(d.$('[data-role="lfi-file"]').style.display, "none", "native input hidden");
+  const chooseBtn = d.$('[data-role="lfi-choose"]');
+  assert.equal(chooseBtn.textContent.trim(), "Choose file");
+  assert.ok(chooseBtn.classList.contains("btn-primary"), "teal primary button");
+  assert.ok(d.$('[data-role="lfi-drop"]').contains(chooseBtn));
   await d.chooseFile("leads.csv", HOSTILE_CSV);
 
   // Easy follow-up Phase 2: auto-mapped columns are collapsed behind
   // "Check columns" and the file goes straight to review.
   assert.equal(d.document.activeElement.textContent, "Review before importing");
+  deq([...d.modal.querySelectorAll('[data-role="lfi-steps"] li')].map((li) => li.getAttribute("aria-current")),
+    [null, "step", null], "preview reflects step 2, Check leads");
   assert.equal(d.modal.querySelector("select[data-col]"), null, "columns collapsed by default");
   d.$('[data-role="lfi-check-columns"]').click();
   await settle(d.window);
@@ -400,6 +416,24 @@ test("dialog: Escape closes it and focus returns to the button that opened it", 
   d.close();
 });
 
+test("dialog: dropping a file on the drop area imports it like the picker", async (t) => {
+  const d = await importDialog(t);
+  if (!d) return;
+  const drop = d.$('[data-role="lfi-drop"]');
+  const file = new d.window.File(["Email\ndrop@example.com\n"], "dropped.csv", { type: "text/csv" });
+  const over = new d.window.Event("dragover", { bubbles: true, cancelable: true });
+  drop.dispatchEvent(over);
+  assert.equal(over.defaultPrevented, true, "dragover is accepted so the drop can land");
+  const evt = new d.window.Event("drop", { bubbles: true, cancelable: true });
+  Object.defineProperty(evt, "dataTransfer", { value: { files: [file] } });
+  drop.dispatchEvent(evt);
+  assert.equal(evt.defaultPrevented, true);
+  for (let i = 0; i < 20 && !d.$('[data-role="lfi-import"]'); i++) await settle(d.window, 5);
+  assert.equal(d.document.activeElement.textContent, "Review before importing");
+  assert.equal(d.$('[data-role="lfi-import"]').textContent.trim(), "Import 1 lead & start follow-ups");
+  d.close();
+});
+
 // ---------------------------------------------------------------- Import History
 
 test("Import History: both sources, file name shown and escaped, source filter, daily-limit rows with the plain reason", async (t) => {
@@ -479,6 +513,8 @@ test("dialog: shows how many more contacts can be added today", async (t) => {
   if (!d) return;
   await settle(d.window);
   assert.equal(d.$('[data-role="lfi-quota"]').textContent, "You can add 150 more contacts from files today.");
+  assert.ok(d.$('[data-role="lfi-quota"]').closest('[data-role="lfi-footer"]'),
+    "daily-limit line sits in the step-1 footer");
   await toReview(d);
   assert.equal(d.$('[data-role="lfi-quota"]').textContent, "You can add 150 more contacts from files today.");
   assert.equal(d.$('[data-role="lfi-quota-warning"]').hidden, true);
