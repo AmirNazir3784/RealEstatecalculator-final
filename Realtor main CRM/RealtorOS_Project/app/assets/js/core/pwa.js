@@ -29,8 +29,6 @@ App.pwa = (function () {
 
   const U = () => App.util;
 
-  const BANNER_DISMISSED_KEY = "realtoros.install.banner.dismissed";
-
   // Set when the browser tells us it would install this app. Kept
   // because the event can only be used once and only later, when
   // somebody presses a button.
@@ -70,7 +68,7 @@ App.pwa = (function () {
 
   /**
    * { installed, canPrompt, ios } — everything the UI branches on, in
-   * one place so the card, the banner and the tests all agree.
+   * one place so the card and the tests all agree.
    */
   function installState(win) {
     const w = win || window;
@@ -100,7 +98,6 @@ App.pwa = (function () {
     });
     w.addEventListener("appinstalled", () => {
       deferredPrompt = null;
-      try { w.localStorage.setItem(BANNER_DISMISSED_KEY, "1"); } catch (err) { /* private mode */ }
       if (onStateChange) onStateChange();
     });
   }
@@ -251,51 +248,6 @@ App.pwa = (function () {
     onStateChange = () => { try { renderInstallCard(el, w); } catch (e) { /* page moved on */ } };
   }
 
-  /* ---------- THE ONE-TIME BANNER (mobile) ---------- */
-
-  function bannerDismissed(w) {
-    try { return w.localStorage.getItem(BANNER_DISMISSED_KEY) === "1"; }
-    catch (e) { return false; }   // private mode: show it, never crash
-  }
-
-  /**
-   * One line above the content, once. Dismissing it is remembered, and
-   * there is no second chance on purpose - Settings carries the card for
-   * anybody who changes their mind.
-   */
-  function mountBanner(doc, win) {
-    const d = doc || document;
-    const w = win || window;
-    if (d.getElementById("pwaInstallBanner")) return null;
-    const state = installState(w);
-    if (state.installed || bannerDismissed(w)) return null;
-    if (!state.canPrompt && !state.ios) return null;
-
-    const bar = d.createElement("div");
-    bar.id = "pwaInstallBanner";
-    bar.className = "pwa-banner";
-    bar.setAttribute("role", "region");
-    bar.setAttribute("aria-label", "Install RealtorCRM");
-    bar.innerHTML = App.i18n.html`
-      <span class="pwa-banner-text">${App.i18n.value(() => (state.ios
-        ? App.i18n.t("Add RealtorCRM to your home screen: Share, then Add to Home Screen.")
-        : App.i18n.t("Install RealtorCRM on this device for a faster start.")))}</span>
-      ${App.i18n.value(() => (state.canPrompt ? App.i18n.markup(`<button type="button" class="btn btn-sm" id="pwaBannerInstall">Install</button>`) : ""))}
-      <button type="button" class="pwa-banner-close" id="pwaBannerDismiss" aria-label="Dismiss">&times;</button>`;
-
-    const host = d.getElementById("main") || d.body;
-    host.insertBefore(bar, host.firstChild);
-
-    const close = () => {
-      try { w.localStorage.setItem(BANNER_DISMISSED_KEY, "1"); } catch (e) { /* private mode */ }
-      if (bar.parentNode) bar.parentNode.removeChild(bar);
-    };
-    bar.querySelector("#pwaBannerDismiss").addEventListener("click", close);
-    const install = bar.querySelector("#pwaBannerInstall");
-    if (install) install.addEventListener("click", async () => { await promptInstall(); close(); });
-    return bar;
-  }
-
   /** Everything the shell starts, in the order it wants starting. */
   function init(doc, win) {
     const w = win || window;
@@ -310,7 +262,6 @@ App.pwa = (function () {
       });
     }
     wireInstallCapture(w);
-    mountBanner(doc || document, w);
     registerServiceWorker({ window: w });
   }
 
@@ -331,9 +282,9 @@ App.pwa = (function () {
 
   return {
     init, registerServiceWorker, captureInstallPrompt, promptInstall,
-    installState, renderInstallCard, mountBanner,
+    installState, renderInstallCard,
     isStandalone, isIos, isSecureContextFor,
-    IOS_STEPS, BANNER_DISMISSED_KEY,
+    IOS_STEPS,
     // For the tests: the deferred event is private, and resetting it
     // between cases is not something the app ever needs to do.
     _reset: () => { deferredPrompt = null; onStateChange = null; updateOffered = false; captureWiredFor = null; }

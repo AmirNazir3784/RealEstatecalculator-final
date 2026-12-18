@@ -148,13 +148,26 @@ dom("a nameless or malformed contact is refused before anything is written", asy
   assert.ok(m.querySelector("#fName").closest(".form-field").classList.contains("has-error"),
     "and the field says which one it is");
 
-  // A name, but an address that is not one.
+  // A name, but no email: required on a new contact, like quick-add.
   setField(m, "#fName", "Priya Shah");
+  assert.match(m.querySelector("#fEmail").closest(".form-field").textContent, /Email\s*\*/,
+    "the label carries the required asterisk");
+  assert.equal(m.querySelector("#fEmail").required, true);
+  m.querySelector('[data-role="save"]').click();
+  await settle(p.window);
+  assert.equal(writesOf(p, "contacts.create").length, 0, "empty email writes nothing");
+  assert.ok(m.querySelector("#fEmail").closest(".form-field").classList.contains("has-error"));
+  assert.match(p.document.body.textContent, /Email is required\./, "quick-add toast wording");
+  assert.equal(p.document.activeElement.id, "fEmail", "and focus lands on the email field");
+
+  // An address that is not one.
   setField(m, "#fEmail", "priya@@nowhere");
   m.querySelector('[data-role="save"]').click();
   await settle(p.window);
   assert.equal(writesOf(p, "contacts.create").length, 0);
   assert.ok(m.querySelector("#fEmail").closest(".form-field").classList.contains("has-error"));
+  assert.match(p.document.body.textContent, /That email address does not look right\./);
+  assert.equal(p.document.activeElement.id, "fEmail");
 
   // Fixed, and it saves.
   setField(m, "#fEmail", "priya@example.com");
@@ -231,6 +244,7 @@ dom("a new contact can be given both dates straight away", async () => {
   assert.equal(m.querySelector("#fBirthday").value, "", "empty on a new contact");
 
   setField(m, "#fName", "Tom Byrne");
+  setField(m, "#fEmail", "tom@example.com");
   setField(m, "#fBirthday", "1979-12-01");
   setField(m, "#fHomePurchase", "2021-08-20");
   m.querySelector('[data-role="save"]').click();
@@ -282,6 +296,72 @@ dom("Past Clients reuses edit and import refresh without losing its scope", asyn
   await settle(p.window);
   assert.deepEqual(names(p), ["Imported Past"]);
   assert.equal(p.document.querySelector(".page-title").textContent, "Past Clients");
+});
+
+dom("editing a legacy contact with no email does not trap unrelated edits", async () => {
+  const existing = contact({ id: "ct_legacy", name: "Legacy Lead", email: "", stage: "New Lead" });
+  const p = await list([existing]);
+  p.pane.querySelector('[data-edit="ct_legacy"]').click();
+  await settle(p.window);
+  const m = p.modal();
+  assert.equal(m.querySelector("#fEmail").value, "");
+  assert.ok(!/Email\s*\*/.test(m.querySelector("#fEmail").closest(".form-field").textContent),
+    "no required asterisk when the stored contact has no email to protect");
+  assert.equal(m.querySelector("#fEmail").required, false);
+
+  // An unrelated edit saves with the email still empty.
+  setField(m, "#fStage", "Client");
+  m.querySelector('[data-role="save"]').click();
+  await settle(p.window);
+  const updates = writesOf(p, "contacts.update");
+  assert.equal(updates.length, 1, "the edit is not trapped by the missing email");
+  assert.equal(plain(updates[0][2]).stage, "Client");
+  assert.equal(plain(updates[0][2]).email, "");
+});
+
+dom("editing a legacy contact refuses an invalid email once one is typed", async () => {
+  const existing = contact({ id: "ct_legacy", name: "Legacy Lead", email: "" });
+  const p = await list([existing]);
+  p.pane.querySelector('[data-edit="ct_legacy"]').click();
+  await settle(p.window);
+  const m = p.modal();
+
+  setField(m, "#fEmail", "not-an-address");
+  m.querySelector('[data-role="save"]').click();
+  await settle(p.window);
+  assert.equal(writesOf(p, "contacts.update").length, 0);
+  assert.ok(m.querySelector("#fEmail").closest(".form-field").classList.contains("has-error"));
+  assert.equal(p.document.activeElement.id, "fEmail");
+
+  // Clearing it back to the stored empty value saves again.
+  setField(m, "#fEmail", "");
+  m.querySelector('[data-role="save"]').click();
+  await settle(p.window);
+  assert.equal(writesOf(p, "contacts.update").length, 1);
+});
+
+dom("clearing an existing email on edit is refused like quick-add", async () => {
+  const existing = contact({ id: "ct_1", name: "Sarah Khan", email: "sarah@example.com" });
+  const p = await list([existing]);
+  p.pane.querySelector('[data-edit="ct_1"]').click();
+  await settle(p.window);
+  const m = p.modal();
+  assert.match(m.querySelector("#fEmail").closest(".form-field").textContent, /Email\s*\*/);
+  assert.equal(m.querySelector("#fEmail").required, true);
+
+  setField(m, "#fEmail", "  ");
+  m.querySelector('[data-role="save"]').click();
+  await settle(p.window);
+  assert.equal(writesOf(p, "contacts.update").length, 0, "an existing email cannot be blanked");
+  assert.ok(m.querySelector("#fEmail").closest(".form-field").classList.contains("has-error"));
+  assert.match(p.document.body.textContent, /Email is required\./);
+  assert.equal(p.document.activeElement.id, "fEmail");
+
+  setField(m, "#fEmail", "sarah@new.example.com");
+  m.querySelector('[data-role="save"]').click();
+  await settle(p.window);
+  assert.equal(writesOf(p, "contacts.update").length, 1);
+  assert.equal(plain(writesOf(p, "contacts.update")[0][2]).email, "sarah@new.example.com");
 });
 
 test("bulk delete: selection always shown, delete selected with confirm count", () => {

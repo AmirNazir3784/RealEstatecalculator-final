@@ -58,6 +58,7 @@ test("plans grid shows real stats, filters and per-status actions", async (t) =>
   const p = await plansPage(t);
   if (!p) return;
   try {
+    assert.doesNotMatch(p.pane.textContent, /Loaded \d+ sequences?\./, "no redundant loaded-count line");
     assert.equal(p.pane.querySelector(".page-title").textContent.trim(), "Follow-up Plans");
     assert.ok(p.pane.querySelector("#autoCreateBtn"), "create action kept");
     assert.ok(p.pane.querySelector("#autoStarterPackBtn"), "starter action kept");
