@@ -2493,5 +2493,17 @@
   "Get new code": "Obtenir un nouveau code",
   "Setup code": "Code de configuration",
   "Code last renewed": "Code renouvelé pour la dernière fois",
-  "Paste these two details into your Sheet under RealtorCRM → Setup Connection.": "Collez ces deux informations dans votre feuille sous RealtorCRM → Setup Connection."
+  "Paste these two details into your Sheet under RealtorCRM → Setup Connection.": "Collez ces deux informations dans votre feuille sous RealtorCRM → Setup Connection.",
+  "New — ready to import": "Nouveaux — prêts à importer",
+  "Already exist — will be skipped": "Existent déjà — seront ignorés",
+  "People already in your contacts are matched by email or phone and will be skipped — nothing is overwritten. Row 1 is the first row under your headings.": "Les personnes déjà dans vos contacts sont reconnues par e-mail ou téléphone et seront ignorées — rien n'est écrasé. La ligne 1 est la première ligne sous vos en-têtes.",
+  "Emails will be sent to the {0} new people in this import. Turn this off, or use Import without emails, if you do not want emails sent.": "Des e-mails seront envoyés aux {0} nouvelles personnes de cet import. Désactivez ceci, ou utilisez Importer sans e-mails, si vous ne voulez pas d'envoi.",
+  "Delete {0} selected contacts?": "Supprimer {0} contacts sélectionnés ?",
+  "This permanently deletes the selected contacts and their related records. This cannot be undone.": "Ceci supprime définitivement les contacts sélectionnés et leurs enregistrements associés. Cette action est irréversible.",
+  "Delete selected": "Supprimer la sélection",
+  "{0} contacts deleted.": "{0} contacts supprimés.",
+  "{0} deleted, {1} could not be deleted.": "{0} supprimés, {1} n'ont pas pu être supprimés.",
+  "Add price & commission to {0} deal(s) to see this": "Ajoutez prix et commission à {0} affaire(s) pour voir ceci",
+  "Export your data": "Exporter vos données",
+  "Download a backup of all your data, or restore one": "Téléchargez une sauvegarde de toutes vos données, ou restaurez-en une"
 }

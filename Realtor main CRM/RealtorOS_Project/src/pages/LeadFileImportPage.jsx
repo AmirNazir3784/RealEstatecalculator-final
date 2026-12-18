@@ -467,22 +467,22 @@ function LeadFileImportModal({ handle, onImportedRef }) {
 
         <div class="settings-status-grid" style={{ marginBottom: "12px" }}>
           <div class="settings-status-card">
-            <div class="k">{t("Ready to import")}</div>
-            <div class="v">{a.validCount}</div>
+            <div class="k">{t("New — ready to import")}</div>
+            <div class="v">{a.newCount}</div>
           </div>
           <div class="settings-status-card">
             <div class="k">{t("Need attention")}</div>
             <div class="v">{a.invalidCount}</div>
           </div>
           <div class="settings-status-card">
-            <div class="k">{t("Likely already in your contacts")}</div>
+            <div class="k">{t("Already exist — will be skipped")}</div>
             <div class="v">{a.duplicateCount}</div>
           </div>
         </div>
 
         <p class="form-help" style={{ margin: "0 0 10px" }}>
           {t(
-            "People already in your contacts are matched by email or phone: only their empty details are filled in, nothing is overwritten. Row 1 is the first row under your headings.",
+            "People already in your contacts are matched by email or phone and will be skipped — nothing is overwritten. Row 1 is the first row under your headings.",
           )}
         </p>
 
@@ -579,6 +579,12 @@ function LeadFileImportModal({ handle, onImportedRef }) {
           </span>
         </label>
 
+        {startAutomation && (
+          <p class="release-callout release-callout-warning" data-role="lfi-email-warning" role="alert" style={{ marginTop: "10px" }}>
+            {t("Emails will be sent to the {0} new people in this import. Turn this off, or use Import without emails, if you do not want emails sent.", a.newCount)}
+          </p>
+        )}
+
         {quotaMsg && (
           <p class="form-help" data-role="lfi-quota" aria-live="polite" style={{ margin: "10px 0 0" }}>
             {quotaMsg}
@@ -637,8 +643,8 @@ function LeadFileImportModal({ handle, onImportedRef }) {
               : error
                 ? t("Try again")
                 : startAutomation
-                  ? `Import ${a.validCount} lead${a.validCount === 1 ? "" : "s"} & start follow-ups`
-                  : `Import ${a.validCount} lead${a.validCount === 1 ? "" : "s"}`}
+                  ? `Import ${a.newCount} lead${a.newCount === 1 ? "" : "s"} & start follow-ups`
+                  : `Import ${a.newCount} lead${a.newCount === 1 ? "" : "s"}`}
           </button>
         </div>
       </div>

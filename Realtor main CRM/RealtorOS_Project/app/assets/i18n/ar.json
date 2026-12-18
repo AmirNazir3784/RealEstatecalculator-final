@@ -2493,5 +2493,17 @@
   "Get new code": "احصل على رمز جديد",
   "Setup code": "رمز الإعداد",
   "Code last renewed": "آخر تجديد للرمز",
-  "Paste these two details into your Sheet under RealtorCRM → Setup Connection.": "الصق هذين التفصيلين في جدولك ضمن RealtorCRM ← Setup Connection."
+  "Paste these two details into your Sheet under RealtorCRM → Setup Connection.": "الصق هذين التفصيلين في جدولك ضمن RealtorCRM ← Setup Connection.",
+  "New — ready to import": "جديد — جاهز للاستيراد",
+  "Already exist — will be skipped": "موجود مسبقاً — سيتم تخطيه",
+  "People already in your contacts are matched by email or phone and will be skipped — nothing is overwritten. Row 1 is the first row under your headings.": "يتم مطابقة الأشخاص الموجودين في جهات اتصالك بالبريد أو الهاتف وسيتم تخطيهم — لن يتم استبدال أي شيء. الصف 1 هو أول صف تحت العناوين.",
+  "Emails will be sent to the {0} new people in this import. Turn this off, or use Import without emails, if you do not want emails sent.": "سيتم إرسال رسائل بريد إلى {0} شخصاً جديداً في هذا الاستيراد. أوقف هذا الخيار أو استخدم الاستيراد بدون بريد إذا كنت لا تريد إرسال رسائل.",
+  "Delete {0} selected contacts?": "حذف {0} من جهات الاتصال المحددة؟",
+  "This permanently deletes the selected contacts and their related records. This cannot be undone.": "يؤدي هذا إلى حذف جهات الاتصال المحددة وسجلاتها المرتبطة نهائياً. لا يمكن التراجع عن هذا.",
+  "Delete selected": "حذف المحدد",
+  "{0} contacts deleted.": "تم حذف {0} من جهات الاتصال.",
+  "{0} deleted, {1} could not be deleted.": "تم حذف {0}، ولم يتم حذف {1}.",
+  "Add price & commission to {0} deal(s) to see this": "أضف السعر والعمولة إلى {0} صفقة لرؤية هذا",
+  "Export your data": "تصدير بياناتك",
+  "Download a backup of all your data, or restore one": "نزّل نسخة احتياطية من جميع بياناتك أو استعد واحدة"
 }

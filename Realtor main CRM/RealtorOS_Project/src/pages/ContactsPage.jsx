@@ -1093,6 +1093,41 @@ function ContactsListView({ pastOnly, container }) {
     );
   }
 
+  async function handleBulkDelete() {
+    const ids = activeSelection.slice();
+    if (!ids.length || bulkBusy) return;
+    window.App.app.confirmDialog(
+      {
+        title: t("Delete {0} selected contacts?", ids.length),
+        message: t("This permanently deletes the selected contacts and their related records. This cannot be undone."),
+        okLabel: t("Delete selected"),
+        danger: true,
+      },
+      async () => {
+        setBulkBusy(true);
+        let deleted = 0;
+        let failures = 0;
+        for (const id of ids) {
+          try {
+            const result = await S().contacts.delete(id, { force: true });
+            if (result && result.deleted) deleted++;
+            else failures++;
+          } catch {
+            failures++;
+          }
+        }
+        setBulkBusy(false);
+        setSelectedIds([]);
+        setTick((x) => x + 1);
+        if (!failures) {
+          window.App.app.toast(t("{0} contacts deleted.", deleted), "success");
+        } else {
+          window.App.app.toast(t("{0} deleted, {1} could not be deleted.", deleted, failures), "danger");
+        }
+      },
+    );
+  }
+
   async function handleClaim(e, contactId) {
     e.stopPropagation();
     const me = window.App.workspace ? window.App.workspace.teamMemberId() : null;
@@ -1321,13 +1356,14 @@ function ContactsListView({ pastOnly, container }) {
             )
           ) : (
             <>
-              {assignAllowed && (
+              {(
                 <div
                   class="filter-bar"
                   data-bulk-bar
                   style={{ display: activeSelection.length > 0 ? "" : "none" }}
                 >
                   <strong data-bulk-count>{activeSelection.length} selected</strong>
+                  {assignAllowed && (<>
                   <select
                     ref={bulkSelectRef}
                     id="cBulkMember"
@@ -1352,6 +1388,16 @@ function ContactsListView({ pastOnly, container }) {
                   >
                     {t("Hand over")}
                   </button>
+                  </>)}
+                  <button
+                    type="button"
+                    id="cBulkDelete"
+                    class="btn btn-sm btn-danger"
+                    disabled={bulkBusy}
+                    onClick={handleBulkDelete}
+                  >
+                    {t("Delete selected")}
+                  </button>
                   <button type="button" class="btn btn-sm" onClick={() => setSelectedIds([])}>
                     {t("Clear selection")}
                   </button>
@@ -1362,7 +1408,7 @@ function ContactsListView({ pastOnly, container }) {
                 <table class="tbl tbl-responsive tbl-mobile-cards contacts-mobile-cards">
                   <thead>
                     <tr>
-                      {assignAllowed && (
+                      {(
                         <th class="actions">
                           <input
                             id="cSelectAll"
@@ -1400,7 +1446,7 @@ function ContactsListView({ pastOnly, container }) {
                             window.App.app.navigate(`/contacts/${c.id}`);
                           }}
                         >
-                          {assignAllowed && (
+                          {(
                             <td class="actions" data-label="">
                               <input
                                 type="checkbox"

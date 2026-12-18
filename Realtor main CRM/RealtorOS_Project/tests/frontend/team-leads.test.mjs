@@ -87,12 +87,14 @@ async function open(opts = {}) {
 
 const text = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");
 
-test("team features off: no owner column, no filter, no tick boxes", async (t) => {
+test("team features off: no owner column or filter, tick boxes only for bulk delete", async (t) => {
   const b = await open({ teamMode: false });
   if (!b) return t.skip(SKIP_DOM);
   try {
     assert.equal(b.document.querySelector("#cOwner"), null, "no All/My/Unassigned filter");
-    assert.equal(b.document.querySelector(".c-pick"), null, "no selection boxes");
+    assert.ok(b.document.querySelector(".c-pick"), "selection boxes for bulk delete");
+    assert.ok(b.document.querySelector("#cBulkDelete"), "bulk delete offered solo");
+    assert.equal(b.document.querySelector("#cBulkAssign"), null, "no bulk hand-over solo");
     assert.equal(b.document.querySelector("[data-claim]"), null, "no Claim button");
     assert.ok(!text(b.document.querySelector("thead")).includes("Belongs to"));
   } finally { b.close(); }
@@ -105,7 +107,8 @@ test("an agent who only sees their own leads gets no owner column either", async
   if (!b) return t.skip(SKIP_DOM);
   try {
     assert.equal(b.document.querySelector("#cOwner"), null);
-    assert.equal(b.document.querySelector(".c-pick"), null);
+    assert.ok(b.document.querySelector(".c-pick"), "tick boxes for bulk delete");
+    assert.equal(b.document.querySelector("#cBulkAssign"), null, "no bulk hand-over");
   } finally { b.close(); }
 });
 
@@ -178,7 +181,7 @@ test("Claim appears only on leads nobody owns, and only for somebody allowed to 
     assert.equal(b.document.querySelector('[data-claim="ct-2"]'), null, "an owned lead cannot be claimed");
     // Claiming without contacts_assign is allowed: it only ever assigns to
     // the claimer themselves.
-    assert.equal(b.document.querySelector(".c-pick"), null, "and they get no bulk hand-over");
+    assert.equal(b.document.querySelector("#cBulkAssign"), null, "and they get no bulk hand-over");
 
     b.document.querySelector('[data-claim="ct-1"]').click();
     await settle(b.window);

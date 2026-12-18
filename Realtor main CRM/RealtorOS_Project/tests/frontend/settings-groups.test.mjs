@@ -40,6 +40,7 @@ dom("Settings v3 groups essentials in narrow rows and keeps advanced discoverabl
   p.pane.querySelector('[data-overview-cat="pipeline"]').click();
   p.pane.querySelector('[data-overview-cat="data-safety"]').click();
   assert.deepEqual(p.navigated, ["/settings/pipeline", "/settings/data-safety"]);
+  assert.match(p.pane.querySelector('[data-overview-cat="data-safety"]').textContent, /Export your data/);
   // Email & follow-ups leads with Email Templates, then Follow-up
   // Plans, then the Email Sending category.
   const emailGroup = p.pane.querySelector('.simple-settings-group[data-settings-group="Email & follow-ups"]');

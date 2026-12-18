@@ -2493,5 +2493,17 @@
   "Get new code": "Neuen Code erhalten",
   "Setup code": "Einrichtungscode",
   "Code last renewed": "Code zuletzt erneuert",
-  "Paste these two details into your Sheet under RealtorCRM → Setup Connection.": "Fügen Sie diese beiden Angaben in Ihrem Sheet unter RealtorCRM → Setup Connection ein."
+  "Paste these two details into your Sheet under RealtorCRM → Setup Connection.": "Fügen Sie diese beiden Angaben in Ihrem Sheet unter RealtorCRM → Setup Connection ein.",
+  "New — ready to import": "Neu — bereit zum Import",
+  "Already exist — will be skipped": "Bereits vorhanden — wird übersprungen",
+  "People already in your contacts are matched by email or phone and will be skipped — nothing is overwritten. Row 1 is the first row under your headings.": "Personen, die bereits in Ihren Kontakten sind, werden per E-Mail oder Telefon erkannt und übersprungen — nichts wird überschrieben. Zeile 1 ist die erste Zeile unter Ihren Überschriften.",
+  "Emails will be sent to the {0} new people in this import. Turn this off, or use Import without emails, if you do not want emails sent.": "E-Mails werden an die {0} neuen Personen in diesem Import gesendet. Schalten Sie dies aus oder nutzen Sie Import ohne E-Mails, wenn keine E-Mails gesendet werden sollen.",
+  "Delete {0} selected contacts?": "{0} ausgewählte Kontakte löschen?",
+  "This permanently deletes the selected contacts and their related records. This cannot be undone.": "Dies löscht die ausgewählten Kontakte und ihre zugehörigen Datensätze dauerhaft. Dies kann nicht rückgängig gemacht werden.",
+  "Delete selected": "Ausgewählte löschen",
+  "{0} contacts deleted.": "{0} Kontakte gelöscht.",
+  "{0} deleted, {1} could not be deleted.": "{0} gelöscht, {1} konnten nicht gelöscht werden.",
+  "Add price & commission to {0} deal(s) to see this": "Fügen Sie Preis und Provision zu {0} Deal(s) hinzu, um dies zu sehen",
+  "Export your data": "Ihre Daten exportieren",
+  "Download a backup of all your data, or restore one": "Laden Sie eine Sicherung aller Ihrer Daten herunter oder stellen Sie eine wieder her"
 }

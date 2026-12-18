@@ -265,7 +265,10 @@ test("dialog: file -> match columns -> review -> import; hostile cells render as
   assert.equal(d.modal.querySelector("script"), null);
   assert.equal(d.modal.querySelector("img"), null);
   const text = d.modal.textContent.replace(/\s+/g, " ");
-  assert.match(text, /Ready to import\s*2/);
+  assert.match(text, /New — ready to import\s*2/);
+  assert.match(text, /Already exist — will be skipped\s*0/);
+  assert.match(d.$('[data-role="lfi-email-warning"]').textContent,
+    /Emails will be sent to the 2 new people in this import/);
   assert.match(text, /Need attention\s*1/);
   assert.match(text, /Row 3: Needs an email address or a phone number\./);
   assert.ok(d.modal.textContent.includes("<script>alert(1)</script>"), "shown as text");

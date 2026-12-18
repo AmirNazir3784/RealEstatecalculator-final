@@ -6,6 +6,7 @@
 // saves, and that a contact's name is escaped on the way to the screen.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { page, domTest, setField, writesOf, plain, settle } from "./crm-helpers.mjs";
 
 const SCRIPTS = [
@@ -281,4 +282,14 @@ dom("Past Clients reuses edit and import refresh without losing its scope", asyn
   await settle(p.window);
   assert.deepEqual(names(p), ["Imported Past"]);
   assert.equal(p.document.querySelector(".page-title").textContent, "Past Clients");
+});
+
+test("bulk delete: selection always shown, delete selected with confirm count", () => {
+  const page = readFileSync(new URL("../../src/pages/ContactsPage.jsx", import.meta.url), "utf8");
+  assert.match(page, /id="cBulkDelete"/);
+  assert.match(page, /Delete \{0\} selected contacts\?/);
+  assert.match(page, /contacts\.delete\(id, \{ force: true \}\)/);
+  // Checkboxes are not gated on team assignment (solo users need them too).
+  assert.ok(!page.includes("{assignAllowed && (\n                        <th"), "select-all not team-gated");
+  assert.match(page, /id="cSelectAll"/);
 });
