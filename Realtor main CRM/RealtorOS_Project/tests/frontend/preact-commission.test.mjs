@@ -152,11 +152,11 @@ test("useI18n hook re-renders Preact CommissionPage labels on realtorcrm:languag
   const p = await mountCommission();
   t.after(() => p.close());
 
-  p.window.App.i18n.register("de", { Commission: "Provision", "Weighted Pipeline": "Gewichtete Pipeline" });
+  p.window.App.i18n.register("de", { Commission: "Provision", Weighted: "Gewichtet" });
   p.window.App.i18n.setLocale("de");
   await p.window.App.i18n.ready();
   await settle(p.window);
 
   assert.match(p.pane.querySelector(".page-title").textContent, /Provision/);
-  assert.match(p.text(), /Gewichtete Pipeline/);
+  assert.match(p.text(), /Gewichtet/);
 });

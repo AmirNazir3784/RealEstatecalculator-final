@@ -359,7 +359,7 @@ domTest("the Automation page offers the packs in a picker, not a blind button", 
   const p = await autoPage();
   const btn = p.pane.querySelector("#autoStarterPackBtn");
   assert.ok(btn, "the button is on the page");
-  assert.match(btn.textContent, /starter sequences/i);
+  assert.match(btn.textContent, /starter plans/i);
   assert.equal(p.calls.length, 0, "and clicking it writes nothing on its own");
 
   btn.click();

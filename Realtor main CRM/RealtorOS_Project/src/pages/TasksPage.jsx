@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "preact/hooks";
 import { mountPage, openPreactModal } from "../ui/mount.js";
 import { useI18n } from "../hooks/useI18n.js";
-import { Card, CustomFieldsSection, EmptyState, FilterBar, FormField, Icon, LoadingState, PageHeader, StatRow } from "../components/index.js";
+import { Card, CustomFieldsSection, EmptyState, FilterBar, FormField, Icon, LoadingState, PageHeader } from "../components/index.js";
 
 const DEPS = ["tasks", "contacts", "deals", "teamMembers"];
 const TASK_STATUSES = ["To Do", "In Progress", "Completed"];
@@ -332,7 +332,20 @@ export function TasksView() {
         )}
       />
 
-      <StatRow items={stats} />
+      {/* One-line KPI strip instead of four big cards. */}
+      <div data-kpi-strip style={{
+            display: "flex", flexWrap: "wrap", gap: "6px 22px", alignItems: "baseline",
+            background: "var(--card)", border: "1px solid var(--border)",
+            borderRadius: "var(--radius-lg)", padding: "10px 16px", marginBottom: "16px",
+            fontSize: "var(--font-size-sm)", color: "var(--text-muted)",
+          }}>
+        {stats.map((s) => (
+          <span key={s.label} data-kpi>
+            <strong style={{ color: "var(--text-strong)", fontSize: "var(--font-size-md)", ...(s.valueStyle || {}) }}>{s.value}</strong>
+            {" "}{s.label}
+          </span>
+        ))}
+      </div>
 
       <FilterBar
         searchId="tSearch"
@@ -460,6 +473,15 @@ export function TasksView() {
                   </div>
                 </div>
                 <div class="meta-right">{task.dueDate ? util.relativeDayLabel(task.dueDate) : "—"}</div>
+                <button
+                  type="button"
+                  class="btn btn-sm"
+                  data-edit-btn={task.id}
+                  aria-label={`${t("Edit")} ${task.title}`}
+                  onClick={() => openTaskModal(task.id)}
+                >
+                  {t("Edit")}
+                </button>
               </div>
             );
           })

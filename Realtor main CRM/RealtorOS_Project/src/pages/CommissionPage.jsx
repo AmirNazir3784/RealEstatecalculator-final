@@ -247,13 +247,13 @@ export function CommissionView() {
   const kpis = [
     {
       key: "expected",
-      label: t("Expected Net (Active)"),
+      label: t("Expected Net"),
       value: util.formatCompact(overview.expectedCommission, cur),
       sub: util.formatCurrency(overview.expectedCommission, cur),
     },
     {
       key: "weighted",
-      label: t("Weighted Pipeline"),
+      label: t("Weighted"),
       value: util.formatCompact(glance.expectedWeightedCommission, cur),
       sub: t("probability-adjusted"),
     },

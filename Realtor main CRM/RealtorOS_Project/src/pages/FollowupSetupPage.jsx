@@ -471,7 +471,7 @@ function FollowupSetupPage() {
                     )}
                     <p class="form-help">
                       {t("Want different wording? You can edit every email later in")}{" "}
-                      <a href="#/automation">{t("Advanced plans")}</a>.
+                      <a href="#/automation">{t("Follow-up Plans")}</a>.
                     </p>
                   </div>
                 )}

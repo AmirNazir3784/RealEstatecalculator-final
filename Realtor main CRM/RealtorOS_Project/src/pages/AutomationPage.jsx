@@ -53,7 +53,7 @@ const STOP_REASON_META = {
   complaint:           { get label() { return window.App.i18n.t("Contact reported spam"); }, cls: "badge-neutral" },
   bounce:              { get label() { return window.App.i18n.t("Email bounced"); }, cls: "badge-neutral" },
   suppression:         { get label() { return window.App.i18n.t("Email blocked"); }, cls: "badge-neutral" },
-  rule_archived:       { get label() { return window.App.i18n.t("Automation archived"); }, cls: "badge-neutral" },
+  rule_archived:       { get label() { return window.App.i18n.t("Plan archived"); }, cls: "badge-neutral" },
   contact_opted_out:   { get label() { return window.App.i18n.t("Contact opted out"); }, cls: "badge-neutral" },
   contact_suppressed:  { get label() { return window.App.i18n.t("Email blocked"); }, cls: "badge-neutral" },
   enrollment_inactive: { get label() { return window.App.i18n.t("Follow-up already stopped"); }, cls: "badge-neutral" },
@@ -112,7 +112,7 @@ function stoppedSentence(e) {
     complaint: "contact reported spam",
     bounce: "email bounced",
     suppression: "email blocked",
-    rule_archived: "automation archived",
+    rule_archived: "plan archived",
   };
   const what = safeLookup(phrase, e.stop_reason) || stopReasonLabel(e.stop_reason).toLowerCase();
   return `Stopped — ${what}${when ? ` on ${when}` : ""}`;
@@ -152,11 +152,11 @@ function triggerSummaryText(triggerType, config, timezone, audience) {
     const d = Number.isInteger(cfg.days) ? cfg.days : null;
     sentence = d
       ? `Starts when a contact hasn't been contacted for ${d}${d === 1 ? " day," : " days,"}${daily}`
-      : "Enter how many days of silence should start this sequence.";
+      : "Enter how many days of silence should start this plan.";
   } else if (triggerType === "status_stale") {
     const d = Number.isInteger(cfg.days) ? cfg.days : null;
     if (!d) {
-      sentence = "Enter how many days in the same status should start this sequence.";
+      sentence = "Enter how many days in the same status should start this plan.";
     } else {
       const which =
         Array.isArray(cfg.statuses) && cfg.statuses.length ? ` in ${cfg.statuses.join(" or ")}` : "";
@@ -206,7 +206,7 @@ function activationErrorMessage(err) {
   const known = {
     invalid_timezone: "Timezone must be a valid IANA timezone.",
     invalid_audience_filter: "Audience filter is invalid for this trigger type.",
-    no_active_steps: "This sequence needs at least one active step.",
+    no_active_steps: "This plan needs at least one active step.",
     invalid_step_template: "A Send Email step's template is missing, inactive, or not an email template.",
     invalid_step_subject: "A Send Email step's subject is invalid or too long.",
     invalid_step_body: "A Send Email step's template body is empty or too long.",
@@ -216,11 +216,11 @@ function activationErrorMessage(err) {
     invalid_step_task_priority: "A Create Task step's priority must be High, Medium, or Low.",
     sender_profile_unavailable: "Email sending is switched off in your sender profile — enable it in Email Sending Settings before activating.",
     provider_not_configured: "No email route is ready yet: connect your Gmail mailbox in Email Sending Settings, or configure Resend, then activate.",
-    invalid_transition: "This sequence can no longer be activated from its current status.",
-    invalid_trigger_config: "This sequence's trigger settings are incomplete or out of range — reopen it and check them.",
-    request_ambiguous: "The request may or may not have completed — check this sequence's status before retrying.",
+    invalid_transition: "This plan can no longer be activated from its current status.",
+    invalid_trigger_config: "This plan's trigger settings are incomplete or out of range — reopen it and check them.",
+    request_ambiguous: "The request may or may not have completed — check this plan's status before retrying.",
   };
-  return safeLookup(known, code) || ((err && err.message) || "Could not activate this sequence.");
+  return safeLookup(known, code) || ((err && err.message) || "Could not activate this plan.");
 }
 
 function nextStepOrder(existingSteps) {
@@ -304,7 +304,7 @@ function StarterPackModalBody({ packs, onInstalled, handle }) {
         </div>
         {installError && (
           <div class="release-callout release-callout-warning" role="alert" data-role="install-error" style={{ marginBottom: "12px" }}>
-            <strong>{t("Some sequences could not be added.")}</strong>
+            <strong>{t("Some plans could not be added.")}</strong>
             <p style={{ margin: "6px 0 0" }}>{installError}</p>
           </div>
         )}
@@ -383,14 +383,14 @@ function ManualEnrollModalBody({ rule, onEnrolled, handle }) {
       if (lifecycle.unsubscribeDetectedAt) {
         notes.push(
           `This contact unsubscribed on ${formatDateTime(lifecycle.unsubscribeDetectedAt)}. Email consent was revoked, so no automated email can be sent to them${
-            rule.stop_on_unsubscribe ? ", and this sequence stops on unsubscribe." : "."
+            rule.stop_on_unsubscribe ? ", and this plan stops on unsubscribe." : "."
           }`,
         );
       }
       if (lifecycle.replyDetectedAt) {
         notes.push(
           `This contact replied on ${formatDateTime(lifecycle.replyDetectedAt)}.${
-            rule.stop_on_reply ? " This sequence stops on reply, so they will not be enrolled." : ""
+            rule.stop_on_reply ? " This plan stops on reply, so they will not be enrolled." : ""
           }`,
         );
       }
@@ -405,17 +405,17 @@ function ManualEnrollModalBody({ rule, onEnrolled, handle }) {
     setBusy(true);
     try {
       await window.App.store.automationRuntime.manualEnroll(rule.id, selectedId);
-      window.App.app.toast(t("Contact added to this automation."), "success");
+      window.App.app.toast(t("Contact added to this plan."), "success");
       handle.close();
       await onEnrolled();
     } catch (err) {
       const code = err && err.code;
       const known = {
-        duplicate_enrollment: "This contact is already in this automation.",
+        duplicate_enrollment: "This contact is already in this plan.",
         contact_opted_out: "This contact has opted out of email, so they can't be added.",
         contact_suppressed: "Email to this contact is blocked, so they can't be added.",
-        contact_unsubscribed: "This contact unsubscribed, so they can't be added to this automation.",
-        contact_replied: "This contact already replied, and this automation stops when a contact replies, so they can't be added.",
+        contact_unsubscribed: "This contact unsubscribed, so they can't be added to this plan.",
+        contact_replied: "This contact already replied, and this plan stops when a contact replies, so they can't be added.",
         contact_not_found: "This contact no longer exists.",
         rate_limited: "This automation's daily limit has been reached. Try again later.",
         rule_not_eligible: "This automation can't take contacts manually right now.",
@@ -703,7 +703,7 @@ function RuleModalBody({ existing, onSaved, handle }) {
     }
 
     if (!trimmedName || trimmedName.length > 100) {
-      window.App.app.toast(t("Sequence name must be 1-100 characters."), "danger");
+      window.App.app.toast(t("Plan name must be 1-100 characters."), "danger");
       return;
     }
     if (!trimmedTz) {
@@ -718,7 +718,7 @@ function RuleModalBody({ existing, onSaved, handle }) {
     const audienceFilter = {};
     if (liveTrigger === "contact_status_changed") {
       if (!CONTACT_STATUS_OPTIONS.includes(statusEquals)) {
-        window.App.app.toast(t("Select the status this sequence should match."), "danger");
+        window.App.app.toast(t("Select the status this plan should match."), "danger");
         return;
       }
       audienceFilter.status_equals = statusEquals;
@@ -756,10 +756,10 @@ function RuleModalBody({ existing, onSaved, handle }) {
     try {
       if (isEdit) {
         await S().automationRules.update(existing.id, payload);
-        window.App.app.toast(t("Sequence saved."), "success");
+        window.App.app.toast(t("Plan saved."), "success");
       } else {
         await S().automationRules.create(payload);
-        window.App.app.toast(t("Draft sequence created."), "success");
+        window.App.app.toast(t("Draft plan created."), "success");
       }
       handle.close();
       await onSaved();
@@ -774,16 +774,16 @@ function RuleModalBody({ existing, onSaved, handle }) {
       <div class="modal-body" ref={bodyRef}>
         <div class="release-callout release-callout-warning" style={{ marginBottom: "12px" }}>
           <strong>
-            {isEdit ? t("This sequence stays a draft.") : t("New sequences are always saved as drafts.")}
+            {isEdit ? t("This plan stays a draft.") : t("New plans are always saved as drafts.")}
           </strong>
           <p style={{ margin: "6px 0 0" }}>
-            {t("Saving here never sends an email or enrolls a contact — a sequence only starts running after you activate it.")}
+            {t("Saving here never sends an email or enrolls a contact — a plan only starts running after you activate it.")}
           </p>
         </div>
 
         <div class="form-grid">
           <label class="field full">
-            <span>{t("Sequence name")}</span>
+            <span>{t("Plan name")}</span>
             <input id="autoName" maxLength={100} defaultValue={name} onInput={(e) => setName(e.target.value)} required />
           </label>
 
@@ -834,7 +834,7 @@ function RuleModalBody({ existing, onSaved, handle }) {
                 </select>
               </label>
               <p class="form-help">
-                {t("This sequence only matches when a contact's status changes to exactly this value.")}
+                {t("This plan only matches when a contact's status changes to exactly this value.")}
               </p>
             </div>
           )}
@@ -1010,7 +1010,7 @@ function RuleModalBody({ existing, onSaved, handle }) {
               <p class="form-help">
                 <strong>{t("Careful.")}</strong>{" "}
                 {t(
-                  "Normally this sequence only starts for someone who newly matches after you turn it on. Tick this and everyone who already matches can be added at once — your daily limit above is what caps how many per day.",
+                  "Normally this plan only starts for someone who newly matches after you turn it on. Tick this and everyone who already matches can be added at once — your daily limit above is what caps how many per day.",
                 )}
               </p>
             </div>
@@ -1039,7 +1039,7 @@ function RuleModalBody({ existing, onSaved, handle }) {
               )}
             </div>
             <p class="form-help">
-              {t("Leave all unticked to include everybody this sequence can reach. Tags are matched whatever the capitalisation.")}
+              {t("Leave all unticked to include everybody this plan can reach. Tags are matched whatever the capitalisation.")}
             </p>
           </fieldset>
 
@@ -1682,7 +1682,7 @@ function ActivityPanel({ rule, reloadSignal }) {
         <div style={{ marginBottom: "12px" }}>
           <strong>{t("Cancelled steps")}</strong>
           <p class="form-help" style={{ margin: "2px 0 6px" }}>
-            {t("These steps were deliberately cancelled because the automation stopped for that contact. They are not failures and need no action.")}
+            {t("These steps were deliberately cancelled because the plan stopped for that contact. They are not failures and need no action.")}
           </p>
           {cancelledJobs.map((j, idx) => (
             <div key={j.id || idx} class="form-help">
@@ -1698,7 +1698,7 @@ function ActivityPanel({ rule, reloadSignal }) {
         <div style={{ marginBottom: "12px" }}>
           <strong>{t("Skipped emails")}</strong>
           <p class="form-help" style={{ margin: "2px 0 6px" }}>
-            {t("No email was sent for these steps. The rest of the automation carried on for that contact.")}
+            {t("No email was sent for these steps. The rest of the plan carried on for that contact.")}
           </p>
           {skippedJobs.map((j, idx) => {
             const c = contactsById[j.contact_id];
@@ -1746,7 +1746,7 @@ function ActivityPanel({ rule, reloadSignal }) {
       )}
 
       {!bucket.enrollments.length ? (
-        <p class="form-help">{t("No contacts in this automation yet.")}</p>
+        <p class="form-help">{t("No contacts in this plan yet.")}</p>
       ) : (
         <>
           <strong>{t("Recent contacts")}</strong>
@@ -1848,7 +1848,7 @@ function AutomationPage({ activityOnly = false }) {
     setExpandedRuleId(null);
     setExpandedActivityRuleId(null);
     // No live-status text while loading: the centered LoadingState
-    // spinner below already says "Loading automation sequences…".
+    // spinner below already says "Loading automation plans…".
     setLiveStatus({ text: "", kind: "" });
     try {
       const [rulesRes, templatesRes, profileRes, mailboxRes] = await Promise.all([
@@ -1867,12 +1867,12 @@ function AutomationPage({ activityOnly = false }) {
       setTemplates(templatesRes || []);
       setLoaded(true);
       setError("");
-      // No visible "Loaded N sequences." line: the cards themselves
+      // No visible "Loaded N plans." line: the cards themselves
       // show the result, and empty states explain themselves below.
       setLiveStatus({ text: "", kind: "" });
     } catch (err) {
       setError((err && err.message) || "Unknown error");
-      setLiveStatus({ text: t("Could not load automation sequences."), kind: "error" });
+      setLiveStatus({ text: t("Could not load follow-up plans."), kind: "error" });
     }
   }, [t]);
 
@@ -1885,7 +1885,7 @@ function AutomationPage({ activityOnly = false }) {
 
   function openRuleModal(existing) {
     openPreactModal({
-      title: existing ? t("Edit Draft Sequence") : t("Create Draft Sequence"),
+      title: existing ? t("Edit Draft Plan") : t("Create Draft Plan"),
       wide: true,
       renderContent: (handle) => (
         <RuleModalBody existing={existing} onSaved={loadRules} handle={handle} />
@@ -1900,7 +1900,7 @@ function AutomationPage({ activityOnly = false }) {
       return;
     }
     openPreactModal({
-      title: t("Add starter sequences"),
+      title: t("Add starter plans"),
       wide: true,
       renderContent: (handle) => (
         <StarterPackModalBody packs={packs} onInstalled={loadRules} handle={handle} />
@@ -1927,7 +1927,7 @@ function AutomationPage({ activityOnly = false }) {
   function confirmDeleteRule(rule) {
     window.App.app.confirmDialog(
       {
-        title: t("Delete draft sequence?"),
+        title: t("Delete draft plan?"),
         message: `Delete “${rule.name}”? This also deletes its steps. This cannot be undone, and nothing was ever sent from it.`,
         okLabel: t("Delete"),
         danger: true,
@@ -1947,14 +1947,14 @@ function AutomationPage({ activityOnly = false }) {
   function confirmActivateRule(rule) {
     window.App.app.confirmDialog(
       {
-        title: t("Activate this sequence?"),
-        message: `Activate “${rule.name}”? Once email delivery is configured, RealtorCRM will begin automatically enrolling new matching contacts and running this sequence's steps — including sending real emails and creating real tasks. Its steps and settings will be locked: you can still pause, resume, or archive it, but you can't edit a non-draft sequence's configuration. Continue?`,
+        title: t("Activate this plan?"),
+        message: `Activate “${rule.name}”? Once email delivery is configured, RealtorCRM will begin automatically enrolling new matching contacts and running this plan's steps — including sending real emails and creating real tasks. Its steps and settings will be locked: you can still pause, resume, or archive it, but you can't edit a non-draft plan's configuration. Continue?`,
         okLabel: t("Activate"),
       },
       async () => {
         try {
           await S().automationRuntime.activate(rule.id);
-          window.App.app.toast(t("Sequence activated."), "success");
+          window.App.app.toast(t("Plan activated."), "success");
           await loadRules();
         } catch (err) {
           window.App.app.toast(activationErrorMessage(err), "danger");
@@ -1966,14 +1966,14 @@ function AutomationPage({ activityOnly = false }) {
   function confirmPauseRule(rule) {
     window.App.app.confirmDialog(
       {
-        title: t("Pause this sequence?"),
-        message: `Pause “${rule.name}”? No new contacts will be enrolled and no further steps will run for contacts already in this sequence until you resume it. Nothing already sent is undone. Continue?`,
+        title: t("Pause this plan?"),
+        message: `Pause “${rule.name}”? No new contacts will be enrolled and no further steps will run for contacts already in this plan until you resume it. Nothing already sent is undone. Continue?`,
         okLabel: t("Pause"),
       },
       async () => {
         try {
           await S().automationRuntime.pause(rule.id);
-          window.App.app.toast(t("Sequence paused."), "success");
+          window.App.app.toast(t("Plan paused."), "success");
           await loadRules();
         } catch (err) {
           window.App.app.toast(t("Could not pause: ") + ((err && err.message) || "Unknown error"), "danger");
@@ -1987,7 +1987,7 @@ function AutomationPage({ activityOnly = false }) {
     setResumingId(rule.id);
     try {
       await S().automationRuntime.resume(rule.id);
-      window.App.app.toast(t("Sequence resumed."), "success");
+      window.App.app.toast(t("Plan resumed."), "success");
       await loadRules();
     } catch (err) {
       window.App.app.toast(t("Could not resume: ") + ((err && err.message) || "Unknown error"), "danger");
@@ -1999,15 +1999,15 @@ function AutomationPage({ activityOnly = false }) {
   function confirmArchiveRule(rule) {
     window.App.app.confirmDialog(
       {
-        title: t("Archive this sequence?"),
-        message: `Archive “${rule.name}”? Every contact currently active or paused in this sequence will be stopped, and their next scheduled step will be cancelled. This sequence can never be reactivated afterward. Its history (past enrollments, sends, and errors) is preserved and stays visible. This cannot be undone. Continue?`,
+        title: t("Archive this plan?"),
+        message: `Archive “${rule.name}”? Every contact currently active or paused in this plan will be stopped, and their next scheduled step will be cancelled. This plan can never be reactivated afterward. Its history (past enrollments, sends, and errors) is preserved and stays visible. This cannot be undone. Continue?`,
         okLabel: t("Archive"),
         danger: true,
       },
       async () => {
         try {
           await S().automationRuntime.archive(rule.id);
-          window.App.app.toast(t("Sequence archived."), "success");
+          window.App.app.toast(t("Plan archived."), "success");
           await loadRules();
         } catch (err) {
           window.App.app.toast(t("Could not archive: ") + ((err && err.message) || "Unknown error"), "danger");
@@ -2056,7 +2056,7 @@ function AutomationPage({ activityOnly = false }) {
               into the Plans/Activity hub-tab row, counts live in chips. */}
           <PageHeader title={t("Follow-up Plans")}>
             <button type="button" id="autoStarterPackBtn" class="btn" onClick={openStarterPackModal}>
-              {t("Add starter sequences")}
+              {t("Add starter plans")}
             </button>
             <button type="button" id="autoCreateBtn" class="btn btn-primary" onClick={() => openRuleModal(null)}>
               {t("Create plan")}
@@ -2084,7 +2084,7 @@ function AutomationPage({ activityOnly = false }) {
                 <div class="release-callout release-callout-warning">
                   <strong>{t("Connect Gmail or configure Resend to start sending.")}</strong>
                   <p style={{ margin: "6px 0 10px" }}>
-                    {t("Sequences send from your connected Gmail mailbox first, with Resend as an optional fallback. Until one route is ready, drafts can be built but activation will wait. Editing a draft never sends anything.")}
+                    {t("Plans send from your connected Gmail mailbox first, with Resend as an optional fallback. Until one route is ready, drafts can be built but activation will wait. Editing a draft never sends anything.")}
                   </p>
                   <button
                     id="autoEmailSettingsBtn"
@@ -2111,10 +2111,10 @@ function AutomationPage({ activityOnly = false }) {
 
       <div>
         {!loaded && !error ? (
-          <LoadingState label={t("automation sequences")} />
+          <LoadingState label={t("automation plans")} />
         ) : error ? (
           <div class="empty-state" role="alert">
-            <div class="empty-title">{t("Could not load automation sequences")}</div>
+            <div class="empty-title">{t("Could not load follow-up plans")}</div>
             <div class="empty-desc">{error}</div>
             <button type="button" class="btn btn-primary" onClick={loadRules}>
               {t("Retry")}
@@ -2151,10 +2151,10 @@ function AutomationPage({ activityOnly = false }) {
                   {t("Set up follow-ups")}
                 </button>
                 <button type="button" class="btn" onClick={() => openRuleModal(null)}>
-                  <Icon name="plus" /> {t("Create Draft Sequence")}
+                  <Icon name="plus" /> {t("Create Draft Plan")}
                 </button>
                 <button type="button" class="btn" onClick={openStarterPackModal}>
-                  <Icon name="plus" /> {t("Add starter sequences")}
+                  <Icon name="plus" /> {t("Add starter plans")}
                 </button>
               </div>
             </EmptyState>
@@ -2236,9 +2236,9 @@ function AutomationPage({ activityOnly = false }) {
                   const isExpanded = expanded || activityExpanded;
                   const statusMeta = safeLookup(RULE_STATUS_META, rule.status) || { label: "Unknown", cls: "badge-neutral" };
                   const readOnlyNote = {
-                    active: "This sequence is active: its steps are locked so an already-running sequence can't silently change. Pause or archive it to stop it.",
-                    paused: "This sequence is paused: no new contacts are being enrolled and no further steps run until you resume it. Its steps stay locked while paused.",
-                    archived: "This sequence is archived: it can never run again. Its history stays visible below.",
+                    active: "This plan is active: its steps are locked so an already-running plan can't silently change. Pause or archive it to stop it.",
+                    paused: "This plan is paused: no new contacts are being enrolled and no further steps run until you resume it. Its steps stay locked while paused.",
+                    archived: "This plan is archived: it can never run again. Its history stays visible below.",
                   }[rule.status];
                   const audience = rule.audience_filter || {};
                   const audienceParts = []

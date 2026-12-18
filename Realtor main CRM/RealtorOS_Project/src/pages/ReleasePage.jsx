@@ -43,7 +43,7 @@ const SETTINGS_CATEGORIES = [
   { id: "sheet-imports",    get label() { return window.App.i18n.t("Import History"); }, icon: "activity", group: "Advanced" },
   { id: "custom-fields",    get label() { return window.App.i18n.t("Custom Fields"); }, icon: "edit", group: "Advanced" },
   { id: "modules",          get label() { return window.App.i18n.t("Modules"); }, icon: "spark", group: "Advanced" },
-  { id: "dashboard",        get label() { return window.App.i18n.t("Dashboard"); }, icon: "chart", group: "Advanced" },
+  { id: "dashboard",        get label() { return window.App.i18n.t("Reports"); }, icon: "chart", group: "Advanced" },
   { id: "pipeline",         get label() { return window.App.i18n.t("Pipeline"); }, icon: "columns", group: "Advanced" },
   { id: "data-safety",      get label() { return window.App.i18n.t("Export your data"); }, icon: "save", group: "Advanced" },
   { id: "team-permissions", get label() { return window.App.i18n.t("What people can do"); }, icon: "lock", group: "Advanced", needsTeam: true },
@@ -187,7 +187,7 @@ function renderDashboardWidget(id, s, t) {
             </div>
           </div>
           <div class="stat-card">
-            <div class="k">{t("Expected Net Commission")}</div>
+            <div class="k">{t("Expected Net")}</div>
             <div class="v">{money(glance.expectedNetCommission, true)}</div>
             <div class="sub">{t("active deals before probability weighting")}</div>
           </div>
@@ -579,7 +579,7 @@ function DashboardView() {
   }, []);
 
   useEffect(() => {
-    window.App.app.setBreadcrumbs([{ get label() { return window.App.i18n.t("Dashboard"); } }]);
+    window.App.app.setBreadcrumbs([{ get label() { return window.App.i18n.t("Reports"); } }]);
     window.App.app.setTopActions("");
     loadData();
   }, [loadData]);
@@ -1063,7 +1063,6 @@ function DailyView() {
   const state = S().getState();
   const today = U().todayISO();
   const sections = todaySections(state);
-  const total = sections.reduce((n, sec) => n + sec.rows.length, 0);
   const priorities = priorityCards(sections, t, today);
   const deadlines = deadlineRows(sections, today);
   const pipeline = pipelineRows(state);
@@ -1074,11 +1073,23 @@ function DailyView() {
     (task) => task.status === "Completed" && task.completedAt && String(task.completedAt).slice(0, 10) === today,
   );
   const taskRows = openTasks.concat(doneToday).slice(0, 10);
-  // Full working lists stay below the summary. Tasks and the next-7-days
-  // deadlines already have their own cards above, so they are not repeated.
+  // Full working lists stay below the summary. Tasks and deadlines
+  // already have their own cards above, so they are not repeated —
+  // upcomingClosings included: a closing in the next 7 days is a row
+  // in Coming deadlines, and listing the same deal again under
+  // "Upcoming closings (next 30 days)" was the duplicate. Closings
+  // 8-30 days out stay in Pipeline/Calendar; Today is the next
+  // 7 days plus anything overdue.
   const listSections = sections.filter(
-    (sec) => !["tasks", "pastDueClosings", "dealDeadlines", "upcomingShowings"].includes(sec.id),
+    (sec) =>
+      !["tasks", "pastDueClosings", "dealDeadlines", "upcomingClosings", "upcomingShowings"].includes(sec.id),
   );
+  // The header count is exactly the cards/sections on this screen,
+  // each item once: working-list rows + open tasks due/overdue +
+  // deadline rows. (It used to sum every section, counting closings
+  // up to 30 days out that the 7-day deadlines card never showed.)
+  const total =
+    listSections.reduce((n, sec) => n + sec.rows.length, 0) + openTasks.length + deadlines.length;
 
   function addLead() {
     if (window.App.quickAdd && typeof window.App.quickAdd.open === "function") {
@@ -1103,7 +1114,8 @@ function DailyView() {
         <div>
           <h1 class="today-greeting">{greetingText(t, state)}</h1>
           <div class="today-sub">
-            {U().formatDate(today, "long")} ·{" "}
+            {U().formatDate(today)}
+            {" · "}
             {total === 1
               ? t("{0} item needs you — the top priorities are first.", total)
               : total
@@ -1160,7 +1172,10 @@ function DailyView() {
 
           <section class="card today-tasks" data-today-tasks>
             <div class="card-body">
-              <div class="card-title">{t("Today's tasks & calls")}</div>
+              <div class="card-title">
+                {t("Today's tasks & calls")}
+                {openTasks.length > 0 && <span class="today-count">{openTasks.length}</span>}
+              </div>
               <p class="form-help" style={{ margin: "4px 0 0" }}>
                 {t("Due today or overdue — nothing from next week.")}
               </p>
@@ -1259,35 +1274,56 @@ function DailyView() {
 
           <section class="card today-deadlines" data-today-deadlines>
             <div class="card-body">
-              <div class="card-title">{t("Coming deadlines")}</div>
+              <div class="card-title">
+                {t("Coming deadlines")}
+                {deadlines.length > 0 && <span class="today-count">{deadlines.length}</span>}
+              </div>
               <p class="form-help" style={{ margin: "4px 0 0" }}>
-                {t("Next 7 days only.")}
+                {t("Overdue first, then the next 7 days.")}
               </p>
               {deadlines.length ? (
                 <div>
-                  {deadlines.slice(0, 7).map((row) => {
-                    const late = row.due && row.due < today;
-                    const inner = (
+                  {(() => {
+                    const shown = deadlines.slice(0, 7);
+                    const overdueRows = shown.filter((row) => row.due && row.due < today);
+                    const comingRows = shown.filter((row) => !(row.due && row.due < today));
+                    const renderRow = (row) => {
+                      const late = row.due && row.due < today;
+                      const inner = (
+                        <>
+                          <span class="today-deadline-main">
+                            <strong class="today-row-name">{row.title}</strong>
+                            {row.sub && <span class="today-row-last">{row.sub}</span>}
+                          </span>
+                          <span class={late ? "today-due-late" : "today-due"}>
+                            {late ? (U().daysBetween(today, row.due) === -1 ? t("Yesterday") : dueText(row.due, today)) : U().formatDate(row.due)}
+                          </span>
+                        </>
+                      );
+                      return row.href ? (
+                        <a key={row.id} class="today-deadline-row" data-deadline-kind={row.kind} href={row.href}>
+                          {inner}
+                        </a>
+                      ) : (
+                        <div key={row.id} class="today-deadline-row" data-deadline-kind={row.kind}>
+                          {inner}
+                        </div>
+                      );
+                    };
+                    return (
                       <>
-                        <span class="today-deadline-main">
-                          <strong class="today-row-name">{row.title}</strong>
-                          {row.sub && <span class="today-row-last">{row.sub}</span>}
-                        </span>
-                        <span class={late ? "today-due-late" : "today-due"}>
-                          {late ? (U().daysBetween(today, row.due) === -1 ? t("Yesterday") : dueText(row.due, today)) : U().formatDate(row.due)}
-                        </span>
+                        {overdueRows.length > 0 && (
+                          <>
+                            <div class="today-deadline-group" data-deadline-group="overdue">
+                              {t("Overdue")} {deadlines.filter((row) => row.due && row.due < today).length}
+                            </div>
+                            {overdueRows.map(renderRow)}
+                          </>
+                        )}
+                        {comingRows.map(renderRow)}
                       </>
                     );
-                    return row.href ? (
-                      <a key={row.id} class="today-deadline-row" data-deadline-kind={row.kind} href={row.href}>
-                        {inner}
-                      </a>
-                    ) : (
-                      <div key={row.id} class="today-deadline-row" data-deadline-kind={row.kind}>
-                        {inner}
-                      </div>
-                    );
-                  })}
+                  })()}
                   {deadlines.length > 7 && (
                     <a class="btn btn-sm" href="#/calendar">
                       {t("See calendar")}
@@ -2915,7 +2951,7 @@ function DashboardCategory() {
   return (
     <div>
       <div class="settings-category-head">
-        <div class="settings-category-title">{t("Dashboard")}</div>
+        <div class="settings-category-title">{t("Reports")}</div>
         <p class="form-help">
           {t("Toggle a widget to move it between Visible and Hidden. Drag to reorder within a list.")}
         </p>

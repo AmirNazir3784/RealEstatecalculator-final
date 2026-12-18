@@ -51,6 +51,12 @@ dom("an empty list says so, and a full one lists every task", async () => {
   assert.equal(rows(p).length, 2);
   assert.match(p.text(), /Call Sarah back/);
   assert.match(p.text(), /Send the Elm Road pack/);
+  const editBtn = p.pane.querySelector('[data-edit-btn="tk_1"]');
+  assert.ok(editBtn, "each row has a visible Edit button");
+  assert.equal(editBtn.textContent.trim(), "Edit", "labelled with text, not icon-only");
+  editBtn.click();
+  await settle(p.window);
+  assert.ok(p.modal(), "Edit opens the task form");
 });
 
 dom("overdue is yesterday and unfinished, not merely old", async () => {
@@ -63,7 +69,8 @@ dom("overdue is yesterday and unfinished, not merely old", async () => {
   ]);
 
   // The count at the top is the number an agent reads first.
-  const overdueCard = Array.from(p.pane.querySelectorAll(".stat-card"))
+  assert.equal(p.pane.querySelectorAll(".stat-card").length, 0, "KPIs are a one-line strip, not cards");
+  const overdueCard = Array.from(p.pane.querySelectorAll("[data-kpi-strip] [data-kpi]"))
     .find((c) => /Overdue/.test(c.textContent));
   assert.ok(overdueCard, "there is an overdue figure");
   assert.match(overdueCard.textContent, /1/,

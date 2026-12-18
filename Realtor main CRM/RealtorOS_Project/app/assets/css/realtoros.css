@@ -5228,3 +5228,11 @@ input:is([type="email"],[type="url"],[type="tel"],[type="number"],[type="date"])
   }
 }
 
+.contact-plan-card .card-body { display: flex; flex-direction: column; gap: 12px; }
+.contact-plan-status { display: flex; flex-direction: column; gap: 3px; }
+.contact-plan-status-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.contact-plan-status-head strong { color: var(--text-strong); overflow-wrap: anywhere; }
+.contact-reminder-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+.contact-reminder-row strong { color: var(--text-strong); }
+.contact-reminder-row .btn { flex: 0 0 auto; min-height: 44px; }
+.today-deadline-group { margin-top: 12px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--danger); }

@@ -8,7 +8,7 @@ import { browser, settle, SKIP_DOM } from "../helpers/browser.mjs";
 const BANNED = /\b(resend|webhook|enrollments?|jobs?|upsert|suppress(ed|ion)?|batch|send_email|create_task|advance_enrollment|consent_revoked|contact_unsubscribed)\b/i;
 
 function contactStore(statusRef, calls, opts = {}) {
-  const contact = { id: "c-1", name: opts.name ?? "Pat Lee", role: "Buyer", stage: "New Lead", temperature: "Warm", email: "pat@example.com" };
+  const contact = { id: "c-1", name: opts.name ?? "Pat Lee", role: "Buyer", stage: "New Lead", temperature: "Warm", email: "pat@example.com", nextFollowUp: opts.nextFollowUp ?? null };
   return {
     ensureLoaded: async () => {},
     getState: () => ({ contacts: [contact], properties: [], deals: [], activities: [], tasks: [], showings: [], referrals: [], settings: { currency: "USD" } }),
@@ -45,16 +45,65 @@ async function contactPage(status, opts = {}) {
   return { ...b, container, card, calls, statusRef };
 }
 
-const EMPTY = { replyDetectedAt: null, unsubscribeDetectedAt: null, emailOptedOut: false, emailBlocked: false, blockedReason: null };
+const EMPTY = { replyDetectedAt: null, unsubscribeDetectedAt: null, emailOptedOut: false, emailBlocked: false, blockedReason: null, enrollments: [], hasSentFollowupEmail: false };
+const SENT = { ...EMPTY, hasSentFollowupEmail: true, lastFollowupEmailSentAt: "2026-09-27T10:00:00Z" };
+const ENROLLED = {
+  ...SENT,
+  enrollments: [{
+    id: "e-1", ruleId: "r-1", planName: "New Buyer Lead", status: "active",
+    currentStepOrder: 1, nextEmailAt: "2026-09-30T09:00:00Z", startedAt: "2026-09-27T10:00:00Z",
+  }],
+};
 
-test("contact card: nothing detected -> 'can be sent' + both actions", async (t) => {
+test("contact panel: no plan and nothing sent -> 'No plan yet', choose + reminder, no mark actions", async (t) => {
   const p = await contactPage(EMPTY);
   if (!p) return t.skip(SKIP_DOM);
-  const text = p.card().textContent;
-  assert.match(text, /Follow-up emails can be sent to this contact\./);
-  assert.ok(p.card().querySelector('[data-role="mark-replied"]'));
-  assert.ok(p.card().querySelector('[data-role="mark-unsubscribed"]'));
+  const text = p.card().textContent.replace(/\s+/g, " ");
+  assert.match(text, /No plan yet/);
+  assert.match(text, /Choose a follow-up plan/);
+  assert.match(text, /Reminder/);
+  assert.match(text, /No reminder set/);
+  // Nothing has been sent, so there is nothing to reply to or
+  // unsubscribe from — and no second follow-up card anywhere.
+  assert.equal(p.card().querySelector('[data-role="mark-replied"]'), null);
+  assert.equal(p.card().querySelector('[data-role="mark-unsubscribed"]'), null);
+  assert.equal(p.container.querySelectorAll("[data-followup-panel]").length, 1);
+  assert.doesNotMatch(text, /Follow-up emails can be sent/);
   assert.doesNotMatch(text, BANNED);
+  p.close();
+});
+
+test("contact panel: enrolled contact shows plan name, step, next email, change + reminder in one panel", async (t) => {
+  const p = await contactPage(ENROLLED, { nextFollowUp: "2026-10-02" });
+  if (!p) return t.skip(SKIP_DOM);
+  const text = p.card().textContent.replace(/\s+/g, " ");
+  assert.match(text, /New Buyer Lead/);
+  assert.match(text, /Active/);
+  assert.match(text, /Step 1 completed/);
+  assert.match(text, /Next email: Sep 30, 2026/);
+  assert.match(text, /Change plan/);
+  assert.match(text, /Follow-up scheduled · Oct 2, 2026/);
+  assert.match(text, /Follow-up emails can be sent to this contact\./);
+  assert.ok(p.card().querySelector('[data-role="mark-replied"]'), "sent email -> mark actions show");
+  assert.ok(p.card().querySelector('[data-role="mark-unsubscribed"]'));
+  assert.doesNotMatch(text, /No plan yet/);
+  assert.doesNotMatch(text, BANNED);
+  p.close();
+});
+
+test("contact panel: finished plan is shown as finished, not 'No plan yet'", async (t) => {
+  const p = await contactPage({
+    ...SENT,
+    enrollments: [{
+      id: "e-2", ruleId: "r-1", planName: "New Buyer Lead", status: "completed",
+      currentStepOrder: 3, nextEmailAt: null, completedAt: "2026-09-29T10:00:00Z",
+    }],
+  });
+  if (!p) return t.skip(SKIP_DOM);
+  const text = p.card().textContent.replace(/\s+/g, " ");
+  assert.match(text, /New Buyer Lead/);
+  assert.match(text, /Completed Sep 29, 2026/);
+  assert.doesNotMatch(text, /No plan yet/);
   p.close();
 });
 
@@ -88,7 +137,7 @@ test("contact name with markup is escaped on the detail page", async (t) => {
 });
 
 test("'Mark as replied': accessible confirm dialog; Escape closes without acting", async (t) => {
-  const p = await contactPage(EMPTY);
+  const p = await contactPage(SENT);
   if (!p) return t.skip(SKIP_DOM);
   const { document, window } = p;
   const button = p.card().querySelector('[data-role="mark-replied"]');
@@ -120,7 +169,7 @@ test("'Mark as replied': accessible confirm dialog; Escape closes without acting
 });
 
 test("'Mark as replied' confirmed -> one server call through the store, card refreshes", async (t) => {
-  const p = await contactPage(EMPTY);
+  const p = await contactPage(SENT);
   if (!p) return t.skip(SKIP_DOM);
   p.card().querySelector('[data-role="mark-replied"]').click();
   await settle(p.window);
@@ -135,7 +184,7 @@ test("'Mark as replied' confirmed -> one server call through the store, card ref
 });
 
 test("'Mark as unsubscribed' confirmed -> email shown as blocked", async (t) => {
-  const p = await contactPage(EMPTY);
+  const p = await contactPage(SENT);
   if (!p) return t.skip(SKIP_DOM);
   p.card().querySelector('[data-role="mark-unsubscribed"]').click();
   await settle(p.window);
@@ -151,7 +200,7 @@ test("'Mark as unsubscribed' confirmed -> email shown as blocked", async (t) => 
 });
 
 test("server busy -> friendly message, button usable again", async (t) => {
-  const p = await contactPage(EMPTY, { failWith: "try_again" });
+  const p = await contactPage(SENT, { failWith: "try_again" });
   if (!p) return t.skip(SKIP_DOM);
   const btn = p.card().querySelector('[data-role="mark-replied"]');
   btn.click();

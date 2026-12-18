@@ -117,6 +117,24 @@ function shortDate(value) {
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
+function shortDateTime(value) {
+  const d = value ? new Date(value) : null;
+  if (!d || isNaN(d.getTime())) return "";
+  return d.toLocaleString(undefined, {
+    month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit",
+  });
+}
+
+// Plain words for a follow-up plan enrollment status. Anything the
+// server sends that is not in this map is never rendered raw.
+const ENROLLMENT_STATUS_LABELS = {
+  active: "Active",
+  paused: "Paused",
+  completed: "Completed",
+  stopped: "Stopped",
+  failed: "Stopped",
+};
+
 function OwnerCell({ contact }) {
   if (!contact.assignedToId) return <span class="badge badge-neutral">Nobody yet</span>;
   const name = memberNameById(contact.assignedToId);
@@ -1558,15 +1576,15 @@ function ContactsListView({ pastOnly, container }) {
                             )}{" "}
                             <button
                               type="button"
-                              class="btn btn-sm btn-ghost"
+                              class="btn btn-sm"
                               data-edit={c.id}
-                              aria-label={`Edit ${c.name}`}
+                              aria-label={`${t("Edit")} ${c.name}`}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 openContactModal(c.id);
                               }}
                             >
-                              <Icon name="edit" />
+                              {t("Edit")}
                             </button>
                           </td>
                         </tr>
@@ -1704,8 +1722,15 @@ function ContactDetailView({ id }) {
     let manualRules = [];
     try {
       const rules = await S().automationRules.list();
+      // A plan this contact is already on cannot be started again
+      // (the server rejects it as a duplicate), so it is not offered.
+      const openRuleIds = new Set(
+        (emailStatus && Array.isArray(emailStatus.enrollments) ? emailStatus.enrollments : [])
+          .filter((e) => e.status === "active" || e.status === "paused")
+          .map((e) => e.ruleId),
+      );
       manualRules = (Array.isArray(rules) ? rules : []).filter(
-        (r) => r && r.status === "active" && r.trigger_type === "manual",
+        (r) => r && r.status === "active" && r.trigger_type === "manual" && !openRuleIds.has(r.id),
       );
     } catch (err) {
       window.App.app.toast((err && err.message) || t("Could not load Follow-up Plans."), "danger");
@@ -1772,6 +1797,13 @@ function ContactDetailView({ id }) {
               <p class="form-help">
                 Start an active Follow-up Plan for {contact.name || contact.email}.
               </p>
+              {emailStatus &&
+                Array.isArray(emailStatus.enrollments) &&
+                emailStatus.enrollments.some((e) => e.status === "active" || e.status === "paused") && (
+                  <p class="form-help">
+                    {t("This starts the new plan. The current plan keeps running.")}
+                  </p>
+                )}
               <label class="field full">
                 <span>{t("Choose a Follow-up Plan")}</span>
                 <select id="cManualPlanSelect" onChange={(e) => { picked = e.target.value; }}>
@@ -1897,37 +1929,6 @@ function ContactDetailView({ id }) {
             </div>
 
             <div class="card-body">
-              {!contact.nextFollowUp && (
-                <div class="contact-followup-alert">
-                  <span class="contact-followup-icon" aria-hidden="true">!</span>
-                  <div class="contact-followup-copy">
-                    <strong>{t("No follow-up scheduled")}</strong>
-                    <span>{t("Add a reminder so this contact stays on your radar. No email will be sent.")}</span>
-                  </div>
-                  <button type="button" class="btn btn-primary" onClick={() => openFollowUpDateModal(id)}>
-                    {t("Set follow-up date")}
-                  </button>
-                </div>
-              )}
-              {contact.nextFollowUp && (
-                <div class={`contact-followup-alert${fuStatus.status === "overdue" ? " is-overdue" : ""}`}>
-                  <span class="contact-followup-icon" aria-hidden="true">!</span>
-                  <div class="contact-followup-copy">
-                    <strong>
-                      {fuStatus.status === "overdue"
-                        ? t("Follow-up overdue")
-                        : fuStatus.status === "due-today"
-                          ? t("Follow-up due today")
-                          : t("Follow-up scheduled")}
-                    </strong>
-                    <span>{U().formatDate(contact.nextFollowUp)}</span>
-                  </div>
-                  <button type="button" class="btn" onClick={() => openFollowUpDateModal(id)}>
-                    {t("Change date")}
-                  </button>
-                </div>
-              )}
-
               <div class="meta contact-primary-meta">
                 <div>
                   <div class="k">{t("Email")}</div>
@@ -2256,33 +2257,204 @@ function ContactDetailView({ id }) {
         </div>
 
         <div class="col">
-          <Card title={t("Follow-up plan")} className="contact-plan-card">
-            <p class="form-help" style={{ margin: "0 0 12px" }}>
-              {t("Choose a plan to enroll this contact. It may send scheduled emails and create tasks.")}
-            </p>
-            <button
-              type="button"
-              class="btn btn-primary btn-block"
-              data-role="add-to-plan"
-              disabled={
-                !contact.email ||
-                emailBusy ||
-                !emailStatus ||
-                emailStatus === "error" ||
-                Boolean(
-                  emailStatus &&
+          {/* ONE follow-up panel: plan status, choose/change plan,
+              reminder date and email status together. Enrollment data
+              comes from automationRuntime.contactEmailStatus (see
+              getContactEmailStatus in data-service.js), which now
+              loads the contact's enrollments — before that an
+              enrolled contact still showed only "choose a plan". */}
+          <div class="card contact-plan-card" id="contactEmailStatusCard" data-followup-panel>
+            <div class="card-header">
+              <div class="card-title">{t("Follow-up")}</div>
+            </div>
+            <div class="card-body" aria-live="polite">
+              {(() => {
+                const enrollments =
+                  emailStatus && Array.isArray(emailStatus.enrollments) ? emailStatus.enrollments : [];
+                const openEnrollments = enrollments.filter(
+                  (e) => e.status === "active" || e.status === "paused",
+                );
+                const shownEnrollments = openEnrollments.length ? openEnrollments : enrollments.slice(0, 1);
+                const emailReady = emailStatus && emailStatus !== "error";
+                const blockedFromPlan = Boolean(
+                  emailReady &&
                     (emailStatus.replyDetectedAt ||
                       emailStatus.unsubscribeDetectedAt ||
                       emailStatus.emailBlocked ||
                       emailStatus.emailOptedOut),
-                )
-              }
-              onClick={openAddToPlanModal}
-            >
-              {t("Choose a follow-up plan")}
-            </button>
-            {!contact.email && <p class="form-help contact-plan-note">{t("Add an email address before enrolling.")}</p>}
-          </Card>
+                );
+                return (
+                  <>
+                    {emailStatus === undefined ? (
+                      <p class="form-help" style={{ margin: 0 }}>
+                        {t("Loading…")}
+                      </p>
+                    ) : emailStatus === "error" ? (
+                      <p class="form-help" style={{ margin: 0 }}>
+                        {t("Email status could not be loaded right now.")}
+                      </p>
+                    ) : shownEnrollments.length ? (
+                      shownEnrollments.map((enrollment) => (
+                        <div key={enrollment.id} class="contact-plan-status" data-plan-status={enrollment.status}>
+                          <div class="contact-plan-status-head">
+                            <strong>{enrollment.planName || t("Follow-up plan")}</strong>
+                            <span class="badge badge-neutral">
+                              <span class="dot" />
+                              {t(ENROLLMENT_STATUS_LABELS[enrollment.status] || "Stopped")}
+                            </span>
+                          </div>
+                          <div class="form-help">
+                            {enrollment.currentStepOrder > 0
+                              ? t("Step {0} completed", enrollment.currentStepOrder)
+                              : t("No step completed yet")}
+                            {" · "}
+                            {enrollment.status === "active" || enrollment.status === "paused"
+                              ? enrollment.nextEmailAt
+                                ? t("Next email: {0}", shortDateTime(enrollment.nextEmailAt))
+                                : t("No email scheduled")
+                              : enrollment.completedAt
+                                ? t("Completed {0}", shortDate(enrollment.completedAt))
+                                : enrollment.stoppedAt
+                                  ? t("Stopped {0}", shortDate(enrollment.stoppedAt))
+                                  : t("No email scheduled")}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div class="contact-plan-status" data-plan-status="none">
+                        <strong>{t("No plan yet")}</strong>
+                        <div class="form-help">
+                          {t("Choose a plan to enroll this contact. It may send scheduled emails and create tasks.")}
+                        </div>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-block"
+                      data-role="add-to-plan"
+                      disabled={!contact.email || emailBusy || !emailReady || blockedFromPlan}
+                      onClick={openAddToPlanModal}
+                    >
+                      {openEnrollments.length ? t("Change plan") : t("Choose a follow-up plan")}
+                    </button>
+                    {!contact.email && (
+                      <p class="form-help contact-plan-note">{t("Add an email address before enrolling.")}</p>
+                    )}
+
+                    <div class="contact-reminder-row">
+                      <div>
+                        <strong>{t("Reminder")}</strong>
+                        <div class="form-help">
+                          {contact.nextFollowUp
+                            ? `${fuStatus.status === "overdue" ? t("Follow-up overdue") : fuStatus.status === "due-today" ? t("Follow-up due today") : t("Follow-up scheduled")} · ${U().formatDate(contact.nextFollowUp)}`
+                            : t("No reminder set. This sets a reminder only. It does not send an email.")}
+                        </div>
+                      </div>
+                      <button type="button" class="btn btn-sm" onClick={() => openFollowUpDateModal(id)}>
+                        {contact.nextFollowUp ? t("Change date") : t("Set follow-up date")}
+                      </button>
+                    </div>
+
+                    {emailReady && (
+                      <>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                          {!emailStatus.replyDetectedAt &&
+                            !emailStatus.unsubscribeDetectedAt &&
+                            !emailStatus.emailBlocked &&
+                            !emailStatus.emailOptedOut &&
+                            (openEnrollments.length > 0 || emailStatus.hasSentFollowupEmail) && (
+                              <p class="form-help" style={{ margin: 0 }}>
+                                {t("Follow-up emails can be sent to this contact.")}
+                              </p>
+                            )}
+                          {emailStatus.replyDetectedAt && (
+                            <div>
+                              <span class="badge badge-neutral">
+                                <span class="dot" />
+                                {t("Contact replied")}
+                              </span>{" "}
+                              <span class="form-help">on {shortDate(emailStatus.replyDetectedAt)}</span>
+                            </div>
+                          )}
+                          {emailStatus.unsubscribeDetectedAt && (
+                            <div>
+                              <span class="badge badge-neutral">
+                                <span class="dot" />
+                                {t("Contact unsubscribed")}
+                              </span>{" "}
+                              <span class="form-help">
+                                {Object.prototype.hasOwnProperty.call(UNSUBSCRIBE_HOW, emailStatus.optOutSource)
+                                  ? `${UNSUBSCRIBE_HOW[emailStatus.optOutSource]} `
+                                  : ""}
+                                on {shortDate(emailStatus.unsubscribeDetectedAt)}
+                              </span>
+                            </div>
+                          )}
+                          {emailStatus.emailBlocked ? (
+                            <div>
+                              <span class="badge badge-warning">
+                                <span class="dot" />
+                                {t("Email blocked")}
+                              </span>{" "}
+                              <span class="form-help">
+                                because{" "}
+                                {Object.prototype.hasOwnProperty.call(BLOCK_REASON_LABELS, emailStatus.blockedReason)
+                                  ? BLOCK_REASON_LABELS[emailStatus.blockedReason]
+                                  : BLOCK_REASON_LABELS.manual}
+                                .
+                              </span>
+                            </div>
+                          ) : (
+                            emailStatus.emailOptedOut &&
+                            !emailStatus.unsubscribeDetectedAt && (
+                              <div>
+                                <span class="badge badge-warning">
+                                  <span class="dot" />
+                                  {t("Email blocked")}
+                                </span>{" "}
+                                <span class="form-help">because the contact opted out of email.</span>
+                              </div>
+                            )
+                          )}
+                        </div>
+                        {/* Only once a follow-up email has actually been
+                            sent is there anything to reply to or
+                            unsubscribe from. */}
+                        {emailStatus.hasSentFollowupEmail &&
+                          (!emailStatus.replyDetectedAt || !emailStatus.unsubscribeDetectedAt) && (
+                            <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "14px" }}>
+                              {!emailStatus.replyDetectedAt && (
+                                <button
+                                  type="button"
+                                  class="btn btn-block"
+                                  data-role="mark-replied"
+                                  disabled={emailBusy}
+                                  onClick={() => confirmEmailStatusAction("replied")}
+                                >
+                                  {t("Mark as replied")}
+                                </button>
+                              )}
+                              {!emailStatus.unsubscribeDetectedAt && (
+                                <button
+                                  type="button"
+                                  class="btn btn-block"
+                                  data-role="mark-unsubscribed"
+                                  disabled={emailBusy}
+                                  onClick={() => confirmEmailStatusAction("unsubscribed")}
+                                >
+                                  {t("Mark as unsubscribed")}
+                                </button>
+                              )}
+                            </div>
+                          )}
+                      </>
+                    )}
+                  </>
+                );
+              })()}
+            </div>
+          </div>
 
           <Card title={t("Summary")} className="contact-summary-card">
             <div class="contact-summary-row">
@@ -2308,114 +2480,6 @@ function ContactDetailView({ id }) {
               <Icon name="plus" /> {t("Create Deal")}
             </button>
           </Card>
-
-          {/* Follow-up emails */}
-          {emailStatus !== null && (
-            <div class="card" id="contactEmailStatusCard">
-              <div class="card-header">
-                <div class="card-title">{t("Follow-up emails")}</div>
-              </div>
-              <div class="card-body" aria-live="polite">
-                {emailStatus === undefined ? (
-                  <p class="form-help" style={{ margin: 0 }}>
-                    {t("Loading…")}
-                  </p>
-                ) : emailStatus === "error" ? (
-                  <p class="form-help" style={{ margin: 0 }}>
-                    {t("Email status could not be loaded right now.")}
-                  </p>
-                ) : (
-                  <>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                      {!emailStatus.replyDetectedAt &&
-                        !emailStatus.unsubscribeDetectedAt &&
-                        !emailStatus.emailBlocked &&
-                        !emailStatus.emailOptedOut && (
-                          <p class="form-help" style={{ margin: 0 }}>
-                            {t("Follow-up emails can be sent to this contact.")}
-                          </p>
-                        )}
-                      {emailStatus.replyDetectedAt && (
-                        <div>
-                          <span class="badge badge-neutral">
-                            <span class="dot" />
-                            {t("Contact replied")}
-                          </span>{" "}
-                          <span class="form-help">on {shortDate(emailStatus.replyDetectedAt)}</span>
-                        </div>
-                      )}
-                      {emailStatus.unsubscribeDetectedAt && (
-                        <div>
-                          <span class="badge badge-neutral">
-                            <span class="dot" />
-                            {t("Contact unsubscribed")}
-                          </span>{" "}
-                          <span class="form-help">
-                            {Object.prototype.hasOwnProperty.call(UNSUBSCRIBE_HOW, emailStatus.optOutSource)
-                              ? `${UNSUBSCRIBE_HOW[emailStatus.optOutSource]} `
-                              : ""}
-                            on {shortDate(emailStatus.unsubscribeDetectedAt)}
-                          </span>
-                        </div>
-                      )}
-                      {emailStatus.emailBlocked ? (
-                        <div>
-                          <span class="badge badge-warning">
-                            <span class="dot" />
-                            {t("Email blocked")}
-                          </span>{" "}
-                          <span class="form-help">
-                            because{" "}
-                            {Object.prototype.hasOwnProperty.call(BLOCK_REASON_LABELS, emailStatus.blockedReason)
-                              ? BLOCK_REASON_LABELS[emailStatus.blockedReason]
-                              : BLOCK_REASON_LABELS.manual}
-                            .
-                          </span>
-                        </div>
-                      ) : (
-                        emailStatus.emailOptedOut &&
-                        !emailStatus.unsubscribeDetectedAt && (
-                          <div>
-                            <span class="badge badge-warning">
-                              <span class="dot" />
-                              {t("Email blocked")}
-                            </span>{" "}
-                            <span class="form-help">because the contact opted out of email.</span>
-                          </div>
-                        )
-                      )}
-                    </div>
-                    {(!emailStatus.replyDetectedAt || !emailStatus.unsubscribeDetectedAt) && (
-                      <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "14px" }}>
-                        {!emailStatus.replyDetectedAt && (
-                          <button
-                            type="button"
-                            class="btn btn-block"
-                            data-role="mark-replied"
-                            disabled={emailBusy}
-                            onClick={() => confirmEmailStatusAction("replied")}
-                          >
-                            {t("Mark as replied")}
-                          </button>
-                        )}
-                        {!emailStatus.unsubscribeDetectedAt && (
-                          <button
-                            type="button"
-                            class="btn btn-block"
-                            data-role="mark-unsubscribed"
-                            disabled={emailBusy}
-                            onClick={() => confirmEmailStatusAction("unsubscribed")}
-                          >
-                            {t("Mark as unsubscribed")}
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-          )}
 
           {/* Related Tasks */}
           <div class="card">

@@ -195,9 +195,9 @@ test("loading shows one message: the centered spinner only", () => {
     new URL("../../src/pages/AutomationPage.jsx", import.meta.url),
     "utf8",
   );
-  assert.doesNotMatch(src, /Loading sequences…/,
+  assert.doesNotMatch(src, /Loading plans…/,
     "no duplicate top live-status line while loading");
-  assert.match(src, /<LoadingState label=\{t\("automation sequences"\)\} \/>/,
+  assert.match(src, /<LoadingState label=\{t\("automation plans"\)\} \/>/,
     "centered spinner kept");
 });
 
