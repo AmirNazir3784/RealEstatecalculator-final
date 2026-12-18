@@ -123,9 +123,6 @@ export function ReportsView() {
   const avgDeal = activeDeals.length > 0 ? glance.activePipelineValue / activeDeals.length : 0;
 
   const overview = derived.commissionOverview(s);
-  const totalGross = s.deals.reduce((acc, d) => acc + comm.grossGCI(d), 0);
-  const totalNet = s.deals.reduce((acc, d) => acc + comm.netGCI(d), 0);
-  const totalWeighted = s.deals.reduce((acc, d) => acc + comm.weightedGCI(d), 0);
 
   const contacts = s.contacts;
   const health = derived.leadHealth(s);
@@ -184,12 +181,10 @@ export function ReportsView() {
     {
       title: t("Commission"),
       kpis: [
-        { label: t("Total Gross GCI"), value: fmtC(totalGross) },
-        { label: t("Total Net GCI"), value: fmtC(totalNet) },
-        { label: t("Weighted Pipeline"), value: fmtC(totalWeighted) },
+        { label: t("Expected Net"), value: fmtC(glance.expectedNetCommission) },
+        { label: t("Weighted"), value: fmtC(glance.expectedWeightedCommission) },
         { label: t("YTD Closed Net"), value: fmtC(overview.ytdNetCommission) },
         { label: t("Pending (Under Contract)"), value: fmtC(overview.pendingCommission) },
-        { label: t("Expected (Active)"), value: fmtC(overview.expectedCommission) },
       ],
     },
     {

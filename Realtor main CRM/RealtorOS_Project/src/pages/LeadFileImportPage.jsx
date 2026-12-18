@@ -39,6 +39,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
   const [error, setError] = useState("");
   const [statusText, setStatusText] = useState("");
   const [fileDisabled, setFileDisabled] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
 
   const fileInputRef = useRef(null);
   const headingRef = useRef(null);
@@ -125,8 +126,18 @@ function LeadFileImportModal({ handle, onImportedRef }) {
     setStep("map");
   }
 
-  async function onFileChosen(e) {
-    const file = e.target.files && e.target.files[0];
+  function onFileChosen(e) {
+    handleFile(e.target.files && e.target.files[0]);
+  }
+
+  function onDrop(e) {
+    e.preventDefault();
+    setDragOver(false);
+    if (fileDisabled) return;
+    handleFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+  }
+
+  async function handleFile(file) {
     setError("");
     const check = L().checkFile(file);
     if (!check.ok) {
@@ -298,35 +309,137 @@ function LeadFileImportModal({ handle, onImportedRef }) {
   }
 
 
+  // 1 Choose file → 2 Check leads (match + review) → 3 Import (result).
+  function renderSteps(current) {
+    const labels = [t("Choose file"), t("Check leads"), t("Import")];
+    return (
+      <ol
+        data-role="lfi-steps"
+        style={{ display: "flex", gap: "8px", margin: "16px 0", padding: 0, listStyle: "none" }}
+      >
+        {labels.map((label, i) => {
+          const n = i + 1;
+          const on = n === current;
+          return (
+            <li
+              key={label}
+              aria-current={on ? "step" : undefined}
+              style={{
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                fontSize: "12px",
+                fontWeight: 600,
+                color: on ? "var(--accent)" : "var(--text-soft)",
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "50%",
+                  display: "grid",
+                  placeItems: "center",
+                  fontSize: "11px",
+                  flex: "none",
+                  background: on ? "var(--accent)" : "var(--surface-sunk)",
+                  color: on ? "var(--accent-text)" : "var(--text-soft)",
+                }}
+              >
+                {n < current ? "✓" : n}
+              </span>
+              {label}
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
+
   /* ── Step 1: Choose ──────────────────────────────────────────────────────── */
   if (step === "choose") {
     return (
       <div>
-        <h3 ref={headingRef} data-step-heading tabIndex={-1} style={{ margin: "0 0 6px" }}>
+        <h3 ref={headingRef} data-step-heading tabIndex={-1} class="sr-only">
           {t("Choose a file")}
         </h3>
-        <p class="form-help" style={{ margin: "0 0 14px" }}>
-          {t(
-            "A one-time upload of leads from an Excel (.xlsx, .xls) or CSV file, up to 5 MB and 500 rows. For leads that keep arriving, use the automatic sync from Google Sheets instead.",
-          )}
+        <p class="form-help" style={{ margin: 0 }}>
+          {t("Excel or CSV file, up to 500 rows.")}
         </p>
-        <label class="field">
-          <span>{t("File")}</span>
+        {renderSteps(1)}
+        <div
+          data-role="lfi-drop"
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (!fileDisabled) setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={onDrop}
+          onClick={() => {
+            if (!fileDisabled && fileInputRef.current) fileInputRef.current.click();
+          }}
+          style={{
+            border: `1.5px dashed ${dragOver ? "var(--accent)" : "color-mix(in srgb, var(--accent) 45%, transparent)"}`,
+            background: dragOver
+              ? "color-mix(in srgb, var(--accent) 14%, transparent)"
+              : "color-mix(in srgb, var(--accent) 6%, transparent)",
+            borderRadius: "12px",
+            padding: "34px 20px",
+            textAlign: "center",
+            cursor: fileDisabled ? "default" : "pointer",
+          }}
+        >
+          <svg
+            width="40"
+            height="40"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            style={{ marginBottom: "10px" }}
+          >
+            <path d="M12 16V4m0 0 4 4m-4-4L8 8" />
+            <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+          </svg>
+          <strong style={{ display: "block", fontSize: "15px" }}>{t("Drag your file here")}</strong>
+          <p class="form-help" style={{ margin: "5px 0 14px" }}>
+            {t("or")}
+          </p>
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-role="lfi-choose"
+            disabled={fileDisabled}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (fileInputRef.current) fileInputRef.current.click();
+            }}
+          >
+            {t("Choose file")}
+          </button>
           <input
             ref={fileInputRef}
             data-role="lfi-file"
             type="file"
             disabled={fileDisabled}
+            aria-label={t("Choose file")}
+            style={{ display: "none" }}
             accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
             onChange={onFileChosen}
           />
-        </label>
-        <p class="form-help" style={{ margin: "10px 0 0" }}>
+        </div>
+        <p class="form-help" style={{ margin: "14px 0 0", fontSize: "12px", textAlign: "center" }}>
           {t("Not sure how to lay it out?")}{" "}
           <a href={templateUrl} download="realtoros-leads-template.csv">
             {t("Download a blank template")}
           </a>{" "}
-          {t("with the expected headings.")}
+          {t("with the expected headings.")}{" "}
+          {t("For leads that keep arriving, use the automatic sync from Google Sheets instead.")}
         </p>
 
         {sheets.length > 1 && (
@@ -350,11 +463,6 @@ function LeadFileImportModal({ handle, onImportedRef }) {
           </label>
         )}
 
-        {quotaMsg && (
-          <p class="form-help" data-role="lfi-quota" aria-live="polite" style={{ margin: "10px 0 0" }}>
-            {quotaMsg}
-          </p>
-        )}
         {statusText && (
           <p class="form-help" aria-live="polite" style={{ margin: "10px 0 0" }}>
             {statusText}
@@ -364,20 +472,41 @@ function LeadFileImportModal({ handle, onImportedRef }) {
           {error}
         </p>
 
-        <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end", flexWrap: "wrap", marginTop: "16px" }}>
-          <button type="button" class="btn" onClick={() => handle.close()}>
-            {t("Cancel")}
-          </button>
-          {sheets.length > 1 && (
-            <button
-              type="button"
-              class="btn btn-primary"
-              data-role="lfi-next"
-              onClick={() => chooseSheet(sheetSelectRef.current ? Number(sheetSelectRef.current.value) || 0 : sheetIndex)}
-            >
-              {t("Continue")}
-            </button>
+        <div
+          data-role="lfi-footer"
+          style={{
+            display: "flex",
+            gap: "8px",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            marginTop: "20px",
+            paddingTop: "16px",
+            borderTop: "1px solid var(--border)",
+          }}
+        >
+          {quotaMsg ? (
+            <span class="form-help" data-role="lfi-quota" aria-live="polite" style={{ fontSize: "11px" }}>
+              {quotaMsg}
+            </span>
+          ) : (
+            <span />
           )}
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            <button type="button" class="btn" onClick={() => handle.close()}>
+              {t("Cancel")}
+            </button>
+            {sheets.length > 1 && (
+              <button
+                type="button"
+                class="btn btn-primary"
+                data-role="lfi-next"
+                onClick={() => chooseSheet(sheetSelectRef.current ? Number(sheetSelectRef.current.value) || 0 : sheetIndex)}
+              >
+                {t("Continue")}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -394,6 +523,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
         <h3 ref={headingRef} data-step-heading tabIndex={-1} style={{ margin: "0 0 6px" }}>
           {t("Match your columns")}
         </h3>
+        {renderSteps(2)}
         <p class="form-help" style={{ margin: "0 0 12px" }}>
           {formatInfo.id === "generic"
             ? `We matched ${mappedCount} of your ${headers.length} columns from their headings.`
@@ -464,6 +594,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
         <h3 ref={headingRef} data-step-heading tabIndex={-1} style={{ margin: "0 0 10px" }}>
           {t("Review before importing")}
         </h3>
+        {renderSteps(2)}
 
         <div class="settings-status-grid" style={{ marginBottom: "12px" }}>
           <div class="settings-status-card">
@@ -658,6 +789,7 @@ function LeadFileImportModal({ handle, onImportedRef }) {
       <h3 ref={headingRef} data-step-heading tabIndex={-1} style={{ margin: "0 0 10px" }}>
         {r.replayed ? t("This import was already done") : t("Import complete")}
       </h3>
+      {renderSteps(3)}
       {r.replayed && (
         <p class="form-help" style={{ margin: "0 0 10px" }}>
           {t("Nothing was imported twice. These are the results of the first attempt.")}

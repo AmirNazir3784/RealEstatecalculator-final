@@ -435,6 +435,15 @@ domTest("deadlines, closings and showings needs-attention counts show on Today",
   assert.deepEqual(deadlineNames("dealDeadlines"), ["Inspection deadline"]);
   assert.deepEqual(deadlineNames("upcomingClosings"), ["Soon Closing Deal"]);
   assert.deepEqual(deadlineNames("upcomingShowings"), ["Elm Street showing"]);
+  // One truthful deadlines section: the soon closing is not listed a
+  // second time under an "Upcoming closings" working list, overdue
+  // rows sit under their own heading, and the header count is the
+  // 4 deadline rows shown (the far closing is not counted).
+  assert.equal(p.pane.querySelector('[data-today-section="upcomingClosings"]'), null);
+  assert.doesNotMatch(p.pane.textContent, /Upcoming closings \(next 30 days\)/);
+  assert.match(p.pane.querySelector('[data-deadline-group="overdue"]').textContent, /Overdue 1/);
+  assert.match(p.pane.querySelector("[data-today-deadlines]").textContent, /Overdue first, then the next 7 days\./);
+  assert.match(p.pane.querySelector(".today-sub").textContent, /Oct 15, 2026 · 4 items need you/);
 });
 
 // ---------------------------------------------------------------- easy layout

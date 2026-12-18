@@ -598,7 +598,7 @@ function PipelineView({ container }) {
 
   useEffect(() => {
     let alive = true;
-    window.App.app.setBreadcrumbs([{ get label() { return window.App.i18n.t("Deals Pipeline"); } }]);
+    window.App.app.setBreadcrumbs([{ get label() { return window.App.i18n.t("Deals"); } }]);
     window.App.app.setTopActions("");
     S()
       .ensureLoaded(LIST_DEPS)
@@ -672,7 +672,7 @@ function PipelineView({ container }) {
   return (
     <div>
       <PageHeader
-        title={t("Deals Pipeline")}
+        title={t("Deals")}
         subtitle={t("Every deal, in every stage, from first contact to closing — drag to move stages, click a card to open it.")}
       >
         <button id="addDealBtn" type="button" class="btn btn-primary" onClick={() => openDealModal(null)}>
@@ -680,8 +680,7 @@ function PipelineView({ container }) {
         </button>
       </PageHeader>
 
-      <StatRow
-        className="pipeline-stats"
+      <StatRow compact columns={4}
         items={[
           { label: t("Active Deals"), value: glance.activeDealsCount, sub: t("across active stages") },
           {
@@ -692,12 +691,12 @@ function PipelineView({ container }) {
           {
             label: t("Expected Net"),
             value: U().formatCompact(glance.expectedNetCommission, cur),
-            sub: glance.expectedNetCommission > 0 ? t("if all deals close") : moneySub(t("if all deals close")),
+            sub: glance.expectedNetCommission > 0 ? t("active deals, if all close") : moneySub(t("active deals, if all close")),
           },
           {
-            label: t("Weighted Pipeline"),
+            label: t("Weighted"),
             value: U().formatCompact(glance.expectedWeightedCommission, cur),
-            sub: glance.expectedWeightedCommission > 0 ? t("probability-adjusted") : moneySub(t("probability-adjusted")),
+            sub: glance.expectedWeightedCommission > 0 ? t("Expected Net × chance of closing") : moneySub(t("Expected Net × chance of closing")),
           },
         ]}
       />
@@ -971,7 +970,7 @@ function DealDetailView({ id }) {
       <div class="empty">
         <h3>{t("Deal not found")}</h3>
         <a href="#/pipeline" class="btn btn-primary">
-          {t("Back to Pipeline")}
+          {t("Back to Deals")}
         </a>
       </div>
     );
@@ -1220,7 +1219,7 @@ function DealDetailView({ id }) {
                 <div class="calc-value">{fmt(bd.net)}</div>
               </div>
               <div class="calc-row calc-weighted">
-                <div class="calc-label">Weighted GCI (Gross × {bd.probability}% probability)</div>
+                <div class="calc-label">Weighted (Expected Net × {bd.probability}% probability)</div>
                 <div class="calc-op" />
                 <div class="calc-value">{fmt(bd.weighted)}</div>
               </div>

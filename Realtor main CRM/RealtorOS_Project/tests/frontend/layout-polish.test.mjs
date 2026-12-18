@@ -2,7 +2,7 @@
 // 1. Tabbed pages re-rendering (e.g. Deals Active/Closed toggle) do not duplicate .page-header
 // 2. Commission puts All Deals table full-width outside .detail-grid with .table-wrap-scroll
 // 3. Income & Expenses combines all 6 KPI cards into one .stat-row-6
-// 4. Scheduler arranges all 5 KPI cards into one .stat-row-5
+// 4. Scheduled shows KPIs as a one-line strip, and none when empty
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { browser, settle, SKIP_DOM } from "../helpers/browser.mjs";
@@ -78,7 +78,7 @@ test("Commission places All Deals table full-width outside .detail-grid with scr
   }
 });
 
-test("Income & Expenses uses one 6-card row and Scheduler uses one 5-card row", async (t) => {
+test("Income & Expenses uses one 6-card row and Scheduled uses a one-line KPI strip", async (t) => {
   const fp = await page([...BASE, "assets/js/pages/finances.js"], { income: [], expenses: [] });
   if (!fp) { t.skip(SKIP_DOM); return; }
   try {
@@ -98,10 +98,31 @@ test("Income & Expenses uses one 6-card row and Scheduler uses one 5-card row", 
     sp.store.messageTemplates = { list: async () => [] };
     await sp.window.App.pages.scheduler.render(sp.pane);
     await settle(sp.window);
-    const sRow = sp.pane.querySelector(".stat-row.stat-row-compact.stat-row-5");
-    assert.ok(sRow, "scheduler uses 5-card single row");
-    assert.equal(sRow.querySelectorAll(".stat-card").length, 5);
+    assert.equal(sp.pane.querySelectorAll(".stat-card").length, 0, "no KPI cards");
+    assert.equal(sp.pane.querySelector("[data-kpi-strip]"), null, "zero state has no KPI strip");
+    assert.match(sp.text(), /Nothing scheduled/, "empty message only");
+    assert.match(sp.pane.querySelector(".page-title").textContent, /Scheduled/,
+      "heading matches the Scheduled tab");
   } finally {
     sp.close();
+  }
+
+  const future = new Date(Date.now() + 86400000).toISOString();
+  const sp2 = await page([...BASE, "assets/js/pages/scheduler.js"], {
+    scheduledItems: [{ id: "sch_1", type: "script", scriptId: "sc_1", scriptTitle: "Intro call", title: "Intro call", dateTime: future, completed: false, notes: "" }],
+    scripts: [{ id: "sc_1", title: "Intro call", category: "General" }],
+  });
+  if (!sp2) { t.skip(SKIP_DOM); return; }
+  try {
+    sp2.store.messageTemplates = { list: async () => [] };
+    await sp2.window.App.pages.scheduler.render(sp2.pane);
+    await settle(sp2.window);
+    const strip = sp2.pane.querySelector("[data-kpi-strip]");
+    assert.ok(strip, "non-empty Scheduled shows the one-line strip");
+    const items = Array.from(strip.querySelectorAll("[data-kpi]")).map((x) => x.textContent.replace(/\s+/g, " ").trim());
+    assert.deepEqual(items, ["1 Total Scheduled", "1 Upcoming", "1 Available Scripts"],
+      "zero counts (Completed, Active Email Templates) are dropped");
+  } finally {
+    sp2.close();
   }
 });

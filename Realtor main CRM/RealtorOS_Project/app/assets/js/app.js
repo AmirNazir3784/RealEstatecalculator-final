@@ -15,7 +15,7 @@ App.app = (function () {
   // module catalog read ROUTES; the sidebar presentation reads HUBS.
   const NAV = [
     { id: "workspace", group: "Workspace", groupIcon: "grid", static: true, items: [
-      { id: "dashboard", get label() { return App.i18n.t("Dashboard"); },       icon: "grid",  route: "/dashboard", phase: "here" },
+      { id: "dashboard", get label() { return App.i18n.t("Reports"); },       icon: "grid",  route: "/dashboard", phase: "here" },
       { id: "daily",     get label() { return App.i18n.t("Today"); },           icon: "sun",   route: "/daily",     phase: "here" }
     ]},
     { id: "crm", group: "CRM", groupIcon: "users", items: [
@@ -26,7 +26,7 @@ App.app = (function () {
     ]},
     { id: "transactions", group: "Transactions", groupIcon: "map", items: [
       { id: "properties", get label() { return App.i18n.t("Properties"); },     icon: "map",     route: "/properties",   phase: "here" },
-      { id: "pipeline",   get label() { return App.i18n.t("Deals Pipeline"); }, icon: "columns", route: "/pipeline",     phase: "here" },
+      { id: "pipeline",   get label() { return App.i18n.t("Deals"); }, icon: "columns", route: "/pipeline",     phase: "here" },
       { id: "commission", get label() { return App.i18n.t("Commission"); },     icon: "dollar",  route: "/commission",   phase: "here", area: "finance" }
     ]},
     // Automation group: every outbound/content workflow in one place. The
@@ -35,13 +35,13 @@ App.app = (function () {
     // DOM now that the rail is gone, item ids only reach the module
     // system), so there is no collision.
     { id: "automation", group: "Automation", groupIcon: "zap", items: [
-      { id: "automation", get label() { return App.i18n.t("Automation"); },       icon: "zap",    route: "/automation",      phase: "here" },
+      { id: "automation", get label() { return App.i18n.t("Follow-up Plans"); },       icon: "zap",    route: "/automation",      phase: "here" },
       // id stays "scripts" (unchanged) so existing per-workspace module
       // toggle state keeps applying to this item — only its label/route
       // moved to the new Email Templates page. /scripts itself still
       // works as a compatibility redirect (see route() below).
       { id: "scripts",    get label() { return App.i18n.t("Email Templates"); }, icon: "quote",  route: "/email-templates", phase: "here" },
-      { id: "scheduler",  get label() { return App.i18n.t("Scheduler"); },       icon: "clock",  route: "/scheduler",       phase: "here" },
+      { id: "scheduler",  get label() { return App.i18n.t("Calendar"); },       icon: "clock",  route: "/scheduler",       phase: "here" },
       { id: "content",    get label() { return App.i18n.t("Content Library"); }, icon: "book",   route: "/content",         phase: "here" },
       { id: "prompts",    get label() { return App.i18n.t("AI Prompts"); },      icon: "spark",  route: "/prompts",         phase: "here" }
     ]},
@@ -74,7 +74,7 @@ App.app = (function () {
   // only in U1a; they do not change URLs, rendering or the default landing page.
   const ROUTES = [
     { path: "/dashboard", handler: "release.renderDashboard", moduleId: "dashboard", permission: null, hub: "reports", tab: "overview",
-      moduleInfo: { get label() { return App.i18n.t("Dashboard"); }, icon: "grid", group: "Workspace" } },
+      moduleInfo: { get label() { return App.i18n.t("Reports"); }, icon: "grid", group: "Workspace" } },
     { path: "/daily", handler: "release.renderDaily", moduleId: "daily", permission: null, hub: "today", tab: "today",
       moduleInfo: { get label() { return App.i18n.t("Today"); }, icon: "sun", group: "Workspace" } },
     { path: "/contacts", handler: "contacts.renderList", moduleId: "contacts", permission: null, hub: "contacts", tab: "all",
@@ -89,12 +89,12 @@ App.app = (function () {
     { path: "/properties", handler: "properties.renderList", moduleId: "properties", permission: null, hub: "deals", tab: "properties",
       moduleInfo: { get label() { return App.i18n.t("Properties"); }, icon: "map", group: "Transactions" } },
     { path: "/pipeline", handler: "deals.renderPipeline", moduleId: "pipeline", permission: null, hub: "deals", tab: "pipeline",
-      moduleInfo: { get label() { return App.i18n.t("Deals Pipeline"); }, icon: "columns", group: "Transactions" } },
+      moduleInfo: { get label() { return App.i18n.t("Deals"); }, icon: "columns", group: "Transactions" } },
     { path: "/commission", handler: "commission.render", moduleId: "commission", permission: "finance.view", hub: "deals", tab: "commission",
       moduleInfo: { get label() { return App.i18n.t("Commission"); }, icon: "dollar", group: "Transactions" } },
     { path: "/automation/activity", handler: "automation.renderActivity", moduleId: "automation", permission: null, hub: "plans", tab: "activity" },
     { path: "/automation", handler: "automation.render", moduleId: "automation", permission: null, hub: "plans", tab: "plans",
-      moduleInfo: { get label() { return App.i18n.t("Automation"); }, icon: "zap", group: "Automation" } },
+      moduleInfo: { get label() { return App.i18n.t("Follow-up Plans"); }, icon: "zap", group: "Automation" } },
     // Easy follow-up setup: same module gate as Follow-up Plans,
     // lazy-loaded via page-loaders (followupSetup). Not a hub tab —
     // reached from Today / the Plans empty state.
@@ -105,7 +105,7 @@ App.app = (function () {
     { path: "/email-templates", handler: "emailTemplates.render", moduleId: "scripts", permission: null, hub: "settings", tab: "templates",
       moduleInfo: { get label() { return App.i18n.t("Email Templates"); }, icon: "quote", group: "Automation" } },
     { path: "/scheduler", handler: "scheduler.render", moduleId: "scheduler", permission: null, hub: "calendar", tab: "scheduled",
-      moduleInfo: { get label() { return App.i18n.t("Scheduler"); }, icon: "clock", group: "Automation" } },
+      moduleInfo: { get label() { return App.i18n.t("Calendar"); }, icon: "clock", group: "Automation" } },
     { path: "/content", handler: "release.renderContent", moduleId: "content", permission: null, hub: "settings", tab: "templates",
       moduleInfo: { get label() { return App.i18n.t("Content Library"); }, icon: "book", group: "Automation" } },
     { path: "/prompts", handler: "release.renderPrompts", moduleId: "prompts", permission: null, hub: "settings", tab: "prompts",
@@ -1431,7 +1431,7 @@ App.app = (function () {
         <div class="icon">${App.i18n.value(() => (icon("info").replace('class="nav-icon"', 'width="28" height="28"')))}</div>
         <h1>Page not found</h1>
         <p>That section is not available at this address. Use the sidebar to continue working in Realtor Pipeline & Commission OS.</p>
-        <button class="btn btn-primary" id="notFoundDashboard" style="margin-top:16px">Go to Dashboard</button>
+        <button class="btn btn-primary" id="notFoundDashboard" style="margin-top:16px">Go to Reports</button>
       </div>
     `;
     const btn = document.getElementById("notFoundDashboard");

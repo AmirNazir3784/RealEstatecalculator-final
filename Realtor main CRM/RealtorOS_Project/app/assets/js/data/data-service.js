@@ -2153,6 +2153,19 @@ App.data = (function () {
   // Phase 4E.2, read-only. Everything the contact page needs to say
   // whether follow-up emails can reach this contact. Owner-scoped SELECTs
   // under RLS; never returns the stored address itself.
+  //
+  // Easy-batch: this is also where the contact's follow-up plan
+  // enrollment is loaded. It was not loaded anywhere on the contact
+  // page before, so an enrolled contact still read as "choose a plan"
+  // with no plan name, step or next email. The reads below are the
+  // same owner-scoped tables listAutomationEnrollments / the Today
+  // follow-up stats already read: automation_enrollments for this
+  // contact, automation_rules for the plan names, pending
+  // automation_jobs (send_email only) for the next email time, and
+  // outbound_messages for whether a follow-up email has actually
+  // been sent (message_kind 'automation' with sent_at set — a queued
+  // row, a test send or a manual email does not count). No subject,
+  // body, recipient or job payload column is ever selected.
   async function getContactEmailStatus(contactId) {
     if (typeof contactId !== "string" || !contactId.trim()) throw new Error("A valid contact id is required.");
     const user = requireUser();
@@ -2164,6 +2177,58 @@ App.data = (function () {
     const { data: consent, error: consentError } = await client().from("communication_consents")
       .select("status,source").eq("contact_id", contactId).eq("channel", "email").maybeSingle();
     if (consentError) throw consentError;
+    const [enrollmentsRes, nextJobsRes, sentRes] = await Promise.all([
+      client().from("automation_enrollments").select(ENROLLMENT_COLUMNS)
+        .eq("contact_id", contactId).order("started_at", { ascending: false }).range(0, 9),
+      client().from("automation_jobs").select("id,enrollment_id,scheduled_at")
+        .eq("contact_id", contactId).eq("job_type", "send_email")
+        .in("status", ["pending", "processing"])
+        .order("scheduled_at", { ascending: true }).range(0, 19),
+      client().from("outbound_messages").select("id,sent_at")
+        .eq("contact_id", contactId).eq("message_kind", "automation")
+        .not("sent_at", "is", null)
+        .order("sent_at", { ascending: false }).range(0, 0),
+    ]);
+    for (const res of [enrollmentsRes, nextJobsRes, sentRes]) {
+      if (res.error) throw res.error;
+    }
+    const enrollmentRows = enrollmentsRes.data || [];
+    const planNameByRuleId = {};
+    const ruleIds = [...new Set(enrollmentRows.map((row) => row.rule_id).filter(Boolean))];
+    if (ruleIds.length) {
+      const { data: rules, error: rulesError } = await client().from("automation_rules")
+        .select("id,name").in("id", ruleIds);
+      if (rulesError) throw rulesError;
+      (rules || []).forEach((rule) => { planNameByRuleId[rule.id] = rule.name; });
+    }
+    const nextEmailByEnrollmentId = {};
+    (nextJobsRes.data || []).forEach((job) => {
+      if (job.enrollment_id && !nextEmailByEnrollmentId[job.enrollment_id]) {
+        nextEmailByEnrollmentId[job.enrollment_id] = job.scheduled_at;
+      }
+    });
+    // Open (active/paused) enrollments first, then the most recent
+    // closed one, so the page can say "plan finished/stopped" instead
+    // of pretending there never was a plan.
+    const enrollments = enrollmentRows
+      .map((row) => ({
+        id: row.id,
+        ruleId: row.rule_id,
+        planName: planNameByRuleId[row.rule_id] || null,
+        status: row.status,
+        currentStepOrder: row.current_step_order || 0,
+        nextActionAt: row.next_action_at || null,
+        nextEmailAt: nextEmailByEnrollmentId[row.id] || null,
+        startedAt: row.started_at || null,
+        completedAt: row.completed_at || null,
+        stoppedAt: row.stopped_at || null,
+        stopReason: row.stop_reason || null,
+      }))
+      .sort((a, b) => {
+        const open = (e) => (e.status === "active" || e.status === "paused" ? 0 : 1);
+        return open(a) - open(b);
+      });
+    const lastSent = sentRes.data && sentRes.data[0] ? sentRes.data[0] : null;
     const normalized = typeof contact.email === "string" ? contact.email.trim().toLowerCase() : "";
     let blockedReason = null;
     if (normalized) {
@@ -2180,7 +2245,14 @@ App.data = (function () {
       // owner_manual | provider_webhook), so the page can say it plainly.
       optOutSource: consent && consent.status === "opted_out" && typeof consent.source === "string" ? consent.source : null,
       emailBlocked: blockedReason !== null,
-      blockedReason: blockedReason
+      blockedReason: blockedReason,
+      enrollments: enrollments,
+      // True only once a follow-up (automation) email has actually
+      // been sent to this contact. The page shows Mark as
+      // replied / unsubscribed only then: before any send there is
+      // nothing to reply to or unsubscribe from.
+      hasSentFollowupEmail: !!lastSent,
+      lastFollowupEmailSentAt: lastSent ? lastSent.sent_at : null
     };
   }
 

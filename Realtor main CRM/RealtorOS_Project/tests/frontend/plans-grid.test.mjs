@@ -1,5 +1,7 @@
-// Frontend: Follow-up Plans two-column redesign.
-// Stats/filters/search must reflect the real loaded rules, actions must
+// Frontend: Follow-up Plans compact header + two-column redesign.
+// No stat cards (counts live in the filter chips), tabs/buttons and
+// chips/search each share one row, filters/search must reflect the real
+// loaded rules, actions must
 // match each status (Delete only via the draft overflow menu, Archive
 // visible for active/paused), and expanding steps widens the card.
 import { test } from "node:test";
@@ -54,7 +56,7 @@ async function plansPage(t) {
 const cardIds = (p) =>
   Array.from(p.pane.querySelectorAll(".plan-grid .plan-card"), (el) => el.getAttribute("data-rule-id"));
 
-test("plans grid shows real stats, filters and per-status actions", async (t) => {
+test("plans grid shows chip counts, one-row header/toolbar and per-status actions", async (t) => {
   const p = await plansPage(t);
   if (!p) return;
   try {
@@ -62,16 +64,48 @@ test("plans grid shows real stats, filters and per-status actions", async (t) =>
     assert.equal(p.pane.querySelector(".page-title").textContent.trim(), "Follow-up Plans");
     assert.ok(p.pane.querySelector("#autoCreateBtn"), "create action kept");
     assert.ok(p.pane.querySelector("#autoStarterPackBtn"), "starter action kept");
+    // Both actions sit together in .page-actions, which the shell
+    // relocates into the Plans/Activity hub-tab row (one row live).
+    assert.deepEqual(
+      Array.from(p.pane.querySelectorAll(".page-actions > button"), (b) => b.id),
+      ["autoStarterPackBtn", "autoCreateBtn"],
+    );
+    assert.equal(p.pane.querySelector(".page-desc"), null, "no subtitle row");
     // Header has only the two actions: no Create plan dropdown menu.
     assert.equal(p.pane.querySelector("#autoCreateMenuBtn"), null, "no create dropdown button");
     assert.equal(p.pane.querySelector("[data-create-blank]"), null, "no Blank plan menu item");
     assert.equal(p.pane.querySelector("[data-create-template]"), null, "no Use a template menu item");
     assert.equal(p.pane.querySelector("[data-create-email-templates]"), null, "no Email Templates menu item");
 
-    // Stats come from the loaded rules, not constants.
-    assert.match(p.pane.querySelector('[data-plan-stat="total"]').textContent, /Total plans\s*6/);
-    assert.match(p.pane.querySelector('[data-plan-stat="active"]').textContent, /Active plans\s*2/);
-    assert.match(p.pane.querySelector('[data-plan-stat="draft"]').textContent, /Draft plans\s*2/);
+    // The 3 stat cards are gone; counts live in the filter chips and
+    // come from the loaded rules, not constants.
+    assert.equal(p.pane.querySelector("[data-plan-stats]"), null, "no stat cards");
+    assert.equal(p.pane.querySelector("[data-plan-stat]"), null, "no stat cards");
+    const chip = (k) => p.pane.querySelector(`[data-plan-filter="${k}"]`).textContent.trim();
+    assert.equal(chip("all"), "All · 6");
+    assert.equal(chip("active"), "Active · 2");
+    assert.equal(chip("draft"), "Draft · 2");
+    assert.equal(chip("paused"), "Paused · 1");
+    assert.equal(chip("archived"), "Archived · 1");
+    // Chips and search share one nowrap row, search pushed right.
+    const toolbar = p.pane.querySelector(".plan-toolbar");
+    assert.equal(toolbar.style.flexWrap, "nowrap");
+    assert.equal(p.pane.querySelector(".plan-filters").style.flexWrap, "nowrap");
+    assert.equal(p.pane.querySelector(".plan-filters").parentElement, toolbar);
+    const search = p.pane.querySelector(".plan-search");
+    assert.equal(search.parentElement, toolbar);
+    assert.equal(search.style.marginLeft, "auto");
+    // Equal-height compact cards, actions in one nowrap bottom row.
+    const grid = p.pane.querySelector(".plan-grid");
+    assert.equal(grid.style.alignItems, "stretch");
+    const firstCard = p.pane.querySelector(".plan-grid .plan-card");
+    assert.equal(firstCard.style.height, "100%");
+    assert.equal(firstCard.style.padding, "16px 18px");
+    assert.equal(firstCard.querySelector(".plan-settings").style.marginTop, "auto",
+      "settings/actions pinned to card bottom");
+    const actions = firstCard.querySelector(".plan-card-actions");
+    assert.equal(actions.style.flexWrap, "nowrap");
+    assert.equal(actions.style.overflowX, "auto");
     assert.equal(cardIds(p).length, 6);
     // No oversized setting boxes remain on plan cards.
     assert.equal(p.pane.querySelectorAll(".plan-card .settings-status-card").length, 0);
@@ -141,7 +175,7 @@ test("plans grid shows real stats, filters and per-status actions", async (t) =>
   }
 });
 
-test("activity keeps its list without plan stats or filters", async (t) => {
+test("activity keeps its list without plan chips or search", async (t) => {
   const p = await plansPage(t);
   if (!p) return;
   try {
@@ -161,9 +195,9 @@ test("loading shows one message: the centered spinner only", () => {
     new URL("../../src/pages/AutomationPage.jsx", import.meta.url),
     "utf8",
   );
-  assert.doesNotMatch(src, /Loading sequences…/,
+  assert.doesNotMatch(src, /Loading plans…/,
     "no duplicate top live-status line while loading");
-  assert.match(src, /<LoadingState label=\{t\("automation sequences"\)\} \/>/,
+  assert.match(src, /<LoadingState label=\{t\("automation plans"\)\} \/>/,
     "centered spinner kept");
 });
 
@@ -175,6 +209,8 @@ test("plan grid CSS is two-column, token-based and responsive", () => {
   const block = css.slice(css.indexOf("FOLLOW-UP PLANS — two-column"));
   assert.match(block, /\.plan-grid \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(block, /\.plan-card\.is-expanded \{ grid-column: 1 \/ -1; \}/);
+  assert.match(block, /\.plan-card \{[^}]*flex-direction: column;[^}]*height: 100%/s,
+    "equal-height column cards");
   assert.match(block, /\.plan-card \{[^}]*background: var\(--card\)/);
   assert.match(block, /@media \(max-width: 720px\) \{[^}]*\.plan-grid \{ grid-template-columns: minmax\(0, 1fr\); \}/s);
   assert.doesNotMatch(block, /#FFFFFF|#E5E7EB|#172B3B|#64748B|#087F73/i,

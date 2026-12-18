@@ -205,7 +205,7 @@ dom("the commission maths is the shared calculator's, to the penny", async () =>
     15000 - 7500 - 3000);
 
   // Weighted by probability is what a forecast is made of.
-  assert.equal(C.weightedGCI(Object.assign({}, d, { probability: 40 })), 6000);
+  assert.equal(C.weightedGCI(Object.assign({}, d, { probability: 40 })), 3300, "Weighted = Expected Net x probability");
 
   // Zero rate is zero money, not NaN - the one that reaches the screen
   // as "$NaN" if it ever breaks.
@@ -242,5 +242,5 @@ test("pipeline money stats explain $0 when price/commission missing", () => {
   const page = readFileSync(new URL("../../src/pages/DealsPage.jsx", import.meta.url), "utf8");
   assert.match(page, /dealsMissingMoney/);
   assert.match(page, /Add price & commission to \{0\} deal\(s\) to see this/);
-  assert.match(page, /expectedWeightedCommission > 0 \? t\("probability-adjusted"\) : moneySub/);
+  assert.match(page, /expectedWeightedCommission > 0 \? t\("Expected Net × chance of closing"\) : moneySub/);
 });

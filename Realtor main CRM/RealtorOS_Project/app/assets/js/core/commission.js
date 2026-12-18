@@ -36,11 +36,11 @@ App.commission = (function () {
     return Math.max(0, gross - total);
   }
 
-  // Weighted GCI = Gross × probability / 100.
+  // Weighted = Expected Net (netGCI) × probability / 100 — one definition everywhere.
   function weightedGCI(deal) {
     if (!deal) return 0;
     const prob = clamp(num(deal.probability), 0, 100);
-    return grossGCI(deal) * (prob / 100);
+    return netGCI(deal) * (prob / 100);
   }
 
   // Detailed breakdown for the deal detail view.

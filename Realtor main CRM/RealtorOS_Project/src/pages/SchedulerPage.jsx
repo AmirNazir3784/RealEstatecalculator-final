@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { mountPage, openPreactModal } from "../ui/mount.js";
 import { useI18n } from "../hooks/useI18n.js";
-import { Card, Icon, LoadingState, PageHeader, StatRow } from "../components/index.js";
+import { Card, Icon, LoadingState, PageHeader } from "../components/index.js";
 
 const DEPS = ["scheduledItems", "scripts", "teamMembers"];
 
@@ -311,18 +311,20 @@ export function SchedulerView({ container, templates, templatesError, onRefresh 
     });
   }
 
-  const stats = [
+  // Zero counts are dropped: with nothing scheduled there is no KPI
+  // strip at all, only the empty message in the Upcoming card below.
+  const stats = schedule.length === 0 ? [] : [
     { label: t("Total Scheduled"), value: schedule.length },
     { label: t("Upcoming"), value: upcoming.length },
     { label: t("Completed"), value: schedule.filter((s) => s.completed).length },
     { label: t("Available Scripts"), value: scripts.length },
     { label: t("Active Email Templates"), value: templatesError ? "—" : templates.length },
-  ];
+  ].filter((s) => s.value !== 0);
 
   return (
     <div>
       <PageHeader
-        title={t("Scheduler")}
+        title={t("Scheduled")}
         description={t("Schedule a follow-up from a Script or an active Email Template, set a date and time, and optionally assign it to a team member. Nothing is sent automatically — you complete each item yourself.")}
         actions={(
           <button type="button" class="btn btn-primary" id="schAddBtn" onClick={() => openModal(null)}>
@@ -344,7 +346,21 @@ export function SchedulerView({ container, templates, templatesError, onRefresh 
         </div>
       ) : null}
 
-      <StatRow items={stats} compact columns={5} />
+      {stats.length ? (
+        <div data-kpi-strip style={{
+            display: "flex", flexWrap: "wrap", gap: "6px 22px", alignItems: "baseline",
+            background: "var(--card)", border: "1px solid var(--border)",
+            borderRadius: "var(--radius-lg)", padding: "10px 16px", marginBottom: "16px",
+            fontSize: "var(--font-size-sm)", color: "var(--text-muted)",
+          }}>
+          {stats.map((s) => (
+            <span key={s.label} data-kpi>
+              <strong style={{ color: "var(--text-strong)", fontSize: "var(--font-size-md)" }}>{s.value}</strong>
+              {" "}{s.label}
+            </span>
+          ))}
+        </div>
+      ) : null}
 
       {!templatesError && scripts.length === 0 && templates.length === 0 ? (
         <div class="release-callout" style={{ marginBottom: "16px" }}>
@@ -401,7 +417,7 @@ let renderSeq = 0;
 export async function render(container) {
   const seq = ++renderSeq;
   const wasConnected = Boolean(container && container.isConnected);
-  window.App.app.setBreadcrumbs([{ get label() { return window.App.i18n.t("Scheduler"); } }]);
+  window.App.app.setBreadcrumbs([{ get label() { return window.App.i18n.t("Scheduled"); } }]);
   window.App.app.setTopActions("");
   mountPage(container, <LoadingState />);
   await window.App.store.ensureLoaded(DEPS);

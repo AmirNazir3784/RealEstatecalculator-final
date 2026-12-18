@@ -180,6 +180,7 @@ dom("editing prefills from the contact and saves only the edit", async () => {
   const existing = contact({ id: "ct_1", name: "Sarah Khan", stage: "New Lead", budget: 300000 });
   const p = await list([existing]);
 
+  assert.equal(p.pane.querySelector('[data-edit="ct_1"]').textContent.trim(), "Edit", "row Edit is a visible text button");
   p.pane.querySelector('[data-edit="ct_1"]').click();
   await settle(p.window);
   const m = p.modal();

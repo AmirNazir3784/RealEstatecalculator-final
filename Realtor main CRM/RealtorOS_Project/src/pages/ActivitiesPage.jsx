@@ -1,7 +1,7 @@
 import { useMemo, useState } from "preact/hooks";
 import { mountPage, openPreactModal } from "../ui/mount.js";
 import { useI18n } from "../hooks/useI18n.js";
-import { Card, FilterBar, FormField, Icon, LoadingState, PageHeader } from "../components/index.js";
+import { Card, FormField, Icon, LoadingState, PageHeader } from "../components/index.js";
 
 const DEPS = ["activities", "contacts", "deals"];
 const OUTCOMES = ["Positive", "Neutral", "Negative"];
@@ -213,6 +213,7 @@ export function ActivitiesView() {
   const [contactFilter, setContactFilter] = useState(savedFilters.contactId);
   const [dealFilter, setDealFilter] = useState(savedFilters.dealId);
   const [sort, setSort] = useState(savedFilters.sort);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const state = window.App.store.getState();
   const util = window.App.util;
@@ -246,6 +247,8 @@ export function ActivitiesView() {
   }, [all, search, typeFilter, contactFilter, dealFilter, sort]);
 
   const countLabel = t("{0} of {1} activit{2}", filtered.length, all.length, all.length === 1 ? "y" : "ies");
+  const activeFilterCount = (typeFilter ? 1 : 0) + (contactFilter ? 1 : 0)
+    + (dealFilter ? 1 : 0) + (sort !== "date-desc" ? 1 : 0);
 
   return (
     <div>
@@ -259,53 +262,77 @@ export function ActivitiesView() {
         )}
       />
 
-      <FilterBar
-        searchId="aSearch"
-        searchValue={search}
-        searchPlaceholder={t("Search subject or notes…")}
-        onSearch={(v) => { savedFilters.search = v; setSearch(v); }}
-      >
-        <select
-          id="aType"
-          aria-label={t("Type")}
-          value={typeFilter}
-          onChange={(e) => { savedFilters.type = e.target.value; setTypeFilter(e.target.value); }}
-        >
-          <option value="">{t("All types")}</option>
-          {(state.settings.activityTypes || []).map((opt) => (
-            <option key={opt} value={opt}>{opt}</option>
-          ))}
-        </select>
-        <select
-          id="aContact"
-          aria-label={t("Contact")}
-          value={contactFilter}
-          onChange={(e) => { savedFilters.contactId = e.target.value; setContactFilter(e.target.value); }}
-        >
-          <option value="">{t("All contacts")}</option>
-          {contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-        <select
-          id="aDeal"
-          aria-label={t("Deal")}
-          value={dealFilter}
-          onChange={(e) => { savedFilters.dealId = e.target.value; setDealFilter(e.target.value); }}
-        >
-          <option value="">{t("All deals")}</option>
-          {deals.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-        </select>
-        <select
-          id="aSort"
-          aria-label={t("Sort")}
-          value={sort}
-          onChange={(e) => { savedFilters.sort = e.target.value; setSort(e.target.value); }}
-        >
-          <option value="date-desc">{t("Newest first")}</option>
-          <option value="date-asc">{t("Oldest first")}</option>
-        </select>
-      </FilterBar>
+      {/* One-row filter bar (mockup 02): search grows, type/contact/deal/sort
+          stay compact, count sits inline at the end — no second row and no
+          empty space on desktop. Reuses the Contacts toolbar classes, whose
+          <=640px rules collapse the selects behind the Filters toggle
+          (panel is display:contents on desktop, hidden/grid on mobile), so
+          no shared-CSS change is needed. */}
+      <Card zeroPadding>
+        <div class="contacts-toolbar filter-bar">
+          <div class="search-wrap" style={{ flex: "1 1 240px", maxWidth: "none" }}>
+            <Icon name="search" />
+            <input
+              type="search"
+              id="aSearch"
+              placeholder={t("Search subject or notes…")}
+              value={search}
+              onInput={(e) => { savedFilters.search = e.target.value; setSearch(e.target.value); }}
+            />
+          </div>
+          <button
+            type="button"
+            class={`btn filters-toggle${activeFilterCount > 0 ? " has-active" : ""}`}
+            aria-expanded={String(filtersOpen)}
+            aria-controls="aFilterPanel"
+            onClick={() => setFiltersOpen((o) => !o)}
+          >
+            {t("Filters")}
+            {activeFilterCount > 0 && <span class="filters-count">{activeFilterCount}</span>}
+          </button>
+          <div id="aFilterPanel" class={`contacts-filter-panel${filtersOpen ? " open" : ""}`}>
+            <select
+              id="aType"
+              aria-label={t("Type")}
+              value={typeFilter}
+              onChange={(e) => { savedFilters.type = e.target.value; setTypeFilter(e.target.value); }}
+            >
+              <option value="">{t("All types")}</option>
+              {(state.settings.activityTypes || []).map((opt) => (
+                <option key={opt} value={opt}>{opt}</option>
+              ))}
+            </select>
+            <select
+              id="aContact"
+              aria-label={t("Contact")}
+              value={contactFilter}
+              onChange={(e) => { savedFilters.contactId = e.target.value; setContactFilter(e.target.value); }}
+            >
+              <option value="">{t("All contacts")}</option>
+              {contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <select
+              id="aDeal"
+              aria-label={t("Deal")}
+              value={dealFilter}
+              onChange={(e) => { savedFilters.dealId = e.target.value; setDealFilter(e.target.value); }}
+            >
+              <option value="">{t("All deals")}</option>
+              {deals.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
+            <select
+              id="aSort"
+              aria-label={t("Sort")}
+              value={sort}
+              onChange={(e) => { savedFilters.sort = e.target.value; setSort(e.target.value); }}
+            >
+              <option value="date-desc">{t("Newest first")}</option>
+              <option value="date-asc">{t("Oldest first")}</option>
+            </select>
+          </div>
+          <span class="toolbar-count" style={{ marginLeft: "auto" }}>{countLabel}</span>
+        </div>
 
-      <Card title={countLabel} zeroPadding>
         {filtered.length === 0 ? (
           all.length === 0 ? (
             <div class="empty">
