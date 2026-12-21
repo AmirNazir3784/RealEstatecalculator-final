@@ -420,3 +420,48 @@ test("tapping a notification reuses an open window before opening another", asyn
   });
   assert.deepEqual(fresh.opened, ["./#/contacts"]);
 });
+
+domTest("mobile layout is one simple card with instant-save switches", async () => {
+  const p = await app({
+    prefs: {
+      push_enabled: false,
+      push_types: ["lead_replied", "unsubscribed"],
+      quiet_start: null, quiet_end: null,
+      all_types: ["lead_replied", "hot_reply", "new_lead", "contact_untouched",
+        "overdue_followups", "task_reminder", "deal_assigned", "unsubscribed"],
+      stored: true,
+    },
+  });
+  p.window.matchMedia = () => ({
+    matches: true, addEventListener() {}, removeEventListener() {},
+  });
+  await renderPane(p);
+
+  assert.match(text(p), /Notifications on this phone/);
+  assert.ok(p.pane.querySelector("#pushEnableBtn"), "one turn-on button");
+  assert.doesNotMatch(text(p), /Refresh status|My devices|Send notifications to my devices/);
+  assert.equal(p.pane.querySelector("#pushSavePrefs"), null, "no Save button on mobile");
+  assert.equal(p.pane.querySelectorAll(".push-type").length, 7,
+    "seven everyday switches, no description rows");
+
+  const hot = p.pane.querySelector('.push-type-box[value="hot_reply"]');
+  hot.checked = true;
+  hot.dispatchEvent(new p.window.Event("change", { bubbles: true }));
+  await settle(p.window);
+  const saved = p.calls.filter((c) => c[0] === "savePrefs").pop();
+  assert.ok(saved, "switch saves immediately");
+  assert.equal(saved[1].pushEnabled, true,
+    "interacting turns the hidden master value back on");
+  assert.ok(saved[1].pushTypes.includes("unsubscribed"),
+    "types with no mobile switch keep their saved value");
+  assert.ok(saved[1].pushTypes.includes("hot_reply"));
+
+  const quiet = p.pane.querySelector("#pushQuietToggle");
+  quiet.checked = true;
+  quiet.dispatchEvent(new p.window.Event("change", { bubbles: true }));
+  await settle(p.window);
+  const quietSaved = p.calls.filter((c) => c[0] === "savePrefs").pop();
+  assert.equal(quietSaved[1].quietStart, "22:00");
+  assert.equal(quietSaved[1].quietEnd, "07:00");
+  assert.match(text(p), /Alerts wait until 7:00 AM\./);
+});
