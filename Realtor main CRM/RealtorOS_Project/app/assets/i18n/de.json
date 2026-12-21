@@ -2557,5 +2557,11 @@
   "This plan stays a draft.": "Diese Sequenz bleibt ein Entwurf.",
   "Back to Deals": "Zurück zur Pipeline",
   "Expected Net × chance of closing": "wahrscheinlichkeitsgewichtet",
-  "active deals, if all close": "wenn alle Geschäfte abgeschlossen werden"
+  "active deals, if all close": "wenn alle Geschäfte abgeschlossen werden",
+  "Notifications on this phone": "Benachrichtigungen auf diesem Handy",
+  "Turn on notifications": "Benachrichtigungen einschalten",
+  "Turn off": "Ausschalten",
+  "Alerts arrive even when RealtorCRM is closed.": "Hinweise kommen auch an, wenn RealtorCRM geschlossen ist.",
+  "Alerts wait until {0}.": "Hinweise warten bis {0}.",
+  "Changes save automatically": "Änderungen werden automatisch gespeichert"
 }

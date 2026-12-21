@@ -3907,6 +3907,92 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 }
 .push-save-row { margin-top: 16px; }
 
+/* Mobile notifications: one device card, label + switch rows, quiet-hour
+   time pills. The page only renders this layout at phone widths, and the
+   media query keeps these rules off desktop even if the class appears. */
+@media (max-width: 767px) {
+  .push-settings-mobile { gap: 12px; }
+  .push-settings-mobile .push-device-row {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+  }
+  .push-settings-mobile .push-bell {
+    width: 44px; height: 44px; border-radius: 50%; flex: none;
+    background: var(--accent-soft); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .push-settings-mobile .push-device-title {
+    font-size: var(--font-size-md); font-weight: 700; color: var(--text-strong);
+    line-height: 1.25;
+  }
+  .push-settings-mobile .push-device-status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: var(--font-size-sm); color: var(--text-muted); margin-top: 2px;
+  }
+  .push-settings-mobile .push-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex: none;
+    background: var(--border-strong);
+  }
+  .push-settings-mobile .push-dot-on { background: var(--accent); }
+  .push-settings-mobile .push-main-btn { width: 100%; min-height: 48px; }
+  .push-settings-mobile .push-device-note { text-align: center; margin-top: 10px; }
+  .push-settings-mobile .push-actions { flex-direction: column; margin-top: 0; }
+  .push-settings-mobile .push-section-label {
+    font-size: var(--font-size-xs); font-weight: 700;
+    letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-muted);
+    margin: 2px 4px -4px;
+  }
+  .push-settings-mobile .push-type-list { margin-top: 0; }
+  .push-settings-mobile .push-type {
+    align-items: center; justify-content: space-between;
+    min-height: 41px; padding: 5px 0;
+    border-bottom: 1px solid var(--border-inset); border-radius: 0;
+  }
+  .push-settings-mobile .push-type:last-child { border-bottom: 0; }
+  .push-settings-mobile .push-type:hover { background: transparent; }
+  .push-settings-mobile .push-type-text strong { font-size: var(--font-size-md); font-weight: 500; }
+  .push-settings-mobile .push-quiet-head {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .push-settings-mobile .push-quiet-left {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .push-settings-mobile .push-moon {
+    width: 34px; height: 34px; border-radius: 50%; flex: none;
+    background: var(--surface-sunk); color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .push-settings-mobile .push-quiet-title {
+    font-size: var(--font-size-md); font-weight: 600; color: var(--text-strong);
+  }
+  .push-settings-mobile .push-quiet-row {
+    flex-wrap: nowrap; align-items: flex-end; gap: 8px; margin-top: 12px;
+  }
+  .push-settings-mobile .push-time { flex: 1 1 0; min-width: 0; gap: 5px; }
+  .push-settings-mobile .push-time > span {
+    font-size: 10.5px; letter-spacing: 0.09em; margin: 0 2px;
+  }
+  .push-settings-mobile .push-time-pill {
+    display: flex; align-items: center; gap: 6px;
+    height: 48px; padding: 0 10px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius);
+    background: var(--surface-sunk); color: var(--accent);
+  }
+  .push-settings-mobile .push-time-pill svg { flex: none; }
+  .push-settings-mobile .push-time-pill svg:last-child { color: var(--text-muted); }
+  .push-settings-mobile .push-time input {
+    flex: 1 1 auto; min-width: 0; padding: 0;
+    border: 0; background: transparent;
+    font-size: var(--font-size-md); font-weight: 700; color: var(--text-strong);
+  }
+  .push-settings-mobile .push-times-arrow {
+    flex: none; padding-bottom: 14px; color: var(--text-muted);
+  }
+  .push-settings-mobile .push-quiet-note { margin-top: 10px; }
+  .push-settings-mobile .push-saved {
+    text-align: center; font-size: var(--font-size-xs); color: var(--text-muted);
+  }
+}
+
 
 /* U1c: header-only actions, using the existing theme tokens. */
 .header-actions { position: relative; display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
