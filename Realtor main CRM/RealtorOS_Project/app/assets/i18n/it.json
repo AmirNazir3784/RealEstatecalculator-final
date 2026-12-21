@@ -2563,5 +2563,7 @@
   "Turn off": "Disattiva",
   "Alerts arrive even when RealtorCRM is closed.": "Gli avvisi arrivano anche quando RealtorCRM è chiuso.",
   "Alerts wait until {0}.": "Gli avvisi aspettano fino alle {0}.",
-  "Changes save automatically": "Le modifiche vengono salvate automaticamente"
+  "Changes save automatically": "Le modifiche vengono salvate automaticamente",
+  "Syncing…": "Sincronizzazione…",
+  "Offline — changes will sync when you're back": "Offline — le modifiche si sincronizzeranno quando torni online"
 }
