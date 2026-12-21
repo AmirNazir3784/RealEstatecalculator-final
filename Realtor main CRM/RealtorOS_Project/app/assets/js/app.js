@@ -803,11 +803,13 @@ App.app = (function () {
     state = state || (App.data && App.data.getSyncState ? App.data.getSyncState() : { status: "idle", message: "" });
     el.setAttribute("data-status", state.status);
     if (state.status === "saving") {
-      el.innerHTML = App.i18n.markup(`<span class="dot"></span><span>Saving…</span>`);
+      el.innerHTML = App.i18n.markup(`<span class="dot"></span><span>Syncing…</span>`);
     } else if (state.status === "synced") {
-      el.innerHTML = App.i18n.markup(`<span class="dot"></span><span>Synced</span>`);
+      // Professional pattern: silence means saved. Only syncing, offline
+      // and failed states show an indicator.
+      el.innerHTML = "";
     } else if (state.status === "offline") {
-      el.innerHTML = App.i18n.markup(`<span class="dot"></span><span>Offline</span>`);
+      el.innerHTML = App.i18n.markup(`<span class="dot"></span><span>Offline — changes will sync when you're back</span>`);
     } else if (state.status === "error") {
       el.innerHTML = App.i18n.markup(`<span class="dot"></span><span>Sync failed — </span><button type="button" id="syncStatusRetry">Retry</button>`);
       const btn = document.getElementById("syncStatusRetry");
