@@ -2044,7 +2044,7 @@ function AutomationPage({ activityOnly = false }) {
       );
 
   return (
-    <div>
+    <div class="plans-page">
       {activityOnly ? (
         <PageHeader
           title={t("Activity")}
