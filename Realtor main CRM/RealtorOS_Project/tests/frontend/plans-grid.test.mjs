@@ -71,6 +71,10 @@ test("plans grid shows chip counts, one-row header/toolbar and per-status action
       ["autoStarterPackBtn", "autoCreateBtn"],
     );
     assert.equal(p.pane.querySelector(".page-desc"), null, "no subtitle row");
+    assert.ok(p.pane.querySelector(".plans-page"), "plans page spacing scope class");
+    const css = readFileSync(new URL("../../app/assets/css/realtoros.css", import.meta.url), "utf8");
+    assert.match(css, /@media \(min-width: 768px\) \{\s*\.plans-page \{ margin-top: -14px; \}/, "desktop gap reduced");
+    assert.match(css, /\.plans-page \.profile-edit-message:empty \{ display: none; \}/, "empty status line hidden");
     // Header has only the two actions: no Create plan dropdown menu.
     assert.equal(p.pane.querySelector("#autoCreateMenuBtn"), null, "no create dropdown button");
     assert.equal(p.pane.querySelector("[data-create-blank]"), null, "no Blank plan menu item");

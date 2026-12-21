@@ -5311,3 +5311,12 @@ input:is([type="email"],[type="url"],[type="tel"],[type="number"],[type="date"])
 .contact-reminder-row strong { color: var(--text-strong); }
 .contact-reminder-row .btn { flex: 0 0 auto; min-height: 44px; }
 .today-deadline-group { margin-top: 12px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--danger); }
+
+/* Plans page desktop: header actions live in the hub-tab row, so the
+   page top padding plus the empty status line left a large cream gap
+   above the filter chips. Pull the content up and hide the empty
+   status line; mobile spacing is unchanged. */
+@media (min-width: 768px) {
+  .plans-page { margin-top: -14px; }
+  .plans-page .profile-edit-message:empty { display: none; }
+}
