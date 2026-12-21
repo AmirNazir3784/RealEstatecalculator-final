@@ -596,11 +596,16 @@ function EmailTemplatesPage() {
     const closeOnEsc = (ev) => {
       if (ev.key === "Escape") setOpenMenuId(null);
     };
+    const closeOnScroll = () => setOpenMenuId(null);
     document.addEventListener("click", closeOnOutside);
     document.addEventListener("keydown", closeOnEsc);
+    window.addEventListener("scroll", closeOnScroll, true);
+    window.addEventListener("resize", closeOnScroll);
     return () => {
       document.removeEventListener("click", closeOnOutside);
       document.removeEventListener("keydown", closeOnEsc);
+      window.removeEventListener("scroll", closeOnScroll, true);
+      window.removeEventListener("resize", closeOnScroll);
     };
   }, []);
 

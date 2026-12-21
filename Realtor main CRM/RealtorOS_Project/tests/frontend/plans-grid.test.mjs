@@ -141,6 +141,41 @@ test("plans grid shows chip counts, one-row header/toolbar and per-status action
       "overflow menu reveals Delete for drafts",
     );
 
+    // Professional menu close behaviour: scroll, outside click and
+    // Escape all close it; opening another card's menu replaces it.
+    const deleteBtn = () => p.pane.querySelector("[data-delete-rule]");
+    p.window.dispatchEvent(new p.window.Event("scroll"));
+    await settle(p.window);
+    assert.equal(deleteBtn(), null, "scroll closes the overflow menu");
+    draft.querySelector("[data-plan-overflow]").click();
+    await settle(p.window);
+    assert.ok(deleteBtn(), "menu reopens");
+    p.window.document.body.click();
+    await settle(p.window);
+    assert.equal(deleteBtn(), null, "outside click closes the overflow menu");
+    draft.querySelector("[data-plan-overflow]").click();
+    await settle(p.window);
+    p.window.document.dispatchEvent(
+      new p.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    await settle(p.window);
+    assert.equal(deleteBtn(), null, "Escape closes the overflow menu");
+    draft.querySelector("[data-plan-overflow]").click();
+    await settle(p.window);
+    p.pane.querySelector('[data-rule-id="r-draft2"] [data-plan-overflow]').click();
+    await settle(p.window);
+    assert.equal(
+      p.pane.querySelector('[data-rule-id="r-draft"] [data-delete-rule]'),
+      null,
+      "opening another menu closes the previous one",
+    );
+    assert.ok(
+      p.pane.querySelector('[data-rule-id="r-draft2"] [data-delete-rule]'),
+      "the newly opened menu is the one shown",
+    );
+    p.window.dispatchEvent(new p.window.Event("scroll"));
+    await settle(p.window);
+
     // Status filter.
     p.pane.querySelector('[data-plan-filter="draft"]').click();
     await settle(p.window);

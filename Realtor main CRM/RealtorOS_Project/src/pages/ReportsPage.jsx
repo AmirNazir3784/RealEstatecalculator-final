@@ -101,11 +101,16 @@ export function ReportsView() {
     const onKey = (ev) => {
       if (ev.key === "Escape") setMenuOpen(false);
     };
+    const onScroll = () => setMenuOpen(false);
     document.addEventListener("click", onDocClick);
     document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", onScroll);
     return () => {
       document.removeEventListener("click", onDocClick);
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", onScroll);
     };
   }, [menuOpen]);
 
