@@ -19,9 +19,8 @@ const TYPE_WORDS = {
   push_test:         ["Test notification", "Sent only when you request a device test."],
 };
 
-// The seven everyday choices shown as switches, in mockup order. Other
-// stored types (unsubscribed, bounces, imports...) keep their saved
-// on/off value untouched; they are simply not everyday switches.
+// The seven everyday choices shown as switches, in mockup order. The
+// remaining stored types live under "More alerts" so nothing is lost.
 const SHOWN_TYPES = [
   "lead_replied",
   "hot_reply",
@@ -30,6 +29,14 @@ const SHOWN_TYPES = [
   "overdue_followups",
   "task_reminder",
   "deal_assigned",
+];
+
+const MORE_TYPES = [
+  "unsubscribed",
+  "spam_report",
+  "email_bounced",
+  "import_finished",
+  "followup_failed",
 ];
 
 const STATE_WORDS = {
@@ -91,37 +98,20 @@ const ChevronIcon = () => (
 function PushSettingsPage() {
   const { t } = useI18n();
   const S = () => window.App.store;
-  const U = () => window.App.util;
 
   const [loading, setLoading] = useState(true);
   const [deviceState, setDeviceState] = useState("unsupported");
-  const [devices, setDevices] = useState([]);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [isMobile, setIsMobile] = useState(
-    () => typeof window !== "undefined" && window.matchMedia
-      ? window.matchMedia("(max-width: 767px)").matches
-      : false,
-  );
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const [allTypes, setAllTypes] = useState([]);
   const [selectedTypes, setSelectedTypes] = useState([]);
-  const [pushEnabled, setPushEnabled] = useState(true);
   const [quietStart, setQuietStart] = useState("");
   const [quietEnd, setQuietEnd] = useState("");
 
   const [actionStatus, setActionStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const [savingPrefs, setSavingPrefs] = useState(false);
   const [savedTick, setSavedTick] = useState(false);
-
-  useEffect(() => {
-    if (!window.matchMedia) return undefined;
-    const mq = window.matchMedia("(max-width: 767px)");
-    const onChange = (e) => setIsMobile(e.matches);
-    setIsMobile(mq.matches);
-    if (mq.addEventListener) mq.addEventListener("change", onChange);
-    return () => { if (mq.removeEventListener) mq.removeEventListener("change", onChange); };
-  }, []);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -129,15 +119,9 @@ function PushSettingsPage() {
     setDeviceState(state);
     const live = state !== "not_configured";
 
-    let loadedDevices = [];
     let prefs = null;
     let failed = false;
     if (live) {
-      try {
-        loadedDevices = await S().push.devices();
-      } catch {
-        failed = true;
-      }
       try {
         prefs = await S().push.preferences();
       } catch {
@@ -148,11 +132,9 @@ function PushSettingsPage() {
     const types = ((prefs && prefs.all_types) || Object.keys(TYPE_WORDS)).filter((type) => type !== "push_test");
     const chosen = (prefs && prefs.push_types) || types;
 
-    setDevices(loadedDevices);
     setLoadFailed(failed);
     setAllTypes(types);
     setSelectedTypes(chosen);
-    setPushEnabled(!prefs || prefs.push_enabled !== false);
     setQuietStart(prefs && prefs.quiet_start ? String(prefs.quiet_start).slice(0, 5) : "");
     setQuietEnd(prefs && prefs.quiet_end ? String(prefs.quiet_end).slice(0, 5) : "");
     setLoading(false);
@@ -211,7 +193,7 @@ function PushSettingsPage() {
     const messages = {
       queued: t("Test on its way. It may wait until quiet hours end."),
       rate_limited: t("Wait a minute before sending another test notification."),
-      notifications_off: t("Turn on Send notifications to my devices before testing."),
+      notifications_off: t("Turn on notifications before testing."),
       no_device: t("Renew this device before sending a test notification."),
     };
     setActionStatus(
@@ -220,73 +202,10 @@ function PushSettingsPage() {
     setBusy(false);
   }
 
-  async function handleRemoveDevice(device) {
-    setBusy(true);
-    try {
-      await S().push.remove(device.endpoint);
-      const mine = window.App.push ? await window.App.push.currentSubscription(window) : null;
-      if (mine && mine.endpoint === device.endpoint) {
-        try {
-          await mine.unsubscribe();
-        } catch {
-          // already gone
-        }
-      }
-      window.App.app.toast(t("Device removed."), "success");
-    } catch {
-      window.App.app.toast(t("Could not remove that device."), "danger");
-    }
-    setBusy(false);
-    await loadAll();
-  }
-
-  function toggleType(typeKey) {
-    setSelectedTypes((prev) =>
-      prev.includes(typeKey) ? prev.filter((item) => item !== typeKey) : [...prev, typeKey],
-    );
-  }
-
-  // Desktop keeps the original explicit Save flow exactly as before.
-  async function handleSavePrefs() {
-    const startEl = document.getElementById("pushQuietStart");
-    const endEl = document.getElementById("pushQuietEnd");
-    const enabledEl = document.getElementById("pushEnabledToggle");
-    const qStart = startEl ? startEl.value : quietStart;
-    const qEnd = endEl ? endEl.value : quietEnd;
-    const isEnabled = enabledEl ? enabledEl.checked : pushEnabled;
-    const boxEls = Array.from(document.querySelectorAll(".push-type-box"));
-    const types = boxEls.length
-      ? boxEls.filter((b) => b.checked).map((b) => b.value).filter(Boolean)
-      : selectedTypes;
-
-    if (Boolean(qStart) !== Boolean(qEnd)) {
-      window.App.app.toast(t("Quiet hours need both a start and an end."), "danger");
-      return;
-    }
-    setPushEnabled(isEnabled);
-    setSelectedTypes(types);
-    setQuietStart(qStart);
-    setQuietEnd(qEnd);
-    setSavingPrefs(true);
-    try {
-      await S().push.savePreferences({
-        pushEnabled: isEnabled,
-        pushTypes: types,
-        quietStart: qStart || null,
-        quietEnd: qEnd || null,
-      });
-      window.App.app.toast(t("Saved."), "success");
-    } catch (e) {
-      window.App.app.toast(t("Could not save: ") + ((e && e.message) || "Unknown error"), "danger");
-    } finally {
-      setSavingPrefs(false);
-    }
-  }
-
-  // Mobile: every switch saves immediately; no Save button to hunt for.
+  // Every switch saves immediately; no Save button to hunt for.
   // Interacting also means notifications are wanted, so a stored
   // master-off value is turned back on instead of trapping the user
-  // behind a toggle the mobile layout no longer shows.
+  // behind a toggle the simple layout no longer shows.
   async function savePrefsInstant(next) {
     const merged = {
       pushEnabled: true,
@@ -295,7 +214,6 @@ function PushSettingsPage() {
       quietEnd: quietEnd || null,
       ...next,
     };
-    setPushEnabled(merged.pushEnabled);
     setSelectedTypes(merged.pushTypes);
     setQuietStart(merged.quietStart || "");
     setQuietEnd(merged.quietEnd || "");
@@ -308,7 +226,7 @@ function PushSettingsPage() {
     }
   }
 
-  function toggleTypeMobile(typeKey, checked) {
+  function toggleTypeInstant(typeKey, checked) {
     const types = checked
       ? [...new Set([...selectedTypes, typeKey])]
       : selectedTypes.filter((item) => item !== typeKey);
@@ -316,7 +234,7 @@ function PushSettingsPage() {
   }
 
   const quietOn = Boolean(quietStart && quietEnd);
-  function toggleQuietMobile(checked) {
+  function toggleQuiet(checked) {
     if (checked) {
       savePrefsInstant({ quietStart: quietStart || "22:00", quietEnd: quietEnd || "07:00" });
     } else {
@@ -328,6 +246,25 @@ function PushSettingsPage() {
   const live = deviceState !== "not_configured";
   const simpleState = deviceState === "on" || deviceState === "off";
   const shownTypes = SHOWN_TYPES.filter((typeKey) => allTypes.includes(typeKey));
+  const moreTypes = MORE_TYPES.filter((typeKey) => allTypes.includes(typeKey));
+
+  const typeRow = (typeKey) => (
+    <label key={typeKey} class="push-type">
+      <span class="push-type-text">
+        <strong>{t(TYPE_WORDS[typeKey][0])}</strong>
+      </span>
+      <span class="toggle-switch">
+        <input
+          type="checkbox"
+          class="push-type-box"
+          value={typeKey}
+          checked={selectedTypes.includes(typeKey)}
+          onChange={(e) => toggleTypeInstant(typeKey, e.target.checked)}
+        />
+        <span class="toggle-track" />
+      </span>
+    </label>
+  );
 
   if (loading) {
     return (
@@ -337,327 +274,148 @@ function PushSettingsPage() {
     );
   }
 
-  if (isMobile) {
-    return (
-      <div class="push-settings push-settings-mobile">
-        <Card id="pushDeviceCard" className="push-card">
-          <div class="push-device-row">
-            <span class="push-bell"><BellIcon /></span>
-            <div class="push-device-text">
-              <div class="push-device-title">{t("Notifications on this phone")}</div>
-              {simpleState ? (
-                <div class="push-device-status">
-                  <span class={deviceState === "on" ? "push-dot push-dot-on" : "push-dot"} />
-                  {deviceState === "on" ? t("On") : t("Off")}
-                </div>
-              ) : (
-                <div class="push-device-status">{words.line}</div>
-              )}
-            </div>
-          </div>
-          {!simpleState && <p class="form-help">{words.help}</p>}
-          {deviceState === "off" && (
-            <>
-              <button id="pushEnableBtn" type="button" class="btn btn-primary push-main-btn" disabled={busy} onClick={handleEnable}>
-                {t("Turn on notifications")}
-              </button>
-              <p class="form-help push-device-note">{t("Alerts arrive even when RealtorCRM is closed.")}</p>
-            </>
-          )}
-          {deviceState === "on" && (
-            <div class="push-actions">
-              <button id="pushDisableBtn" type="button" class="btn btn-primary push-main-btn" disabled={busy} onClick={handleDisable}>
-                {t("Turn off")}
-              </button>
-              <button id="pushTestBtn" type="button" class="btn btn-sm" disabled={busy} onClick={handleTest}>
-                {t("Send test notification")}
-              </button>
-            </div>
-          )}
-          {deviceState === "renew" && (
-            <button type="button" class="btn btn-primary push-main-btn" disabled={busy} onClick={handleRenew}>
-              {t("Renew notifications on this device")}
-            </button>
-          )}
-          {actionStatus && (
-            <p class="form-help push-status" role="status" aria-live="polite">
-              {actionStatus}
-            </p>
-          )}
-        </Card>
-
-        {loadFailed && (
-          <p class="form-help" role="alert">
-            {t("Notification settings could not be loaded. Refresh before making changes.")}
-          </p>
-        )}
-
-        {live && !loadFailed && (
-          <>
-            <div class="push-section-label">{t("Tell me when")}</div>
-            <Card id="pushPrefsCard" className="push-card">
-              <div id="pushTypeList" class="push-type-list">
-                {shownTypes.map((typeKey) => (
-                  <label key={typeKey} class="push-type">
-                    <span class="push-type-text">
-                      <strong>{t(TYPE_WORDS[typeKey][0])}</strong>
-                    </span>
-                    <span class="toggle-switch">
-                      <input
-                        type="checkbox"
-                        class="push-type-box"
-                        value={typeKey}
-                        checked={selectedTypes.includes(typeKey)}
-                        onChange={(e) => toggleTypeMobile(typeKey, e.target.checked)}
-                      />
-                      <span class="toggle-track" />
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </Card>
-
-            <Card id="pushQuietCard" className="push-card">
-              <div class="push-quiet-head">
-                <span class="push-quiet-left">
-                  <span class="push-moon"><MoonIcon /></span>
-                  <span class="push-quiet-title">{t("Quiet hours")}</span>
-                </span>
-                <span class="toggle-switch">
-                  <input
-                    id="pushQuietToggle"
-                    type="checkbox"
-                    checked={quietOn}
-                    onChange={(e) => toggleQuietMobile(e.target.checked)}
-                  />
-                  <span class="toggle-track" />
-                </span>
-              </div>
-              {quietOn && (
-                <>
-                  <div class="push-quiet-row">
-                    <label class="push-time">
-                      <span>{t("From")}</span>
-                      <span class="push-time-pill">
-                        <ClockIcon />
-                        <input
-                          id="pushQuietStart"
-                          type="time"
-                          value={quietStart}
-                          onChange={(e) => e.target.value && savePrefsInstant({ quietStart: e.target.value })}
-                        />
-                        <ChevronIcon />
-                      </span>
-                    </label>
-                    <span class="push-times-arrow" aria-hidden="true">→</span>
-                    <label class="push-time">
-                      <span>{t("Until")}</span>
-                      <span class="push-time-pill">
-                        <ClockIcon />
-                        <input
-                          id="pushQuietEnd"
-                          type="time"
-                          value={quietEnd}
-                          onChange={(e) => e.target.value && savePrefsInstant({ quietEnd: e.target.value })}
-                        />
-                        <ChevronIcon />
-                      </span>
-                    </label>
-                  </div>
-                  <p class="form-help push-quiet-note">
-                    {t("Alerts wait until {0}.", formatTime(quietEnd))}
-                  </p>
-                </>
-              )}
-            </Card>
-
-            <div class="push-saved" role="status" aria-live="polite">
-              {savedTick ? `✓ ${t("Saved.")} ` : ""}{t("Changes save automatically")}
-            </div>
-          </>
-        )}
-      </div>
-    );
-  }
-
   return (
     <div class="push-settings">
-      <div>
-        <Card id="pushDeviceCard" className="push-card" title={t("This device")}>
-          <p>
-            <strong>{words.line}</strong>
-          </p>
-          <p class="form-help">{words.help}</p>
-
-          {deviceState === "off" && (
-            <button id="pushEnableBtn" type="button" class="btn btn-primary" disabled={busy} onClick={handleEnable}>
-              {t("Turn on notifications on this device")}
+      <Card id="pushDeviceCard" className="push-card">
+        <div class="push-device-row">
+          <span class="push-bell"><BellIcon /></span>
+          <div class="push-device-text">
+            <div class="push-device-title">{t("Notifications on this device")}</div>
+            {simpleState ? (
+              <div class="push-device-status">
+                <span class={deviceState === "on" ? "push-dot push-dot-on" : "push-dot"} />
+                {deviceState === "on" ? t("On") : t("Off")}
+              </div>
+            ) : (
+              <div class="push-device-status">{words.line}</div>
+            )}
+          </div>
+        </div>
+        {!simpleState && <p class="form-help">{words.help}</p>}
+        {deviceState === "off" && (
+          <>
+            <button id="pushEnableBtn" type="button" class="btn btn-primary push-main-btn" disabled={busy} onClick={handleEnable}>
+              {t("Turn on notifications")}
             </button>
-          )}
-          {deviceState === "on" && (
-            <div class="push-actions">
-              <button id="pushTestBtn" type="button" class="btn btn-primary" disabled={busy} onClick={handleTest}>
-                {t("Send test notification")}
-              </button>
-              <button id="pushDisableBtn" type="button" class="btn" disabled={busy} onClick={handleDisable}>
-                {t("Turn off on this device")}
-              </button>
-            </div>
-          )}
-          {deviceState === "renew" && (
-            <button type="button" class="btn btn-primary" disabled={busy} onClick={handleRenew}>
-              {t("Renew notifications on this device")}
+            <p class="form-help push-device-note">{t("Alerts arrive even when RealtorCRM is closed.")}</p>
+          </>
+        )}
+        {deviceState === "on" && (
+          <div class="push-actions">
+            <button id="pushDisableBtn" type="button" class="btn btn-primary push-main-btn" disabled={busy} onClick={handleDisable}>
+              {t("Turn off")}
             </button>
-          )}{" "}
-          <button type="button" class="btn btn-sm" disabled={busy} onClick={loadAll}>
-            {t("Refresh status")}
+            <button id="pushTestBtn" type="button" class="btn btn-sm" disabled={busy} onClick={handleTest}>
+              {t("Send test notification")}
+            </button>
+          </div>
+        )}
+        {deviceState === "renew" && (
+          <button type="button" class="btn btn-primary push-main-btn" disabled={busy} onClick={handleRenew}>
+            {t("Renew notifications on this device")}
           </button>
-          {actionStatus && (
-            <p class="form-help push-status" role="status" aria-live="polite">
-              {actionStatus}
-            </p>
-          )}
-        </Card>
-
-        {loadFailed && (
-          <p class="form-help" role="alert">
-            {t("Notification settings could not be loaded. Refresh before making changes.")}
+        )}
+        {actionStatus && (
+          <p class="form-help push-status" role="status" aria-live="polite">
+            {actionStatus}
           </p>
         )}
+      </Card>
 
-        {live && !loadFailed && (
-          <>
-            <Card id="pushDevicesCard" className="push-card" title={t("My devices")}>
-              {devices.length ? (
-                <ul class="push-device-list">
-                  {devices.map((device) => {
-                    const when = device.created_at ? U().formatDate(String(device.created_at).slice(0, 10)) : "";
-                    const failing = (device.failure_count || 0) >= 3;
-                    return (
-                      <li key={device.id} class="push-device">
-                        <div class="push-device-main">
-                          <strong>{device.device_label || t("A browser")}</strong>
-                          <span class="form-help">
-                            {when ? `${t("Added")} ${when}` : ""}
-                            {failing ? t(" · not accepting notifications lately") : ""}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          class="btn btn-sm"
-                          data-remove-device={device.id}
-                          disabled={busy}
-                          onClick={() => handleRemoveDevice(device)}
-                        >
-                          {t("Remove")}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <p class="form-help">
-                  {t("No devices yet. Turn notifications on above and this one appears here.")}
-                </p>
-              )}
-            </Card>
+      {loadFailed && (
+        <p class="form-help" role="alert">
+          {t("Notification settings could not be loaded. Refresh before making changes.")}
+        </p>
+      )}
 
-            <Card id="pushPrefsCard" className="push-card" title={t("What and when")}>
-              <label class="push-master">
-                <span>{t("Send notifications to my devices")}</span>
-                <span class="toggle-switch">
-                  <input
-                    id="pushEnabledToggle"
-                    type="checkbox"
-                    defaultChecked={pushEnabled}
-                    onChange={(e) => setPushEnabled(e.target.checked)}
-                  />
-                  <span class="toggle-track" />
-                </span>
-              </label>
-
-              <fieldset class="push-fieldset">
-                <legend>{t("Tell me when")}</legend>
-                <div id="pushTypeList" class="push-type-list">
-                  {allTypes.map((typeKey) => {
-                    const pair = TYPE_WORDS[typeKey] || [typeKey, ""];
-                    return (
-                      <label key={typeKey} class="push-type">
-                        <input
-                          type="checkbox"
-                          class="push-type-box"
-                          value={typeKey}
-                          defaultChecked={selectedTypes.includes(typeKey)}
-                          onChange={() => toggleType(typeKey)}
-                        />
-                        <span class="push-type-text">
-                          <strong>{t(pair[0])}</strong>
-                          {pair[1] && <span class="form-help">{t(pair[1])}</span>}
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
-
-              <fieldset class="push-fieldset">
-                <legend>{t("Quiet hours")}</legend>
-                <p class="form-help">
-                  {t(
-                    "Nothing buzzes between these times. Anything that happens meanwhile arrives when they end — it is held, not dropped. Uses your workspace's time zone.",
+      {live && !loadFailed && (
+        <>
+          <div class="push-section-label">{t("Tell me when")}</div>
+          <Card id="pushPrefsCard" className="push-card">
+            <div id="pushTypeList" class="push-type-list">
+              {shownTypes.map(typeRow)}
+            </div>
+            {moreTypes.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    class="push-more-btn"
+                    aria-expanded={moreOpen}
+                    onClick={() => setMoreOpen(!moreOpen)}
+                  >
+                    <span>{t("More alerts")}</span>
+                    <span class={moreOpen ? "push-more-chev push-more-chev-open" : "push-more-chev"}>
+                      <ChevronIcon />
+                    </span>
+                  </button>
+                  {moreOpen && (
+                    <div class="push-type-list push-more-list">
+                      {moreTypes.map(typeRow)}
+                    </div>
                   )}
-                </p>
+                </>
+              )}
+          </Card>
+
+          <Card id="pushQuietCard" className="push-card">
+            <div class="push-quiet-head">
+              <span class="push-quiet-left">
+                <span class="push-moon"><MoonIcon /></span>
+                <span class="push-quiet-title">{t("Quiet hours")}</span>
+              </span>
+              <span class="toggle-switch">
+                <input
+                  id="pushQuietToggle"
+                  type="checkbox"
+                  checked={quietOn}
+                  onChange={(e) => toggleQuiet(e.target.checked)}
+                />
+                <span class="toggle-track" />
+              </span>
+            </div>
+            {quietOn && (
+              <>
                 <div class="push-quiet-row">
                   <label class="push-time">
                     <span>{t("From")}</span>
-                    <input
-                      id="pushQuietStart"
-                      type="time"
-                      defaultValue={quietStart}
-                      onInput={(e) => setQuietStart(e.target.value)}
-                    />
+                    <span class="push-time-pill">
+                      <ClockIcon />
+                      <input
+                        id="pushQuietStart"
+                        type="time"
+                        value={quietStart}
+                        onChange={(e) => e.target.value && savePrefsInstant({ quietStart: e.target.value })}
+                      />
+                      <ChevronIcon />
+                    </span>
                   </label>
+                  <span class="push-times-arrow" aria-hidden="true">→</span>
                   <label class="push-time">
                     <span>{t("Until")}</span>
-                    <input
-                      id="pushQuietEnd"
-                      type="time"
-                      defaultValue={quietEnd}
-                      onInput={(e) => setQuietEnd(e.target.value)}
-                    />
+                    <span class="push-time-pill">
+                      <ClockIcon />
+                      <input
+                        id="pushQuietEnd"
+                        type="time"
+                        value={quietEnd}
+                        onChange={(e) => e.target.value && savePrefsInstant({ quietEnd: e.target.value })}
+                      />
+                      <ChevronIcon />
+                    </span>
                   </label>
-                  <button
-                    type="button"
-                    class="btn btn-sm"
-                    onClick={() => {
-                      const s = document.getElementById("pushQuietStart");
-                      const e = document.getElementById("pushQuietEnd");
-                      if (s) s.value = "";
-                      if (e) e.value = "";
-                      setQuietStart("");
-                      setQuietEnd("");
-                    }}
-                  >
-                    {t("Clear")}
-                  </button>
                 </div>
-              </fieldset>
+                <p class="form-help push-quiet-note">
+                  {t("Alerts wait until {0}.", formatTime(quietEnd))}
+                </p>
+              </>
+            )}
+          </Card>
 
-              <div class="push-save-row">
-                <button
-                  id="pushSavePrefs"
-                  type="button"
-                  class="btn btn-primary"
-                  disabled={savingPrefs}
-                  onClick={handleSavePrefs}
-                >
-                  {t("Save")}
-                </button>
-              </div>
-            </Card>
-          </>
-        )}
-      </div>
+          <div class="push-saved" role="status" aria-live="polite">
+            {savedTick ? `✓ ${t("Saved.")} ` : ""}{t("Changes save automatically")}
+          </div>
+        </>
+      )}
     </div>
   );
 }

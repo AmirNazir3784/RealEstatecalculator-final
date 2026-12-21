@@ -2565,5 +2565,8 @@
   "Alerts wait until {0}.": "Alerts wait until {0}.",
   "Changes save automatically": "Changes save automatically",
   "Syncing…": "Syncing…",
-  "Offline — changes will sync when you're back": "Offline — changes will sync when you're back"
+  "Offline — changes will sync when you're back": "Offline — changes will sync when you're back",
+  "Notifications on this device": "Notifications on this device",
+  "More alerts": "More alerts",
+  "Turn on notifications before testing.": "Turn on notifications before testing."
 }

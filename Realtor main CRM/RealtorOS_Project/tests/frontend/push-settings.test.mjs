@@ -245,85 +245,102 @@ domTest("a refused prompt is reported as blocked, and nothing is registered", as
 
 // ---------------------------------------------------------------- devices
 
-domTest("the devices list shows what is subscribed and can remove one", async () => {
+domTest("desktop layout is the same simple card, with more alerts collapsed", async () => {
   const p = await app({
     permission: "granted",
     existing: {
       endpoint: "https://fcm.googleapis.com/fcm/send/this-browser",
       unsubscribe: async () => true,
     },
-    devices: [
-      { id: "d1", endpoint: "https://fcm.googleapis.com/fcm/send/old-phone",
-        device_label: "Old iPhone", created_at: "2026-09-01T10:00:00Z", failure_count: 0 },
-      { id: "d2", endpoint: "https://fcm.googleapis.com/fcm/send/this-browser",
-        device_label: "Windows PC (Chrome)", created_at: "2026-10-10T10:00:00Z", failure_count: 4 },
-    ],
+    prefs: {
+      push_enabled: true,
+      push_types: ["lead_replied", "unsubscribed"],
+      quiet_start: null, quiet_end: null,
+      all_types: ["lead_replied", "hot_reply", "new_lead", "contact_untouched",
+        "overdue_followups", "task_reminder", "deal_assigned",
+        "unsubscribed", "spam_report", "email_bounced", "import_finished", "followup_failed"],
+      stored: true,
+    },
   });
   await renderPane(p);
 
-  const rows = p.pane.querySelectorAll(".push-device");
-  assert.equal(rows.length, 2);
-  assert.match(rows[0].textContent, /Old iPhone/);
-  assert.match(rows[1].textContent, /not accepting notifications lately/,
-    "a device that keeps refusing says so, rather than silently eating everything");
+  assert.match(text(p), /Notifications on this device/);
+  assert.doesNotMatch(text(p), /Refresh status|My devices|Send notifications to my devices|What and when/);
+  assert.equal(p.pane.querySelector("#pushSavePrefs"), null, "no Save button on desktop either");
+  assert.equal(p.pane.querySelectorAll(".push-type").length, 7,
+    "seven everyday switches; the other five stay collapsed");
+  assert.doesNotMatch(text(p), /Somebody unsubscribes/,
+    "more alerts are hidden until expanded");
 
-  rows[0].querySelector("[data-remove-device]").click();
+  const moreBtn = p.pane.querySelector(".push-more-btn");
+  assert.ok(moreBtn, "More alerts expander exists");
+  assert.match(moreBtn.textContent, /More alerts/);
+  moreBtn.click();
   await settle(p.window);
-  const removed = p.calls.find((c) => c[0] === "remove");
-  assert.ok(removed, JSON.stringify(p.calls));
-  assert.equal(removed[1], "https://fcm.googleapis.com/fcm/send/old-phone",
-    "removing a row removes that endpoint, not this browser's");
+  assert.equal(p.pane.querySelectorAll(".push-type").length, 12,
+    "expanding shows all twelve types, nothing lost");
+  assert.match(text(p), /Somebody unsubscribes/);
+  assert.match(text(p), /A follow-up step fails/);
+
+  const bounce = p.pane.querySelector('.push-type-box[value="email_bounced"]');
+  bounce.checked = true;
+  bounce.dispatchEvent(new p.window.Event("change", { bubbles: true }));
+  await settle(p.window);
+  const saved = p.calls.filter((c) => c[0] === "savePrefs").pop();
+  assert.ok(saved, "more-alert switch saves immediately");
+  assert.ok(saved[1].pushTypes.includes("email_bounced"));
+  assert.ok(saved[1].pushTypes.includes("unsubscribed"),
+    "existing more-alert values are preserved");
 });
 
-domTest("the preferences save as plain names, times and nothing else", async () => {
+domTest("the preferences save instantly as plain names and times", async () => {
   const p = await app({ permission: "granted" });
   await renderPane(p);
 
-  // Plain names, not database strings.
+  // Plain names, not database strings, and no description lines.
   const list = p.pane.querySelector("#pushTypeList").textContent;
   assert.match(list, /A lead replies/);
   assert.match(list, /Follow-ups are overdue/);
   assert.ok(!/overdue_followups/.test(list), "no database identifiers on screen: " + list);
+  assert.doesNotMatch(list, /Somebody answers one of your emails/,
+    "label-only rows, no description lines");
 
-  // Every checkbox carries its label beside it. Regression: the
-  // fieldset used class "field", whose ".field input { width: 100% }"
-  // rule stretched each checkbox across the row and pushed the
-  // label text out of view, leaving lonely ticks.
   const rows = Array.from(p.pane.querySelectorAll(".push-type"));
   assert.equal(rows.length, 3);
   for (const row of rows) {
-    assert.ok(row.querySelector(".push-type-box"), "checkbox in row");
-    assert.ok(row.querySelector(".push-type-text strong").textContent.trim(), "label beside checkbox");
+    assert.ok(row.querySelector(".push-type-box"), "switch in row");
+    assert.ok(row.querySelector(".push-type-text strong").textContent.trim(), "label beside switch");
   }
-  assert.equal(p.pane.querySelector("fieldset.field"), null, "no .field fieldset stretching checkboxes");
+  assert.equal(p.pane.querySelector("#pushSavePrefs"), null, "no Save button");
   assert.doesNotMatch(p.pane.textContent, /worker|browser is registered/i, "plain wording, no jargon");
 
   const boxes = Array.from(p.pane.querySelectorAll(".push-type-box"));
   assert.deepEqual(boxes.filter((b) => b.checked).map((b) => b.value),
     ["lead_replied", "hot_reply"], "what is stored is what is ticked");
 
-  boxes.find((b) => b.value === "overdue_followups").checked = true;
-  p.pane.querySelector("#pushQuietStart").value = "22:00";
-  p.pane.querySelector("#pushQuietEnd").value = "07:00";
-  p.pane.querySelector("#pushSavePrefs").click();
+  const overdue = boxes.find((b) => b.value === "overdue_followups");
+  overdue.checked = true;
+  overdue.dispatchEvent(new p.window.Event("change", { bubbles: true }));
   await settle(p.window);
-
-  const saved = p.calls.find((c) => c[0] === "savePrefs");
+  let saved = p.calls.filter((c) => c[0] === "savePrefs").pop();
   assert.ok(saved, JSON.stringify(p.calls));
   assert.deepEqual(JSON.parse(JSON.stringify(saved[1])), {
     pushEnabled: true,
     pushTypes: ["lead_replied", "hot_reply", "overdue_followups"],
-    quietStart: "22:00",
-    quietEnd: "07:00",
+    quietStart: null,
+    quietEnd: null,
   });
 
-  // Half a window is refused here rather than by the database.
-  p.pane.querySelector("#pushQuietEnd").value = "";
-  p.pane.querySelector("#pushSavePrefs").click();
+  // Quiet hours switch sets both ends together; half a window cannot
+  // be produced from this layout at all.
+  const quiet = p.pane.querySelector("#pushQuietToggle");
+  quiet.checked = true;
+  quiet.dispatchEvent(new p.window.Event("change", { bubbles: true }));
   await settle(p.window);
-  assert.ok(p.toasts.some((t) => /both a start and an end/i.test(t.message || "")),
-    JSON.stringify(p.toasts));
-  assert.equal(p.calls.filter((c) => c[0] === "savePrefs").length, 1, "and nothing was sent");
+  saved = p.calls.filter((c) => c[0] === "savePrefs").pop();
+  assert.equal(saved[1].quietStart, "22:00");
+  assert.equal(saved[1].quietEnd, "07:00");
+  assert.match(text(p), /Alerts wait until 7:00 AM\./);
 });
 
 // ---------------------------------------------------------------- the worker
@@ -421,7 +438,7 @@ test("tapping a notification reuses an open window before opening another", asyn
   assert.deepEqual(fresh.opened, ["./#/contacts"]);
 });
 
-domTest("mobile layout is one simple card with instant-save switches", async () => {
+domTest("simple layout is one card with instant-save switches at any width", async () => {
   const p = await app({
     prefs: {
       push_enabled: false,
@@ -432,15 +449,12 @@ domTest("mobile layout is one simple card with instant-save switches", async () 
       stored: true,
     },
   });
-  p.window.matchMedia = () => ({
-    matches: true, addEventListener() {}, removeEventListener() {},
-  });
   await renderPane(p);
 
-  assert.match(text(p), /Notifications on this phone/);
+  assert.match(text(p), /Notifications on this device/);
   assert.ok(p.pane.querySelector("#pushEnableBtn"), "one turn-on button");
   assert.doesNotMatch(text(p), /Refresh status|My devices|Send notifications to my devices/);
-  assert.equal(p.pane.querySelector("#pushSavePrefs"), null, "no Save button on mobile");
+  assert.equal(p.pane.querySelector("#pushSavePrefs"), null, "no Save button");
   assert.equal(p.pane.querySelectorAll(".push-type").length, 7,
     "seven everyday switches, no description rows");
 
@@ -453,7 +467,7 @@ domTest("mobile layout is one simple card with instant-save switches", async () 
   assert.equal(saved[1].pushEnabled, true,
     "interacting turns the hidden master value back on");
   assert.ok(saved[1].pushTypes.includes("unsubscribed"),
-    "types with no mobile switch keep their saved value");
+    "collapsed more-alert types keep their saved value");
   assert.ok(saved[1].pushTypes.includes("hot_reply"));
 
   const quiet = p.pane.querySelector("#pushQuietToggle");
