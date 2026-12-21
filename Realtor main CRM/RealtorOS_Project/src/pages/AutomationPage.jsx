@@ -1843,6 +1843,30 @@ function AutomationPage({ activityOnly = false }) {
   const [openMenuRuleId, setOpenMenuRuleId] = useState(null);
   const [openMenuPos, setOpenMenuPos] = useState(null);
 
+  // Professional overflow-menu behaviour: the fixed-position Delete
+  // menu closes on scroll/resize (it would otherwise float away from
+  // its button), on any click outside the menu/button, and on Escape.
+  // Opening another card's menu replaces this one (single state).
+  useEffect(() => {
+    if (!openMenuRuleId) return undefined;
+    const close = () => { setOpenMenuRuleId(null); setOpenMenuPos(null); };
+    const closeOnOutside = (ev) => {
+      if (ev.target.closest && ev.target.closest(".plan-overflow")) return;
+      close();
+    };
+    const closeOnEsc = (ev) => { if (ev.key === "Escape") close(); };
+    document.addEventListener("click", closeOnOutside);
+    document.addEventListener("keydown", closeOnEsc);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("click", closeOnOutside);
+      document.removeEventListener("keydown", closeOnEsc);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [openMenuRuleId]);
+
   const loadRules = useCallback(async () => {
     await Promise.resolve();
     setExpandedRuleId(null);
