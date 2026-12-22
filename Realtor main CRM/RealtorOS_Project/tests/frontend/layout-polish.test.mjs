@@ -1,6 +1,6 @@
 // Regression tests for the 4 UI layout fixes:
 // 1. Tabbed pages re-rendering (e.g. Deals Active/Closed toggle) do not duplicate .page-header
-// 2. Commission puts All Deals table full-width outside .detail-grid with .table-wrap-scroll
+// 2. Commission puts All Deals table in the left .detail-grid column (no empty gap) with .table-wrap-scroll
 // 3. Income & Expenses combines all 6 KPI cards into one .stat-row-6
 // 4. Scheduled shows KPIs as a one-line strip, and none when empty
 import { test } from "node:test";
@@ -56,7 +56,7 @@ test("Deals re-render after switching tabs does not duplicate page-header or orp
   }
 });
 
-test("Commission places All Deals table full-width outside .detail-grid with scroll wrapper and single-row KPIs", async (t) => {
+test("Commission places All Deals table in the left .detail-grid column with scroll wrapper and single-row KPIs", async (t) => {
   const p = await page([...BASE, "assets/js/pages/commission.js"], {
     deals: [{ id: "d1", name: "Oak Deal", stage: "New", salePrice: 500000, commissionRate: 2.5, brokerageFee: 20, taxReserve: 25, probability: 10 }],
     contacts: [],
@@ -71,7 +71,8 @@ test("Commission places All Deals table full-width outside .detail-grid with scr
     assert.ok(statRow, "commission uses single-row 6-card grid");
     assert.equal(statRow.querySelectorAll(".stat-card").length, 6);
     const tblCard = p.pane.querySelector("#dealsCommissionTable").closest(".card");
-    assert.equal(tblCard.closest(".detail-grid"), null, "All Deals table is full-width outside .detail-grid");
+    assert.equal(tblCard.closest(".col"), p.pane.querySelector(".detail-grid > .col"),
+      "All Deals table sits in the left column under the disclaimer, leaving no empty gap");
     assert.ok(p.pane.querySelector("#dealsCommissionTable .table-wrap.table-wrap-scroll"), "table uses scroll wrapper");
   } finally {
     p.close();
