@@ -880,8 +880,8 @@ App.store = (function () {
   // Function. Preview is read-only; delete is irreversible.
   const accountDeletion = {
     preview: (workspaceId) => D().previewAccountDeletion(workspaceId),
-    deleteAccount: (workspaceId, confirmName, password) =>
-      D().deleteAccount(workspaceId, confirmName, password)
+    deleteAccount: (workspaceId, password) =>
+      D().deleteAccount(workspaceId, password)
   };
 
   // ---------- TEAM ----------
