@@ -23,6 +23,7 @@ import {
 } from "../_shared/runtime.ts";
 import {
   markConnectionError,
+  markConnectionRevoked,
   resolveRoute,
   sendViaGmail,
   sendViaMicrosoft,
@@ -418,7 +419,11 @@ Deno.serve(async (request: Request) => {
       if (sendResult.outcome === "ambiguous") {
         return jsonResponse({ ok: false, error: "provider_ambiguous", retryable: true }, 200);
       }
-      if (sendResult.tokenInvalid) {
+      if (sendResult.code === "token_revoked") {
+        // Definitive: the grant is gone at the provider. Clear the
+        // stored address + token now (never on network/ambiguous).
+        await markConnectionRevoked(admin, mailbox.id);
+      } else if (sendResult.tokenInvalid) {
         await markConnectionError(admin, mailbox.id, sendResult.code);
       }
       const label = mailbox.provider === "microsoft" ? "Microsoft" : "Gmail";

@@ -27,6 +27,9 @@ export interface MailboxConnectionRow {
   id: string;
   kind: "personal" | "shared";
   provider: string;
+  // In the database these three are NULL once a connection is revoked
+  // and cleared (see markConnectionRevoked); route planning only ever
+  // selects status='connected' rows, which always carry all three.
   email_address: string;
   refresh_token_ciphertext: string;
   refresh_token_iv: string;
@@ -49,7 +52,11 @@ export function planRoute(
   const steps: RouteStep[] = [];
   const usable = (rows: MailboxConnectionRow[]): MailboxConnectionRow[] =>
     rows
-      .filter((c) => (c.provider === "gmail" || c.provider === "microsoft") && c.status === "connected")
+      .filter((c) =>
+        (c.provider === "gmail" || c.provider === "microsoft") &&
+        c.status === "connected" && Boolean(c.email_address) &&
+        Boolean(c.refresh_token_ciphertext) && Boolean(c.refresh_token_iv)
+      )
       .sort((a, b) => a.provider.localeCompare(b.provider));
   const push = (c: MailboxConnectionRow) =>
     steps.push({ via: c.provider as "gmail" | "microsoft", connection: c });
@@ -163,6 +170,33 @@ export async function resolvePersonalConnection(
       rows.find((c) => c.provider === "microsoft") ?? null;
   } catch {
     return null;
+  }
+}
+
+// The provider told us the grant is gone (invalid_grant ->
+// code 'token_revoked'): clear the stored address and token outright
+// instead of keeping a dead credential until manual disconnect. The
+// row itself stays (status='revoked') so the UI can say "needs
+// attention / reconnect" and a reconnect overwrites it. Callers must
+// invoke this ONLY on a definitive token_revoked, never on network or
+// ambiguous outcomes — those prove nothing about the grant.
+export async function markConnectionRevoked(
+  admin: AdminClient,
+  connectionId: string,
+): Promise<boolean> {
+  try {
+    const { error } = await admin.from("mailbox_connections")
+      .update({
+        status: "revoked",
+        last_error_code: "token_revoked",
+        email_address: null,
+        refresh_token_ciphertext: null,
+        refresh_token_iv: null,
+      })
+      .eq("id", connectionId);
+    return !error;
+  } catch {
+    return false;
   }
 }
 

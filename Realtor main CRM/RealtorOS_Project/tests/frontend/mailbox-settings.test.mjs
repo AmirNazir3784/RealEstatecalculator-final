@@ -105,9 +105,9 @@ test("mailbox start: only the provider's own consent URL is accepted back", asyn
 test("mailbox disconnect + policy: bodies are exact; invalid input never invokes", async (t) => {
   const d = await dataService(t, (body) => body.action === "set_policy"
     ? { data: { policy: { mode: "shared" } }, error: null }
-    : { data: { disconnected: true }, error: null });
+    : { data: { disconnected: true, googleRevoked: false }, error: null });
   if (!d) return;
-  deq(await d.data.disconnectMailbox("shared", "microsoft"), { disconnected: true });
+  deq(await d.data.disconnectMailbox("shared", "microsoft"), { disconnected: true, googleRevoked: false });
   deq(await d.data.setMailboxPolicy("shared"), { mode: "shared" });
   deq(d.calls.map((c) => c.body), [
     { action: "disconnect", kind: "shared", provider: "microsoft" },
@@ -139,4 +139,64 @@ test("mailbox errors: allowlisted codes surface with .code; unknown codes do not
   if (!unknown) return;
   await assert.rejects(() => unknown.data.getMailboxStatus(), /Unexpected response/);
   unknown.close();
+});
+
+test("mailbox status: a revoked-and-cleared connection has no address", async (t) => {
+  const cleared = {
+    ...STATUS,
+    personal: {
+      gmail: { provider: "gmail", email_address: null, status: "revoked", connected_at: GMAIL_VIEW.connected_at },
+      microsoft: null,
+    },
+  };
+  const d = await dataService(t, () => ({ data: cleared, error: null }));
+  if (!d) return;
+  const status = await d.data.getMailboxStatus();
+  assert.equal(status.personal.gmail.email_address, null);
+  assert.equal(status.personal.gmail.status, "revoked");
+  d.close();
+
+  // But a connected row without an address is still malformed.
+  const bad = {
+    ...STATUS,
+    personal: { gmail: { ...GMAIL_VIEW, email_address: null }, microsoft: null },
+  };
+  const d2 = await dataService(t, () => ({ data: bad, error: null }));
+  if (!d2) return;
+  await assert.rejects(() => d2.data.getMailboxStatus(), /Unexpected response/);
+  d2.close();
+});
+
+test("account deletion client: preview + delete bodies; blocked code carries blockers", async (t) => {
+  const preview = {
+    workspaceId: WORKSPACE, workspaceName: "Diaz Realty", role: "owner",
+    kind: "owner_workspace", memberCount: 3, affectedAccountCount: 3,
+    extraWorkspacesToDelete: 0, passwordRequired: true, blockers: [],
+    notificationConfigured: false,
+  };
+  const d = await dataService(t, (body) => body.action === "preview"
+    ? { data: preview, error: null }
+    : { data: { deleted: true, notificationStatus: "skipped_not_configured" }, error: null });
+  if (!d) return;
+  deq(await d.data.previewAccountDeletion(WORKSPACE), preview);
+  const out = await d.data.deleteAccount(WORKSPACE, "Diaz Realty", "pw");
+  assert.equal(out.deleted, true);
+  deq(d.calls.map((c) => c.name), ["delete-account", "delete-account"]);
+  deq(d.calls[1].body, {
+    action: "delete", workspaceId: WORKSPACE,
+    confirmName: "Diaz Realty", password: "pw",
+  });
+  d.close();
+
+  const blocked = await dataService(t, () => ({
+    data: null,
+    error: { context: { json: async () => ({ error: "deletion_blocked", blockers: ["member_of_other_workspace"] }) } },
+  }));
+  if (!blocked) return;
+  await assert.rejects(
+    () => blocked.data.deleteAccount(WORKSPACE, "Diaz Realty", "pw"),
+    (err) => err.code === "deletion_blocked" &&
+      err.blockers.includes("member_of_other_workspace"),
+  );
+  blocked.close();
 });

@@ -351,6 +351,11 @@ test("leaving spells out the consequences, then lands you in your own workspace"
 
     await confirmOk(b);
     assert.equal(b.team.calls.filter((c) => c.name === "leave").length, 1);
+    assert.deepEqual(
+      b.store.mailbox.calls.filter((c) => c.name === "disconnectDepartedSelf").map((c) => c.args),
+      [["ws-1"]],
+      "personal mailbox cleanup runs for the workspace left",
+    );
     assert.deepEqual(b.navigations, ["/dashboard"]);
   } finally { b.close(); }
 });
@@ -364,53 +369,16 @@ test("the owner is not offered Leave at all", async (t) => {
   } finally { b.close(); }
 });
 
-test("deleting the team needs the name typed, and never fills it in for you", async (t) => {
-  const b = await open({ answers: { deleteTeam: { outcome: "name_mismatch", expected_name: "Diaz Realty" } } });
-  if (!b) return t.skip(SKIP_DOM);
-  try {
-    b.pane.querySelector("#deleteTeamBtn").click();
-    await settle(b.window);
-
-    // Empty: nothing is sent at all.
-    b.document.querySelector('.modal [data-role="ok"]').click();
-    await settle(b.window);
-    assert.deepEqual(b.team.calls.filter((c) => c.name === "deleteTeam"), []);
-    assert.match(text(b.document.querySelector("#deleteError")), /type the workspace name/i);
-
-    b.document.querySelector("#deleteConfirmName").value = "diaz realty";
-    b.document.querySelector('.modal [data-role="ok"]').click();
-    await settle(b.window);
-    assert.deepEqual(b.team.calls.find((c) => c.name === "deleteTeam").args, ["diaz realty"]);
-    assert.match(text(b.document.querySelector("#deleteError")), /did not match/i);
-    // The expected name is never shown or pre-filled: the typing is the guard.
-    assert.ok(!b.document.querySelector(".modal").innerHTML.includes("Diaz Realty"));
-    assert.equal(b.document.querySelector("#deleteConfirmName").value, "diaz realty");
-  } finally { b.close(); }
-});
-
-test("deleting with other people still in the team says how many to remove", async (t) => {
-  const b = await open({ answers: { deleteTeam: { outcome: "other_members_present", active_members: 2 } } });
-  if (!b) return t.skip(SKIP_DOM);
-  try {
-    b.pane.querySelector("#deleteTeamBtn").click();
-    await settle(b.window);
-    b.document.querySelector("#deleteConfirmName").value = "Anything";
-    b.document.querySelector('.modal [data-role="ok"]').click();
-    await settle(b.window);
-    assert.match(text(b.document.querySelector("#deleteError")), /remove the other 2 people first/i);
-  } finally { b.close(); }
-});
-
-test("a successful delete leaves for the dashboard", async (t) => {
+test("deleting the team goes through Delete my account, not the old RPC", async (t) => {
   const b = await open();
   if (!b) return t.skip(SKIP_DOM);
   try {
+    assert.match(text(b.pane), /every current member's account immediately/i);
     b.pane.querySelector("#deleteTeamBtn").click();
     await settle(b.window);
-    b.document.querySelector("#deleteConfirmName").value = "Diaz Realty";
-    b.document.querySelector('.modal [data-role="ok"]').click();
-    await settle(b.window);
-    assert.deepEqual(b.navigations, ["/dashboard"]);
+    assert.deepEqual(b.navigations, ["/settings/data-safety"]);
+    assert.equal(b.document.querySelector("#deleteConfirmName"), null,
+      "no name-only delete modal remains");
   } finally { b.close(); }
 });
 

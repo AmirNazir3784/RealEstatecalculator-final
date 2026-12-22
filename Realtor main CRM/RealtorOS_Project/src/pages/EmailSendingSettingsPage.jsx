@@ -353,8 +353,14 @@ function EmailSendingSettingsPage() {
       async () => {
         setMailboxBusy(true);
         try {
-          await S().mailbox.disconnect(kind, provider);
-          window.App.app.toast(t("Mailbox disconnected."), "success");
+          const result = await S().mailbox.disconnect(kind, provider);
+          if (result && result.googleRevoked === false) {
+            const warning = t("Mailbox disconnected here, but Google did not confirm revoking access. Remove RealtorCRM from your Google Account's third-party access page to be sure.");
+            setMailboxStatus({ text: warning, kind: "error" });
+            window.App.app.toast(warning, "danger");
+          } else {
+            window.App.app.toast(t("Mailbox disconnected."), "success");
+          }
           await loadMailbox();
         } catch (err) {
           const msg = friendlyMailboxError(err);

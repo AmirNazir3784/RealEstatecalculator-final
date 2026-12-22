@@ -68,6 +68,20 @@ export function createUserClient(authorization: string) {
   });
 }
 
+// Anonymous client with no user session attached. Used only to verify
+// a password (signInWithPassword) server-side during account deletion:
+// the resulting session is discarded, never returned or stored.
+export function createAnonClient() {
+  const url = requiredEnv("SUPABASE_URL");
+  const key =
+    namedKey(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")) ??
+    Deno.env.get("SUPABASE_ANON_KEY");
+  if (!key) throw new Error("No Supabase publishable key is configured.");
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
 export async function sha256Hex(value: string): Promise<string> {
   const bytes = new TextEncoder().encode(value);
   const digest = await crypto.subtle.digest("SHA-256", bytes);

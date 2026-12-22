@@ -103,7 +103,6 @@ export function makeTeamStore(answers = {}) {
     changeRole: async (...a) => answer("changeRole", a, { outcome: "changed", member_id: a[0], from_role: "agent", to_role: a[1] }),
     transferOwnership: async (...a) => answer("transferOwnership", a, { outcome: "transferred", new_owner_member_id: a[0], previous_owner_role: "admin" }),
     leave: async () => answer("leave", [], { outcome: "left", left_workspace_id: "ws-1", new_workspace_id: "ws-2", leads_unassigned: 3, items_handed_to_owner: 1 }),
-    deleteTeam: async (...a) => answer("deleteTeam", a, { outcome: "deleted", deleted_workspace_id: "ws-1", deleted_name: a[0], new_workspace_id: "ws-2" }),
     rolePermissions: async () => answer("rolePermissions", [], {}),
     setRolePermissions: async (...a) => answer("setRolePermissions", a, { role: a[0], permissions: a[1] }),
     setMemberPermissions: async (...a) => answer("setMemberPermissions", a, { member_id: a[0], overrides: a[1] }),
@@ -125,6 +124,18 @@ export function makeStore(opts = {}) {
     saved,
     state,
     team: opts.team || makeTeamStore(),
+    mailbox: opts.mailbox || {
+      calls: [],
+      status: async () => { throw Object.assign(new Error("no_workspace"), { code: "no_workspace" }); },
+      disconnectRemovedMember: async function (...a) {
+        this.calls.push({ name: "disconnectRemovedMember", args: a });
+        return { disconnected: true, googleRevoked: true };
+      },
+      disconnectDepartedSelf: async function (...a) {
+        this.calls.push({ name: "disconnectDepartedSelf", args: a });
+        return { disconnected: true, googleRevoked: true };
+      }
+    },
     ensureLoaded: async () => {},
     getState: () => state,
     resetAllCaches: () => {},

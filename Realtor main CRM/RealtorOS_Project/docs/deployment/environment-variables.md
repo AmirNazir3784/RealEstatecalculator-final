@@ -88,7 +88,7 @@ Supabase Auth sign-in** — do not reuse the sign-in client for mailbox sending.
 | `MICROSOFT_CLIENT_ID` | `mailbox-connect`, `process-automation`, `send-direct-email`, `send-test-email` | Before any Outlook mailbox can connect or send | Microsoft Entra app registration (Mail.Send). Optional if Outlook is not offered. |
 | `MICROSOFT_CLIENT_SECRET` | same | Same | Same app registration. Server secret. |
 | `MAILBOX_OAUTH_STATE_SECRET` | `mailbox-connect` | Before any mailbox OAuth flow can start | You generate it; at least 32 characters. Signs the 10-minute OAuth state token. |
-| `MAILBOX_TOKEN_ENCRYPTION_KEY` | `mailbox-connect`, `process-automation`, `send-direct-email`, `send-test-email` | Before any mailbox can connect or send | You generate it: base64 of exactly 32 bytes. Encrypts stored refresh tokens (AES-256-GCM). **Rotating it makes every stored mailbox token undecryptable — all mailboxes must reconnect.** |
+| `MAILBOX_TOKEN_ENCRYPTION_KEY` | `mailbox-connect`, `process-automation`, `send-direct-email`, `send-test-email`, `delete-account` | Before any mailbox can connect or send | You generate it: base64 of exactly 32 bytes. Encrypts stored refresh tokens (AES-256-GCM). **Rotating it makes every stored mailbox token undecryptable — all mailboxes must reconnect.** |
 | `MAILBOX_OAUTH_REDIRECT_URL` | `mailbox-connect` | Before any mailbox OAuth flow can start | The public callback URL of the deployed `mailbox-connect` function; must be registered verbatim as an authorized redirect URI with Google (and Microsoft, if used). Not a secret, but must match exactly. |
 | `MAILBOX_APP_URL` | `mailbox-connect` | Before any mailbox OAuth flow can start | Base URL of the CRM app, used for the post-callback redirect back into the app. Not a secret. |
 
@@ -204,6 +204,7 @@ of each pair is always injected, so this should not occur.
 | `manage-automation` | presence only | presence only | presence only | presence only | presence only | — | yes |
 | `process-automation` | **yes** | **yes** | — | **yes** | **yes** | `UNSUBSCRIBE_PAGE_URL`, `INBOUND_REPLY_DOMAIN`, mailbox vars (§1d, presence-checked per route) | yes |
 | `mailbox-connect` | — | — | — | — | — | mailbox vars (§1d, all required for the provider being connected) | yes |
+| `delete-account` | optional (notification) | optional (notification) | — | — | — | `MAILBOX_TOKEN_ENCRYPTION_KEY` (to revoke Gmail connections before deletion; without it revokes fail and are recorded, deletion still proceeds) | yes |
 | `send-direct-email` | fallback only | fallback only | — | — | — | mailbox vars (§1d, presence-checked per route) | yes |
 
 "presence only" = the value is never used, only checked for existence during

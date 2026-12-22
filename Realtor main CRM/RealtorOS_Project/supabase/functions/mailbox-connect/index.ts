@@ -31,13 +31,16 @@ import {
   buildGoogleAuthUrl,
   buildMicrosoftAuthUrl,
   createMailboxState,
-  decryptRefreshToken,
   encryptRefreshToken,
   GMAIL_SEND_SCOPE,
   type MailboxProvider,
   MICROSOFT_SEND_SCOPE,
   verifyMailboxState,
 } from "../_shared/mailbox-oauth.ts";
+import {
+  revokeAndDeleteConnection,
+  revokeAndDeleteConnections,
+} from "../_shared/mailbox-revoke.ts";
 
 type Kind = "personal" | "shared";
 type AdminClient = ReturnType<typeof createAdminClient>;
@@ -211,30 +214,167 @@ async function handleDisconnect(
     userId,
     providerOf(body),
   ) as Record<string, unknown> | null;
-  if (!row) return jsonResponse({ disconnected: false, reason: "not_connected" });
-  // Best-effort provider revoke (Google only — Microsoft offers no revoke
-  // endpoint for delegated refresh tokens; deleting our copy ends our
-  // access, and the member can remove the grant in their Microsoft account
-  // settings). The local delete proceeds either way so a member is never
-  // trapped by a provider outage.
-  if (row.provider === "gmail") {
-    try {
-      const token = await decryptRefreshToken(
-        requiredEnv("MAILBOX_TOKEN_ENCRYPTION_KEY"),
-        String(row.refresh_token_ciphertext),
-        String(row.refresh_token_iv),
-      );
-      await fetch("https://oauth2.googleapis.com/revoke", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ token }),
-      });
-    } catch {
-      // Ignore: deletion below is the authoritative disconnect.
-    }
+  if (!row) {
+    return jsonResponse({
+      disconnected: false,
+      reason: "not_connected",
+      googleRevoked: null,
+    });
   }
-  await admin.from("mailbox_connections").delete().eq("id", row.id);
-  return jsonResponse({ disconnected: true });
+  // Revoke at Google first and CHECK the answer; then delete the local
+  // row and check that too. A failed Google revoke still deletes our
+  // copy (a member is never trapped by a provider outage) but the
+  // caller is told googleRevoked=false so the UI can warn that the
+  // grant may still be listed in their Google account. A failed local
+  // delete is an error, never a false "disconnected".
+  const outcome = await revokeAndDeleteConnection(admin, {
+    id: String(row.id),
+    provider: String(row.provider),
+    email_address: typeof row.email_address === "string"
+      ? row.email_address
+      : null,
+    refresh_token_ciphertext: typeof row.refresh_token_ciphertext === "string"
+      ? row.refresh_token_ciphertext
+      : null,
+    refresh_token_iv: typeof row.refresh_token_iv === "string"
+      ? row.refresh_token_iv
+      : null,
+  });
+  if (!outcome.deleted) {
+    return jsonResponse(
+      { error: "disconnect_failed", googleRevoked: outcome.googleRevoked },
+      500,
+    );
+  }
+  return jsonResponse({
+    disconnected: true,
+    googleRevoked: outcome.googleRevoked,
+  });
+}
+
+// Member removal / leave cleanup. The membership RPCs run in SQL and
+// cannot call Google, so after a removal (or a leave) the client calls
+// one of these to revoke + delete the departed member's PERSONAL
+// connections in that workspace. The shared mailbox is never touched
+// here: it belongs to the workspace, not the departing member.
+//   disconnect_member        — caller is an active owner/admin of the
+//                              workspace; target's membership there is
+//                              already 'removed'.
+//   disconnect_departed_self — caller's own membership there is
+//                              already 'removed' (they just left).
+async function personalConnectionsOf(
+  admin: AdminClient,
+  workspaceId: string,
+  userId: string,
+) {
+  const { data, error } = await admin
+    .from("mailbox_connections")
+    .select(
+      "id, provider, email_address, refresh_token_ciphertext, refresh_token_iv",
+    )
+    .eq("workspace_id", workspaceId)
+    .eq("kind", "personal")
+    .eq("user_id", userId);
+  if (error) return null;
+  return (data ?? []) as Array<Record<string, unknown>>;
+}
+
+async function cleanupDepartedPersonal(
+  admin: AdminClient,
+  workspaceId: string,
+  targetUserId: string,
+): Promise<Response> {
+  const rows = await personalConnectionsOf(admin, workspaceId, targetUserId);
+  if (!rows) return jsonResponse({ error: "disconnect_failed" }, 500);
+  const summary = await revokeAndDeleteConnections(
+    admin,
+    rows.map((row) => ({
+      id: String(row.id),
+      provider: String(row.provider),
+      email_address: typeof row.email_address === "string"
+        ? row.email_address
+        : null,
+      refresh_token_ciphertext:
+        typeof row.refresh_token_ciphertext === "string"
+          ? row.refresh_token_ciphertext
+          : null,
+      refresh_token_iv: typeof row.refresh_token_iv === "string"
+        ? row.refresh_token_iv
+        : null,
+    })),
+  );
+  return jsonResponse({
+    disconnected: summary.deleteFailed === 0,
+    connections: summary.connections,
+    googleRevoked: summary.googleRevokeFailed === 0 &&
+      summary.googleRevoked > 0
+      ? true
+      : summary.googleRevokeFailed > 0
+      ? false
+      : null,
+    deleteFailed: summary.deleteFailed,
+  }, summary.deleteFailed > 0 ? 500 : 200);
+}
+
+async function membershipRow(
+  admin: AdminClient,
+  workspaceId: string,
+  userId: string,
+) {
+  const { data, error } = await admin
+    .from("workspace_members")
+    .select("workspace_id, user_id, role, status")
+    .eq("workspace_id", workspaceId)
+    .eq("user_id", userId)
+    .limit(1);
+  if (error || !data || data.length === 0) return null;
+  return data[0] as Record<string, unknown>;
+}
+
+async function handleDisconnectMember(
+  admin: AdminClient,
+  userId: string,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  const workspaceId = typeof body.workspaceId === "string"
+    ? body.workspaceId
+    : "";
+  const targetUserId = typeof body.targetUserId === "string"
+    ? body.targetUserId
+    : "";
+  if (!workspaceId || !targetUserId || targetUserId === userId) {
+    return jsonResponse({ error: "invalid_request" }, 400);
+  }
+  const caller = await membershipRow(admin, workspaceId, userId);
+  if (
+    !caller || caller.status !== "active" ||
+    !isManager(String(caller.role))
+  ) {
+    return jsonResponse({ error: "admin_required" }, 403);
+  }
+  const target = await membershipRow(admin, workspaceId, targetUserId);
+  if (!target || target.status !== "removed") {
+    // Only a departed member's personal mailbox is cleaned up this
+    // way; an active member disconnects their own.
+    return jsonResponse({ error: "member_not_removed" }, 409);
+  }
+  return await cleanupDepartedPersonal(admin, workspaceId, targetUserId);
+}
+
+async function handleDisconnectDepartedSelf(
+  admin: AdminClient,
+  userId: string,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  const workspaceId = typeof body.workspaceId === "string"
+    ? body.workspaceId
+    : "";
+  if (!workspaceId) return jsonResponse({ error: "invalid_request" }, 400);
+  const caller = await membershipRow(admin, workspaceId, userId);
+  if (!caller || caller.status !== "removed") {
+    return jsonResponse({ error: "member_not_removed" }, 409);
+  }
+  return await cleanupDepartedPersonal(admin, workspaceId, userId);
 }
 
 async function handleSetPolicy(
@@ -404,6 +544,10 @@ Deno.serve(async (request: Request) => {
         return await handleStatus(admin, user.id, body);
       case "disconnect":
         return await handleDisconnect(admin, user.id, body);
+      case "disconnect_member":
+        return await handleDisconnectMember(admin, user.id, body);
+      case "disconnect_departed_self":
+        return await handleDisconnectDepartedSelf(admin, user.id, body);
       case "set_policy":
         return await handleSetPolicy(admin, user.id, body);
       default:

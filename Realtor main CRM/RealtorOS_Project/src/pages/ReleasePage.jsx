@@ -3435,6 +3435,262 @@ function PipelineCategory({ onSaved }) {
   );
 }
 
+
+/* ─── Delete my account (immediate, no grace period) ────────────────────────
+ * Owner: deletes the WHOLE workspace and every current member account.
+ * Member: deletes only their own account and leaves the workspace.
+ * The server (delete-account Edge Function) verifies the typed
+ * workspace name and, for password accounts, the password; revokes
+ * Gmail connections; scrubs send history; deletes workspace + auth
+ * users; records hashes/counts; and emails affected members when
+ * email delivery is configured. */
+function deleteAccountBlockerText(t, blockers) {
+  const parts = [];
+  if ((blockers || []).includes("member_of_other_workspace")) {
+    parts.push(t("An affected account is still a member of another workspace. They must leave that workspace first."));
+  }
+  if ((blockers || []).includes("owns_shared_workspace")) {
+    parts.push(t("An affected account owns another workspace that still has other members. Transfer or empty that workspace first."));
+  }
+  return parts.join(" ");
+}
+
+function DeleteAccountModalBody({ handle, preview, workspaceId }) {
+  const { t } = useI18n();
+  const [typed, setTyped] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const isOwner = preview.kind === "owner_workspace";
+  const blocked = (preview.blockers || []).length > 0;
+
+  async function confirmDelete() {
+    if (typed.trim() !== preview.workspaceName.trim()) {
+      setError(t("Type the workspace name exactly to continue."));
+      return;
+    }
+    if (preview.passwordRequired && !password) {
+      setError(t("Enter your password to continue."));
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const out = await window.App.store.accountDeletion.deleteAccount(
+        workspaceId, typed, password,
+      );
+      setPassword("");
+      setResult(out);
+    } catch (err) {
+      const code = err && err.code;
+      if (code === "name_mismatch") setError(t("That workspace name did not match."));
+      else if (code === "password_mismatch") setError(t("That password was not correct. Nothing was deleted."));
+      else if (code === "password_required") setError(t("Enter your password to continue."));
+      else if (code === "deletion_blocked") {
+        setError(deleteAccountBlockerText(t, err.blockers) ||
+          t("This deletion is blocked until another workspace membership is resolved. Nothing was deleted."));
+      } else if (code === "deletion_record_failed") {
+        setError(t("The deletion record could not be written, so nothing was deleted. Please try again."));
+      } else {
+        setError(t("Deletion did not complete. Nothing is assumed deleted — sign in again to see the current state."));
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (result) {
+    return (
+      <>
+        <div class="modal-body">
+          <p>
+            {isOwner
+              ? t("The workspace and its member accounts have been deleted.")
+              : t("Your account has been deleted.")}
+          </p>
+          {result.partial && (
+            <p class="field-error-hint visible" role="alert">
+              {t("Part of the deletion could not be completed and was recorded. Connected Gmail access that Google did not confirm revoking can be removed from the Google Account's third-party access page.")}
+            </p>
+          )}
+          <p class="form-help">
+            {result.notificationStatus === "sent"
+              ? t("A confirmation email was sent to every affected member.")
+              : result.notificationStatus === "skipped_not_configured"
+                ? t("No confirmation email was sent: email delivery is not configured on this server. That was recorded honestly, not skipped silently.")
+                : t("Confirmation email could not be delivered to everyone; that was recorded.")}
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-danger"
+            data-role="ok"
+            onClick={() => {
+              handle.close();
+              if (window.App.cloud && window.App.cloud.signOutUser) {
+                window.App.cloud.signOutUser();
+              } else {
+                window.location.reload();
+              }
+            }}
+          >
+            {t("Sign out")}
+          </button>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div class="modal-body">
+        {isOwner ? (
+          <p>
+            {t("This immediately deletes the whole workspace")}{" "}
+            <strong>{preview.workspaceName}</strong>
+            {t(", all of its data, and the accounts of all")}{" "}
+            <strong>{preview.memberCount}</strong>{" "}
+            {preview.memberCount === 1 ? t("current member") : t("current members")}
+            {t(", including you. There is no grace period and it cannot be undone. Connected Gmail access is revoked first.")}
+          </p>
+        ) : (
+          <p>
+            {t("This immediately deletes your account and your data, and removes you from")}{" "}
+            <strong>{preview.workspaceName}</strong>
+            {t(". The workspace stays for its other members. There is no grace period and it cannot be undone. Your connected Gmail access is revoked first; the shared mailbox is not touched.")}
+          </p>
+        )}
+        {preview.extraWorkspacesToDelete > 0 && (
+          <p class="form-help">
+            {t("Set-aside personal workspaces owned by the affected accounts are deleted too.")}
+          </p>
+        )}
+        {!preview.notificationConfigured && (
+          <p class="form-help">
+            {t("Email delivery is not configured on this server, so no confirmation email can be sent after deletion.")}
+          </p>
+        )}
+        {blocked && (
+          <p class="field-error-hint visible" role="alert">
+            {deleteAccountBlockerText(t, preview.blockers)}
+          </p>
+        )}
+        <label class="field">
+          <span>{t("Type the workspace name to confirm")}</span>
+          <input
+            id="deleteAccountConfirmName"
+            type="text"
+            value={typed}
+            autoComplete="off"
+            placeholder={preview.workspaceName}
+            onInput={(e) => setTyped(e.target.value)}
+          />
+        </label>
+        {preview.passwordRequired ? (
+          <label class="field">
+            <span>{t("Your password")}</span>
+            <input
+              id="deleteAccountPassword"
+              type="password"
+              value={password}
+              autoComplete="current-password"
+              onInput={(e) => setPassword(e.target.value)}
+            />
+          </label>
+        ) : (
+          <p class="form-help">
+            {t("You sign in with Google, so there is no password to confirm. Typing the workspace name is your confirmation.")}
+          </p>
+        )}
+        {error && (
+          <div id="deleteAccountError" class="field-error-hint visible" role="alert">
+            {error}
+          </div>
+        )}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onClick={() => handle.close()}>
+          {t("Keep my account")}
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-role="ok"
+          disabled={busy || blocked}
+          onClick={confirmDelete}
+        >
+          {busy
+            ? t("Deleting…")
+            : isOwner ? t("Delete workspace and accounts") : t("Delete my account")}
+        </button>
+      </div>
+    </>
+  );
+}
+
+function DeleteAccountSection() {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function openDeleteAccount() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      if (window.App.workspace && window.App.workspace.load) {
+        await window.App.workspace.load();
+      }
+      const workspaceId = window.App.workspace && window.App.workspace.id();
+      if (!workspaceId) {
+        setError(t("Your workspace could not be identified, so deletion cannot start."));
+        return;
+      }
+      const preview = await window.App.store.accountDeletion.preview(workspaceId);
+      openPreactModal({
+        title: t("Delete my account"),
+        extraClass: "confirm",
+        renderContent: (handle) => (
+          <DeleteAccountModalBody
+            handle={handle}
+            preview={preview}
+            workspaceId={workspaceId}
+          />
+        ),
+      });
+    } catch {
+      setError(t("Deletion details could not be loaded. Nothing was deleted."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div class="release-maintenance" style={{ marginTop: "16px" }}>
+      <div>
+        <strong>{t("Delete my account")}</strong>
+        <div>
+          {t("Immediate and permanent. As the owner this deletes the whole workspace and every current member's account; as a member it deletes only your account and leaves the workspace.")}
+        </div>
+        {error && (
+          <div class="field-error-hint visible" role="alert">{error}</div>
+        )}
+      </div>
+      <button
+        type="button"
+        id="deleteAccountBtn"
+        class="btn btn-danger"
+        disabled={busy}
+        onClick={openDeleteAccount}
+      >
+        {busy ? t("Loading…") : t("Delete my account")}
+      </button>
+    </div>
+  );
+}
+
 function DataSafetyCategory({ onSaved }) {
   const { t } = useI18n();
   const S = () => window.App.store;
@@ -3668,6 +3924,7 @@ function DataSafetyCategory({ onSaved }) {
               {t("Reset All Data")}
             </button>
           </div>
+          <DeleteAccountSection />
         </div>
       </section>
     </div>
