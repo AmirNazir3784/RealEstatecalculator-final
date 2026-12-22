@@ -13,6 +13,7 @@ const WORKSPACE = "22222222-2222-4222-8222-222222222222";
 async function dataService(t, answer) {
   const b = await browser(["assets/js/core/utils.js", "assets/js/data/data-service.js"]);
   if (!b) { t.skip(SKIP_DOM); return null; }
+  t.after(() => b.close());
   const calls = [];
   b.window.App.cloud = {
     getUser: () => ({ id: USER }),
@@ -179,12 +180,12 @@ test("account deletion client: preview + delete bodies; blocked code carries blo
     : { data: { deleted: true, notificationStatus: "skipped_not_configured" }, error: null });
   if (!d) return;
   deq(await d.data.previewAccountDeletion(WORKSPACE), preview);
-  const out = await d.data.deleteAccount(WORKSPACE, "Diaz Realty", "pw");
+  const out = await d.data.deleteAccount(WORKSPACE, "pw");
   assert.equal(out.deleted, true);
   deq(d.calls.map((c) => c.name), ["delete-account", "delete-account"]);
   deq(d.calls[1].body, {
     action: "delete", workspaceId: WORKSPACE,
-    confirmName: "Diaz Realty", password: "pw",
+    password: "pw",
   });
   d.close();
 
@@ -194,7 +195,7 @@ test("account deletion client: preview + delete bodies; blocked code carries blo
   }));
   if (!blocked) return;
   await assert.rejects(
-    () => blocked.data.deleteAccount(WORKSPACE, "Diaz Realty", "pw"),
+    () => blocked.data.deleteAccount(WORKSPACE, "pw"),
     (err) => err.code === "deletion_blocked" &&
       err.blockers.includes("member_of_other_workspace"),
   );
