@@ -179,22 +179,20 @@ test("preview: owner sees member count, kind, password requirement", async () =>
   assert.equal(body.notificationConfigured, false);
 });
 
-test("delete: wrong name or wrong password deletes nothing", async () => {
+test("delete: missing or wrong password deletes nothing", async () => {
   const { db, ws } = await seed();
   stubFetch();
   let res = await post("owner-token", {
     action: "delete",
     workspaceId: ws,
-    confirmName: "Wrong Name",
-    password: "owner-password",
+    password: "",
   });
   assert.equal(res.status, 400);
-  assert.equal((await res.json()).error, "name_mismatch");
+  assert.equal((await res.json()).error, "password_required");
 
   res = await post("owner-token", {
     action: "delete",
     workspaceId: ws,
-    confirmName: "Diaz Realty",
     password: "not-the-password",
   });
   assert.equal(res.status, 403);
@@ -205,13 +203,43 @@ test("delete: wrong name or wrong password deletes nothing", async () => {
   assert.equal(db.table("account_deletions").length, 0);
 });
 
+test("delete: Google sign-in account without password is refused", async () => {
+  const { db, ws, former } = await seed();
+  const googleId = randomUUID();
+  db.users.set("google-token", googleId);
+  db.authUsers.set(googleId, {
+    id: googleId,
+    email: "googleuser@example.com",
+    identities: [{ provider: "google" }],
+  });
+  db.table("workspace_members").push({
+    workspace_id: ws, user_id: googleId, role: "agent", status: "active",
+  });
+  stubFetch();
+
+  const pRes = await post("google-token", { action: "preview", workspaceId: ws });
+  assert.equal(pRes.status, 200);
+  const pBody = await pRes.json();
+  assert.equal(pBody.passwordRequired, true);
+  assert.equal(pBody.hasPassword, false);
+
+  const dRes = await post("google-token", {
+    action: "delete",
+    workspaceId: ws,
+    password: "",
+  });
+  assert.equal(dRes.status, 403);
+  assert.equal((await dRes.json()).error, "password_setup_required");
+  assert.equal(db.deletedAuthUsers.length, 0);
+  assert.ok(former);
+});
+
 test("owner delete: workspace + current member accounts gone, former kept, record hashed, notification skipped honestly", async () => {
   const { db, owner, member, former, ws } = await seed();
   const calls = stubFetch();
   const res = await post("owner-token", {
     action: "delete",
     workspaceId: ws,
-    confirmName: "Diaz Realty",
     password: "owner-password",
   });
   assert.equal(res.status, 200);
@@ -279,7 +307,6 @@ test("owner delete: Google revoke failure is recorded and deletion continues; Re
   const res = await post("owner-token", {
     action: "delete",
     workspaceId: ws,
-    confirmName: "Diaz Realty",
     password: "owner-password",
   });
   const body = await res.json();
@@ -312,7 +339,6 @@ test("member delete: only own account; workspace and shared mailbox stay", async
   const res = await post("member-token", {
     action: "delete",
     workspaceId: ws,
-    confirmName: "Diaz Realty",
     password: "member-password",
   });
   const body = await res.json();
@@ -357,7 +383,6 @@ test("blocker: member of another workspace refuses before destroying anything", 
   const res = await post("owner-token", {
     action: "delete",
     workspaceId: ws,
-    confirmName: "Diaz Realty",
     password: "owner-password",
   });
   assert.equal(res.status, 409);

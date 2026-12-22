@@ -2823,10 +2823,10 @@ App.data = (function () {
   // (verified server-side; it is sent once over the authenticated
   // function call and never stored in the browser).
   const DELETE_ACCOUNT_ERROR_CODES_ = [
-    "unauthorized", "no_workspace", "workspace_required", "name_mismatch",
-    "password_required", "password_mismatch", "deletion_blocked",
-    "member_lookup_failed", "deletion_record_failed", "deletion_failed",
-    "unknown_action", "method_not_allowed", "internal"
+    "unauthorized", "no_workspace", "workspace_required",
+    "password_required", "password_mismatch", "password_setup_required",
+    "deletion_blocked", "member_lookup_failed", "deletion_record_failed",
+    "deletion_failed", "unknown_action", "method_not_allowed", "internal"
   ];
   async function invokeDeleteAccount_(body) {
     let data, error;
@@ -2874,14 +2874,18 @@ App.data = (function () {
     }
     return data;
   }
-  async function deleteAccount(workspaceId, confirmName, password) {
+  async function deleteAccount(workspaceId, password) {
     requireUser();
     if (typeof workspaceId !== "string" || !UUID_PATTERN_.test(workspaceId)) throw new Error("A valid workspace id is required.");
+    if (typeof password !== "string" || !password) {
+      const err = new Error("password_required");
+      err.code = "password_required";
+      throw err;
+    }
     const data = await invokeDeleteAccount_({
       action: "delete",
       workspaceId,
-      confirmName: typeof confirmName === "string" ? confirmName : "",
-      password: typeof password === "string" ? password : ""
+      password
     });
     if (data.deleted !== true) {
       throw new Error("Unexpected response from the deletion service.");

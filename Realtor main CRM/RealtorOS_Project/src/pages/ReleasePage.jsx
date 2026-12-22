@@ -3457,20 +3457,56 @@ function deleteAccountBlockerText(t, blockers) {
 
 function DeleteAccountModalBody({ handle, preview, workspaceId }) {
   const { t } = useI18n();
-  const [typed, setTyped] = useState("");
+  const [hasPassword, setHasPassword] = useState(preview.hasPassword !== false);
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
+  const [settingPassword, setSettingPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const isOwner = preview.kind === "owner_workspace";
   const blocked = (preview.blockers || []).length > 0;
 
-  async function confirmDelete() {
-    if (typed.trim() !== preview.workspaceName.trim()) {
-      setError(t("Type the workspace name exactly to continue."));
+  async function setGoogleAccountPassword() {
+    if (newPassword.length < 8) {
+      setError(t("Password must be at least 8 characters."));
       return;
     }
-    if (preview.passwordRequired && !password) {
+    if (newPassword !== newPasswordConfirm) {
+      setError(t("Passwords do not match."));
+      return;
+    }
+    const client = window.App.cloud && window.App.cloud.client && window.App.cloud.client();
+    if (!client || !client.auth || typeof client.auth.updateUser !== "function") {
+      setError(t("Could not update password right now."));
+      return;
+    }
+    setSettingPassword(true);
+    setError("");
+    try {
+      const { error: updErr } = await client.auth.updateUser({ password: newPassword });
+      if (updErr) {
+        setError(updErr.message || t("Could not set password."));
+        return;
+      }
+      setPassword(newPassword);
+      setNewPassword("");
+      setNewPasswordConfirm("");
+      setHasPassword(true);
+    } catch {
+      setError(t("Could not set password. Please try again."));
+    } finally {
+      setSettingPassword(false);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!hasPassword) {
+      setError(t("Set a password for your account first before deleting."));
+      return;
+    }
+    if (!password) {
       setError(t("Enter your password to continue."));
       return;
     }
@@ -3478,16 +3514,18 @@ function DeleteAccountModalBody({ handle, preview, workspaceId }) {
     setError("");
     try {
       const out = await window.App.store.accountDeletion.deleteAccount(
-        workspaceId, typed, password,
+        workspaceId, password,
       );
       setPassword("");
       setResult(out);
     } catch (err) {
       const code = err && err.code;
-      if (code === "name_mismatch") setError(t("That workspace name did not match."));
-      else if (code === "password_mismatch") setError(t("That password was not correct. Nothing was deleted."));
+      if (code === "password_mismatch") setError(t("That password was not correct. Nothing was deleted."));
       else if (code === "password_required") setError(t("Enter your password to continue."));
-      else if (code === "deletion_blocked") {
+      else if (code === "password_setup_required") {
+        setHasPassword(false);
+        setError(t("Set a password for your account first before deleting."));
+      } else if (code === "deletion_blocked") {
         setError(deleteAccountBlockerText(t, err.blockers) ||
           t("This deletion is blocked until another workspace membership is resolved. Nothing was deleted."));
       } else if (code === "deletion_record_failed") {
@@ -3577,20 +3615,9 @@ function DeleteAccountModalBody({ handle, preview, workspaceId }) {
             {deleteAccountBlockerText(t, preview.blockers)}
           </p>
         )}
-        <label class="field">
-          <span>{t("Type the workspace name to confirm")}</span>
-          <input
-            id="deleteAccountConfirmName"
-            type="text"
-            value={typed}
-            autoComplete="off"
-            placeholder={preview.workspaceName}
-            onInput={(e) => setTyped(e.target.value)}
-          />
-        </label>
-        {preview.passwordRequired ? (
+        {hasPassword ? (
           <label class="field">
-            <span>{t("Your password")}</span>
+            <span>{t("Enter your password to confirm")}</span>
             <input
               id="deleteAccountPassword"
               type="password"
@@ -3600,9 +3627,42 @@ function DeleteAccountModalBody({ handle, preview, workspaceId }) {
             />
           </label>
         ) : (
-          <p class="form-help">
-            {t("You sign in with Google, so there is no password to confirm. Typing the workspace name is your confirmation.")}
-          </p>
+          <div style={{ display: "grid", gap: "10px", marginTop: "8px" }}>
+            <p class="form-help" style={{ margin: 0 }}>
+              {t("You sign in with Google and have not set a password yet. Set an account password first to confirm permanent deletion.")}
+            </p>
+            <label class="field">
+              <span>{t("New password (min 8 characters)")}</span>
+              <input
+                id="deleteAccountNewPassword"
+                type="password"
+                value={newPassword}
+                autoComplete="new-password"
+                onInput={(e) => setNewPassword(e.target.value)}
+              />
+            </label>
+            <label class="field">
+              <span>{t("Confirm new password")}</span>
+              <input
+                id="deleteAccountNewPasswordConfirm"
+                type="password"
+                value={newPasswordConfirm}
+                autoComplete="new-password"
+                onInput={(e) => setNewPasswordConfirm(e.target.value)}
+              />
+            </label>
+            <div>
+              <button
+                type="button"
+                id="deleteAccountSetPasswordBtn"
+                class="btn btn-sm"
+                disabled={settingPassword}
+                onClick={setGoogleAccountPassword}
+              >
+                {settingPassword ? t("Saving password…") : t("Set password")}
+              </button>
+            </div>
+          </div>
         )}
         {error && (
           <div id="deleteAccountError" class="field-error-hint visible" role="alert">
@@ -3618,7 +3678,7 @@ function DeleteAccountModalBody({ handle, preview, workspaceId }) {
           type="button"
           class="btn btn-danger"
           data-role="ok"
-          disabled={busy || blocked}
+          disabled={busy || blocked || !hasPassword}
           onClick={confirmDelete}
         >
           {busy

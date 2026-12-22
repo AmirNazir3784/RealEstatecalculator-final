@@ -200,7 +200,8 @@ function previewBody(ctx: Context, user: Record<string, unknown>) {
     memberCount: ctx.currentMembers.length,
     affectedAccountCount: ctx.affectedUserIds.length,
     extraWorkspacesToDelete: ctx.extraWorkspaceIds.length,
-    passwordRequired: passwordRequiredFor(user),
+    passwordRequired: true,
+    hasPassword: passwordRequiredFor(user),
     blockers: ctx.blockers,
     notificationConfigured: resendConfigured() !== null,
   };
@@ -271,40 +272,33 @@ async function handleDelete(
   const ctx = await loadContext(admin, userId, workspaceId);
   if ("error" in ctx) return jsonResponse({ error: ctx.error }, ctx.status);
 
-  // Typed-name confirmation, exact after trimming (same rule as the
-  // old workspace-delete RPC).
-  const typedName = typeof body.confirmName === "string"
-    ? body.confirmName.trim()
-    : "";
-  if (!typedName || typedName !== ctx.workspaceName.trim()) {
-    return jsonResponse({ error: "name_mismatch" }, 400);
+  // Password confirmation is mandatory for every account, verified
+  // server-side. Google sign-in accounts with no password must set a
+  // password first before deleting. The password is never logged/stored.
+  if (!passwordRequiredFor(user)) {
+    return jsonResponse({ error: "password_setup_required" }, 403);
   }
-
-  // Password confirmation for password accounts, verified server-side.
-  // The password is used for this one check and never logged/stored.
-  if (passwordRequiredFor(user)) {
-    const password = typeof body.password === "string" ? body.password : "";
-    const email = typeof user.email === "string" ? user.email : "";
-    if (!password || !email) {
-      return jsonResponse({ error: "password_required" }, 400);
-    }
-    const anon = createAnonClient();
-    const { data, error } = await anon.auth.signInWithPassword({
-      email,
-      password,
-    });
-    if (error || !data?.user || data.user.id !== userId) {
-      return jsonResponse({ error: "password_mismatch" }, 403);
-    }
-    // Discard the verification session immediately (local scope only:
-    // the caller's real browser session is a different session).
-    try {
-      if (data.session) {
-        await anon.auth.setSession(data.session);
-        await anon.auth.signOut({ scope: "local" });
-      }
-    } catch { /* the session was never stored or returned */ }
+  const password = typeof body.password === "string" ? body.password : "";
+  const email = typeof user.email === "string" ? user.email : "";
+  if (!password || !email) {
+    return jsonResponse({ error: "password_required" }, 400);
   }
+  const anon = createAnonClient();
+  const { data, error } = await anon.auth.signInWithPassword({
+    email,
+    password,
+  });
+  if (error || !data?.user || data.user.id !== userId) {
+    return jsonResponse({ error: "password_mismatch" }, 403);
+  }
+  // Discard the verification session immediately (local scope only:
+  // the caller's real browser session is a different session).
+  try {
+    if (data.session) {
+      await anon.auth.setSession(data.session);
+      await anon.auth.signOut({ scope: "local" });
+    }
+  } catch { /* the session was never stored or returned */ }
 
   if (ctx.blockers.length > 0) {
     return jsonResponse(
