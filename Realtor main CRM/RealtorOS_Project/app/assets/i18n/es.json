@@ -2565,5 +2565,8 @@
   "Alerts wait until {0}.": "Las alertas esperan hasta las {0}.",
   "Changes save automatically": "Los cambios se guardan automáticamente",
   "Syncing…": "Sincronizando…",
-  "Offline — changes will sync when you're back": "Sin conexión — los cambios se sincronizarán cuando vuelvas"
+  "Offline — changes will sync when you're back": "Sin conexión — los cambios se sincronizarán cuando vuelvas",
+  "Notifications on this device": "Notificaciones en este dispositivo",
+  "More alerts": "Más avisos",
+  "Turn on notifications before testing.": "Activa las notificaciones antes de probar."
 }
