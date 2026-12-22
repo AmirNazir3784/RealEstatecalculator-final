@@ -218,3 +218,45 @@ test("markConnectionRevoked clears address + token and sets status revoked", asy
   const steps = send.planRoute("members_own", [after], []);
   assert.deepEqual(steps, [{ via: "resend" }]);
 });
+
+test("disconnect: skips Google revoke when another active connection shares the same Gmail", async () => {
+  const db = new FakeDb().install();
+  const owner = randomUUID();
+  const ws = randomUUID();
+  db.users.set("owner-token", owner);
+  db.seed("workspace_members", [
+    { workspace_id: ws, user_id: owner, role: "owner", status: "active" },
+  ]);
+  db.seed("mailbox_connections", [
+    await connection(ws, owner, "personal", "same@gmail.com"),
+    await connection(ws, owner, "shared", "same@gmail.com"),
+  ]);
+  const calls = stubRevoke(true);
+
+  // Disconnecting personal keeps shared intact and skips Google /revoke.
+  const res1 = await post("owner-token", {
+    action: "disconnect",
+    kind: "personal",
+    provider: "gmail",
+  });
+  assert.equal(res1.status, 200);
+  const b1 = await res1.json();
+  assert.equal(b1.disconnected, true);
+  assert.equal(b1.sharedAccountKept, true);
+  assert.equal(b1.googleRevoked, null);
+  assert.equal(calls.length, 0);
+  assert.equal(db.table("mailbox_connections").length, 1);
+
+  // Disconnecting the remaining shared row revokes at Google.
+  const res2 = await post("owner-token", {
+    action: "disconnect",
+    kind: "shared",
+    provider: "gmail",
+  });
+  assert.equal(res2.status, 200);
+  const b2 = await res2.json();
+  assert.equal(b2.disconnected, true);
+  assert.equal(b2.googleRevoked, true);
+  assert.equal(calls.length, 1);
+  assert.equal(db.table("mailbox_connections").length, 0);
+});

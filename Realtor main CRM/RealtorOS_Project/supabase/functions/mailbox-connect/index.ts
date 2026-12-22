@@ -249,6 +249,7 @@ async function handleDisconnect(
   return jsonResponse({
     disconnected: true,
     googleRevoked: outcome.googleRevoked,
+    ...(outcome.code === "kept_for_other_connection" ? { sharedAccountKept: true } : {}),
   });
 }
 

@@ -74,14 +74,39 @@ export async function revokeAtProvider(
   }
 }
 
+async function hasOtherConnectedGmail(
+  admin: AdminClient,
+  row: RevocableConnection,
+  batchIds: Set<string>,
+): Promise<boolean> {
+  if (row.provider !== "gmail" || !row.email_address) return false;
+  const { data, error } = await admin
+    .from("mailbox_connections")
+    .select("id")
+    .eq("provider", "gmail")
+    .eq("status", "connected")
+    .eq("email_address", row.email_address);
+  if (error || !data) return false;
+  return (data as Array<{ id?: unknown }>).some(
+    (other) => typeof other.id === "string" && !batchIds.has(other.id),
+  );
+}
+
 // Revoke at the provider, then delete the local row. The delete result
 // is returned, never assumed: deleted=false means the row (and its
 // encrypted token) is still stored and the caller must say so.
+// When another active connected Gmail row (outside batchIds) uses the
+// same email_address (e.g. personal + shared on one Google account),
+// skip Google /revoke so the other connection stays valid.
 export async function revokeAndDeleteConnection(
   admin: AdminClient,
   row: RevocableConnection,
+  batchIds: Set<string> = new Set([row.id]),
 ): Promise<RevokeOutcome & { deleted: boolean }> {
-  const outcome = await revokeAtProvider(row);
+  const keepOther = await hasOtherConnectedGmail(admin, row, batchIds);
+  const outcome: RevokeOutcome = keepOther
+    ? { googleRevoked: null, code: "kept_for_other_connection" }
+    : await revokeAtProvider(row);
   const { error } = await admin
     .from("mailbox_connections")
     .delete()
@@ -112,8 +137,9 @@ export async function revokeAndDeleteConnections(
     deleteFailed: 0,
     codes: [],
   };
+  const batchIds = new Set(rows.map((r) => r.id));
   for (const row of rows) {
-    const outcome = await revokeAndDeleteConnection(admin, row);
+    const outcome = await revokeAndDeleteConnection(admin, row, batchIds);
     if (outcome.googleRevoked === true) summary.googleRevoked++;
     else if (outcome.googleRevoked === false) summary.googleRevokeFailed++;
     else summary.noRevokeEndpoint++;
