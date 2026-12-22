@@ -61,7 +61,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <li><strong>Google</strong> receives the emails RealtorCRM sends from your connected address, so Google can deliver them.</li>
           <li><strong>The recipients you choose</strong> see your connected address as the sender of those emails, together with the email content.</li>
           <li><strong>Supabase</strong>, our database and server-function provider, stores your connected email address and the encrypted authorisation token that keeps the connection working, and our server functions handle that token only while sending or revoking.</li>
-          <li><strong>Your workspace teammates</strong> can see the address of a shared mailbox connected for the workspace. Your personal connected address is visible only to you in the app; other members, including admins, are not shown it.</li>
+          <li><strong>Your workspace teammates</strong> can see the address of a shared mailbox connected for the workspace. Your personal connected address is not shown to other members in your mailbox settings. However, the sender address is recorded on each sent message, and workspace members with team management permission (which admins have by default) can view these records, including that address.</li>
           <li><strong>Resend</strong>, our fallback email delivery provider, never receives your Gmail token. When fallback sending is used, Resend receives the email content and recipient, and the Reply-To address from your sender profile, which you entered and which may be the same as your Gmail address.</li>
         </ul>
         <p>We may also disclose information if required by law.</p>
