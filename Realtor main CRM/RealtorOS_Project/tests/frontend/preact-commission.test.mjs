@@ -97,6 +97,10 @@ test("Preact CommissionPage compiles and renders KPIs, chart, table, and escapes
   assert.equal(p.pane.querySelectorAll(".stat-card").length, 6);
   assert.ok(p.pane.querySelector('svg[role="img"]'), "renders 12-month SVG chart");
   assert.ok(p.pane.querySelector(".table-wrap-scroll table.tbl"), "renders ScrollTable");
+  const dealsCard = p.pane.querySelector("#dealsCommissionTable");
+  assert.ok(dealsCard, "renders All Deals card");
+  assert.equal(dealsCard.closest(".col"), p.pane.querySelector(".detail-grid > .col"),
+    "All Deals sits in the left column under the disclaimer, leaving no empty gap");
   assert.match(p.text(), /15,000|15000/, "gross commission appears on screen");
   assert.equal(p.pane.querySelector("img"), null, "JSX escapes untrusted deal names safely");
   assert.equal(p.window.__xss, undefined);

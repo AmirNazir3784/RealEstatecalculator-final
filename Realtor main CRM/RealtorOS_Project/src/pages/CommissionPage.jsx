@@ -364,6 +364,16 @@ export function CommissionView() {
               {t("These calculations are estimates based on your deal inputs. They are not tax, legal, brokerage, or financial advice.")}
             </div>
           </Card>
+
+          <Card id="dealsCommissionTable" title={t("All Deals — Commission")} zeroPadding>
+            <ScrollTable
+              columns={dealColumns}
+              rows={sortedDeals}
+              rowKey={(d) => d.id}
+              emptyMessage={t("No deals yet.")}
+              onRowClick={(d) => window.App.app.navigate(`/pipeline/${d.id}`)}
+            />
+          </Card>
         </div>
 
         <div class="col">
@@ -377,15 +387,6 @@ export function CommissionView() {
         </div>
       </div>
 
-      <Card id="dealsCommissionTable" style={{ marginTop: "20px" }} title={t("All Deals — Commission")} zeroPadding>
-        <ScrollTable
-          columns={dealColumns}
-          rows={sortedDeals}
-          rowKey={(d) => d.id}
-          emptyMessage={t("No deals yet.")}
-          onRowClick={(d) => window.App.app.navigate(`/pipeline/${d.id}`)}
-        />
-      </Card>
     </div>
   );
 }
