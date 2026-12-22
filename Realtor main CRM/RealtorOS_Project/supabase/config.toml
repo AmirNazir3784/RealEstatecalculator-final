@@ -54,3 +54,10 @@ verify_jwt = true
 # configured sender profile.
 [functions.send-direct-email]
 verify_jwt = true
+
+# Self-service immediate account/workspace deletion. Requires a real
+# Supabase user JWT; the function additionally verifies the typed
+# workspace name and (for password accounts) the password server-side
+# before anything destructive happens.
+[functions.delete-account]
+verify_jwt = true

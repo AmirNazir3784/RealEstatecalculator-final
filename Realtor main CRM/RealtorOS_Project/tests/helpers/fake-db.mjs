@@ -11,6 +11,10 @@ export class FakeDb {
     this.uniques = new Map();
     this.rpcs = new Map();
     this.users = new Map(); // bearer token -> user id
+    this.authUsers = new Map(); // user id -> { id, email, password, identities }
+    this.deletedAuthUsers = [];
+    this.storageFiles = new Map(); // bucket -> [paths]
+    this.removedStorageFiles = [];
     this.calls = []; // every table op and rpc, in order
     this.failures = []; // { match(entry) -> bool, error, times }
     this.tampers = new Map(); // table -> fn(row) applied to rows as stored
@@ -97,8 +101,56 @@ export class FakeDb {
           const token = typeof authorization === "string" ? authorization.replace(/^Bearer\s+/, "") : "";
           const id = db.users.get(token);
           if (!id) return { data: { user: null }, error: { message: "invalid token" } };
-          return { data: { user: { id } }, error: null };
+          const stored = db.authUsers.get(id) ?? {};
+          const { password, ...safe } = stored;
+          return { data: { user: { id, ...safe } }, error: null };
         },
+        signInWithPassword: async ({ email, password }) => {
+          const found = [...db.authUsers.values()].find(
+            (u) => u.email === email && u.password === password,
+          );
+          if (!found) {
+            return { data: { user: null, session: null }, error: { message: "Invalid login credentials" } };
+          }
+          const { password: _pw, ...safe } = found;
+          return { data: { user: safe, session: { access_token: "fake" } }, error: null };
+        },
+        setSession: async () => ({ data: {}, error: null }),
+        signOut: async () => ({ error: null }),
+        admin: {
+          getUserById: async (id) => {
+            const found = db.authUsers.get(id);
+            if (!found) return { data: { user: null }, error: { message: "User not found" } };
+            const { password, ...safe } = found;
+            return { data: { user: safe }, error: null };
+          },
+          deleteUser: async (id) => {
+            if (!db.authUsers.has(id)) {
+              return { data: null, error: { message: "User not found" } };
+            }
+            db.authUsers.delete(id);
+            db.deletedAuthUsers.push(id);
+            return { data: {}, error: null };
+          },
+        },
+      },
+      storage: {
+        from: (bucket) => ({
+          list: async (prefix) => {
+            const paths = (db.storageFiles.get(bucket) ?? [])
+              .filter((path) => path.startsWith(`${prefix}/`));
+            return {
+              data: paths.map((path) => ({ name: path.slice(prefix.length + 1) })),
+              error: null,
+            };
+          },
+          remove: async (paths) => {
+            const existing = db.storageFiles.get(bucket) ?? [];
+            db.storageFiles.set(bucket, existing.filter((path) => !paths.includes(path)));
+            db.removedStorageFiles.push(...paths);
+            return { data: paths.map((path) => ({ name: path })), error: null };
+          },
+        }),
       },
     };
   }
@@ -133,6 +185,7 @@ class Query {
     this.mode = "many";
     this.orderBy = null;
     this.limitN = null;
+    this.rangeBounds = null;
     this.payload = null;
   }
   select() {
@@ -154,6 +207,7 @@ class Query {
   lte(c, v) { this.filters.push(["lte", c, v]); return this; }
   order(c, opts = {}) { this.orderBy = [c, opts.ascending !== false]; return this; }
   limit(n) { this.limitN = n; return this; }
+  range(from, to) { this.rangeBounds = [from, to]; return this; }
   maybeSingle() { this.mode = "maybe"; return this; }
   single() { this.mode = "single"; return this; }
   then(resolve, reject) {
@@ -205,6 +259,7 @@ class Query {
         const [c, asc] = this.orderBy;
         out = [...out].sort((a, b) => (a[c] < b[c] ? -1 : a[c] > b[c] ? 1 : 0) * (asc ? 1 : -1));
       }
+      if (this.rangeBounds) out = out.slice(this.rangeBounds[0], this.rangeBounds[1] + 1);
       if (this.limitN != null) out = out.slice(0, this.limitN);
     }
 

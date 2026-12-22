@@ -72,7 +72,7 @@ test("connected Gmail: the job sends from the member's mailbox, Resend untouched
   assert.equal(db.table("automation_jobs").find((j) => j.id === jobId).status, "completed");
 });
 
-test("revoked Gmail token: connection marked errored, same attempt falls back to Resend", async () => {
+test("revoked Gmail token: connection cleared as revoked, same attempt falls back to Resend", async () => {
   const { db, jobId } = automationScenario();
   const connectionId = await seedMailbox(db);
   db.install();
@@ -86,8 +86,11 @@ test("revoked Gmail token: connection marked errored, same attempt falls back to
   assert.equal(res.status, 200);
   assert.equal(resendCalls().length, 1);
   const connection = db.table("mailbox_connections").find((c) => c.id === connectionId);
-  assert.equal(connection.status, "error");
+  assert.equal(connection.status, "revoked");
   assert.equal(connection.last_error_code, "token_revoked");
+  assert.equal(connection.email_address, null, "address cleared");
+  assert.equal(connection.refresh_token_ciphertext, null, "token cleared");
+  assert.equal(connection.refresh_token_iv, null);
   const msg = db.table("outbound_messages")[0];
   assert.equal(msg.provider, "resend");
   assert.equal(msg.status, "sent");

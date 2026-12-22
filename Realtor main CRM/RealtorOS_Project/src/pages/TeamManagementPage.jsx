@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
-import { mountPage, openPreactModal } from "../ui/mount.js";
+import { mountPage } from "../ui/mount.js";
 import { useI18n } from "../hooks/useI18n.js";
 import { Card, EmptyState, LoadingState } from "../components/index.js";
 
@@ -171,93 +171,6 @@ async function copyText(text, input) {
   return false;
 }
 
-/* ─── Delete Team Modal ──────────────────────────────────────────────────────── */
-function DeleteTeamModalBody({ handle }) {
-  const { t } = useI18n();
-  const [typed, setTyped] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const inputRef = useRef(null);
-
-  async function confirmDelete() {
-    const val = inputRef.current ? inputRef.current.value : typed;
-    setTyped(val);
-    if (!val.trim()) {
-      setError(t("Type the workspace name to confirm."));
-      if (inputRef.current) inputRef.current.focus();
-      return;
-    }
-    setBusy(true);
-    setError("");
-    try {
-      const out = await window.App.store.team.deleteTeam(val);
-      if (out && out.outcome === "deleted") {
-        handle.close();
-        window.App.app.toast(t("The team was deleted. This is your own workspace now."), "success");
-        window.App.app.navigate("/dashboard");
-        return;
-      }
-      setBusy(false);
-      if (out && out.outcome === "other_members_present") {
-        setError(
-          `Remove the other ${out.active_members} ${out.active_members === 1 ? "person" : "people"} first.`,
-        );
-      } else if (out && out.outcome === "name_mismatch") {
-        setError(t("That name did not match."));
-      } else {
-        setError(t("Could not delete the team."));
-      }
-    } catch {
-      setBusy(false);
-      setError(t("Only the owner can delete a team."));
-    }
-  }
-
-  return (
-    <>
-      <div class="modal-body">
-        <p>
-          {t(
-            "Everything in this workspace is deleted: every contact, deal, property, task, and the record of what the team did. It cannot be brought back.",
-          )}
-        </p>
-        <label class="field">
-          <span>{t("Type the workspace name to confirm")}</span>
-          <input
-            ref={inputRef}
-            id="deleteConfirmName"
-            type="text"
-            value={typed}
-            autoComplete="off"
-            placeholder={t("Workspace name")}
-            onInput={(e) => setTyped(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                confirmDelete();
-              }
-            }}
-          />
-        </label>
-        <p class="form-help">{t("Type it exactly, including capital letters.")}</p>
-        {error && (
-          <div id="deleteError" class="field-error-hint visible" role="alert">
-            {error}
-          </div>
-        )}
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn" onClick={() => handle.close()}>
-          {t("Keep this team")}
-        </button>
-        <button type="button" class="btn btn-danger" data-role="ok" disabled={busy} onClick={confirmDelete}>
-          {t("Delete for good")}
-        </button>
-      </div>
-    </>
-  );
-}
-
 /* ─── Shared Mailbox Section ─────────────────────────────────────────────────── */
 function SharedMailboxSection() {
   const { t } = useI18n();
@@ -315,8 +228,14 @@ function SharedMailboxSection() {
       async () => {
         setBusy(true);
         try {
-          await S().mailbox.disconnect("shared", provider);
-          window.App.app.toast(t("Mailbox disconnected."), "success");
+          const result = await S().mailbox.disconnect("shared", provider);
+          if (result && result.googleRevoked === false) {
+            const warning = t("Mailbox disconnected here, but Google did not confirm revoking access. Remove RealtorCRM from that Google Account's third-party access page to be sure.");
+            setStatus({ text: warning, kind: "error" });
+            window.App.app.toast(warning, "danger");
+          } else {
+            window.App.app.toast(t("Mailbox disconnected."), "success");
+          }
           await load();
         } catch (err) {
           const msg = friendlyMailboxError(err);
@@ -503,10 +422,23 @@ function LeaveTeamCard({ onChanged }) {
       },
       async () => {
         setBusy(true);
+        const leftWorkspaceId = W().id();
         try {
           const out = await window.App.store.team.leave();
           if (out && out.outcome === "left") {
-            window.App.app.toast(t("You have left the team. This is your own workspace now."), "success");
+            // Revoke + delete the personal mailbox left behind in
+            // that workspace (shared mailbox untouched). A cleanup
+            // failure is reported, never hidden.
+            try {
+              const cleanup = await window.App.store.mailbox.disconnectDepartedSelf(leftWorkspaceId);
+              if (cleanup && cleanup.googleRevoked === false) {
+                window.App.app.toast(t("You left the team, but Google did not confirm revoking your mailbox access. Remove RealtorCRM from your Google Account's third-party access page."), "danger");
+              } else {
+                window.App.app.toast(t("You have left the team. This is your own workspace now."), "success");
+              }
+            } catch {
+              window.App.app.toast(t("You left the team, but your connected mailbox there could not be cleaned up. Disconnect it from Email Sending if it still shows, or remove RealtorCRM from your Google Account's third-party access page."), "danger");
+            }
             window.App.app.navigate("/dashboard");
             return;
           }
@@ -658,7 +590,19 @@ function TeamManagementPage() {
         try {
           const out = await S().team.remove(member.member_id);
           if (out && out.outcome === "removed") {
-            window.App.app.toast(`${name}${t(" was removed.")}`, "success");
+            // Revoke + delete their PERSONAL mailbox in this
+            // workspace; the shared mailbox stays. Failure is
+            // reported to the manager, never hidden.
+            try {
+              const cleanup = await S().mailbox.disconnectRemovedMember(W().id(), member.user_id);
+              if (cleanup && cleanup.googleRevoked === false) {
+                window.App.app.toast(`${name}${t(" was removed, but Google did not confirm revoking their mailbox access. They should remove RealtorCRM from their Google Account's third-party access page.")}`, "danger");
+              } else {
+                window.App.app.toast(`${name}${t(" was removed.")}`, "success");
+              }
+            } catch {
+              window.App.app.toast(`${name}${t(" was removed, but their connected mailbox could not be cleaned up. It no longer sends for this workspace; they can remove RealtorCRM from their Google Account's third-party access page.")}`, "danger");
+            }
           } else if (out && out.outcome === "cannot_remove_owner") {
             window.App.app.toast(t("Make somebody else the owner first."), "danger");
           } else if (out && out.outcome === "cannot_remove_self") {
@@ -1330,22 +1274,16 @@ function TeamManagementPage() {
         <Card title={t("Delete this team")}>
           <p class="form-help">
             {t(
-              "Everything in this workspace is deleted — every contact, deal, property, task and record of what the team did. This cannot be undone. Remove everybody else first.",
+              "Deleting your account as the owner deletes this whole workspace and every current member's account immediately. It is done from Export your data, with the member count, workspace-name and password confirmation shown first.",
             )}
           </p>
           <button
             type="button"
             id="deleteTeamBtn"
             class="btn btn-danger"
-            onClick={() =>
-              openPreactModal({
-                title: t("Delete this team"),
-                extraClass: "confirm",
-                renderContent: (handle) => <DeleteTeamModalBody handle={handle} />,
-              })
-            }
+            onClick={() => window.App.app.navigate("/settings/data-safety")}
           >
-            {t("Delete this team")}
+            {t("Delete my account")}
           </button>
         </Card>
       )}

@@ -648,64 +648,19 @@ sqlTest("the owner cannot leave", async () => {
 
 // ------------------------------------------------- delete
 
-sqlTest("the owner deletes a workspace they are alone in, and gets a fresh one", async () => {
+sqlTest("the old name-only delete RPC is closed to authenticated callers", async () => {
+  // 20261222123000: workspace deletion is account deletion now
+  // (delete-account Edge Function: password + typed name, Gmail
+  // revoke, scrub, hashed record). The T3 RPC had none of those, so
+  // authenticated execute is revoked even for the owner alone.
   const w = await ownerWorkspace();
   const name = (await one(db, `select name from public.workspaces where id=$1`, [w.ws])).name;
-  // Some real work, to prove the cascade.
-  const cid = `c-${randomUUID().slice(0, 8)}`;
-  await svc(() => db.query(
-    `insert into public.contacts (id,user_id,workspace_id,full_name)
-     values ($1,$2,$3,'Doomed')`, [cid, w.owner, w.ws]));
-
-  const out = await rpc(w.owner, "realtoros_delete_workspace", { p_confirm_name: name });
-  assert.equal(out.outcome, "deleted", JSON.stringify(out));
-  assert.equal(out.deleted_workspace_id, w.ws);
-  assert.ok(out.new_workspace_id && out.new_workspace_id !== w.ws);
-
-  assert.equal(await count(
-    `select count(*)::int as n from public.workspaces where id=$1`, [w.ws]), 0);
-  assert.equal(await count(
-    `select count(*)::int as n from public.contacts where id=$1`, [cid]), 0,
-    "everything cascaded with the workspace");
-  assert.equal(await activeWs(w.owner), out.new_workspace_id);
-
-  // The record of the deletion survives, in the new workspace.
-  const audit = await db.query(
-    `select action, target_label from public.workspace_permission_changes
-      where workspace_id=$1 and action='workspace_deleted'`, [out.new_workspace_id]);
-  assert.equal(audit.rows.length, 1);
-  assert.ok(audit.rows[0].target_label.includes(name));
-});
-
-sqlTest("delete refuses a wrong name, other members, and a non-owner", async () => {
-  const w = await ownerWorkspace();
-  const name = (await one(db, `select name from public.workspaces where id=$1`, [w.ws])).name;
-
-  const wrong = await rpc(w.owner, "realtoros_delete_workspace",
-    { p_confirm_name: name + " x" });
-  assert.equal(wrong.outcome, "name_mismatch", JSON.stringify(wrong));
-  assert.equal(wrong.expected_name, name);
-  assert.equal(await count(
-    `select count(*)::int as n from public.workspaces where id=$1`, [w.ws]), 1, "still there");
-
-  // With someone else in it, the name does not even get checked.
-  const inv = await rpc(w.owner, "realtoros_invite_member",
-    { p_email: "stayer@example.com", p_role: "agent" });
-  const stayer = await account("stayer@example.com");
-  const acc = await rpc(stayer, "realtoros_accept_invitation", { p_token: inv.token });
-  const busy = await rpc(w.owner, "realtoros_delete_workspace", { p_confirm_name: name });
-  assert.equal(busy.outcome, "other_members_present", JSON.stringify(busy));
-  assert.equal(busy.active_members, 1);
-
-  // A member cannot delete it at all.
   await assert.rejects(
-    rpc(stayer, "realtoros_delete_workspace", { p_confirm_name: name }),
-    /only the workspace owner/);
-
-  // Once they are gone, it works.
-  await rpc(w.owner, "realtoros_remove_member", { p_member_id: acc.member_id });
-  assert.equal((await rpc(w.owner, "realtoros_delete_workspace",
-    { p_confirm_name: name })).outcome, "deleted");
+    rpc(w.owner, "realtoros_delete_workspace", { p_confirm_name: name }),
+    /permission denied/);
+  assert.equal(await count(
+    `select count(*)::int as n from public.workspaces where id=$1`, [w.ws]), 1,
+    "nothing was deleted through the old path");
 });
 
 // ------------------------------------------------- list members

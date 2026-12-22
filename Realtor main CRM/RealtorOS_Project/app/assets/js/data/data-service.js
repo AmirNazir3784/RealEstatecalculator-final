@@ -2434,6 +2434,7 @@ App.data = (function () {
   async function readAllowlistedFunctionErrorBody_(error) {
     let code = null;
     let retryAfterSeconds = null;
+    let blockers = [];
     try {
       if (error.context && typeof error.context.json === "function") {
         const body = await error.context.json();
@@ -2441,12 +2442,15 @@ App.data = (function () {
         if (body && typeof body.retry_after_seconds === "number" && isFinite(body.retry_after_seconds)) {
           retryAfterSeconds = body.retry_after_seconds;
         }
+        if (body && Array.isArray(body.blockers)) {
+          blockers = body.blockers.filter((b) => typeof b === "string");
+        }
       }
     } catch (parseErr) {
       // Response body already consumed or not JSON — fall back to the
       // generic message below.
     }
-    return { code, retryAfterSeconds };
+    return { code, retryAfterSeconds, blockers };
   }
 
   // Every error code the Edge Function can legitimately, deliberately
@@ -2667,7 +2671,8 @@ App.data = (function () {
   const MAILBOX_KNOWN_ERROR_CODES_ = [
     "unauthorized", "no_workspace", "admin_required", "provider_not_available_yet",
     "invalid_mode", "policy_save_failed", "not_configured", "unknown_action",
-    "method_not_allowed", "internal"
+    "method_not_allowed", "internal", "disconnect_failed",
+    "member_not_removed", "invalid_request"
   ];
   const MAILBOX_CONNECTION_STATUSES_ = ["connected", "revoked", "error"];
   const MAILBOX_PROVIDERS_ = ["gmail", "microsoft"];
@@ -2682,8 +2687,14 @@ App.data = (function () {
     if (value === null || value === undefined) return null;
     if (typeof value !== "object" || Array.isArray(value)) throw mailboxUnexpected_();
     if (MAILBOX_PROVIDERS_.indexOf(value.provider) === -1) throw mailboxUnexpected_();
-    if (typeof value.email_address !== "string" || !TEST_SEND_EMAIL_SHAPE_.test(value.email_address)) throw mailboxUnexpected_();
     if (MAILBOX_CONNECTION_STATUSES_.indexOf(value.status) === -1) throw mailboxUnexpected_();
+    // A revoked-and-cleared connection carries no address any more;
+    // every other status must carry a valid one.
+    if (value.status === "revoked" && value.email_address === null) {
+      // cleared at the provider — address intentionally gone
+    } else if (typeof value.email_address !== "string" || !TEST_SEND_EMAIL_SHAPE_.test(value.email_address)) {
+      throw mailboxUnexpected_();
+    }
     if (!isValidIsoTimestampOrNull_(value.connected_at)) throw mailboxUnexpected_();
     return {
       provider: value.provider,
@@ -2769,7 +2780,113 @@ App.data = (function () {
     if (MAILBOX_KINDS_.indexOf(kind) === -1) throw new Error("A valid mailbox kind is required.");
     if (MAILBOX_PROVIDERS_.indexOf(provider) === -1) throw new Error("A valid mailbox provider is required.");
     const data = await invokeMailbox_({ action: "disconnect", kind, provider });
-    return { disconnected: data.disconnected === true };
+    return {
+      disconnected: data.disconnected === true,
+      // true: Google accepted the revoke. false: it did not (UI must
+      // warn). null: no revoke endpoint / nothing to revoke.
+      googleRevoked: data.googleRevoked === true ? true
+        : data.googleRevoked === false ? false : null
+    };
+  }
+  // After a member is removed (or leaves), revoke + delete their
+  // PERSONAL mailbox connections in that workspace. The shared
+  // mailbox is never touched by these calls.
+  async function disconnectRemovedMemberMailbox(workspaceId, targetUserId) {
+    requireUser();
+    if (typeof workspaceId !== "string" || !UUID_PATTERN_.test(workspaceId)) throw new Error("A valid workspace id is required.");
+    if (typeof targetUserId !== "string" || !UUID_PATTERN_.test(targetUserId)) throw new Error("A valid member id is required.");
+    const data = await invokeMailbox_({
+      action: "disconnect_member", workspaceId, targetUserId
+    });
+    return {
+      disconnected: data.disconnected === true,
+      googleRevoked: data.googleRevoked === true ? true
+        : data.googleRevoked === false ? false : null
+    };
+  }
+  async function disconnectDepartedSelfMailbox(workspaceId) {
+    requireUser();
+    if (typeof workspaceId !== "string" || !UUID_PATTERN_.test(workspaceId)) throw new Error("A valid workspace id is required.");
+    const data = await invokeMailbox_({
+      action: "disconnect_departed_self", workspaceId
+    });
+    return {
+      disconnected: data.disconnected === true,
+      googleRevoked: data.googleRevoked === true ? true
+        : data.googleRevoked === false ? false : null
+    };
+  }
+
+  // ---------- ACCOUNT DELETION (delete-account Edge Function) ----------
+  // Immediate, no grace period. Preview is read-only; delete requires
+  // the typed workspace name and, for password accounts, the password
+  // (verified server-side; it is sent once over the authenticated
+  // function call and never stored in the browser).
+  const DELETE_ACCOUNT_ERROR_CODES_ = [
+    "unauthorized", "no_workspace", "workspace_required", "name_mismatch",
+    "password_required", "password_mismatch", "deletion_blocked",
+    "member_lookup_failed", "deletion_record_failed", "deletion_failed",
+    "unknown_action", "method_not_allowed", "internal"
+  ];
+  async function invokeDeleteAccount_(body) {
+    let data, error;
+    try {
+      ({ data, error } = await client().functions.invoke("delete-account", { body }));
+    } catch (invokeErr) {
+      const failed = new Error("delete_account_request_failed");
+      failed.code = "delete_account_request_failed";
+      throw failed;
+    }
+    if (error) {
+      const { code, blockers } = await readAllowlistedFunctionErrorBody_(error);
+      if (code && DELETE_ACCOUNT_ERROR_CODES_.indexOf(code) !== -1) {
+        const normalized = new Error(code);
+        normalized.code = code;
+        normalized.blockers = blockers || [];
+        throw normalized;
+      }
+      throw new Error("Unexpected response from the deletion service.");
+    }
+    if (!data || typeof data !== "object") {
+      throw new Error("Unexpected response from the deletion service.");
+    }
+    if (data.error) {
+      if (typeof data.error === "string" && DELETE_ACCOUNT_ERROR_CODES_.indexOf(data.error) !== -1) {
+        const normalized = new Error(data.error);
+        normalized.code = data.error;
+        normalized.blockers = Array.isArray(data.blockers) ? data.blockers : [];
+        throw normalized;
+      }
+      throw new Error("Unexpected response from the deletion service.");
+    }
+    return data;
+  }
+  async function previewAccountDeletion(workspaceId) {
+    requireUser();
+    if (typeof workspaceId !== "string" || !UUID_PATTERN_.test(workspaceId)) throw new Error("A valid workspace id is required.");
+    const data = await invokeDeleteAccount_({ action: "preview", workspaceId });
+    if (data.workspaceId !== workspaceId || typeof data.workspaceName !== "string" ||
+        (data.kind !== "owner_workspace" && data.kind !== "member_account") ||
+        typeof data.memberCount !== "number" ||
+        typeof data.passwordRequired !== "boolean" ||
+        !Array.isArray(data.blockers)) {
+      throw new Error("Unexpected response from the deletion service.");
+    }
+    return data;
+  }
+  async function deleteAccount(workspaceId, confirmName, password) {
+    requireUser();
+    if (typeof workspaceId !== "string" || !UUID_PATTERN_.test(workspaceId)) throw new Error("A valid workspace id is required.");
+    const data = await invokeDeleteAccount_({
+      action: "delete",
+      workspaceId,
+      confirmName: typeof confirmName === "string" ? confirmName : "",
+      password: typeof password === "string" ? password : ""
+    });
+    if (data.deleted !== true) {
+      throw new Error("Unexpected response from the deletion service.");
+    }
+    return data;
   }
   async function setMailboxPolicy(mode) {
     requireUser();
@@ -3176,11 +3293,10 @@ App.data = (function () {
     if (out && out.outcome === "left") await afterOwnMembershipChanged();
     return out;
   }
-  async function deleteTeam(confirmName) {
-    const out = await callTeamRpc("realtoros_delete_workspace", { p_confirm_name: confirmName });
-    if (out && out.outcome === "deleted") await afterOwnMembershipChanged();
-    return out;
-  }
+  // Workspace deletion is account deletion now (delete-account Edge
+  // Function, Settings -> Export your data -> Delete my account). The
+  // old realtoros_delete_workspace RPC no longer accepts authenticated
+  // calls: it had no password check, no provider revoke and no record.
   async function acceptTeamInvitation(token) {
     const out = await acceptInvitation(token);
     // Only a real acceptance carries the new membership; an already-used
@@ -3235,9 +3351,11 @@ App.data = (function () {
     getAutomationStopSummary, getContactLifecycleStatus, getFollowupStats,
     getEmailSenderProfile, saveEmailSenderProfile, listRecentTestOutboundMessages, sendTestEmail, sendDirectEmail,
     getMailboxStatus, startMailboxConnect, disconnectMailbox, setMailboxPolicy,
+    disconnectRemovedMemberMailbox, disconnectDepartedSelfMailbox,
+    previewAccountDeletion, deleteAccount,
     listMembers, listInvitations, inviteMember, revokeInvitation,
     acceptTeamInvitation, removeMember, changeMemberRole, transferTeamOwnership,
-    leaveTeam, deleteTeam,
+    leaveTeam,
     listRolePermissions, setRolePermissions, setMemberPermissions, resetMemberPermissions,
     migrateLegacyIfNeeded, restoreFromBackup,
     subscribeRealtime, unsubscribeRealtime, onEntityChanged,

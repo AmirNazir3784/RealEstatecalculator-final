@@ -868,7 +868,20 @@ App.store = (function () {
     status: () => D().getMailboxStatus(),
     start: (kind, provider) => D().startMailboxConnect(kind, provider),
     disconnect: (kind, provider) => D().disconnectMailbox(kind, provider),
-    setPolicy: (mode) => D().setMailboxPolicy(mode)
+    setPolicy: (mode) => D().setMailboxPolicy(mode),
+    disconnectRemovedMember: (workspaceId, targetUserId) =>
+      D().disconnectRemovedMemberMailbox(workspaceId, targetUserId),
+    disconnectDepartedSelf: (workspaceId) =>
+      D().disconnectDepartedSelfMailbox(workspaceId)
+  };
+
+  // ---------- ACCOUNT DELETION ----------
+  // Immediate self-service deletion via the delete-account Edge
+  // Function. Preview is read-only; delete is irreversible.
+  const accountDeletion = {
+    preview: (workspaceId) => D().previewAccountDeletion(workspaceId),
+    deleteAccount: (workspaceId, confirmName, password) =>
+      D().deleteAccount(workspaceId, confirmName, password)
   };
 
   // ---------- TEAM ----------
@@ -885,7 +898,6 @@ App.store = (function () {
     changeRole: (memberId, role) => D().changeMemberRole(memberId, role),
     transferOwnership: (memberId) => D().transferTeamOwnership(memberId),
     leave: () => D().leaveTeam(),
-    deleteTeam: (confirmName) => D().deleteTeam(confirmName),
     rolePermissions: () => D().listRolePermissions(),
     setRolePermissions: (role, permissions) => D().setRolePermissions(role, permissions),
     setMemberPermissions: (memberId, overrides) => D().setMemberPermissions(memberId, overrides),
@@ -905,7 +917,7 @@ App.store = (function () {
     resetWorkspace, completeFollowUp,
     sheetConnections, sheetImportHistory, leadFileImport, notifications, push,
     messageTemplates, legacyScriptImport, automationRules, automationSteps, automationRuntime,
-    emailSenderProfile, testEmail, directEmail, mailbox, team,
+    emailSenderProfile, testEmail, directEmail, mailbox, team, accountDeletion,
     resetAllCaches: () => D().resetAllCaches(),
     _emptyState: emptyState,
     _normalize: normalize,

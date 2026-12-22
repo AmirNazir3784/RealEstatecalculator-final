@@ -56,6 +56,7 @@ import { buildPayload, sendPush, vapidFromEnv } from "../_shared/push.ts";
 import { notificationCopy, recipientLanguage } from "../_shared/notification-copy.ts";
 import {
   markConnectionError,
+  markConnectionRevoked,
   resolveRoute,
   type RouteStep,
   sendViaGmail,
@@ -1231,7 +1232,11 @@ async function processSendEmail(admin: AdminClient, job: JobRow): Promise<JobOut
         });
       }
       // Definitive rejection — the provider accepted nothing.
-      if (sendResult.tokenInvalid) {
+      if (sendResult.code === "token_revoked") {
+        // Definitive: the grant is gone at the provider. Clear the
+        // stored address + token now (never on network/ambiguous).
+        await markConnectionRevoked(admin, step.connection.id);
+      } else if (sendResult.tokenInvalid) {
         await markConnectionError(admin, step.connection.id, sendResult.code);
       }
       const nextStep = routeSteps[stepIndex + 1];
