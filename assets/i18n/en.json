@@ -2557,5 +2557,13 @@
   "This plan stays a draft.": "This plan stays a draft.",
   "Back to Deals": "Back to Deals",
   "Expected Net × chance of closing": "Expected Net × chance of closing",
-  "active deals, if all close": "active deals, if all close"
+  "active deals, if all close": "active deals, if all close",
+  "Notifications on this phone": "Notifications on this phone",
+  "Turn on notifications": "Turn on notifications",
+  "Turn off": "Turn off",
+  "Alerts arrive even when RealtorCRM is closed.": "Alerts arrive even when RealtorCRM is closed.",
+  "Alerts wait until {0}.": "Alerts wait until {0}.",
+  "Changes save automatically": "Changes save automatically",
+  "Syncing…": "Syncing…",
+  "Offline — changes will sync when you're back": "Offline — changes will sync when you're back"
 }

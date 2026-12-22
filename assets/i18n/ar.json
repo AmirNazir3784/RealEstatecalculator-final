@@ -2557,5 +2557,13 @@
   "This plan stays a draft.": "يبقى هذا التسلسل مسودة.",
   "Back to Deals": "العودة إلى مسار المبيعات",
   "Expected Net × chance of closing": "معدل بالاحتمال",
-  "active deals, if all close": "إذا أغلقت كل الصفقات"
+  "active deals, if all close": "إذا أغلقت كل الصفقات",
+  "Notifications on this phone": "الإشعارات على هذا الهاتف",
+  "Turn on notifications": "تشغيل الإشعارات",
+  "Turn off": "إيقاف",
+  "Alerts arrive even when RealtorCRM is closed.": "تصل التنبيهات حتى عندما يكون RealtorCRM مغلقًا.",
+  "Alerts wait until {0}.": "تنتظر التنبيهات حتى {0}.",
+  "Changes save automatically": "تُحفظ التغييرات تلقائيًا",
+  "Syncing…": "جارٍ المزامنة…",
+  "Offline — changes will sync when you're back": "غير متصل — ستتم المزامنة عند عودة الاتصال"
 }
