@@ -845,10 +845,27 @@ App.app = (function () {
     if (el) App.i18n.setText(el, App.i18n.value(() => (agency || agent || App.i18n.t("Your Agency"))));
     const avatarEl = document.getElementById("sidebarWorkspaceAvatar");
     if (avatarEl) {
-      const nameForInitials = agency || agent || "Your Agency";
-      const initialsSource = agency ? agency : (agent || nameForInitials);
-      avatarEl.textContent = initialsSource.split(/\s+/).filter(Boolean).slice(0, 2)
-        .map(w => w[0].toUpperCase()).join("") || "NA";
+      // Saved business logo fills the workspace circle; without one the
+      // circle keeps showing the agency/agent initials.
+      const logo = s.settings.businessProfile && s.settings.businessProfile.logoDataUri;
+      if (logo) {
+        avatarEl.style.overflow = "hidden";
+        let img = avatarEl.querySelector("img");
+        if (!img) {
+          avatarEl.textContent = "";
+          img = document.createElement("img");
+          img.alt = "";
+          img.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%;display:block";
+          avatarEl.appendChild(img);
+        }
+        if (img.src !== logo) img.src = logo;
+      } else {
+        avatarEl.style.overflow = "";
+        const nameForInitials = agency || agent || "Your Agency";
+        const initialsSource = agency ? agency : (agent || nameForInitials);
+        avatarEl.textContent = initialsSource.split(/\s+/).filter(Boolean).slice(0, 2)
+          .map(w => w[0].toUpperCase()).join("") || "NA";
+      }
     }
     const subEl = document.getElementById("sidebarWorkspaceSub");
     if (subEl) {
@@ -857,26 +874,6 @@ App.app = (function () {
       App.i18n.setText(subEl, App.i18n.value(() => (agent ? agent + " · " + mode : mode)));
     }
 
-    // Optional logo (v2) — purely cosmetic swap of the sidebar brand title.
-    // No logo set (the default for every existing workspace) leaves the
-    // brand block exactly as it renders today.
-    const brandEl = document.getElementById("brandBlock");
-    if (brandEl) {
-      const logo = s.settings.businessProfile && s.settings.businessProfile.logoDataUri;
-      let img = document.getElementById("brandLogo");
-      if (logo) {
-        if (!img) {
-          img = document.createElement("img");
-          img.id = "brandLogo";
-          img.alt = agency || "Business logo";
-          img.style.cssText = "max-height:36px;max-width:100%;object-fit:contain;margin-bottom:4px;display:block";
-          brandEl.insertBefore(img, brandEl.firstChild);
-        }
-        img.src = logo;
-      } else if (img) {
-        img.remove();
-      }
-    }
   }
 
   // ---------- PROFILE CONTROL (topbar, far right) ----------
