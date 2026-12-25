@@ -143,7 +143,7 @@ import HomeRealtorCrm from '../components/HomeRealtorCrm.astro';
           </div>
         </div>
         <div class="ws-demo-row">
-          <button type="button" class="ws-demo" id="ws-demo-btn" aria-haspopup="dialog"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg>See 35-sec preview</button>
+          <button type="button" class="ws-demo" id="ws-demo-btn" aria-haspopup="dialog" aria-controls="ws-video-modal"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg>See 35-sec preview</button>
         </div>
       </div>
     </div>
@@ -156,6 +156,14 @@ import HomeRealtorCrm from '../components/HomeRealtorCrm.astro';
       <a class="popular-tool" href="commission-calculator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Commission</a>
       <a class="popular-tool" href="roi-calculator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>ROI</a>
       <a class="pill-gold-light popular-tools-all" href="tools/">View all 30 &rarr;</a>
+    </div>
+  </div>
+
+  <div class="ws-video-modal" id="ws-video-modal" hidden>
+    <div class="ws-video-backdrop" data-video-close></div>
+    <div class="ws-video-panel" role="dialog" aria-modal="true" aria-label="RealtorCRM demo video">
+      <button type="button" class="ws-video-x" data-video-close aria-label="Close video">&times;</button>
+      <video class="ws-video-el" id="ws-video-el" controls muted playsinline preload="none"></video>
     </div>
   </div>
 </section>

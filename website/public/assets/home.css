@@ -1150,3 +1150,16 @@
 @media (prefers-reduced-motion: reduce){
   .home .hero-cta-arrow {transition:none !important;}
 }
+
+/* Hero video modal */
+.home .ws-video-modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}
+.home .ws-video-modal[hidden]{display:none}
+.home .ws-video-backdrop{position:absolute;inset:0;background:rgba(7,21,20,.72);backdrop-filter:blur(4px)}
+.home .ws-video-panel{position:relative;width:min(920px,100%);background:#041D1B;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;box-shadow:0 32px 64px -24px rgba(5,31,29,.55);animation:wsVideoIn 220ms cubic-bezier(.22,1,.36,1)}
+@keyframes wsVideoIn{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.home .ws-video-el{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px}
+.home .ws-video-x{position:absolute;top:-14px;right:-14px;width:36px;height:36px;border-radius:9999px;border:1px solid rgba(255,255,255,.25);background:#0B3A35;color:#F2F7F6;font-size:20px;line-height:1;cursor:pointer;z-index:1}
+.home .ws-video-x:hover{background:#0B6B5F}
+.home .ws-video-x:focus-visible{outline:2px solid #0B6B5F;outline-offset:2px}
+body.ws-video-lock{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.home .ws-video-panel{animation:none}}

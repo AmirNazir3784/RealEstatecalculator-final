@@ -159,7 +159,7 @@
 })();
 
 // Interactive workspace card: sheen, count-up, expandable deals, tasks.
-// Draft/demo buttons are wired to modals in Phase 3.
+// Draft button modal is Phase 3; demo button opens the video modal below.
 (function () {
   var card = document.getElementById('home-video-card');
   if (!card) return;
@@ -214,5 +214,37 @@
       if (btn.classList.contains('ws-avatar')) btn.innerHTML = done ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>' : 'SJ';
       updateLeft();
     });
+  });
+})();
+
+// Hero demo video modal: lazy-loads the Hostinger-hosted MP4 only on open.
+(function () {
+  var btn = document.getElementById('ws-demo-btn');
+  var modal = document.getElementById('ws-video-modal');
+  var video = document.getElementById('ws-video-el');
+  if (!btn || !modal || !video) return;
+  var lastFocus = null;
+  function open() {
+    lastFocus = document.activeElement;
+    if (!video.getAttribute('src')) video.setAttribute('src', '/video/realtorcrm-demo.mp4');
+    modal.hidden = false;
+    document.body.classList.add('ws-video-lock');
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+    var x = modal.querySelector('.ws-video-x');
+    if (x) x.focus();
+  }
+  function close() {
+    video.pause();
+    modal.hidden = true;
+    document.body.classList.remove('ws-video-lock');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  btn.addEventListener('click', open);
+  modal.querySelectorAll('[data-video-close]').forEach(function (el) {
+    el.addEventListener('click', close);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) close();
   });
 })();
