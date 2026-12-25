@@ -982,3 +982,24 @@
   .home .popular-tools {margin-top:0;}
   .home .popular-tools-row {padding:12px 0 14px;}
 }
+
+/* Hero balance (2026-12-25): compact right card, more room for left text. */
+@media(min-width:1024px){
+  .home .home-hero-grid {grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:56px;}
+  .home .home-hero-copy {max-width:520px;}
+  .home .home-hero .eyebrow.pill-gold-light {margin-bottom:16px;}
+  .home .home-hero h1 {font-size:clamp(2.05rem,3vw,2.65rem);line-height:1.08;margin-bottom:16px;max-width:520px;}
+  .home .home-hero h1 .hero-h1-accent {font-size:clamp(2.25rem,3.3vw,2.9rem);line-height:1.05;}
+  .home .home-hero .home-intro {font-size:15px;line-height:1.55;max-width:460px;margin-bottom:20px;}
+  .home .home-hero .hero-actions {margin-bottom:12px;}
+  .home .hero-trust-pills {flex-wrap:wrap;}
+  .home .home-hero-media {width:100%;max-width:620px;justify-self:end;}
+  .home .ws-card {padding:20px;}
+  .home .ws-body {grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:10px;}
+  .home .ws-panel {padding:11px 12px;min-width:0;overflow:hidden;}
+  .home .ws-row {padding:7px 9px;font-size:11px;min-width:0;}
+  .home .ws-row>span {min-width:0;}
+  .home .ws-pill {flex:none;}
+  .home .ws-task {font-size:11px;min-width:0;}
+  .home .ws-task-text {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+}
