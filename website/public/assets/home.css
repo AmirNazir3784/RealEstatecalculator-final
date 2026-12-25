@@ -855,3 +855,83 @@
 @media (prefers-reduced-motion: reduce){
   .home .home-hero-copy>*,.home .home-hero-media,.home .hero-ambient-glow,.home .tools-mega-menu:not([hidden]) {animation:none !important;transition:none !important;}
 }
+
+/* Phase 1 fixes + Phase 2 (2026-12-25): 3-line h1, visible ambient,
+   interactive workspace card, popular tools strip. */
+@media(min-width:1024px){
+  .home .home-hero h1 .hero-h1-line,.home .home-hero h1 .hero-h1-accent {display:block;white-space:nowrap;}
+  .home .home-hero h1 {font-size:clamp(2.3rem,3.7vw,3.3rem);max-width:520px;}
+  .home .home-hero-grid {align-items:center;}
+  .home .home-hero-copy {align-self:center;}
+}
+.home .hero-ambient-glow {background:radial-gradient(circle at 55% 50%,rgba(11,107,95,.16) 0%,rgba(212,180,106,.09) 45%,transparent 72%);}
+.home .hero-ambient-dots {opacity:.20;}
+.home .ws-card {background:linear-gradient(155deg,#0B3A35 0%,#062825 55%,#041D1B 100%);border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 32px 64px -24px rgba(5,31,29,.44),0 12px 24px -12px rgba(5,31,29,.22);color:#F2F7F6;}
+.home .ws-sheen {position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity 300ms ease;background:radial-gradient(420px circle at var(--mx,50%) var(--my,30%),rgba(94,234,212,.11),rgba(212,180,106,.04) 40%,transparent 72%);}
+.home .ws-card:hover .ws-sheen {opacity:1;}
+.home .ws-card>*:not(.ws-sheen) {position:relative;z-index:1;}
+.home .ws-kicker {display:inline-block;text-transform:uppercase;font-size:10px;font-weight:600;letter-spacing:.09em;padding:4px 10px;margin-bottom:10px;}
+.home .ws-card .mock-greeting {display:block;font-size:32px;line-height:1.05;font-weight:400;color:#FFFFFF;}
+.home .ws-stat {min-width:108px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);}
+.home .ws-stat span {font-size:11px;font-weight:500;color:#9EB0AE;}
+.home .ws-stat strong {font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;}
+.home .ws-closing {display:inline-block;font-style:normal;font-size:10px;padding:2px 8px;margin-top:4px;white-space:nowrap;}
+.home .ws-body {margin-top:22px;gap:14px;align-items:stretch;}
+.home .ws-panel {display:flex;flex-direction:column;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;min-width:0;}
+.home .ws-panel .mock-panel-title {color:#D4B46A;font-size:10.5px;letter-spacing:.09em;}
+.home .ws-rows {display:grid;gap:8px;}
+.home .ws-row {margin:0;align-items:center;white-space:nowrap;transition:background-color 180ms ease,border-color 180ms ease,transform 180ms ease;border:1px solid transparent;}
+.home .ws-row:hover {background:rgba(255,255,255,.075);border-color:rgba(94,234,212,.28);transform:translateX(2px);}
+.home .ws-row>span {overflow:hidden;text-overflow:ellipsis;}
+.home .ws-pill {font-style:normal;font-size:10.5px;font-weight:600;border-radius:9999px;padding:3px 8px;white-space:nowrap;border:1px solid transparent;}
+.home .ws-pill-emerald {background:rgba(16,185,129,.14);border-color:rgba(52,211,153,.28);color:#6EE7B7;}
+.home .ws-pill-teal {background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.28);color:#5EEAD4;}
+.home .ws-more {display:grid;grid-template-rows:0fr;transition:grid-template-rows 300ms cubic-bezier(.22,1,.36,1);}
+.home .ws-more.open {grid-template-rows:1fr;}
+.home .ws-more-inner {overflow:hidden;display:grid;gap:8px;}
+.home .ws-more.open .ws-more-inner {padding-top:8px;}
+.home .ws-more-btn {margin-top:auto;padding:12px 0 0;background:none;border:0;color:#E8CF90;font:inherit;font-size:12.5px;font-weight:600;text-align:left;cursor:pointer;}
+.home .ws-tasks-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+.home .ws-tasks-head .mock-panel-title {margin:0;}
+.home .ws-left {font-size:10.5px;padding:3px 9px;white-space:nowrap;}
+.home .ws-left.done {background:rgba(16,185,129,.16);border-color:rgba(52,211,153,.34);color:#6EE7B7;}
+.home .ws-task {display:flex;align-items:center;gap:9px;padding:9px 2px;font-size:12.5px;}
+.home .ws-task-top {flex-direction:column;align-items:stretch;background:rgba(255,255,255,.06);border:1px solid rgba(212,180,106,.26);border-radius:10px;padding:10px 11px;margin-bottom:6px;}
+.home .ws-task-line {display:flex;align-items:center;gap:9px;}
+.home .ws-task-sub {justify-content:space-between;margin-top:9px;flex-wrap:wrap;}
+.home .ws-avatar {flex:none;width:24px;height:24px;border-radius:50%;border:0;background:rgba(212,180,106,.22);color:#E8CF90;font-size:9.5px;font-weight:700;cursor:pointer;display:grid;place-items:center;padding:0;}
+.home .ws-check {flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(94,234,212,.55);background:none;color:#FFFFFF;cursor:pointer;display:grid;place-items:center;padding:0;}
+.home .ws-check svg {width:9px;height:9px;opacity:0;}
+.home .ws-task.is-done .ws-avatar,.home .ws-task.is-done .ws-check {background:#0E7C6E;border-color:#0E7C6E;color:#FFFFFF;}
+.home .ws-task.is-done .ws-check svg {opacity:1;}
+.home .ws-task.is-done .ws-task-text {opacity:.52;text-decoration:line-through;}
+.home .ws-task-text {font-weight:600;color:#FFFFFF;min-width:0;}
+.home .ws-task .ws-pill {margin-left:auto;}
+.home .ws-overdue {display:inline-flex;align-items:center;gap:6px;font-size:10.5px;padding:3px 9px;}
+.home .ws-dot {width:6px;height:6px;border-radius:50%;background:#E8B34B;animation:ws-breathe 2s ease-in-out infinite;}
+@keyframes ws-breathe {0%,100%{opacity:1;transform:scale(1);}50%{opacity:.35;transform:scale(.85);}}
+.home .ws-draft {display:inline-flex;align-items:center;gap:6px;background:#0E7C6E;color:#FFFFFF;border:0;border-radius:9999px;padding:5px 11px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;}
+.home .ws-draft:hover {background:#129181;}
+.home .ws-demo-row {display:flex;justify-content:center;margin-top:20px;}
+.home .ws-demo {display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px;border-radius:9999px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.16);color:#F2F7F6;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:background-color 180ms ease,transform 180ms ease;}
+.home .ws-demo:hover {background:rgba(255,255,255,.13);transform:translateY(-1px);}
+.home .popular-tools {margin-top:8px;}
+.home .popular-tools-row {display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid #E5E8E6;padding:18px 0 24px;animation:hero-rise 620ms cubic-bezier(.22,1,.36,1) 420ms both;}
+.home .popular-tools-label {display:inline-flex;align-items:center;gap:8px;margin-right:6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#5F6E70;white-space:nowrap;}
+.home .popular-tools-badge {font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 8px;text-transform:uppercase;}
+.home .popular-tool {display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:9999px;background:#FFFFFF;border:1px solid #DCE2E0;color:#1E2C2E;font-size:13px;font-weight:500;white-space:nowrap;text-decoration:none;transition:border-color 180ms ease,background-color 180ms ease,transform 180ms ease,color 180ms ease;}
+.home .popular-tool svg {width:14px;height:14px;flex:none;}
+.home .popular-tool:hover {border-color:#D4B46A;background:#FAF4E6;color:#7C5C14;transform:translateY(-1px);}
+.home .popular-tools-all {margin-left:auto;display:inline-flex;align-items:center;height:34px;padding:0 14px;font-size:12.5px;white-space:nowrap;text-decoration:none;transition:background-color 180ms ease,border-color 180ms ease,transform 180ms ease;}
+.home .popular-tools-all:hover {background:#F3E8CC;border-color:#C9A95E;transform:translateY(-1px);}
+@media(max-width:640px){
+  .home .ws-body {grid-template-columns:minmax(0,1fr);}
+  .home .ws-card {padding:20px;}
+  .home .ws-card .mock-greeting {font-size:26px;}
+  .home .popular-tools-all {margin-left:0;}
+  .home .popular-tools-row {animation:none;}
+}
+@media (prefers-reduced-motion: reduce){
+  .home .ws-dot,.home .popular-tools-row {animation:none !important;}
+  .home .ws-more,.home .ws-sheen,.home .ws-row,.home .popular-tool,.home .popular-tools-all,.home .ws-demo {transition:none !important;}
+}
