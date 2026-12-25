@@ -1038,3 +1038,21 @@
   .home .ws-demo-row {margin-top:10px;}
   .home .ws-demo {height:30px;font-size:11px;}
 }
+
+/* Hero final balance (2026-12-25): no dead space between text and card.
+   Left column wider, card fills its column, vertical rhythm opened up. */
+@media(min-width:1024px){
+  .home .home-hero-grid {grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:32px;align-items:center;box-sizing:border-box;}
+  .home .home-hero-copy {max-width:600px;min-width:0;box-sizing:border-box;}
+  .home .home-hero .eyebrow.pill-gold-light {margin-bottom:22px;}
+  .home .home-hero h1 {max-width:600px;line-height:1.12;margin-bottom:20px;}
+  .home .home-hero .home-intro {max-width:560px;line-height:1.65;margin-bottom:26px;}
+  .home .home-hero .hero-actions {margin-bottom:18px;}
+  .home .hero-trust-pills {gap:8px;flex-wrap:wrap;}
+  .home .home-hero-media {width:100%;max-width:600px;justify-self:end;min-width:0;box-sizing:border-box;}
+  .home .ws-card {width:100%;box-sizing:border-box;}
+}
+@media(max-width:1023px){
+  .home .home-hero-grid {grid-template-columns:minmax(0,1fr);}
+  .home .home-hero-copy,.home .home-hero-media {max-width:100%;width:100%;box-sizing:border-box;}
+}
