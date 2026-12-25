@@ -24,7 +24,7 @@ const published = registry.filter((t) => t.status === 'published');
 // ---------------------------------------------------------------------------
 const homeHtml = read('index.html');
 const homeCss = read('assets/home.css');
-check('homepage hero keyword eyebrow & headline', homeHtml.includes('Real estate CRM &amp; 30 free calculators') && homeHtml.includes('follow up with today') && homeHtml.includes('Use free calculators'));
+check('homepage hero keyword eyebrow & headline', homeHtml.includes('Free real estate calculators + free CRM for solo agents') && homeHtml.includes('follow up with today') && homeHtml.includes('Use free calculators'));
 check('homepage has no sticky search bar', !homeHtml.includes('id="sticky-search-form"') && !homeHtml.includes('home-sticky-search') && homeHtml.includes('href="mortgage-calculator/"'));
 
 function renderHomeSearch(tools) {

@@ -74,17 +74,17 @@ import HomeRealtorCrm from '../components/HomeRealtorCrm.astro';
 <section class="home-hero" aria-labelledby="hero-title">
   <div class="wrap home-hero-grid">
     <div class="home-hero-copy">
-      <span class="eyebrow pill-gold-light hero-eyebrow"><span class="hero-eyebrow-dot" aria-hidden="true"></span>Real estate CRM &amp; 30 free calculators</span>
+      <span class="eyebrow pill-gold-light">Free real estate calculators + free CRM for solo agents</span>
       <h1 id="hero-title"><span class="hero-h1-line">The real estate CRM</span><span class="hero-h1-line">that tells you who to</span> <span class="hero-h1-accent">follow up with today</span></h1>
-      <p class="home-intro">Follow up from your own Gmail with every deal in one calm view. Also includes <span class="sub-em">30 free calculators</span>&mdash;no sign-up needed.</p>
+      <p class="home-intro">Send follow-ups from your own Gmail and keep every deal in one place. Plus 30 calculators, no sign-up.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary hero-btn-pill" href="real-estate-crm/#access">Get early access<svg class="hero-cta-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-primary hero-btn-pill" href="real-estate-crm/#access">Get early access</a>
         <a class="btn btn-outline hero-btn-pill" href="tools/">Use free calculators</a>
       </div>
       <div class="hero-trust-pills" aria-label="Early access details">
-        <span class="pill-gold-light"><svg class="trust-check" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#B88A28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>Free early access</span>
-        <span class="pill-gold-light"><svg class="trust-check" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#B88A28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>No credit card required</span>
-        <span class="pill-gold-light"><svg class="trust-check" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#B88A28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>Built for solo agents</span>
+        <span class="pill-gold-light">Free early access</span>
+        <span class="pill-gold-light">No credit card required</span>
+        <span class="pill-gold-light">30 calculators, no sign-up</span>
       </div>
     </div>
 
@@ -143,7 +143,7 @@ import HomeRealtorCrm from '../components/HomeRealtorCrm.astro';
           </div>
         </div>
         <div class="ws-demo-row">
-          <button type="button" class="ws-demo" id="ws-demo-btn" aria-haspopup="dialog"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg>See 35-sec preview</button>
+          <button type="button" class="ws-demo" id="ws-demo-btn" aria-haspopup="dialog" aria-controls="ws-video-modal"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg>See 35-sec preview</button>
         </div>
       </div>
     </div>
@@ -156,6 +156,14 @@ import HomeRealtorCrm from '../components/HomeRealtorCrm.astro';
       <a class="popular-tool" href="commission-calculator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Commission</a>
       <a class="popular-tool" href="roi-calculator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>ROI</a>
       <a class="pill-gold-light popular-tools-all" href="tools/">View all 30 &rarr;</a>
+    </div>
+  </div>
+
+  <div class="ws-video-modal" id="ws-video-modal" hidden>
+    <div class="ws-video-backdrop" data-video-close></div>
+    <div class="ws-video-panel" role="dialog" aria-modal="true" aria-label="RealtorCRM demo video">
+      <button type="button" class="ws-video-x" data-video-close aria-label="Close video">&times;</button>
+      <video class="ws-video-el" id="ws-video-el" controls muted playsinline preload="none"></video>
     </div>
   </div>
 </section>
