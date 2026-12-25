@@ -1,5 +1,4 @@
-// Published registry entries power the hero search bar and its sticky twin
-// (shown under the header once the hero search scrolls out of view), both
+// Published registry entries power the homepage calculator search
 // with direct tool navigation.
 (function () {
   if (!Array.isArray(window.realEstateTools) || typeof window.toolMatches !== 'function') return;
@@ -93,29 +92,7 @@
     typeof document.querySelector === 'function' ? document.querySelector('.home-search-box') : null
   );
 
-  wireSearch(
-    document.getElementById('sticky-search'),
-    document.getElementById('sticky-search-results'),
-    document.getElementById('sticky-search-status'),
-    document.getElementById('sticky-search-form'),
-    typeof document.querySelector === 'function' ? document.querySelector('.home-sticky-inner') : null
-  );
 
-  // Sticky twin visibility: appears once the hero search scrolls out of view.
-  const stickyWrap = document.getElementById('home-sticky-search');
-  const heroBox = typeof document.querySelector === 'function' ? document.querySelector('.home-search-box') : null;
-  if (stickyWrap && heroBox) {
-    const setSticky = (show) => { stickyWrap.hidden = !show; };
-    if (typeof IntersectionObserver === 'function') {
-      new IntersectionObserver((entries) => {
-        entries.forEach((entry) => setSticky(!entry.isIntersecting));
-      }, { rootMargin: '-76px 0px 0px 0px' }).observe(heroBox);
-    } else if (typeof window.addEventListener === 'function' && typeof heroBox.getBoundingClientRect === 'function') {
-      const onScroll = () => setSticky(heroBox.getBoundingClientRect().bottom < 76);
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
-    }
-  }
 
   // Animated typewriter placeholder cycling through popular calculators when idle.
   const search = heroSearch;
@@ -178,5 +155,29 @@
       }
     });
     timer = setTimeout(tick, 700);
+  }
+})();
+
+// Hero demo video: poster mock stays until the hosted mp4 can play.
+// Desktop tries muted autoplay; mobile waits for the play tap.
+(function () {
+  var card = document.getElementById('home-video-card');
+  var video = document.getElementById('home-crm-video');
+  var play = document.getElementById('home-video-play');
+  if (!card || !video || !play) return;
+  var source = video.querySelector('source[data-video-file]');
+  if (source && !source.src) source.src = source.getAttribute('data-video-file');
+  function showVideo() {
+    video.hidden = false;
+    var p = video.play();
+    if (p && p.catch) p.catch(function () { card.classList.remove('is-playing'); });
+  }
+  video.addEventListener('playing', function () { card.classList.add('is-playing'); });
+  video.addEventListener('error', function () { video.hidden = true; card.classList.remove('is-playing'); }, true);
+  play.addEventListener('click', showVideo);
+  if (window.matchMedia && window.matchMedia('(min-width: 901px)').matches &&
+      !(window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    video.addEventListener('canplay', showVideo, { once: true });
+    video.load();
   }
 })();
