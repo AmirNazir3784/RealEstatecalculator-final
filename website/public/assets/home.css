@@ -935,3 +935,50 @@
   .home .ws-dot,.home .popular-tools-row {animation:none !important;}
   .home .ws-more,.home .ws-sheen,.home .ws-row,.home .popular-tool,.home .popular-tools-all,.home .ws-demo {transition:none !important;}
 }
+
+/* Compact hero (2026-12-25): whole hero above the fold on laptop screens.
+   Navbar 64 + hero ~460 + tools strip ~56 = <=600px desktop. */
+@media(min-width:1024px){
+  .home .header,.home .head-inner {height:64px;}
+  .home .home-hero {padding:28px 0 24px;}
+  .home .home-hero-grid {grid-template-columns:minmax(0,.80fr) minmax(0,1.20fr);gap:36px;align-items:center;}
+  .home .home-hero-copy {max-width:440px;}
+  .home .home-hero .eyebrow.pill-gold-light {font-size:9.5px;letter-spacing:.055em;padding:4px 10px;margin-bottom:12px;white-space:nowrap;}
+  .home .home-hero h1 {font-size:clamp(1.95rem,2.9vw,2.55rem);line-height:1.06;letter-spacing:-.03em;margin-bottom:12px;max-width:440px;}
+  .home .home-hero h1 .hero-h1-accent {font-size:clamp(2.15rem,3.2vw,2.8rem);line-height:1.04;}
+  .home .home-hero .home-intro {font-size:14.5px;line-height:1.48;max-width:385px;margin-bottom:16px;}
+  .home .home-hero .hero-actions {gap:10px;margin-top:0;margin-bottom:10px;flex-wrap:nowrap;}
+  .home .hero-btn-pill {height:42px;min-height:42px;padding:0 20px !important;font-size:13.5px;white-space:nowrap;}
+  .home .hero-trust-pills {gap:6px;margin-top:0;flex-wrap:nowrap;}
+  .home .hero-trust-pills .pill-gold-light {font-size:10.5px;padding:3px 9px;line-height:1.25;white-space:nowrap;}
+  .home .ws-card {padding:20px 22px 18px;border-radius:18px;}
+  .home .ws-top {display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
+  .home .ws-kicker {font-size:9.5px;padding:3px 8px;margin-bottom:5px;}
+  .home .ws-card .mock-greeting {font-size:26px;line-height:1.05;}
+  .home .ws-stat {display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding:8px 12px;min-width:96px;border-radius:12px;text-align:right;}
+  .home .ws-stat span {font-size:10px;}
+  .home .ws-stat strong {font-size:22px;line-height:1;}
+  .home .ws-closing {font-size:9.5px;padding:2px 8px;margin-top:0;}
+  .home .ws-body {grid-template-columns:minmax(0,.90fr) minmax(0,1.10fr);gap:12px;margin-top:14px;}
+  .home .ws-panel {padding:12px 13px;border-radius:12px;}
+  .home .ws-panel .mock-panel-title {font-size:9.5px;margin-bottom:8px;}
+  .home .ws-tasks-head {margin-bottom:8px;}
+  .home .ws-rows,.home .ws-more-inner {gap:6px;}
+  .home .ws-more.open .ws-more-inner {padding-top:6px;}
+  .home .ws-row {padding:7px 10px;font-size:11.5px;border-radius:9px;}
+  .home .ws-pill {font-size:9.5px;padding:2px 7px;}
+  .home .ws-more-btn {padding-top:8px;font-size:11px;}
+  .home .ws-task {padding:6px 4px;gap:8px;font-size:11.5px;line-height:1.25;white-space:nowrap;}
+  .home .ws-task-top {padding:8px 10px;margin-bottom:6px;white-space:normal;}
+  .home .ws-avatar {width:22px;height:22px;}
+  .home .ws-task-top .ws-task-text {font-size:11.5px;white-space:nowrap;}
+  .home .ws-task-sub {margin-top:6px;flex-wrap:nowrap;}
+  .home .ws-overdue {font-size:9.5px;padding:2px 7px;white-space:nowrap;}
+  .home .ws-draft {font-size:10px;padding:3px 8px;white-space:nowrap;}
+  .home .ws-task .ws-pill {flex-shrink:0;}
+  .home .ws-demo-row {margin-top:12px;}
+  .home .ws-demo {height:32px;padding:0 14px;font-size:11.5px;gap:6px;}
+  .home .ws-demo svg {width:9px;height:9px;flex:none;}
+  .home .popular-tools {margin-top:0;}
+  .home .popular-tools-row {padding:12px 0 14px;}
+}
