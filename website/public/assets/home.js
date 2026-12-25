@@ -192,10 +192,10 @@
   if (source && !source.src) source.src = source.getAttribute('data-video-file');
   function showVideo() {
     video.hidden = false;
-    card.classList.add('is-playing');
     var p = video.play();
-    if (p && p.catch) p.catch(function () {});
+    if (p && p.catch) p.catch(function () { card.classList.remove('is-playing'); });
   }
+  video.addEventListener('playing', function () { card.classList.add('is-playing'); });
   video.addEventListener('error', function () { video.hidden = true; card.classList.remove('is-playing'); }, true);
   play.addEventListener('click', showVideo);
   if (window.matchMedia && window.matchMedia('(min-width: 901px)').matches &&
