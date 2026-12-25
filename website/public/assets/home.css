@@ -637,7 +637,6 @@
 .home .home-hero .home-intro {margin:0;max-width:540px;font-size:18px;line-height:1.6;color:#3D4F5C;text-shadow:none;}
 .home .home-hero .hero-actions {display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px;margin-top:26px;}
 .home .hero-btn-pill {border-radius:999px !important;padding:0 28px !important;min-height:52px;height:52px;display:inline-flex;align-items:center;font-size:15px;font-weight:700;}
-.home .home-hero-trust {margin:16px 0 0;font-size:14px;color:#5B6B76;}
 .home .home-hero-media {min-width:0;}
 .home .home-video-card {position:relative;background:linear-gradient(150deg,#123B3A,#0B2426);border:1px solid rgba(15,118,110,.35);border-radius:20px;box-shadow:0 24px 60px rgba(16,33,49,.18);padding:28px;color:#EAF4F2;overflow:hidden;}
 .home .home-video-badge {position:absolute;right:18px;bottom:14px;background:rgba(6,24,26,.75);color:#D7E8E4;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;z-index:3;}
