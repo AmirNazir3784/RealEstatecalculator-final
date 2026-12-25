@@ -1012,3 +1012,29 @@
   .home .home-hero .home-intro {max-width:500px;}
   .home .home-hero-media {max-width:640px;}
 }
+
+/* Hero spacing + compact card (2026-12-25): card narrower, left text breathes. */
+@media(min-width:1024px){
+  .home .home-hero-grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;}
+  .home .home-hero-copy {max-width:540px;}
+  .home .home-hero .eyebrow.pill-gold-light {margin-bottom:20px;}
+  .home .home-hero h1 {line-height:1.12;margin-bottom:18px;max-width:540px;}
+  .home .home-hero h1 .hero-h1-accent {line-height:1.08;}
+  .home .home-hero .home-intro {line-height:1.65;margin-bottom:24px;max-width:480px;}
+  .home .home-hero .hero-actions {margin-bottom:16px;}
+  .home .hero-trust-pills {gap:8px;flex-wrap:wrap;}
+  .home .home-hero-media {max-width:560px;}
+  .home .ws-card {padding:18px;}
+  .home .ws-card .mock-greeting {font-size:24px;}
+  .home .ws-stat {min-width:88px;padding:7px 10px;}
+  .home .ws-stat strong {font-size:20px;}
+  .home .ws-body {gap:9px;margin-top:12px;}
+  .home .ws-panel {padding:10px 11px;}
+  .home .ws-row {padding:6px 8px;font-size:10.5px;}
+  .home .ws-pill {font-size:9px;padding:2px 6px;}
+  .home .ws-task {font-size:10.5px;padding:5px 3px;}
+  .home .ws-task-top {padding:7px 9px;}
+  .home .ws-task-top .ws-task-text {font-size:10.5px;}
+  .home .ws-demo-row {margin-top:10px;}
+  .home .ws-demo {height:30px;font-size:11px;}
+}
