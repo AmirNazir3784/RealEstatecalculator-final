@@ -639,7 +639,6 @@
 .home .hero-btn-pill {border-radius:999px !important;padding:0 28px !important;min-height:52px;height:52px;display:inline-flex;align-items:center;font-size:15px;font-weight:700;}
 .home .home-hero-media {min-width:0;}
 .home .home-video-card {position:relative;background:linear-gradient(150deg,#123B3A,#0B2426);border:1px solid rgba(15,118,110,.35);border-radius:20px;box-shadow:0 24px 60px rgba(16,33,49,.18);padding:28px;color:#EAF4F2;overflow:hidden;}
-.home .home-video-badge {position:absolute;right:18px;bottom:14px;background:rgba(6,24,26,.75);color:#D7E8E4;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;z-index:3;}
 .home .mock-top {display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
 .home .mock-kicker {display:block;text-transform:uppercase;letter-spacing:1.4px;font-size:11px;font-weight:700;color:#7FD1C4;margin-bottom:8px;}
 .home .mock-greeting {font-family:var(--font-display,"Source Serif 4",Georgia,serif);font-size:28px;font-weight:600;color:#FFFFFF;}
@@ -675,7 +674,7 @@
   .home .home-video-card {padding:20px;}
 }
 
-/* Today dashboard preview (sample data) */
+/* Today dashboard preview */
 .home .home-today-ui {display:grid;grid-template-columns:190px minmax(0,1fr);background:#FAF7F0;text-align:left;}
 .home .home-today-side {background:#0B2231;color:#D7E3EA;padding:20px 14px;display:flex;flex-direction:column;}
 .home .home-today-logo {font-family:var(--font-display);font-size:19px;font-weight:700;color:#fff;margin:0 6px 22px;}
@@ -718,7 +717,6 @@
 .home .home-today-stage small {font-size:11px;color:var(--hp-secondary);}
 .home .home-today-stage i {grid-column:1/-1;display:block;height:7px;border-radius:4px;background:var(--hp-teal);}
 .home .home-today-stage i.amber {background:#C47A1E;}
-.home .home-today-sample {position:absolute;right:14px;bottom:12px;background:rgba(11,34,49,.88);color:#fff;font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px;z-index:5;}
 @media(max-width:760px){
   .home .home-today-ui {grid-template-columns:minmax(0,1fr);}
   .home .home-today-side {display:none;}
