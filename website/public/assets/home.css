@@ -627,3 +627,52 @@
 .home .home-sticky-search {position:fixed;top:68px;left:0;right:0;z-index:45;background:rgba(246,245,240,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 16px 12px;box-shadow:0 10px 30px rgba(16,37,53,.08);}
 .home .home-sticky-inner {position:relative;max-width:680px;margin:0 auto;}
 .home .home-sticky-search .home-search-form {box-shadow:0 8px 24px rgba(16,37,53,.12);}
+
+/* Homepage hero: RealtorCRM video (2026-12-25). White bg, text left,
+   video card right. Overrides the photo hero rules above. */
+.home .home-hero {background:#FFFFFF;text-align:left;padding:56px 0 40px;}
+.home .home-hero-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center;}
+.home .home-hero-copy {min-width:0;}
+.home .home-hero .eyebrow {text-transform:uppercase;color:var(--hp-navy,#102131);margin-bottom:20px;}
+.home .home-hero h1 {font-family:var(--font-body);font-size:clamp(38px,3.6vw,56px);line-height:1.12;letter-spacing:-0.02em;color:#102131;max-width:640px;margin:0 0 20px;text-shadow:none;}
+.home .hero-h1-accent {font-family:var(--font-display,"Source Serif 4",Georgia,serif);color:#0F766E;font-weight:600;}
+.home .home-hero .home-intro {margin:0;max-width:540px;font-size:18px;line-height:1.6;color:#3D4F5C;text-shadow:none;}
+.home .home-hero .hero-actions {display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px;margin-top:26px;}
+.home .hero-btn-pill {border-radius:999px !important;padding:0 28px !important;min-height:52px;height:52px;display:inline-flex;align-items:center;font-size:15px;font-weight:700;}
+.home .home-hero-trust {margin:16px 0 0;font-size:14px;color:#5B6B76;}
+.home .home-hero-media {min-width:0;}
+.home .home-video-card {position:relative;background:linear-gradient(150deg,#123B3A,#0B2426);border:1px solid rgba(15,118,110,.35);border-radius:20px;box-shadow:0 24px 60px rgba(16,33,49,.18);padding:28px;color:#EAF4F2;overflow:hidden;}
+.home .home-video-badge {position:absolute;right:18px;bottom:14px;background:rgba(6,24,26,.75);color:#D7E8E4;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;z-index:3;}
+.home .mock-top {display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
+.home .mock-kicker {display:block;text-transform:uppercase;letter-spacing:1.4px;font-size:11px;font-weight:700;color:#7FD1C4;margin-bottom:8px;}
+.home .mock-greeting {font-family:var(--font-display,"Source Serif 4",Georgia,serif);font-size:28px;font-weight:600;color:#FFFFFF;}
+.home .mock-stat {background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 16px;text-align:right;}
+.home .mock-stat span {display:block;font-size:12px;color:#B9D2CC;}
+.home .mock-stat strong {font-size:24px;color:#FFFFFF;}
+.home .mock-body {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:64px;}
+.home .mock-panel {background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:16px;}
+.home .mock-panel-title {text-transform:uppercase;letter-spacing:1.2px;font-size:11px;font-weight:700;color:#D8A244;margin-bottom:12px;}
+.home .mock-bar {display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.06);border-radius:9px;padding:9px 12px;margin-bottom:8px;font-size:13px;color:#EAF4F2;}
+.home .mock-bar em {font-style:normal;color:#7FD1C4;font-weight:600;white-space:nowrap;}
+.home .mock-tasks {list-style:none;margin:0;padding:0;font-size:13.5px;color:#EAF4F2;}
+.home .mock-tasks li {display:flex;gap:9px;align-items:baseline;margin-bottom:11px;}
+.home .mock-dot {flex:none;width:8px;height:8px;border:2px solid #2FA89A;border-radius:50%;}
+.home .home-video-play {position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:#0F766E;color:#FFFFFF;display:grid;place-items:center;cursor:pointer;z-index:4;box-shadow:0 12px 30px rgba(0,0,0,.35);}
+.home .home-video-play:hover {background:#0B5F57;}
+.home .home-hero-video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:20px;z-index:2;}
+.home .home-video-card.is-playing .home-video-play {display:none;}
+/* Header sign-in lighter on homepage so hero primary dominates. */
+.home .nav-buttons .btn {background:#FFFFFF;color:#0F766E;border:1.5px solid #0F766E;box-shadow:none;}
+.home .nav-buttons .btn:hover {background:#EFF8F6;color:#0B5F57;}
+@media(max-width:900px){
+  .home .home-hero {padding:36px 0 28px;}
+  .home .home-hero-grid {grid-template-columns:minmax(0,1fr);gap:30px;}
+  .home .home-hero h1 {font-size:clamp(32px,8.5vw,40px);}
+  .home .mock-body {margin-top:44px;}
+}
+@media(max-width:540px){
+  .home .home-hero .hero-actions .btn {width:100%;justify-content:center;}
+  .home .mock-body {grid-template-columns:minmax(0,1fr);}
+  .home .mock-greeting {font-size:23px;}
+  .home .home-video-card {padding:20px;}
+}
