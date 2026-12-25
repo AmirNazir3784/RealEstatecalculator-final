@@ -103,7 +103,7 @@
 
   // Sticky twin visibility: appears once the hero search scrolls out of view.
   const stickyWrap = document.getElementById('home-sticky-search');
-  const heroBox = typeof document.querySelector === 'function' ? document.querySelector('.home-search-box') : null;
+  const heroBox = typeof document.querySelector === 'function' ? (document.querySelector('.home-search-box') || document.querySelector('.home-hero')) : null;
   if (stickyWrap && heroBox) {
     const setSticky = (show) => { stickyWrap.hidden = !show; };
     if (typeof IntersectionObserver === 'function') {
@@ -178,5 +178,29 @@
       }
     });
     timer = setTimeout(tick, 700);
+  }
+})();
+
+// Hero demo video: poster mock stays until the hosted mp4 can play.
+// Desktop tries muted autoplay; mobile waits for the play tap.
+(function () {
+  var card = document.getElementById('home-video-card');
+  var video = document.getElementById('home-crm-video');
+  var play = document.getElementById('home-video-play');
+  if (!card || !video || !play) return;
+  var source = video.querySelector('source[data-video-file]');
+  if (source && !source.src) source.src = source.getAttribute('data-video-file');
+  function showVideo() {
+    video.hidden = false;
+    card.classList.add('is-playing');
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  video.addEventListener('error', function () { video.hidden = true; card.classList.remove('is-playing'); }, true);
+  play.addEventListener('click', showVideo);
+  if (window.matchMedia && window.matchMedia('(min-width: 901px)').matches &&
+      !(window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    video.addEventListener('canplay', showVideo, { once: true });
+    video.load();
   }
 })();

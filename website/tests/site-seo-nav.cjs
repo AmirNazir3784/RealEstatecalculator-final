@@ -24,7 +24,8 @@ const published = registry.filter((t) => t.status === 'published');
 // ---------------------------------------------------------------------------
 const homeHtml = read('index.html');
 const homeCss = read('assets/home.css');
-check('homepage hero search bar & popular pills', homeHtml.includes('id="home-search-form"') && homeHtml.includes('id="home-search"') && homeHtml.includes('id="home-search-results"') && homeHtml.includes('href="mortgage-calculator/"'));
+check('homepage hero keyword eyebrow & headline', homeHtml.includes('Free real estate calculators + free CRM for solo agents') && homeHtml.includes('follow up with today') && homeHtml.includes('Use free calculators'));
+check('homepage sticky search bar', homeHtml.includes('id="sticky-search-form"') && homeHtml.includes('id="sticky-search"') && homeHtml.includes('href="mortgage-calculator/"'));
 
 function renderHomeSearch(tools) {
   const ids = { 'home-search': new Element(), 'home-search-results': new Element(), 'home-search-status': new Element(), 'home-search-form': new Element() };
@@ -189,7 +190,7 @@ const SEO_PAGES = [
 const seenTitles = new Set();
 const seenDescs = new Set();
 const expectedTitles = new Map([
-  ['index.html', 'Every Real Estate Calculator | Tools &amp; Guides'],
+  ['index.html', 'Free Real Estate Calculators + Free CRM for Solo Agents'],
   ['real-estate-crm/index.html', 'RealtorCRM | CRM for Real Estate Agents'],
   ['about/index.html', 'Free real estate calculators | Every Real Estate Calculator'],
   ['contact/index.html', 'Contact | Every Real Estate Calculator'],
