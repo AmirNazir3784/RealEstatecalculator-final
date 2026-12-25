@@ -2,7 +2,7 @@
 .home .wrap {width:min(calc(100% - 48px),var(--max));}
 .home .wrap>* {min-width:0;}
 .home {overflow-wrap:anywhere;}
-.home .header {background:#FFFFFF;box-shadow:0 1px 0 rgba(16,33,49,.06),0 8px 24px rgba(16,33,49,.05);}
+.home .header {background:#FAF7F0;box-shadow:0 1px 0 rgba(16,33,49,.06),0 8px 24px rgba(16,33,49,.05);}
 .home .head-inner {gap:22px;}
 .home .nav {gap:22px;}
 .home .btn {min-height:48px;padding:14px 22px;white-space:normal;}
@@ -626,7 +626,7 @@
 
 /* Homepage hero: RealtorCRM video (2026-12-25). White bg, text left,
    video card right. Overrides the photo hero rules above. */
-.home .home-hero {background:#FAF7F0;text-align:left;padding:56px 0 40px;}
+.home .home-hero {background:#FFFFFF;text-align:left;padding:56px 0 40px;}
 .home .home-hero-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center;}
 .home .home-hero-copy {min-width:0;}
 .home .home-hero .eyebrow {display:inline-flex;align-items:center;gap:8px;max-width:100%;box-sizing:border-box;padding:8px 16px;border:1px solid #E3C878;border-radius:999px;background:#FBF6E9;text-transform:uppercase;color:#9A7B2D;font-size:13px;font-weight:700;letter-spacing:.8px;line-height:1.5;margin-bottom:20px;}
