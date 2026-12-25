@@ -1080,3 +1080,29 @@
 @media(max-width:1023px){
   .home .home-hero h1 .hero-h1-line,.home .home-hero h1 .hero-h1-accent {display:inline;white-space:normal;}
 }
+
+/* Hero taller (2026-12-25): section was too compact/short. More height
+   and breathing room for text and card, still ~700px total desktop. */
+@media(min-width:1024px){
+  .home .home-hero {padding:48px 0 44px;}
+  .home .home-hero .eyebrow.pill-gold-light {margin-bottom:24px;}
+  .home .home-hero h1 {font-size:clamp(2.05rem,2.85vw,2.6rem);line-height:1.18;margin-bottom:28px;}
+  .home .home-hero h1 .hero-h1-accent {font-size:clamp(2.3rem,3.2vw,2.9rem);line-height:1.16;margin-top:8px;}
+  .home .home-hero .home-intro {font-size:15.5px;line-height:1.7;margin-bottom:30px;}
+  .home .home-hero .hero-actions {margin-bottom:20px;}
+  .home .hero-btn-pill {height:46px;min-height:46px;padding:0 24px !important;font-size:14px;}
+  .home .ws-card {padding:24px;}
+  .home .ws-card .mock-greeting {font-size:27px;}
+  .home .ws-body {gap:14px;margin-top:18px;}
+  .home .ws-panel {padding:16px;}
+  .home .ws-panel .mock-panel-title {margin-bottom:12px;}
+  .home .ws-tasks-head {margin-bottom:12px;}
+  .home .ws-rows,.home .ws-more-inner {gap:9px;}
+  .home .ws-row {padding:10px 12px;font-size:12px;}
+  .home .ws-task {padding:9px 4px;font-size:12px;line-height:1.35;}
+  .home .ws-task-top {padding:12px;margin-bottom:9px;}
+  .home .ws-task-top .ws-task-text {font-size:12px;}
+  .home .ws-demo-row {margin-top:18px;}
+  .home .ws-demo {height:36px;padding:0 18px;font-size:12.5px;}
+  .home .popular-tools-row {padding:16px 0 20px;}
+}
