@@ -787,3 +787,71 @@
   .home .home-today-cursor,.home .home-today-ripple,.home .home-today-leadform {display:none;}
   .home .home-today-contacts,.home .home-today-add {animation:none;}
 }
+
+/* Phase 1 upgrade (2026-12-25): shared container, navbar polish, left hero,
+   gold pills, ambient glow. Existing Inter/Source Serif only. */
+.home .pill-gold-light {background:#FAF4E6;border:1px solid #E6D3A3;color:#7C5C14;border-radius:9999px;font-weight:600;}
+.home .pill-gold-dark {background:rgba(212,180,106,.14);border:1px solid rgba(212,180,106,.34);color:#E8CF90;border-radius:9999px;font-weight:600;}
+.home .head-inner,.home .home-hero .wrap {width:min(1240px,calc(100% - 48px));max-width:1240px;margin-inline:auto;padding-inline:0;box-sizing:border-box;}
+.home .header {position:sticky;top:0;z-index:40;height:72px;background:rgba(250,250,248,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid #E5E8E6;box-shadow:none;}
+.home .head-inner {height:72px;align-items:center;}
+.home .header .brand {gap:10px;font-size:13.5px;font-weight:700;letter-spacing:.04em;color:#0E1C1E;text-transform:uppercase;white-space:nowrap;}
+.home .header .brand-mark {width:28px;height:28px;flex:0 0 28px;border-radius:7px;}
+.home .header .brand-mark img {width:28px;height:28px;object-fit:contain;}
+.home .nav {gap:28px;align-items:center;}
+.home .nav a:not(.btn),.home .tools-menu-toggle {font-size:14px;font-weight:500;color:#2D3B3D;}
+.home .nav a:not(.btn):hover,.home .tools-menu-toggle:hover {color:#0B6B5F;}
+.home .tools-menu-toggle svg {transition:transform 180ms cubic-bezier(.22,1,.36,1);}
+.home .tools-menu-toggle[aria-expanded="true"] svg {transform:rotate(180deg);}
+.home .tools-mega-menu:not([hidden]) {animation:home-menu-in 180ms cubic-bezier(.22,1,.36,1);border:1px solid #E5E8E6;border-radius:14px;box-shadow:0 24px 48px -20px rgba(5,31,29,.28);}
+@keyframes home-menu-in {from{opacity:0;transform:translateY(-6px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+.home .nav-buttons .btn {height:38px;min-height:38px;padding:0 16px;border-radius:9999px;border:1px solid #C5CECC;background:#FFFFFF;color:#0E1C1E;font-size:13.5px;font-weight:600;box-shadow:none;}
+.home .nav-buttons .btn:hover {background:#F2F5F4;border-color:#9BA8A5;color:#0B6B5F;}
+.home .home-hero {background:#FAFAF8;padding:64px 0 56px;overflow:visible;}
+.home .home-hero-grid {grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:48px;}
+.home .home-hero-copy {max-width:500px;position:relative;z-index:1;}
+.home .home-hero .eyebrow.pill-gold-light {padding:6px 13px;font-size:10.5px;font-weight:700;letter-spacing:.07em;margin-bottom:22px;}
+.home .home-hero .eyebrow:before {color:#B88A28;font-size:12px;}
+.home .home-hero h1 {font-size:clamp(2.45rem,4.1vw,3.45rem);line-height:1.07;letter-spacing:-.03em;color:#0E1C1E;margin-bottom:20px;}
+.home .home-hero h1 .hero-h1-accent {font-style:italic;font-weight:400;font-size:1.12em;line-height:1.02;letter-spacing:-.01em;color:#0B6B5F;}
+.home .home-hero .home-intro {max-width:445px;font-size:16px;line-height:1.6;color:#475557;}
+.home .home-hero .hero-actions {margin-top:28px;gap:12px;}
+.home .hero-btn-pill {height:48px;min-height:48px;padding:0 26px !important;font-size:14.5px;font-weight:600;transition:transform 180ms cubic-bezier(.22,1,.36,1),background-color 180ms ease,border-color 180ms ease;}
+.home .hero-actions .btn-primary {background:#0B6B5F;box-shadow:0 10px 24px -10px rgba(11,107,95,.55),inset 0 1px 0 rgba(255,255,255,.22);position:relative;overflow:hidden;}
+.home .hero-actions .btn-primary:hover {background:#09584E;transform:translateY(-1px);}
+.home .hero-actions .btn-primary:active {transform:translateY(0) scale(.985);}
+.home .hero-actions .btn-outline {background:#FFFFFF;border:1px solid #C5CECC;color:#0E1C1E;}
+.home .hero-actions .btn-outline:hover {background:#F2F5F4;border-color:#9BA8A5;transform:translateY(-1px);}
+.home .hero-trust-pills {display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.home .hero-trust-pills .pill-gold-light {font-size:11.5px;padding:4px 10px;line-height:1.5;}
+.home .home-hero-media {position:relative;}
+.home .hero-ambient {position:absolute;inset:-40px;overflow:hidden;pointer-events:none;z-index:0;}
+.home .hero-ambient-glow {position:absolute;inset:0;background:radial-gradient(circle at 55% 50%,rgba(11,107,95,.095) 0%,rgba(212,180,106,.045) 45%,transparent 72%);animation:hero-glow-drift 14s ease-in-out infinite alternate;}
+.home .hero-ambient-dots {position:absolute;inset:0;background-image:radial-gradient(#0E1C1E .85px,transparent .85px);background-size:20px 20px;opacity:.14;-webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 32%,transparent 100%);mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 32%,transparent 100%);}
+@keyframes hero-glow-drift {from{transform:translate3d(0,0,0);}to{transform:translate3d(18px,-14px,0) scale(1.04);}}
+.home .home-video-card {position:relative;z-index:1;}
+.home .home-hero-copy>* {animation:hero-rise 620ms cubic-bezier(.22,1,.36,1) both;}
+.home .home-hero-copy>.eyebrow {animation-delay:40ms;}
+.home .home-hero-copy>h1 {animation-delay:110ms;}
+.home .home-hero-copy>.home-intro {animation-delay:260ms;}
+.home .home-hero-copy>.hero-actions {animation-delay:320ms;}
+.home .home-hero-copy>.hero-trust-pills {animation-delay:370ms;}
+.home .home-hero-media {animation:hero-card-in 750ms cubic-bezier(.22,1,.36,1) 180ms both;}
+@keyframes hero-rise {from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+@keyframes hero-card-in {from{opacity:0;transform:scale(.975) translateY(18px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.home a:focus-visible,.home button:focus-visible {outline:2px solid #0B6B5F;outline-offset:3px;}
+@media(max-width:1023px){
+  .home .nav {transition:opacity 220ms cubic-bezier(.22,1,.36,1),transform 220ms cubic-bezier(.22,1,.36,1);}
+}
+@media(max-width:900px){
+  .home .home-hero-grid {grid-template-columns:minmax(0,1fr);}
+  .home .home-hero {padding:40px 0 36px;}
+}
+@media(max-width:640px){
+  .home .head-inner,.home .home-hero .wrap {width:min(1240px,calc(100% - 32px));}
+  .home .header .brand {font-size:11.5px;}
+  .home .hero-ambient {inset:-20px;}
+}
+@media (prefers-reduced-motion: reduce){
+  .home .home-hero-copy>*,.home .home-hero-media,.home .hero-ambient-glow,.home .tools-mega-menu:not([hidden]) {animation:none !important;transition:none !important;}
+}
