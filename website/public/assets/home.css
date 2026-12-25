@@ -633,7 +633,8 @@
 .home .home-hero {background:#FFFFFF;text-align:left;padding:56px 0 40px;}
 .home .home-hero-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center;}
 .home .home-hero-copy {min-width:0;}
-.home .home-hero .eyebrow {text-transform:uppercase;color:var(--hp-navy,#102131);margin-bottom:20px;}
+.home .home-hero .eyebrow {display:inline-flex;align-items:center;gap:8px;max-width:100%;box-sizing:border-box;padding:8px 16px;border:1px solid #E3C878;border-radius:999px;background:#FBF6E9;text-transform:uppercase;color:#9A7B2D;font-size:12px;font-weight:700;letter-spacing:1.4px;line-height:1.5;margin-bottom:20px;}
+.home .home-hero .eyebrow:before {content:'\2605';width:auto;height:auto;background:none;color:#C49B52;font-size:13px;line-height:1;flex-shrink:0;}
 .home .home-hero h1 {font-family:var(--font-body);font-size:clamp(38px,3.6vw,56px);line-height:1.12;letter-spacing:-0.02em;color:#102131;max-width:640px;margin:0 0 20px;text-shadow:none;}
 .home .hero-h1-accent {font-family:var(--font-display,"Source Serif 4",Georgia,serif);color:#0F766E;font-weight:600;}
 .home .home-hero h1 .hero-h1-accent {color:#0F766E;}
@@ -672,6 +673,7 @@
   .home .mock-body {margin-top:44px;}
 }
 @media(max-width:540px){
+  .home .home-hero .eyebrow {font-size:10.5px;letter-spacing:1px;padding:7px 12px;}
   .home .home-hero .hero-actions .btn {width:100%;justify-content:center;}
   .home .mock-body {grid-template-columns:minmax(0,1fr);}
   .home .mock-greeting {font-size:23px;}
