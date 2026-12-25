@@ -1137,3 +1137,31 @@
 .home .ws-video-x:focus-visible{outline:2px solid #0B6B5F;outline-offset:2px}
 body.ws-video-lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.home .ws-video-panel{animation:none}}
+
+/* Right card compact again (2026-12-25): card had grown tall/wide and
+   pipeline labels truncated. Cap width, tighten spacing, rebalance
+   panels so pipeline and tasks both read in full on desktop. */
+@media(min-width:1024px){
+  .home .home-hero-media {max-width:560px;}
+  .home .ws-card {padding:18px;border-radius:18px;}
+  .home .ws-kicker {font-size:9.5px;padding:3px 8px;margin-bottom:5px;}
+  .home .ws-card .mock-greeting {font-size:24px;line-height:1.05;}
+  .home .ws-stat {min-width:88px;padding:7px 10px;border-radius:12px;}
+  .home .ws-stat strong {font-size:20px;}
+  .home .ws-body {grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:10px;margin-top:12px;}
+  .home .ws-panel {padding:12px;border-radius:12px;}
+  .home .ws-panel .mock-panel-title {font-size:9.5px;margin-bottom:8px;}
+  .home .ws-tasks-head {margin-bottom:8px;}
+  .home .ws-rows,.home .ws-more-inner {gap:6px;}
+  .home .ws-more.open .ws-more-inner {padding-top:6px;}
+  .home .ws-row {padding:8px;font-size:11px;border-radius:9px;gap:6px;}
+  .home .ws-row>span {overflow:visible;text-overflow:clip;white-space:nowrap;min-width:0;}
+  .home .ws-pill {font-size:9px;padding:2px 6px;flex:none;}
+  .home .ws-more-btn {padding-top:8px;font-size:11px;}
+  .home .ws-task {padding:6px 3px;gap:7px;font-size:11px;line-height:1.3;}
+  .home .ws-task-top {padding:9px;margin-bottom:6px;}
+  .home .ws-task-top .ws-task-text {font-size:11px;}
+  .home .ws-task-text {overflow:visible;text-overflow:clip;white-space:nowrap;}
+  .home .ws-demo-row {margin-top:10px;}
+  .home .ws-demo {height:32px;padding:0 14px;font-size:11.5px;gap:6px;}
+}
