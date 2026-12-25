@@ -1003,3 +1003,12 @@
   .home .ws-task {font-size:11px;min-width:0;}
   .home .ws-task-text {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 }
+
+/* Hero gap tighten (2026-12-25): left text expands toward card. */
+@media(min-width:1024px){
+  .home .home-hero-grid {grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);gap:36px;}
+  .home .home-hero-copy {max-width:560px;}
+  .home .home-hero h1 {max-width:560px;}
+  .home .home-hero .home-intro {max-width:500px;}
+  .home .home-hero-media {max-width:640px;}
+}
