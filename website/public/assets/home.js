@@ -1,5 +1,4 @@
-// Published registry entries power the hero search bar and its sticky twin
-// (shown under the header once the hero search scrolls out of view), both
+// Published registry entries power the homepage calculator search
 // with direct tool navigation.
 (function () {
   if (!Array.isArray(window.realEstateTools) || typeof window.toolMatches !== 'function') return;
@@ -93,29 +92,7 @@
     typeof document.querySelector === 'function' ? document.querySelector('.home-search-box') : null
   );
 
-  wireSearch(
-    document.getElementById('sticky-search'),
-    document.getElementById('sticky-search-results'),
-    document.getElementById('sticky-search-status'),
-    document.getElementById('sticky-search-form'),
-    typeof document.querySelector === 'function' ? document.querySelector('.home-sticky-inner') : null
-  );
 
-  // Sticky twin visibility: appears once the hero search scrolls out of view.
-  const stickyWrap = document.getElementById('home-sticky-search');
-  const heroBox = typeof document.querySelector === 'function' ? (document.querySelector('.home-search-box') || document.querySelector('.home-hero')) : null;
-  if (stickyWrap && heroBox) {
-    const setSticky = (show) => { stickyWrap.hidden = !show; };
-    if (typeof IntersectionObserver === 'function') {
-      new IntersectionObserver((entries) => {
-        entries.forEach((entry) => setSticky(!entry.isIntersecting));
-      }, { rootMargin: '-76px 0px 0px 0px' }).observe(heroBox);
-    } else if (typeof window.addEventListener === 'function' && typeof heroBox.getBoundingClientRect === 'function') {
-      const onScroll = () => setSticky(heroBox.getBoundingClientRect().bottom < 76);
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
-    }
-  }
 
   // Animated typewriter placeholder cycling through popular calculators when idle.
   const search = heroSearch;
