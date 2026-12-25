@@ -1106,3 +1106,11 @@
   .home .ws-demo {height:36px;padding:0 18px;font-size:12.5px;}
   .home .popular-tools-row {padding:16px 0 20px;}
 }
+
+
+/* Headline balanced lines + left inset (2026-12-25): revert to even
+   line lengths so no short middle line leaves a gap; slight left
+   padding on the copy column so it sits balanced against the card. */
+@media(min-width:1024px){
+  .home .home-hero-copy {padding-left:16px;}
+}
