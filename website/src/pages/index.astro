@@ -5,8 +5,8 @@ import HomeRealtorCrm from '../components/HomeRealtorCrm.astro';
 ---
 
 <BaseLayout
-  title="Every Real Estate Calculator | Tools & Guides"
-  description="30 free real estate calculators — mortgage, cap rate, rent vs buy, commission, wholesale and more, with formulas shown. Plus RealtorCRM for agent follow-ups."
+  title="Free Real Estate Calculators + Free CRM for Solo Agents"
+  description="30 free real estate calculators — mortgage, commission, cap rate, bridge loan & rent vs buy — plus RealtorCRM, a free CRM for solo agents. No sign-up to calculate."
   canonical="https://everyrealestatecalculator.com/"
   googleSiteVerification="G3uhzeBmAKVtoRPXvPkKxeJy89D655mWD8GItkJBThE"
   bodyClass="home"
@@ -70,37 +70,72 @@ import HomeRealtorCrm from '../components/HomeRealtorCrm.astro';
     },
   ]}
 >
-  <Fragment slot="head">
-    <link rel="preload" as="image" type="image/avif" media="(min-width: 901px)" href="assets/home-architecture.avif">
-    <link rel="preload" as="image" type="image/avif" media="(max-width: 900px)" href="assets/home-architecture-768.avif">
-  </Fragment>
 <main id="main">
 <section class="home-hero" aria-labelledby="hero-title">
-  <div class="wrap home-hero-centered">
-    <span class="eyebrow">Free real estate calculators</span>
-    <h1 id="hero-title">Know your numbers before making a move.</h1>
-    <p class="home-intro">Calculate mortgage payments, estimate commissions, and make sense of property costs. Keep your clients and deals organized with RealtorCRM.</p>
-    <div class="home-search-box">
-      <form class="home-search-form" id="home-search-form" role="search">
-        <label class="visually-hidden" for="home-search">Search calculators by name or purpose</label>
-        <span class="home-search-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg></span>
-        <input class="field" type="search" id="home-search" placeholder="Search 30 calculators (e.g. mortgage, cap rate, commission)..." autocomplete="off" aria-controls="home-search-results" aria-expanded="false">
-        <button class="btn btn-primary" type="submit">Search <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg></button>
-      </form>
-      <p id="home-search-status" class="visually-hidden" role="status" aria-live="polite"></p>
-      <div id="home-search-results" class="home-search-dropdown" hidden></div>
-      <noscript><p class="home-search-noscript">Search needs JavaScript. <a href="tools/">Browse all 30 calculators</a>.</p></noscript>
+  <div class="wrap home-hero-grid">
+    <div class="home-hero-copy">
+      <h1 id="hero-title">
+        <span class="hero-h1-sans">The real estate CRM that tells you</span>{" "}
+        <span class="hero-h1-accent">who to follow up with</span>{" "}
+        <span class="hero-h1-sans">today</span>
+      </h1>
+      <p class="home-intro">Built for solo agents. Send follow-ups from your own Gmail and keep every deal in one place.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary hero-btn-pill" href="real-estate-crm/#access">Get early access</a>
+        <a class="hero-text-link" href="tools/">Explore calculators &rarr;</a>
+      </div>
+      <p class="home-hero-trust">No contract · Export your data anytime</p>
     </div>
-    <div class="home-quick-pills" aria-label="Quick calculator links">
-      <a href="mortgage-calculator/">Mortgage</a>
-      <a href="down-payment-calculator/">Down Payment</a>
-      <a href="cap-rate-calculator/">Cap Rate</a>
-      <a href="commission-calculator/">Commission</a>
-      <a class="home-pill-all" href="tools/">All 30 tools &rarr;</a>
-    </div>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#free-tools">Use free calculators <span aria-hidden="true">&rarr;</span></a>
-      <a class="btn btn-outline" href="real-estate-crm/">Explore RealtorCRM</a>
+
+    <div class="home-hero-media">
+      <div class="home-video-card" id="home-video-card">
+        <span class="home-video-badge">Sample data</span>
+        <div class="home-video-mock" id="home-video-mock" aria-hidden="true">
+          <div class="mock-top">
+            <div>
+              <span class="mock-kicker">Your real estate workspace</span>
+              <strong class="mock-greeting">Good morning, Alex</strong>
+            </div>
+            <div class="mock-stat">
+              <span>Active deals</span>
+              <strong>6</strong>
+            </div>
+          </div>
+          <div class="mock-body">
+            <div class="mock-panel">
+              <div class="mock-panel-title">Pipeline</div>
+              <div class="mock-bars">
+                <div class="mock-bar"><span>Oak St · Buyer</span><em>Under contract</em></div>
+                <div class="mock-bar"><span>Maple Ave · Listing</span><em>Active</em></div>
+                <div class="mock-bar"><span>Pine Rd · Investor</span><em>Offer sent</em></div>
+              </div>
+            </div>
+            <div class="mock-panel">
+              <div class="mock-panel-title">Today tasks</div>
+              <ul class="mock-tasks">
+                <li><span class="mock-dot"></span>Follow up with Sarah Jenkins</li>
+                <li><span class="mock-dot"></span>Send comps to Mark Rivera</li>
+                <li><span class="mock-dot"></span>Check inspection contingency</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="home-video-play" id="home-video-play" aria-label="Play RealtorCRM demo video">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg>
+        </button>
+        <video
+          id="home-crm-video"
+          class="home-hero-video"
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          aria-label="RealtorCRM real estate CRM demo for solo agents"
+          hidden
+        >
+          <source src="/video/realtorcrm-demo.mp4" type="video/mp4" />
+        </video>
+      </div>
     </div>
   </div>
 </section>
