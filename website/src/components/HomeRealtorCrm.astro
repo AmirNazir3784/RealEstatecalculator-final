@@ -1,64 +1,72 @@
 ---
 // Expanded RealtorCRM section for the homepage. Replaces the old
 // single product block (parts 1-6) and the old closing band (part 7).
-// Copy is fixed — no testimonials, counts or statistics. The pipeline
-// "screenshot" is a clearly generic placeholder preview (see the
-// caption) until a real RealtorCRM screenshot replaces it.
+// Copy is fixed — no testimonials, counts or statistics. The Today
+// dashboard is a sample-data preview based on the real CRM layout.
 ---
 
-<!-- 4. Pipeline preview with callouts -->
+<!-- Today dashboard preview (sample data) -->
 <section class="section home-crm-preview" aria-labelledby="crm-preview-title">
   <div class="wrap">
-    <h2 id="crm-preview-title">See your whole pipeline at a glance.</h2>
+    <h2 id="crm-preview-title">Start each day with a clear list.</h2>
     <div class="home-crm-frame-wrap">
-      <div class="home-crm-frame" role="img" aria-label="Preview of the RealtorCRM pipeline with sample deals">
+      <div class="home-crm-frame" role="img" aria-label="Preview of the RealtorCRM Today dashboard with sample data">
         <div class="home-crm-windowbar" aria-hidden="true">
           <span class="home-crm-dot"></span><span class="home-crm-dot"></span><span class="home-crm-dot"></span>
           <span class="home-crm-address">realtorcrm.everyrealestatecalculator.com</span>
           <span class="home-crm-windowbar-spacer"></span>
         </div>
-        <div class="home-crm-ui" aria-hidden="true">
-          <div class="home-crm-ui-side">
-            <div class="home-crm-ui-logo">RealtorCRM</div>
-            <span class="home-crm-ui-nav">Today</span>
-            <span class="home-crm-ui-nav">Contacts</span>
-            <span class="home-crm-ui-nav active">Deals</span>
-            <span class="home-crm-ui-nav">Calendar</span>
-            <span class="home-crm-ui-nav">Follow-ups</span>
-            <span class="home-crm-ui-nav">Reports</span>
+        <div class="home-today-ui" aria-hidden="true">
+          <div class="home-today-side">
+            <div class="home-today-logo">Realtor<span>CRM</span></div>
+            <span class="home-today-group">Main</span>
+            <span class="home-today-nav active">Today</span>
+            <span class="home-today-nav">Contacts</span>
+            <span class="home-today-nav">Deals</span>
+            <span class="home-today-nav">Calendar</span>
+            <span class="home-today-group">Grow</span>
+            <span class="home-today-nav">Follow-up Plans</span>
+            <span class="home-today-nav">Reports</span>
+            <span class="home-today-nav home-today-settings">Settings</span>
+            <div class="home-today-workspace"><span>Workspace</span><strong>Alex Realty</strong><small>Alex · Solo agent</small></div>
           </div>
-          <div class="home-crm-ui-main">
-            <div class="home-crm-ui-title"><strong>Pipeline</strong><span>6 active deals · $3.1M pipeline</span></div>
-            <div class="home-crm-cols">
-              <div class="home-crm-col">
-                <span class="home-crm-col-title">New · 2</span>
-                <div class="home-crm-deal"><div class="who">Sarah Mitchell</div><div class="meta">Buyer · $485,000</div><span class="home-crm-pill home-crm-pill-teal">Follow-up sent</span></div>
-                <div class="home-crm-deal"><div class="who">James Carter</div><div class="meta">Seller · $620,000</div><div class="meta">Listing photos due Fri</div></div>
+          <div class="home-today-main">
+            <div class="home-today-topbar"><strong>Today</strong><span class="home-today-avatar">A</span></div>
+            <div class="home-today-head">
+              <div><div class="home-today-greet">Good morning, Alex</div><div class="home-today-date">Tuesday · 5 items need you — the top priorities are first.</div></div>
+              <span class="home-today-add">Add lead</span>
+            </div>
+            <div class="home-today-cards">
+              <div class="home-today-card"><span class="home-today-tag red">● Past due</span><strong>Call Sarah Mitchell</strong><small>Buyer follow-up · 2 days overdue</small><span class="home-today-btn">Open contact</span></div>
+              <div class="home-today-card"><span class="home-today-tag teal">● New lead</span><strong>1 new lead not yet contacted</strong><small>James Carter · Added today</small><span class="home-today-btn">See leads</span></div>
+              <div class="home-today-card"><span class="home-today-tag red">● Past due</span><strong>Call about inspection report</strong><small>Emily Rodriguez · 1 day overdue</small><span class="home-today-btn">Open task</span></div>
+            </div>
+            <div class="home-today-lower">
+              <div class="home-today-panel">
+                <div class="home-today-panel-head"><strong>Follow-ups are ON</strong><span class="home-today-sending">Sending</span></div>
+                <p>New leads get a welcome email within minutes, from your own Gmail.</p>
+                <div class="home-today-stats">
+                  <div><strong>12</strong><small>leads in follow-up</small></div>
+                  <div><strong>8</strong><small>emails sent this week</small></div>
+                  <div><strong>3</strong><small>replies received</small></div>
+                  <div><strong>9 AM</strong><small>next email due</small></div>
+                </div>
               </div>
-              <div class="home-crm-col">
-                <span class="home-crm-col-title">In progress · 2</span>
-                <div class="home-crm-deal"><div class="who">David Kim</div><div class="meta">Past client</div><div class="meta">Referral asked</div></div>
-                <div class="home-crm-deal"><div class="who">Emily Rodriguez</div><div class="meta">Buyer · $390,000</div><span class="home-crm-pill home-crm-pill-amber">Check-in due</span></div>
-              </div>
-              <div class="home-crm-col">
-                <span class="home-crm-col-title">Closing · 2</span>
-                <div class="home-crm-deal"><div class="who">Lisa Thompson</div><div class="meta">Seller · $715,000</div><span class="home-crm-pill home-crm-pill-amber">Going cold</span></div>
-                <div class="home-crm-deal"><div class="who">Mark Davis</div><div class="meta">Buyer · $540,000</div><div class="meta">Closing Dec 20</div></div>
+              <div class="home-today-panel">
+                <strong class="home-today-panel-title">Your pipeline</strong>
+                <p>Deals by stage, at a glance.</p>
+                <div class="home-today-stage"><span>New</span><small>2 deals</small><i style="width:100%"></i></div>
+                <div class="home-today-stage"><span>Qualified</span><small>1 deal</small><i style="width:55%"></i></div>
+                <div class="home-today-stage"><span>Showing</span><small>1 deal</small><i class="amber" style="width:55%"></i></div>
+                <div class="home-today-stage"><span>Offer</span><small>1 deal</small><i style="width:70%"></i></div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-      <div class="home-crm-callout home-crm-co-1" aria-hidden="true"><span class="lbl">Follow-up sent</span><span class="line"></span><span class="point"></span></div>
-      <div class="home-crm-callout home-crm-co-2" aria-hidden="true"><span class="lbl">Going cold</span><span class="line"></span><span class="point"></span></div>
-      <div class="home-crm-callout home-crm-co-3" aria-hidden="true"><span class="lbl">Check-in due</span><span class="line"></span><span class="point"></span></div>
-      <div class="home-crm-callouts-mobile" aria-hidden="true">
-        <span class="lbl">Follow-up sent</span>
-        <span class="lbl mid">Check-in due</span>
-        <span class="lbl">Going cold</span>
+        <span class="home-today-sample">Sample data</span>
       </div>
     </div>
-    <p class="home-crm-caption">Your pipeline, follow-ups, and past clients — one screen.</p>
+    <p class="home-crm-caption">Who to contact, what is due, and how your deals are moving — one screen.</p>
   </div>
 </section>
 
