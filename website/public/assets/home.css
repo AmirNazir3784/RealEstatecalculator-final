@@ -1068,3 +1068,15 @@
 @media(max-width:1023px){
   .home .hero-ambient {inset:-20px 0;}
 }
+
+/* Headline rebreak (2026-12-25): "that tells" moves to line 1.
+   Line 1 is longer, so desktop size steps down to fit the left
+   column on one line; accent keeps its serif scale. */
+@media(min-width:1024px){
+  .home .home-hero h1 {font-size:clamp(1.9rem,2.65vw,2.4rem);line-height:1.14;letter-spacing:-.03em;max-width:600px;margin-bottom:20px;}
+  .home .home-hero h1 .hero-h1-line,.home .home-hero h1 .hero-h1-accent {display:block;white-space:nowrap;}
+  .home .home-hero h1 .hero-h1-accent {font-size:clamp(2.15rem,3vw,2.7rem);line-height:1.08;margin-top:2px;}
+}
+@media(max-width:1023px){
+  .home .home-hero h1 .hero-h1-line,.home .home-hero h1 .hero-h1-accent {display:inline;white-space:normal;}
+}
