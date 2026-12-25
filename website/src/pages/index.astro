@@ -75,10 +75,7 @@ import HomeRealtorCrm from '../components/HomeRealtorCrm.astro';
   <div class="wrap home-hero-grid">
     <div class="home-hero-copy">
       <span class="eyebrow pill-gold-light">Free real estate calculators + free CRM for solo agents</span>
-      <h1 id="hero-title">
-        <span class="hero-h1-sans">The real estate CRM that tells you who to</span>{" "}
-        <span class="hero-h1-accent">follow up with today</span>
-      </h1>
+      <h1 id="hero-title"><span class="hero-h1-line">The real estate CRM</span><span class="hero-h1-line">that tells you who to</span><span class="hero-h1-accent">follow up with today</span></h1>
       <p class="home-intro">Send follow-ups from your own Gmail and keep every deal in one place. Plus 30 calculators, no sign-up.</p>
       <div class="hero-actions">
         <a class="btn btn-primary hero-btn-pill" href="real-estate-crm/#access">Get early access</a>
@@ -93,57 +90,75 @@ import HomeRealtorCrm from '../components/HomeRealtorCrm.astro';
 
     <div class="home-hero-media">
       <div class="hero-ambient" aria-hidden="true"><span class="hero-ambient-glow"></span><span class="hero-ambient-dots"></span></div>
-      <div class="home-video-card" id="home-video-card">
-        <div class="home-video-mock" id="home-video-mock" aria-hidden="true">
-          <div class="mock-top">
-            <div>
-              <span class="mock-kicker">Your real estate workspace</span>
-              <strong class="mock-greeting">Good morning, Alex</strong>
-            </div>
-            <div class="mock-stat">
-              <span>Active deals</span>
-              <strong>6</strong>
-            </div>
+      <div class="home-video-card ws-card" id="home-video-card">
+        <div class="ws-sheen" aria-hidden="true"></div>
+        <div class="mock-top ws-top">
+          <div>
+            <span class="mock-kicker pill-gold-dark ws-kicker">Your real estate workspace</span>
+            <strong class="mock-greeting">Good morning, Alex</strong>
           </div>
-          <div class="mock-body">
-            <div class="mock-panel">
-              <div class="mock-panel-title">Pipeline</div>
-              <div class="mock-bars">
-                <div class="mock-bar"><span>Oak St · Buyer</span><em>Under contract</em></div>
-                <div class="mock-bar"><span>Maple Ave · Listing</span><em>Active</em></div>
-                <div class="mock-bar"><span>Pine Rd · Investor</span><em>Offer sent</em></div>
+          <div class="mock-stat ws-stat">
+            <span>Active deals</span>
+            <strong id="ws-deals-count" data-count="6">6</strong>
+            <em class="pill-gold-dark ws-closing">2 closing soon</em>
+          </div>
+        </div>
+        <div class="mock-body ws-body">
+          <div class="mock-panel ws-panel">
+            <div class="mock-panel-title">Pipeline</div>
+            <div class="mock-bars ws-rows">
+              <div class="mock-bar ws-row"><span>Oak St · Buyer</span><em class="ws-pill ws-pill-emerald">Under contract</em></div>
+              <div class="mock-bar ws-row"><span>Maple Ave · Listing</span><em class="ws-pill ws-pill-teal">Active</em></div>
+              <div class="mock-bar ws-row"><span>Pine Rd · Investor</span><em class="pill-gold-dark ws-pill">Offer sent</em></div>
+            </div>
+            <div class="ws-more" id="ws-more-deals"><div class="ws-more-inner">
+              <div class="mock-bar ws-row"><span>Cedar Ln · Buyer</span><em class="ws-pill ws-pill-teal">Pre-approved</em></div>
+              <div class="mock-bar ws-row"><span>Birch Ct · Listing</span><em class="ws-pill ws-pill-emerald">Showing</em></div>
+              <div class="mock-bar ws-row"><span>Elm Dr · Investor</span><em class="pill-gold-dark ws-pill">Under review</em></div>
+            </div></div>
+            <button type="button" class="ws-more-btn" id="ws-more-btn" aria-expanded="false" aria-controls="ws-more-deals">+ 3 more deals &rarr;</button>
+          </div>
+          <div class="mock-panel ws-panel">
+            <div class="ws-tasks-head"><div class="mock-panel-title">Today's Tasks</div><span class="pill-gold-dark ws-left" id="ws-left">3 left</span></div>
+            <div class="ws-task ws-task-top" data-task>
+              <div class="ws-task-line">
+                <button type="button" class="ws-avatar" data-check aria-pressed="false" aria-label="Mark Sarah Jenkins follow-up done">SJ</button>
+                <span class="ws-task-text">Sarah Jenkins · Oak St</span>
+              </div>
+              <div class="ws-task-line ws-task-sub">
+                <span class="pill-gold-dark ws-overdue"><span class="ws-dot" aria-hidden="true"></span>Overdue · 2d</span>
+                <button type="button" class="ws-draft" id="ws-draft-btn" aria-haspopup="dialog"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Draft in Gmail</button>
               </div>
             </div>
-            <div class="mock-panel">
-              <div class="mock-panel-title">Today tasks</div>
-              <ul class="mock-tasks">
-                <li><span class="mock-dot"></span>Follow up with Sarah Jenkins</li>
-                <li><span class="mock-dot"></span>Send comps to Mark Rivera</li>
-                <li><span class="mock-dot"></span>Check inspection contingency</li>
-              </ul>
+            <div class="ws-task" data-task>
+              <button type="button" class="ws-check" data-check aria-pressed="false" aria-label="Mark send comps to Mark Rivera done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="ws-task-text">Send comps to Mark Rivera</span>
+              <em class="ws-pill ws-pill-teal">Due today</em>
+            </div>
+            <div class="ws-task" data-task>
+              <button type="button" class="ws-check" data-check aria-pressed="false" aria-label="Mark check inspection contingency done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="ws-task-text">Check inspection contingency</span>
+              <em class="ws-pill ws-pill-teal">Due today</em>
             </div>
           </div>
         </div>
-        <button type="button" class="home-video-play" id="home-video-play" aria-label="Play RealtorCRM demo video">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg>
-        </button>
-        <video
-          id="home-crm-video"
-          class="home-hero-video"
-          muted
-          loop
-          playsinline
-          preload="metadata"
-          aria-label="RealtorCRM real estate CRM demo for solo agents"
-          hidden
-        >
-          <source data-video-file="/video/realtorcrm-demo.mp4" type="video/mp4" />
-        </video>
+        <div class="ws-demo-row">
+          <button type="button" class="ws-demo" id="ws-demo-btn" aria-haspopup="dialog"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg>See 35-sec preview</button>
+        </div>
       </div>
     </div>
   </div>
+  <div class="wrap popular-tools" aria-label="Popular free tools">
+    <div class="popular-tools-row">
+      <span class="popular-tools-label">Popular free tools <span class="pill-gold-light popular-tools-badge">30 free</span></span>
+      <a class="popular-tool" href="mortgage-calculator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Mortgage</a>
+      <a class="popular-tool" href="cap-rate-calculator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>Cap Rate</a>
+      <a class="popular-tool" href="commission-calculator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Commission</a>
+      <a class="popular-tool" href="roi-calculator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>ROI</a>
+      <a class="pill-gold-light popular-tools-all" href="tools/">View all 30 &rarr;</a>
+    </div>
+  </div>
 </section>
-
 
 <HomeRealtorCrm />
 

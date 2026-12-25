@@ -158,26 +158,61 @@
   }
 })();
 
-// Hero demo video: poster mock stays until the hosted mp4 can play.
-// Desktop tries muted autoplay; mobile waits for the play tap.
+// Interactive workspace card: sheen, count-up, expandable deals, tasks.
+// Draft/demo buttons are wired to modals in Phase 3.
 (function () {
   var card = document.getElementById('home-video-card');
-  var video = document.getElementById('home-crm-video');
-  var play = document.getElementById('home-video-play');
-  if (!card || !video || !play) return;
-  var source = video.querySelector('source[data-video-file]');
-  if (source && !source.src) source.src = source.getAttribute('data-video-file');
-  function showVideo() {
-    video.hidden = false;
-    var p = video.play();
-    if (p && p.catch) p.catch(function () { card.classList.remove('is-playing'); });
+  if (!card) return;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var raf = null;
+  card.addEventListener('pointermove', function (e) {
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = null;
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+  });
+  var count = document.getElementById('ws-deals-count');
+  if (count && !reduced) {
+    var target = parseInt(count.getAttribute('data-count'), 10) || 0;
+    var start = null;
+    count.textContent = '0';
+    setTimeout(function () {
+      function step(ts) {
+        if (!start) start = ts;
+        var t = Math.min((ts - start) / 900, 1);
+        count.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }, 180);
   }
-  video.addEventListener('playing', function () { card.classList.add('is-playing'); });
-  video.addEventListener('error', function () { video.hidden = true; card.classList.remove('is-playing'); }, true);
-  play.addEventListener('click', showVideo);
-  if (window.matchMedia && window.matchMedia('(min-width: 901px)').matches &&
-      !(window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-    video.addEventListener('canplay', showVideo, { once: true });
-    video.load();
+  var moreBtn = document.getElementById('ws-more-btn');
+  var more = document.getElementById('ws-more-deals');
+  if (moreBtn && more) moreBtn.addEventListener('click', function () {
+    var open = more.classList.toggle('open');
+    moreBtn.setAttribute('aria-expanded', String(open));
+    moreBtn.innerHTML = open ? 'Show fewer &uarr;' : '+ 3 more deals &rarr;';
+  });
+  var left = document.getElementById('ws-left');
+  var tasks = card.querySelectorAll('[data-task]');
+  function updateLeft() {
+    var remaining = 0;
+    tasks.forEach(function (t) { if (!t.classList.contains('is-done')) remaining++; });
+    if (!left) return;
+    left.textContent = remaining === 0 ? 'All caught up \u2713' : remaining + ' left';
+    left.classList.toggle('done', remaining === 0);
   }
+  tasks.forEach(function (task) {
+    var btn = task.querySelector('[data-check]');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var done = task.classList.toggle('is-done');
+      btn.setAttribute('aria-pressed', String(done));
+      if (btn.classList.contains('ws-avatar')) btn.innerHTML = done ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>' : 'SJ';
+      updateLeft();
+    });
+  });
 })();
