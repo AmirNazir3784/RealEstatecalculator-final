@@ -1114,3 +1114,39 @@
 @media(min-width:1024px){
   .home .home-hero-copy {padding-left:16px;}
 }
+
+
+/* Left hero refinement (2026-12-25): editorial headline contrast,
+   tighter eyebrow, balanced sub, quieter trust pills, task truncation fix. */
+.home .home-hero h1 {font-weight:600;letter-spacing:-.035em;line-height:1.07;color:#0E1C1E;}
+.home .home-hero h1 .hero-h1-accent {font-family:var(--font-display,"Source Serif 4",Georgia,serif);font-style:italic;font-weight:400;font-size:1.08em;letter-spacing:-.015em;line-height:1.05;color:#0B6B5F;}
+.home .home-hero .hero-eyebrow {display:inline-flex;align-items:center;gap:7px;background:#FBF6EA;border:1px solid #E8D8B2;color:#7A5B14;font-size:10px;font-weight:600;letter-spacing:.08em;padding:4px 10px;margin-bottom:16px;text-transform:uppercase;}
+.home .home-hero .hero-eyebrow:before {content:none;}
+.home .hero-eyebrow-dot {width:6px;height:6px;border-radius:50%;background:#B88A28;flex:none;}
+.home .home-hero .home-intro {font-size:14.5px;line-height:1.55;color:#4C5A5C;max-width:405px;text-wrap:balance;margin-bottom:22px;}
+.home .home-hero .sub-em {color:#0E1C1E;font-weight:500;}
+.home .home-hero .hero-actions {margin-bottom:16px;}
+.home .hero-actions .btn-primary {font-weight:600;box-shadow:0 8px 20px -10px rgba(11,107,95,.45),inset 0 1px 0 rgba(255,255,255,.2);display:inline-flex;align-items:center;gap:8px;}
+.home .hero-cta-arrow {flex:none;transition:transform 180ms cubic-bezier(.22,1,.36,1);}
+.home .hero-actions .btn-primary:hover .hero-cta-arrow {transform:translateX(2px);}
+.home .hero-actions .btn-outline {font-weight:500;border:1px solid #CDD5D3;color:#1A282A;}
+.home .hero-trust-pills {gap:8px;}
+.home .hero-trust-pills .pill-gold-light {display:inline-flex;align-items:center;gap:5px;background:rgba(230,211,163,.18);border:1px solid rgba(212,180,106,.36);color:#6E5213;font-size:11px;font-weight:500;padding:3px 9px;white-space:nowrap;}
+.home .trust-check {flex:none;}
+@media(min-width:1024px){
+  .home .home-hero h1 {line-height:1.07;}
+  .home .home-hero h1 .hero-h1-accent {display:block;font-size:1.08em;line-height:1.05;margin-top:2px;}
+  .home .home-hero .hero-eyebrow {margin-bottom:16px;}
+  .home .home-hero .home-intro {max-width:405px;margin-bottom:22px;}
+  .home .home-hero .hero-actions {margin-bottom:16px;}
+  .home .hero-trust-pills {flex-wrap:nowrap;}
+  /* Widen tasks panel so full task text fits, no ellipsis at 1280px+ */
+  .home .ws-body {grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:12px;}
+  .home .ws-panel {padding:14px 13px;}
+  .home .ws-task {gap:7px;font-size:11.5px;}
+  .home .ws-task-text {overflow:visible;text-overflow:clip;white-space:nowrap;}
+  .home .ws-task .ws-pill {font-size:9px;padding:2px 6px;}
+}
+@media (prefers-reduced-motion: reduce){
+  .home .hero-cta-arrow {transition:none !important;}
+}
