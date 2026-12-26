@@ -1165,3 +1165,34 @@ body.ws-video-lock{overflow:hidden}
   .home .ws-demo-row {margin-top:10px;}
   .home .ws-demo {height:32px;padding:0 14px;font-size:11.5px;gap:6px;}
 }
+
+/* Approved hero mockup (2026-12-26): centered 1240px container with equal
+   side gaps, navbar and hero aligned, smaller lighter eyebrow pill,
+   plain trust line, task text fully visible, popular tools strip. */
+.home .head-inner,.home .home-hero .wrap {width:min(1240px,calc(100% - 48px));max-width:1240px;margin-inline:auto;padding-inline:0;box-sizing:border-box;}
+.home .home-hero .eyebrow.pill-gold-light {display:inline-flex;align-items:center;gap:7px;padding:5px 12px;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8A6A1F;background:#FBF6E9;border-color:#EAD9AC;margin-bottom:22px;white-space:nowrap;}
+.home .home-hero .eyebrow.pill-gold-light:before {content:'\2605';width:auto;height:auto;background:none;color:#C49B52;font-size:11px;line-height:1;flex-shrink:0;}
+.home .home-hero h1 {font-weight:700;letter-spacing:-.03em;color:#0E1C1E;}
+.home .home-hero h1 .hero-h1-accent {font-style:italic;font-weight:400;color:#0B6B5F;}
+.home .home-hero .home-intro {font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.55;color:#3F4A4D;max-width:480px;}
+.home .hero-trust-line {margin:14px 0 0;font-size:12.5px;line-height:1.5;color:#7A878A;font-weight:400;}
+.home .ws-task-text {overflow:visible;text-overflow:clip;white-space:nowrap;}
+.home .popular-tools {width:min(1240px,calc(100% - 48px));max-width:1240px;margin-inline:auto;box-sizing:border-box;}
+@media(min-width:1024px){
+  .home .home-hero {padding:52px 0 40px;}
+  .home .home-hero-grid {grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:48px;align-items:center;}
+  .home .home-hero-copy {max-width:560px;padding-left:0;}
+  .home .home-hero h1 {font-size:clamp(2.2rem,3vw,2.75rem);line-height:1.14;margin-bottom:20px;max-width:560px;}
+  .home .home-hero h1 .hero-h1-accent {font-size:clamp(2.45rem,3.35vw,3.05rem);line-height:1.12;margin-top:6px;}
+  .home .home-hero .home-intro {margin-bottom:26px;}
+  .home .home-hero .hero-actions {margin-bottom:0;}
+  .home .home-hero-media {width:100%;max-width:620px;justify-self:end;}
+  .home .ws-body {grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:12px;}
+  .home .ws-panel {padding:14px;}
+  .home .ws-task {font-size:11.5px;}
+  .home .popular-tools-row {padding:16px 0 20px;}
+}
+@media(max-width:640px){
+  .home .head-inner,.home .home-hero .wrap,.home .popular-tools {width:min(1240px,calc(100% - 32px));}
+  .home .home-hero .eyebrow.pill-gold-light {white-space:normal;}
+}
