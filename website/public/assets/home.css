@@ -1146,3 +1146,14 @@ body.ws-video-lock{overflow:hidden}
   .home .head-inner,.home .home-hero .wrap,.home .popular-tools {width:min(1120px,calc(100% - 32px));}
   .home .home-hero .eyebrow.pill-gold-light {white-space:normal;}
 }
+
+/* Today section white mockup (2026-12-26): text left, static dashboard right. */
+.home .home-crm-preview {background:#fff;}
+.home .home-today-layout {width:min(1120px,calc(100% - 48px));max-width:1120px;margin-inline:auto;padding-inline:0;box-sizing:border-box;display:grid;gap:28px;align-items:center;}
+.home .home-today-eyebrow {display:inline-block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#B08A2E;margin-bottom:14px;}
+.home .home-crm-preview .home-today-copy h2 {text-align:left;margin:0 0 22px;font-size:clamp(30px,3.2vw,42px);}
+.home .home-today-pills {list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:320px;}
+.home .home-today-pills li {display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid #E7E2D6;border-radius:999px;background:#FFFEFA;font-size:14px;font-weight:600;color:#17302E;}
+.home .home-today-pills li span {display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#0B6B5F;color:#fff;font-size:12px;flex:none;}
+@media(min-width:1024px){.home .home-today-layout{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:48px;}}
+@media(max-width:640px){.home .home-today-layout{width:min(1120px,calc(100% - 32px));}}
