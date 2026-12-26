@@ -727,65 +727,15 @@
   .home .home-today-stats {grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 
-/* Today dashboard auto demo: 5s loop, cursor clicks Contacts then Add lead */
+/* Today dashboard static preview: no animation, lead form shown as in screenshot */
 .home .home-today-ui {position:relative;overflow:hidden;}
-.home .home-today-cursor {position:absolute;left:38%;top:62%;z-index:6;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(16,33,49,.35));animation:today-cursor 5s ease-in-out infinite;}
-.home .home-today-ripple {position:absolute;width:34px;height:34px;border:2px solid #2FBF9B;border-radius:50%;z-index:5;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.4);}
-.home .ripple-contacts {left:8%;top:35%;animation:today-ripple-contacts 5s ease-out infinite;}
-.home .ripple-add {left:92%;top:19%;animation:today-ripple-add 5s ease-out infinite;}
-.home .home-today-contacts {animation:today-contacts 5s ease-in-out infinite;}
-.home .home-today-add {animation:today-addbtn 5s ease-in-out infinite;}
-.home .home-today-leadform {position:absolute;right:16px;top:72px;width:230px;background:#fff;border:1px solid var(--hp-border);border-radius:14px;box-shadow:0 24px 50px rgba(16,33,49,.22);padding:13px;z-index:4;opacity:0;transform:translateY(10px) scale(.97);pointer-events:none;animation:today-leadform 5s ease-in-out infinite;}
+.home .home-today-leadform {position:absolute;right:16px;top:72px;width:230px;background:#fff;border:1px solid var(--hp-border);border-radius:14px;box-shadow:0 24px 50px rgba(16,33,49,.22);padding:13px;z-index:4;pointer-events:none;}
 .home .home-today-leadform strong {display:block;font-size:14px;color:var(--hp-navy);margin-bottom:9px;}
 .home .home-today-field {display:block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--hp-secondary);margin-bottom:7px;}
 .home .home-today-field em {display:block;font-style:normal;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--hp-navy);border:1px solid var(--hp-border);border-radius:8px;padding:6px 9px;margin-top:3px;background:#FAF7F0;}
 .home .home-today-save {display:block;text-align:center;background:var(--hp-teal);color:#fff;font-size:13px;font-weight:700;padding:7px;border-radius:9px;margin-top:3px;}
-@keyframes today-cursor {
-  0% {left:38%;top:62%;opacity:0;}
-  6% {opacity:1;}
-  20% {left:8%;top:35%;}
-  24% {left:8%;top:35%;transform:scale(.82);}
-  28% {left:8%;top:35%;transform:scale(1);}
-  34% {left:8%;top:35%;}
-  52% {left:92%;top:19%;}
-  56% {left:92%;top:19%;transform:scale(.82);}
-  60% {left:92%;top:19%;transform:scale(1);}
-  68% {left:84%;top:44%;opacity:1;}
-  88% {left:84%;top:44%;opacity:1;}
-  96%,100% {left:84%;top:44%;opacity:0;}
-}
-@keyframes today-ripple-contacts {
-  0%,22% {opacity:0;transform:translate(-50%,-50%) scale(.4);}
-  26% {opacity:.9;}
-  36%,100% {opacity:0;transform:translate(-50%,-50%) scale(1.5);}
-}
-@keyframes today-ripple-add {
-  0%,54% {opacity:0;transform:translate(-50%,-50%) scale(.4);}
-  58% {opacity:.9;}
-  68%,100% {opacity:0;transform:translate(-50%,-50%) scale(1.5);}
-}
-@keyframes today-contacts {
-  0%,23% {background:transparent;color:#D7E3EA;}
-  27%,92% {background:#17344A;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 #C49B52;}
-  97%,100% {background:transparent;color:#D7E3EA;}
-}
-@keyframes today-addbtn {
-  0%,54% {transform:scale(1);}
-  57% {transform:scale(.94);}
-  61%,100% {transform:scale(1);}
-}
-@keyframes today-leadform {
-  0%,58% {opacity:0;transform:translateY(10px) scale(.97);}
-  64%,90% {opacity:1;transform:translateY(0) scale(1);}
-  96%,100% {opacity:0;transform:translateY(6px) scale(.98);}
-}
 @media(max-width:760px){
-  .home .home-today-cursor,.home .home-today-ripple,.home .home-today-leadform {display:none;}
-  .home .home-today-contacts,.home .home-today-add {animation:none;}
-}
-@media (prefers-reduced-motion: reduce){
-  .home .home-today-cursor,.home .home-today-ripple,.home .home-today-leadform {display:none;}
-  .home .home-today-contacts,.home .home-today-add {animation:none;}
+  .home .home-today-leadform {display:none;}
 }
 
 /* Phase 1 upgrade (2026-12-25): shared container, navbar polish, left hero,
