@@ -1183,3 +1183,45 @@ body.ws-video-lock{overflow:hidden}
 .home .home-today-stats strong {font-size:15px;white-space:nowrap;}
 .home .home-today-stage {margin-bottom:4px;}
 @media(min-width:1024px){.home .home-today-layout{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:44px;}}
+
+/* Today much shorter (2026-12-26): image height close to text column,
+   compact dashboard, stats labels never break mid-word. */
+.home .home-today-stats div {min-width:0;}
+.home .home-today-stats small {display:block;font-size:9.5px;line-height:1.3;overflow-wrap:normal;word-break:normal;hyphens:none;}
+@media(min-width:1024px){
+  .home .home-crm-preview {padding:36px 0;}
+  .home .home-today-layout {grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:40px;}
+  .home .home-crm-frame-wrap {max-width:620px;justify-self:end;width:100%;}
+  .home .home-crm-windowbar {padding:5px 12px;}
+  .home .home-today-ui {grid-template-columns:132px minmax(0,1fr);}
+  .home .home-today-side {padding:10px 9px;}
+  .home .home-today-logo {font-size:15px;margin-bottom:7px;}
+  .home .home-today-group {margin:4px 7px 2px;font-size:9px;}
+  .home .home-today-nav {padding:3px 8px;margin-bottom:1px;font-size:11.5px;line-height:1.25;border-radius:7px;}
+  .home .home-today-workspace {padding:6px 8px;margin-top:6px;}
+  .home .home-today-workspace strong {font-size:12px;}
+  .home .home-today-workspace small,.home .home-today-workspace span {font-size:9.5px;}
+  .home .home-today-main {padding:0 14px 10px;}
+  .home .home-today-topbar {margin:0 -14px 8px;padding:5px 14px;font-size:13px;}
+  .home .home-today-avatar {width:24px;height:24px;font-size:11px;}
+  .home .home-today-head {margin-bottom:8px;}
+  .home .home-today-greet {font-size:19px;line-height:1.15;}
+  .home .home-today-date {font-size:10.5px;line-height:1.35;}
+  .home .home-today-add {padding:6px 12px;font-size:11.5px;}
+  .home .home-today-cards {gap:7px;margin-bottom:7px;}
+  .home .home-today-card,.home .home-today-panel {padding:8px 10px;border-radius:10px;}
+  .home .home-today-tag {font-size:9px;margin-bottom:3px;}
+  .home .home-today-card strong {font-size:12px;line-height:1.3;}
+  .home .home-today-card small {font-size:10.5px;line-height:1.35;margin-bottom:5px;}
+  .home .home-today-btn {padding:3px 8px;font-size:10.5px;border-radius:7px;}
+  .home .home-today-lower {gap:7px;}
+  .home .home-today-panel-head strong,.home .home-today-panel-title {font-size:13px;}
+  .home .home-today-panel p {font-size:10.5px;line-height:1.4;margin:3px 0 6px;}
+  .home .home-today-stats {gap:5px;}
+  .home .home-today-stats div {padding:5px 6px;border-radius:8px;}
+  .home .home-today-stats strong {font-size:13px;line-height:1.2;}
+  .home .home-today-stage {margin-bottom:3px;gap:2px 8px;}
+  .home .home-today-stage span {font-size:11px;}
+  .home .home-today-stage small {font-size:10px;}
+  .home .home-today-stage i {height:4px;}
+}
