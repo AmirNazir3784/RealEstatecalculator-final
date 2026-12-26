@@ -24,7 +24,7 @@ const published = registry.filter((t) => t.status === 'published');
 // ---------------------------------------------------------------------------
 const homeHtml = read('index.html');
 const homeCss = read('assets/home.css');
-check('homepage hero keyword eyebrow & headline', homeHtml.includes('Real estate CRM &amp; 30 free calculators') && homeHtml.includes('Your follow-ups, deals, and contacts in one place. Sent from your own Gmail.') && homeHtml.includes('follow up with today') && homeHtml.includes('Use free calculators'));
+check('homepage solo agent positioning', homeHtml.includes('real estate CRM for solo agents') && homeHtml.includes('follow up with') && homeHtml.includes('Get free early access'));
 check('homepage has no sticky search bar', !homeHtml.includes('id="sticky-search-form"') && !homeHtml.includes('home-sticky-search') && homeHtml.includes('href="mortgage-calculator/"'));
 
 function renderHomeSearch(tools) {
@@ -69,25 +69,21 @@ hSearch.value = 'cap rate';
 liveHome.ids['home-search-form'].fire('submit', { preventDefault() {} });
 equal('homepage search submit jumps to top match', liveHome.getAssignedUrl(), 'cap-rate-calculator/');
 
-const howSection = homeHtml.match(/<section class="section home-how"[\s\S]*?<\/section>/)[0];
-check('homepage how steps heading', howSection.includes('From numbers to clarity in seconds.'));
-equal('homepage how 3 steps', (howSection.match(/<li>/g) || []).length, 3);
-for (const title of ['Pick a Calculator', 'Plug In Your Numbers', 'See the Full Breakdown']) check(`homepage step ${title}`, howSection.includes(`<h3>${title}</h3>`));
-check('homepage how links tools', howSection.includes('href="tools/"'));
-check('homepage CSS step layout', homeCss.includes('.home .home-how-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))') && homeCss.includes('@media(max-width:760px){.home .home-how-steps {grid-template-columns:minmax(0,1fr)'));
-check('homepage no large calculator card grid', !homeHtml.includes('class="home-tool-grid"'));
-check('homepage product overview', homeHtml.includes('class="home-crm-intro"'));
-check('homepage no screenshot placeholders', !/Screenshot placeholder|Genuine preview pending|home-screenshot/.test(homeHtml));
-check('homepage 16-tool copy & FAQ', homeHtml.includes('All 30 calculators are free to use') && homeHtml.includes('plus property tax, homeowners insurance, HOA dues and PMI'));
-equal('homepage sections order', [...homeHtml.matchAll(/<section class="([^"]+)"/g)].map((m) => m[1]), ['home-hero', 'section home-crm-preview', 'home-crm-intro', 'section home-crm-features', 'section home-use-cases', 'section home-browse', 'section home-how', 'section home-faq']);
-const caseLinks = [...homeHtml.match(/<section class="section home-use-cases"[\s\S]*?<\/section>/)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-const publishedUrls = Array.from(published, (t) => t.publicUrl);
-equal('homepage 3 curated use-cases', caseLinks.length, 3);
-for (const l of caseLinks) check(`homepage use-case valid: ${l}`, publishedUrls.includes(l));
-const homeFaq = homeHtml.match(/<section class="section home-faq"[\s\S]*?<\/section>/)[0];
-equal('homepage 4 FAQ details', (homeFaq.match(/<details>/g) || []).length, 4);
-check('homepage FAQ accurate scope', homeFaq.includes('excludes taxes') && homeFaq.includes('No account or signup is required'));
-check('homepage CRM headline & copy', homeHtml.includes('Never miss a follow-up again.') && homeHtml.includes('RealtorCRM shows you who to contact today, sends follow-ups from your own Gmail, and keeps every buyer, seller, and past client from going cold.'));
+const main = homeHtml.split('<main id="main">')[1].split('</main>')[0];
+equal('homepage sections order', [...main.matchAll(/<section class="([^"]+)"/g)].map(m=>m[1]), ['hero frame','workflow','features frame','example','calculators','questions frame','closing']);
+equal('consistent signup actions', (main.match(/data-crm-link="signup" href="real-estate-crm\/#access"/g)||[]).length,2);
+check('CRM details and calculator directory', main.includes('href="real-estate-crm/"') && main.includes('href="tools/"'));
+check('native demo with captions and no secondary links', /<video [^>]*controls[^>]*preload="none"/.test(main) && main.includes('kind="captions"') && main.includes('src="video/realtorcrm-tour.mp4"') && !/Video summary|Open video/.test(main) && main.includes("crm-followup-plans.webp"));
+check('tour has matching schema', homeHtml.includes('VideoObject') && homeHtml.includes('PT35S'));
+for (const file of ['realtorcrm-tour.mp4','tour.vtt','poster.webp','today.webp','deals.webp']) check('tour asset '+file, fs.statSync(path.join(root,'video',file)).size>100);
+equal('five workflow steps', (main.match(/<li>/g)||[]).length,5);
+equal('three product features', (main.match(/<article /g)||[]).length,3);
+const caseLinks = [...main.split('class="popular"')[1].split('</div>')[0].matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
+const publishedUrls = Array.from(published, t=>t.publicUrl);
+equal('six distinct calculators', new Set(caseLinks).size, 6);
+for (const l of caseLinks) check('published calculator '+l, publishedUrls.includes(l));
+equal('FAQ count', (main.split('id="faq-title"')[1].match(/<details>/g)||[]).length,6);
+check('homepage FAQ access terms', main.includes('All 30 calculators are free to use') && main.includes('free during early access'));
 for (const w of [1000, 760, 540]) check(`home CSS breakpoint ${w}px`, homeCss.includes(`max-width:${w}px`));
 check('home CSS touch & menu safeguards', homeCss.includes('grid-template-columns:minmax(0,1fr)') && homeCss.includes('min-height:48px') && homeCss.includes('max-height:calc(100dvh - 68px);overflow-y:auto'));
 check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtml.indexOf('assets/home.js'));
@@ -190,7 +186,7 @@ const SEO_PAGES = [
 const seenTitles = new Set();
 const seenDescs = new Set();
 const expectedTitles = new Map([
-  ['index.html', 'Free Real Estate Calculators + Free CRM for Solo Agents'],
+  ['index.html', 'Real Estate CRM for Solo Agents | RealtorCRM'],
   ['real-estate-crm/index.html', 'RealtorCRM | CRM for Real Estate Agents'],
   ['about/index.html', 'Free real estate calculators | Every Real Estate Calculator'],
   ['contact/index.html', 'Contact | Every Real Estate Calculator'],
@@ -269,7 +265,7 @@ check('contact draft clears on edit', cIds['enquiry-draft'].value === '' && cIds
 
 // RealtorCRM landing page & About editorial page
 const crmHtml = read('real-estate-crm/index.html');
-check('realtorcrm early access & screenshots', crmHtml.includes('Free during early access') && crmHtml.includes('RealtorCRM is free during early access') && crmHtml.includes('crm-leads-contacts.webp') && crmHtml.includes('crm-followup-automation.webp') && !crmHtml.includes('RealtorCRM Product Demo') && !crmHtml.includes('Add your product video or screenshots here'));
+check('realtorcrm early access & screenshots', crmHtml.includes('Free during early access') && crmHtml.includes('RealtorCRM is free during early access') && crmHtml.includes('crm-leads-contacts.webp') && crmHtml.includes('crm-followup-plans.webp') && !crmHtml.includes('RealtorCRM Product Demo') && !crmHtml.includes('Add your product video or screenshots here'));
 check('realtorcrm CTAs & structure', crmHtml.includes('REALTORCRM · BUILT FOR REAL ESTATE AGENTS') && crmHtml.includes('rc-media-frame') && [...crmHtml.matchAll(/data-crm-link="signup"[^>]*>Get Started(?: Free| with RealtorCRM)/g)].length === 2);
 
 const aboutHtml = read('about/index.html');
@@ -286,17 +282,17 @@ for (const name of ['property-planning.webp', 'property-planning-720.webp']) {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Shared 16-Tool Mega-Menu & Header / Page Fingerprint Locks (from w8.cjs)
+// 4. Shared calculator menu & Header / Page Fingerprint Locks (from w8.cjs)
 // ---------------------------------------------------------------------------
 const frozenHeaders = {
-  'index.html': 'ee541cd5de24bd91e72f812a5ba30d17edf57cbe7f0b75edccdda92fd9b2aac0',
-  'about/index.html': '58ae36ccaa77ab19416dc09237faa735a51989cc41504845cb704c73ee401edf',
-  'contact/index.html': '7291163069dd202c7e0412dd5628d4714443fb13c0f825054cf6ae346a4924d2',
-  'resources/index.html': 'a371d0d7081454e4bb762e126ea291ce7605737245eff43313d99c14821b1ac0',
-  'real-estate-crm/index.html': '55742fa88fd0eedc6e1e9d66a4107e7e05abbb610b65f3e6118db00948f7f772',
-  'tools/index.html': 'f159342b96b8760a4d3252eaf2f40b8707ab74c9d3944a049993bf55d6a4a038',
+  'index.html': 'b4a0448bfc2c6ce9a62e5f9cd7234958c2ed382aa716f8ffe0c831fcef735830',
+  'about/index.html': '8e96185b31b64596d2687fe917dc8720caef30104ef5981276db6a697884d99f',
+  'contact/index.html': '40474a4e9bac75308e314db478772656886198aa55e15e5d297017e9419b99e9',
+  'resources/index.html': '6fb295afda6b800b8df305aba732af654e787e2497aa25942433b3881bc7e7ac',
+  'real-estate-crm/index.html': '7bc88424e5c4fa9e9e662e3fa1ae7862b44ff864a079a417b3aa5046a51a30cb',
+  'tools/index.html': '3ea3450c7a46671a7a84a35eac6c412cfa5b728e3a57b6ff0f87c4dd8756b443',
 };
-const toolMenuPattern = /<div class="tools-menu" id="tools-menu">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/;
+const toolMenuPattern = /<div class="tools-menu" id="tools-menu">[\s\S]*?<div class="finder-footer">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/;
 const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 const normBrand = (h) => h.replaceAll('real-estate-crm/', 'realtorcrm/').replaceAll('aria-label="Every Real Estate Calculator Tools · Software · Guides, homepage"', 'aria-label="Every Real Estate Calculator, homepage"').replaceAll('Every Real Estate Calculator</span> <em>Tools', 'Every Real Estate Calculator</span><em>Tools');
 
@@ -307,28 +303,24 @@ for (const file of sharedMenuPages) {
   const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
   const menu = header.match(toolMenuPattern)?.[0];
   check(`${file} mega-menu present`, Boolean(menu));
-  equal(`${file} 30 menu links`, (menu.match(/data-menu-tool=/g) || []).length, 30);
+  equal(`${file} published menu links`, (menu.match(/data-menu-tool=/g) || []).length, published.length);
   check(`${file} menu initially hidden + overlay`, /id="tools-mega-menu" hidden/.test(menu) && html.includes('<div class="tools-menu-overlay" id="tools-menu-overlay" hidden aria-hidden="true"></div>'));
   const prefix = '../'.repeat(file.split('/').length - 1);
   const norm = menu.replaceAll(`href="${prefix}`, 'href="TOOLS/').replaceAll('\r\n', '\n');
   if (menuRef) equal(`${file} normalized mega-menu matches`, norm, menuRef);
   else menuRef = norm;
-  for (const [idx, cat] of ['Buying & Financing', 'Property Investment', 'Investor Deals', 'Selling, Valuation & Tax'].entries()) {
-    const grp = menu.match(new RegExp(`<div class="tools-menu-group" aria-labelledby="tools-group-${idx}">[\\s\\S]*?</ul>`))[0];
-    equal(`${file} menu group ${cat}`, Array.from(grp.matchAll(/data-menu-tool="([^"]+)"/g), (m) => m[1]), [
-      ['mortgage-calculator', 'down-payment-calculator', 'home-affordability-calculator', 'rent-vs-buy-calculator', 'bridge-loan-calculator', 'commercial-loan-calculator'],
-      ['cap-rate-calculator', 'rental-yield-calculator', 'cash-flow-calculator', 'commercial-real-estate-calculator', 'irr-calculator', 'noi-calculator', 'roi-calculator', 'property-investment-calculator', 'rental-property-calculator'],
-      ['wholesale-calculator', 'arv-calculator', '1-percent-rule-calculator', 'mao-calculator', 'buy-and-hold-calculator', 'carrying-costs-calculator', 'value-add-calculator'],
-      ['commission-calculator', 'cma-calculator', 'fair-market-value-calculator', 'avm-calculator', 'absorption-rate-calculator', 'capital-gains-tax-calculator', 'depreciation-calculator', 'cost-segregation-calculator'],
-    ][idx]);
+  for (const group of ['buying','loans','investing','deals','value','selling']) {
+    const panel = menu.split('id="list-'+group+'"')[1].split('class="finder-list">')[1].split('</div>')[0];
+    const ids = [...panel.matchAll(/data-menu-tool="([^"]+)"/g)].map(m=>m[1]);
+    equal(file+' '+group, ids, Array.from(published.filter(t=>t.menuGroup===group),t=>t.slug));
   }
   const hHash = hash(normBrand(header).replace(toolMenuPattern, 'MENU').replace(/\s+/g, ' ').trim());
   if (frozenHeaders[file]) equal(`${file} header hash`, hHash, frozenHeaders[file]);
-  else equal(`${file} header hash`, hHash, 'f159342b96b8760a4d3252eaf2f40b8707ab74c9d3944a049993bf55d6a4a038');
+  else equal(`${file} header hash`, hHash, '3ea3450c7a46671a7a84a35eac6c412cfa5b728e3a57b6ff0f87c4dd8756b443');
   for (const tool of published) {
     check(`${tool.slug} no per-page menu CSS/JS`, !read(`${tool.publicUrl}calculator.css`).includes('tools-mega-menu') && !read(`${tool.publicUrl}calculator.js`).includes('tools-mega-menu'));
-    const item = menu.match(new RegExp(`<a class="tools-menu-link" data-menu-tool="${tool.slug}"[\\s\\S]*?</a>`))?.[0] || '';
-    check(`${file} ${tool.slug} menu link`, item.includes(`href="${prefix}${tool.publicUrl}"`) && item.includes(`class="tools-menu-name">${esc(tool.title)}</span>`) && !item.includes('tools-menu-description'));
+    const item = menu.match(new RegExp(`<a data-menu-tool="${tool.slug}"[\\s\\S]*?</a>`))?.[0] || '';
+    check(`${file} ${tool.slug} menu link`, item.includes(`href="${prefix}${tool.publicUrl}"`) && item.includes(`<strong>${esc(tool.title)}</strong>`) && item.includes(esc(tool.menuHint)));
   }
 }
 

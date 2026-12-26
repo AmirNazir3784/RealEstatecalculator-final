@@ -19,6 +19,7 @@ try {
 const root = distRoot();
 const tools = loadRegistry(root).filter((t) => t.status === 'published');
 const mime = {
+  '.mp4': 'video/mp4', '.vtt': 'text/vtt',
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2',
@@ -58,6 +59,25 @@ const axeSource = process.env.AXE_PATH && fs.existsSync(process.env.AXE_PATH)
     const desktopCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
+    for (const context of [desktopCtx, mobileCtx]) {
+      const home = await context.newPage();
+      home.on('pageerror', e => errors.push('homepage: ' + e.message));
+      await home.goto(baseUrl);
+      await home.evaluate(() => document.fonts.ready);
+      check('homepage fits viewport', await home.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await home.click('#play-tour');
+      await home.waitForFunction(() => document.querySelector('#tour').currentTime > 0.25, null, {timeout:10000});
+      check('tour starts', await home.evaluate(() => window.dataLayer.some(item => item.event === 'crm_demo_start')));
+      await home.evaluate(() => {
+        const tour = document.querySelector('#tour');
+        tour.pause();
+        tour.textTracks[0].mode = 'showing';
+      });
+      await home.waitForFunction(() => document.querySelector('#tour').textTracks[0].cues?.length > 0);
+      await home.fill('#home-search', 'cap rate');
+      check('cap rate search', await home.locator('#home-search-results a').first().getAttribute('href') === 'cap-rate-calculator/');
+      await home.close();
+    }
     for (const tool of tools) {
       const url = `${baseUrl}${tool.publicUrl}`;
       const dp = await desktopCtx.newPage();

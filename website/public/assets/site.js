@@ -67,6 +67,7 @@
       var wasOpen = event.detail && openAtPointerDown !== undefined ? openAtPointerDown : trigger.getAttribute('aria-expanded') === 'true';
       openAtPointerDown = undefined;
       setTools(!wasOpen);
+      if (!wasOpen && desktopHover() && panel.querySelector) panel.querySelector("input").focus();
     });
     tools.addEventListener('pointerenter', function () {
       if (desktopHover()) {
@@ -111,6 +112,8 @@
       var returnFocus = nav.contains(document.activeElement);
       nav.classList.remove('is-open');
       toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label','Open navigation');
+      toggle.innerHTML = '<span aria-hidden="true">☰</span>';
       if (returnFocus) toggle.focus();
     }
   });
