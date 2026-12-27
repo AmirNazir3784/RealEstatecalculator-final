@@ -24,6 +24,20 @@ const published = registry.filter((t) => t.status === 'published');
 // ---------------------------------------------------------------------------
 const homeHtml = read('index.html');
 const homeCss = read('assets/home.css');
+for (const [page, expected] of [['index.html',4], ['real-estate-crm/index.html',2], ['about/index.html',1]]) {
+  const images = read(page).match(/<img [^>]*fetchpriority="low"[^>]*>/g) || [];
+  equal(page+' responsive product images',images.length,expected);
+  for (const img of images) {
+    check('deferred product image',img.includes('loading="lazy"') && img.includes('sizes="'));
+    for (const candidate of img.match(/srcset="([^"]+)"/)[1].split(', ')) {
+      const [src] = candidate.split(' ');
+      check('image candidate '+src,fs.existsSync(path.resolve(root,path.dirname(page),src)));
+    }
+  }
+}
+check('homepage prioritizes demo poster without preloading the unused serif font',
+  homeHtml.includes('as="image" href="video/poster.webp"') && !homeHtml.includes('source-serif-4-latin.woff2'));
+check('directory retains its serif font preload',read('tools/index.html').includes('source-serif-4-latin.woff2'));
 check('homepage solo agent positioning', homeHtml.includes('real estate CRM for solo agents') && homeHtml.includes('follow up with') && homeHtml.includes('Get free early access'));
 check('homepage has no sticky search bar', !homeHtml.includes('id="sticky-search-form"') && !homeHtml.includes('home-sticky-search') && homeHtml.includes('href="mortgage-calculator/"'));
 

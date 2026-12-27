@@ -1,4 +1,6 @@
 ---
+import ProductImage from './ProductImage.astro';
+const sizes = '(max-width: 610px) calc(100vw - 40px), (max-width: 760px) 570px, (max-width: 1260px) 50vw, 620px';
 const features = [
   ['Contact management', 'Keep the details from your last conversation', 'A buyer wants a shorter commute. A seller plans to list in March. Save notes alongside contact details so you can pick up where you left off.', 'real-estate-crm/crm-leads-contacts', 'RealtorCRM contacts with stages and next follow-up dates'],
   ['Email follow-ups', 'Follow up from your own Gmail', 'Choose a sequence for a new lead or a past client. Personalize the emails and connect Gmail so replies go straight to your inbox.', 'real-estate-crm/crm-followup-plans', 'RealtorCRM email follow-up dashboard showing Stay in touch and 30 days after closing with triggers and sending limits'],
@@ -13,7 +15,7 @@ const features = [
       <p>Open RealtorCRM to see overdue tasks, new leads and upcoming appointments together. Decide who to call first without checking each contact individually.</p>
       <a class="text-link" href="real-estate-crm/">Explore RealtorCRM features <span aria-hidden="true">→</span></a>
     </div>
-    <img src="video/today.webp" alt="Sample daily tasks for a buyer showing and offer review" loading="lazy" width="1280" height="720"/>
+    <ProductImage path="video/today" alt="Sample daily tasks for a buyer showing and offer review" sizes={sizes} />
   </div>
 </section>
 <section class="features frame" aria-labelledby="features-title">
@@ -21,7 +23,7 @@ const features = [
   {features.map(([label,heading,copy,image,alt]) => (
     <article class="split">
       <div><p class="label">{label}</p><h3>{heading}</h3><p>{copy}</p></div>
-      <img src={`${image}.webp`} alt={alt} loading="lazy" width={image.endsWith("followup-plans") ? 1827 : 1280} height={image.endsWith("followup-plans") ? 861 : image.startsWith("video") ? 720 : 800}/>
+      <ProductImage path={image} alt={alt} sizes={sizes} />
     </article>
   ))}
 </section>

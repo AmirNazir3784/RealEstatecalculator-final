@@ -78,19 +78,24 @@
     updateHistory(true);
   });
 
-  const normalize = value => value.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-  const index = tools.map(link => ({
-    link, name: normalize(link.querySelector('strong').textContent),
-    text: normalize(link.querySelector('strong').textContent + ' ' + link.querySelector('span').textContent + ' ' + link.dataset.terms)
-  }));
+  const {normalize, matches: matchesQuery} = window.calculatorSearch;
+  let index;
+  function buildIndex() {
+    return tools.map(link => ({
+      link,
+      name: normalize(link.querySelector('strong').textContent),
+      text: normalize([...link.children].map(el => el.textContent).join(' ') + ' ' + link.dataset.terms)
+    }));
+  }
   function search() {
     const query = normalize(input.value);
     reset.hidden = !input.value;
     results.hidden = !query;
     browse.hidden = !!query;
     if (!query) return;
+    if (!index) index = buildIndex();
     const words = query.split(' ');
-    const matches = index.filter(item=>words.every(word=>item.text.includes(word)))
+    const matches = index.filter(item=>matchesQuery(item.text, words))
       .sort((a,b)=>Number(b.name.startsWith(query))-Number(a.name.startsWith(query)));
     results.querySelector('.finder-heading').textContent = matches.length
       ? matches.length + (matches.length===1 ? ' calculator' : ' calculators')

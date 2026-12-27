@@ -1,4 +1,5 @@
 ---
+import ProductImage from '../components/ProductImage.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -151,13 +152,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
       <figure class="rc-shot">
         <div class="rc-shot-frame">
-          <img
-            src="crm-leads-contacts.webp"
-            alt="RealtorCRM Contacts workspace showing 11 buyer, seller, investor, and referral partner leads with stage, temperature tags, next follow-up dates, and unified search and filter controls"
-            width="1280"
-            height="800"
-            decoding="async"
-          />
+          <ProductImage path="crm-leads-contacts" alt="RealtorCRM Contacts workspace showing 11 buyer, seller, investor, and referral partner leads with stage, temperature tags, next follow-up dates, and unified search and filter controls" sizes="(max-width: 1000px) 94vw, (max-width: 1280px) 51vw, 620px" />
         </div>
       </figure>
     </div>
@@ -167,13 +162,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="wrap rc-spotlight-grid rc-spotlight-grid-flip">
       <figure class="rc-shot rc-shot-left">
         <div class="rc-shot-frame">
-          <img
-            src="crm-followup-plans.webp"
-            alt="RealtorCRM email follow-up dashboard showing Stay in touch and 30 days after closing with triggers and sending limits"
-            width="1827"
-            height="861"
-            decoding="async"
-          />
+          <ProductImage path="crm-followup-plans" alt="RealtorCRM email follow-up dashboard showing Stay in touch and 30 days after closing with triggers and sending limits" sizes="(max-width: 1000px) 94vw, (max-width: 1280px) 51vw, 620px" />
         </div>
       </figure>
       <div class="rc-spotlight-copy">

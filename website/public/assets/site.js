@@ -24,6 +24,13 @@
     trigger.setAttribute('aria-expanded', String(open));
     if (returnFocus && trigger.focus) trigger.focus();
   }
+  function closeNavigation() {
+    nav.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Open navigation');
+    toggle.innerHTML = '<span aria-hidden="true">☰</span>';
+    setTools(false);
+  }
   if (toggle && nav) {
     toggle.addEventListener('click', function () {
       var open = nav.classList.toggle('is-open');
@@ -35,11 +42,7 @@
     nav.addEventListener('click', function (event) {
       var link = event.target.closest && event.target.closest('a');
       if (!link) return;
-      nav.classList.remove('is-open');
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label', 'Open navigation');
-      toggle.innerHTML = '<span aria-hidden="true">☰</span>';
-      setTools(false);
+      closeNavigation();
     });
     document.addEventListener('click', function (event) {
       if (!nav.classList.contains || !nav.classList.contains('is-open')) return;
@@ -51,11 +54,7 @@
       var inside = path ? (path.indexOf(nav) !== -1 || path.indexOf(toggle) !== -1)
                         : (nav.contains(event.target) || toggle.contains(event.target));
       if (inside) return;
-      nav.classList.remove('is-open');
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label', 'Open navigation');
-      toggle.innerHTML = '<span aria-hidden="true">☰</span>';
-      setTools(false);
+      closeNavigation();
     });
   }
   if (ready) {
@@ -84,7 +83,6 @@
     tools.addEventListener('focusout', function (event) {
       if (!tools.contains(event.relatedTarget)) setTools(false);
     });
-    overlay.addEventListener('click', function () { setTools(false); });
     document.addEventListener('click', function (event) {
       if (!tools.contains(event.target)) setTools(false);
     });
@@ -93,12 +91,8 @@
     if (typeof window.matchMedia === 'function') {
       var mobile = window.matchMedia('(max-width: 760px)');
       if (mobile.addEventListener) mobile.addEventListener('change', function () {
-        setTools(false);
-        if (!mobile.matches && toggle && nav) {
-          nav.classList.remove('is-open');
-          toggle.setAttribute('aria-expanded', 'false');
-          toggle.setAttribute('aria-label', 'Open navigation');
-        }
+        if (!mobile.matches && toggle && nav) closeNavigation();
+        else setTools(false);
       });
     }
   }
@@ -110,10 +104,7 @@
     }
     if (toggle && nav) {
       var returnFocus = nav.contains(document.activeElement);
-      nav.classList.remove('is-open');
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label','Open navigation');
-      toggle.innerHTML = '<span aria-hidden="true">☰</span>';
+      closeNavigation();
       if (returnFocus) toggle.focus();
     }
   });

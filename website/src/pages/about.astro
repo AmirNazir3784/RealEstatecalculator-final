@@ -1,4 +1,5 @@
 ---
+import ProductImage from '../components/ProductImage.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -80,7 +81,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </ul>
           <a class="btn btn-outline btn-small" href="../real-estate-crm/">Discover RealtorCRM <span aria-hidden="true">&rarr;</span></a>
         </div>
-        <img class="about-product-photo" src="../real-estate-crm/crm-homepage-photo.jpg" alt="Real estate agent typing on a laptop with follow-up status cards floating above" width="1920" height="1280" loading="lazy" decoding="async">
+        <ProductImage class="about-product-photo" path="../real-estate-crm/crm-homepage-photo" alt="Real estate agent typing on a laptop with follow-up status cards floating above" sizes="(max-width: 960px) 94vw, (max-width: 1280px) 50vw, 620px" />
       </article>
     </div>
   </section>

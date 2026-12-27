@@ -59,7 +59,9 @@ const base = basePath ?? (segments.length === 0 ? '' : '../'.repeat(segments.len
     structuredData={structuredData}
   />
   <link rel="preload" as="font" type="font/woff2" href={`${base}assets/fonts/inter-latin.woff2`} crossorigin />
-  <link rel="preload" as="font" type="font/woff2" href={`${base}assets/fonts/source-serif-4-latin.woff2`} crossorigin />
+  {bodyClass !== 'home' && (
+    <link rel="preload" as="font" type="font/woff2" href={`${base}assets/fonts/source-serif-4-latin.woff2`} crossorigin />
+  )}
   <link rel="stylesheet" href={`${base}assets/site.css`} />
   <link rel="stylesheet" href={`${base}assets/theme.css`} />
   {extraStyles.map((href) => (
@@ -78,6 +80,7 @@ const base = basePath ?? (segments.length === 0 ? '' : '../'.repeat(segments.len
   <Footer base={base} />
   <script is:inline src={`${base}assets/site-config.js`} defer></script>
   <script is:inline src={`${base}assets/site.js`} defer></script>
+  <script is:inline src={`${base}assets/tool-search.js`} defer></script>
   <script is:inline src={`${base}assets/calculator-menu.js`} defer></script>
   {extraScripts.map((src) => (
     <script is:inline src={src} defer></script>

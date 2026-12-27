@@ -3,7 +3,7 @@
 //   node website/scripts/package-deploy.mjs [--out <dir>]
 //
 // Default output: website/dist-production/ (gitignored — it is a build
-// artifact, never committed). Dependency-free: Node built-ins only, so it
+// artifact, never committed). Uses the locked esbuild dependency and
 // runs identically on Windows, macOS and Linux.
 //
 // What ships: exactly the files the live website needs — every page, tool,
@@ -13,7 +13,7 @@
 // (*.md) and any previous build output.
 //
 // After copying, the script verifies the package:
-//   1. every packaged file is byte-identical to its source file (HTML pages
+//   1. packaged files match the build or optimized asset bytes (HTML pages
 //      are compared after recomputing their asset-version stamps, which the
 //      copy step below adds deterministically);
 //   2. no excluded artifact is present in the package;
@@ -28,6 +28,7 @@
 // Any failure exits non-zero and names the offending file/reference.
 
 import fs from 'node:fs';
+import { transform } from 'esbuild';
 import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
@@ -72,8 +73,16 @@ function walk(dir, base = dir) {
 }
 
 // ---- collect the production file set --------------------------------------
+// Keep the development build readable. Group adjacent shared files only,
+// retaining stylesheet order and keeping site-config separately revalidatable.
+const bundles = new Map([
+  ['assets/site.css', ['assets/site.css', 'assets/theme.css']],
+  ['assets/site.js', ['assets/site.js', 'assets/tool-search.js', 'assets/calculator-menu.js']],
+]);
+const merged = new Set([...bundles.values()].flatMap(files => files.slice(1)));
 const relFiles = walk(root).filter(rel => {
   const posix = toPosix(rel);
+  if (merged.has(posix)) return false;
   const firstSegment = posix.split('/')[0];
   if (EXCLUDED_DIRS.has(firstSegment)) return false;
   if (EXCLUDED_FILES.has(posix)) return false;
@@ -85,7 +94,7 @@ const relFiles = walk(root).filter(rel => {
 }).sort();
 
 // ---- asset version stamping ------------------------------------------------
-// HTML is served uncached while static assets may sit in CDN/browser caches
+// HTML is cached briefly while static assets may sit in CDN/browser caches
 // for days, so a deploy can pair new pages with stale CSS/JS. To keep a page
 // and its assets in lockstep, every reference from a packaged page to a
 // stylesheet, a script, or a brand/logo asset is stamped with ?v=<hash>,
@@ -93,29 +102,62 @@ const relFiles = walk(root).filter(rel => {
 // derived from the build's own content, never invented. When an asset's
 // content changes, its URL changes and no cache can serve the old copy for
 // the new page; unchanged assets keep their URL and their cache.
-const VERSIONED_EXTS = new Set(['.css', '.js']);
-const LOGO_ASSET_NAMES = new Set(['logo.png', 'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'android-chrome-192x192.png', 'android-chrome-512x512.png']);
+const VERSIONED_EXTS = new Set(['.css', '.js', '.png', '.jpg', '.jpeg', '.svg', '.webp', '.avif', '.ico', '.woff', '.woff2', '.mp4', '.vtt']);
+const optimized = new Map();
+for (const rel of relFiles) {
+  const name = toPosix(rel);
+  const ext = path.extname(name);
+  if (ext !== '.js' && ext !== '.css') continue;
+  const files = bundles.get(name) || [name];
+  const source = files.map(file => fs.readFileSync(path.join(root, file), 'utf8'))
+    .join(ext === '.js' ? '\n;\n' : '\n');
+  const result = await transform(source, {
+    loader: ext.slice(1), minify: true, legalComments: 'inline', sourcefile: name,
+  });
+  optimized.set(rel, Buffer.from(result.code));
+}
+function assetBytes(rel) {
+  return optimized.get(rel) ?? fs.readFileSync(path.join(root, rel));
+}
 const relSet = new Set(relFiles.map(toPosix));
-const hash10 = new Map(relFiles.map(rel => [toPosix(rel), sha256(fs.readFileSync(path.join(root, rel))).slice(0, 10)]));
+const hash10 = new Map(relFiles.map(rel => [toPosix(rel), sha256(assetBytes(rel)).slice(0, 10)]));
+// Version font URLs before stamping stylesheets, so CSS and font preloads agree.
+for (const [rel, bytes] of optimized) {
+  if (!rel.endsWith('.css')) continue;
+  const name = toPosix(rel);
+  const css = bytes.toString().replace(/url\((["']?)([^"')]+\.woff2?)\1\)/g, (all, quote, url) => {
+    const hash = hash10.get(path.posix.join(path.posix.dirname(name), url));
+    return hash ? `url(${quote}${url}?v=${hash}${quote})` : all;
+  });
+  optimized.set(rel, Buffer.from(css));
+  hash10.set(name, sha256(optimized.get(rel)).slice(0, 10));
+}
 function stampHtml(content, pagePosix) {
+  // Require adjacent tags with the same path prefix, including root-relative 404s.
+  content = content
+    .replace(/(<link rel="stylesheet" href="([^"]*)assets\/site\.css">)\s*<link rel="stylesheet" href="\2assets\/theme\.css">/g, '$1')
+    .replace(/(<script src="([^"]*)assets\/site\.js" defer><\/script>)\s*<script src="\2assets\/tool-search\.js" defer><\/script>\s*<script src="\2assets\/calculator-menu\.js" defer><\/script>/g, '$1');
   const pageDir = path.posix.dirname(pagePosix);
-  return content.replace(/((?:href|src)\s*=\s*["'])([^"']*)(["'])/g, (m, pre, ref, post) => {
-    if (!ref || /^(?:[a-z]+:|\/\/|#)/i.test(ref)) return m;
+  function version(ref) {
+    if (!ref || /^(?:[a-z]+:|\/\/|#)/i.test(ref)) return ref;
     const fragAt = ref.indexOf('#');
     const frag = fragAt >= 0 ? ref.slice(fragAt) : '';
     const noFrag = fragAt >= 0 ? ref.slice(0, fragAt) : ref;
     const qAt = noFrag.indexOf('?');
     const refPath = qAt >= 0 ? noFrag.slice(0, qAt) : noFrag;
-    if (!refPath) return m;
+    if (!refPath) return ref;
     const decoded = decodeURIComponent(refPath);
     const target = decoded.startsWith('/')
       ? path.posix.normalize(decoded.slice(1))
       : path.posix.normalize(path.posix.join(pageDir, decoded));
-    if (!relSet.has(target)) return m;
-    if (!VERSIONED_EXTS.has(path.posix.extname(target).toLowerCase()) && !LOGO_ASSET_NAMES.has(path.posix.basename(target))) return m;
+    if (!relSet.has(target) || !VERSIONED_EXTS.has(path.posix.extname(target).toLowerCase())) return ref;
     const sep = qAt >= 0 ? '&' : '?';
-    return `${pre}${noFrag}${sep}v=${hash10.get(target)}${frag}${post}`;
-  });
+    return `${noFrag}${sep}v=${hash10.get(target)}${frag}`;
+  }
+  return content
+    .replace(/((?:href|src|poster)\s*=\s*["'])([^"']*)(["'])/g, (_, pre, ref, post) => pre + version(ref) + post)
+    .replace(/srcset="([^"]+)"/g, (_, list) => 'srcset="' +
+      list.replace(/(^|,\s*)([^,\s]+)/g, (_, gap, url) => gap + version(url)) + '"');
 }
 
 // ---- copy ------------------------------------------------------------------
@@ -126,7 +168,7 @@ for (const rel of relFiles) {
   if (path.extname(rel).toLowerCase() === '.html') {
     fs.writeFileSync(dest, stampHtml(fs.readFileSync(path.join(root, rel), 'utf8'), toPosix(rel)));
   } else {
-    fs.copyFileSync(path.join(root, rel), dest);
+    fs.writeFileSync(dest, assetBytes(rel));
   }
 }
 
@@ -136,13 +178,13 @@ let totalBytes = 0;
 
 // 1 + 2: byte-identity with the source, and no excluded artifacts packaged.
 for (const rel of relFiles) {
-  const src = fs.readFileSync(path.join(root, rel));
+  const src = assetBytes(rel);
   const dst = fs.readFileSync(path.join(outDir, rel));
   totalBytes += dst.length;
   if (path.extname(rel).toLowerCase() === '.html') {
     if (stampHtml(src.toString('utf8'), toPosix(rel)) !== dst.toString('utf8')) failures.push(`packaged page differs from its stamped source: ${toPosix(rel)}`);
   } else if (sha256(src) !== sha256(dst)) {
-    failures.push(`not byte-identical to source: ${toPosix(rel)}`);
+    failures.push(`packaged bytes differ from expected output: ${toPosix(rel)}`);
   }
 }
 for (const rel of walk(outDir)) {
@@ -201,4 +243,4 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(`Packaged ${relFiles.length} files (${totalBytes.toLocaleString('en-US')} bytes) into ${toPosix(path.relative(process.cwd(), outDir)) || outDir}`);
-console.log(`Verified: byte-identical copies (HTML asset-version stamps recomputed and matched), no excluded artifacts, ${references} internal references resolve, all JavaScript parses, no inline handlers or inline scripts (CSP-ready).`);
+console.log(`Verified: optimized assets and HTML version stamps matched, no excluded artifacts, ${references} internal references resolve, all JavaScript parses, no inline handlers or inline scripts (CSP-ready).`);

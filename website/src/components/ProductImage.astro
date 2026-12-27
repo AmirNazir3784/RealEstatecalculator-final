@@ -1,0 +1,18 @@
+---
+interface Props {
+  path: string;
+  alt: string;
+  sizes: string;
+  class?: string;
+}
+const { path, alt, sizes, class: className } = Astro.props;
+const photo = path.endsWith('crm-homepage-photo');
+const plans = path.endsWith('crm-followup-plans');
+const [width, height] = photo ? [1264, 848] : plans ? [1827, 861]
+  : path.endsWith('crm-leads-contacts') ? [1280, 800] : [1280, 720];
+const src = photo ? `${path}-1264.webp` : `${path}.webp`;
+const widths = plans ? [480, 768, 1280] : [480, 768];
+const srcset = [...widths.map(w => `${path}-${w}.webp ${w}w`), `${src} ${width}w`].join(', ');
+---
+<img class={className} src={src} srcset={srcset} sizes={sizes} alt={alt}
+  width={width} height={height} loading="lazy" decoding="async" fetchpriority="low" />

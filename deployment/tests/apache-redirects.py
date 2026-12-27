@@ -46,12 +46,15 @@ with tempfile.TemporaryDirectory(prefix='crm-apache-') as tmp:
     conf.write_text(config)
     subprocess.run(['apache2', '-t', '-f', str(conf)], check=True)
     process = subprocess.Popen(['apache2', '-X', '-f', str(conf)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    def get(host, route, tls=True):
+    def get(host, route, tls=True, cache=False):
         conn = http.client.HTTPSConnection('127.0.0.1', tls_port, context=ssl._create_unverified_context(), timeout=5) if tls else http.client.HTTPConnection('127.0.0.1', http_port, timeout=5)
         try:
             conn.request('GET', route, headers={'Host':host})
             response = conn.getresponse()
             body = response.read()
+            if cache:
+                assert response.status == 200, (host, route, response.status)
+                return response.getheader('Cache-Control', '')
             return response.status, response.getheader('Location'), body
         finally:
             conn.close()
@@ -64,6 +67,14 @@ with tempfile.TemporaryDirectory(prefix='crm-apache-') as tmp:
                 break
             except (OSError, http.client.HTTPException):
                 time.sleep(.1)
+        for route in ['/', '/tools/', '/mortgage-calculator/']:
+            assert 's-maxage=120' in get(APEX, route, cache=True), route
+        assert 'no-cache' in get(APEX, '/tools/?q=price', cache=True)
+        assert 'no-cache' in get(APEX, '/assets/site-config.js?v=0123456789', cache=True)
+        for route in ['/assets/site.js', '/assets/site.css', '/video/poster.webp', '/assets/fonts/inter-latin.woff2']:
+            assert 'max-age=2592000' in get(APEX, route+'?v=0123456789', cache=True), route
+            assert 'max-age=2592000' not in get(APEX, route, cache=True), route
+        assert 's-maxage' not in get(CRM, '/', cache=True)
         checks = 0
         for host in [APEX, 'www.'+APEX, APEX.upper()]:
             for tls in [False, True]:

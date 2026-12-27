@@ -27,7 +27,7 @@ const transcript = 'An animated tour opens on Alex’s dashboard. A buyer named 
   googleSiteVerification="G3uhzeBmAKVtoRPXvPkKxeJy89D655mWD8GItkJBThE"
   bodyClass="home"
   extraStyles={['assets/home.css']}
-  extraScripts={['assets/tool-registry.js','assets/tool-search.js','assets/home.js']}
+  extraScripts={['assets/tool-registry.js','assets/home.js']}
   structuredData={[
     {'@context':'https://schema.org','@type':'WebSite',name:'Every Real Estate Calculator',url:site,publisher:{'@id':site+'#organization'}},
     {'@context':'https://schema.org','@type':'Organization','@id':site+'#organization',name:'Every Real Estate Calculator',url:site,logo:site+'assets/logo.png',email:'support@everyrealestatecalculator.com'},
@@ -35,6 +35,7 @@ const transcript = 'An animated tour opens on Alex’s dashboard. A buyer named 
     {'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}
   ]}
 >
+  <link slot="head" rel="preload" as="image" href="video/poster.webp" fetchpriority="high" />
 <main id="main">
   <section class="hero frame" aria-labelledby="hero-title">
     <div>
