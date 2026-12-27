@@ -87,28 +87,36 @@ ErrorDocument 404 /404.html
   Header always set Strict-Transport-Security "max-age=300"
 </IfModule>
 
-# Conservative, tiered caching — NO versioned filenames exist, so NO long
-# TTLs and NO 'immutable' anywhere: a 30/90-day cache would keep serving a
-# stale calculator after a fix. HTML is never cached (fixes go live at once);
-# CSS/JS get 1 day with must-revalidate; images/fonts get 7 days with
-# must-revalidate (they change rarely, and a week bounds any staleness).
-# Exception: assets/site-config.js is never cached — it carries the brand
-# name and the CRM address, so a stale copy would keep sending visitors to
-# an old name/address for up to a day after a correction is published.
-# If versioned (content-hashed) filenames are ever introduced, only then
-# may CSS/JS/images move to long-lived immutable caching.
+# Scope cache rules to existing static files on the public website.
+# Never set shared cache headers for the app, aliases or error documents.
+<IfModule mod_rewrite.c>
+  RewriteCond %{HTTP_HOST} ^everyrealestatecalculator\.com$ [NC]
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+  RewriteCond %{REQUEST_URI} !^/(realtorcrm|realtoros)(/|$) [NC]
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [E=ERC_STATIC:1]
+
+  RewriteCond %{ENV:ERC_STATIC} =1
+  RewriteCond %{QUERY_STRING} ^$
+  RewriteRule (^|/)index\.html$ - [E=ERC_PAGE:1]
+
+  RewriteCond %{ENV:ERC_STATIC} =1
+  RewriteCond %{QUERY_STRING} ^v=[a-f0-9]{10}$
+  RewriteCond %{REQUEST_URI} !/site-config\.js$
+  RewriteRule \.(css|js|png|jpe?g|svg|webp|avif|ico|woff2?|mp4|vtt)$ - [E=ERC_VERSIONED:1]
+</IfModule>
 <IfModule mod_headers.c>
-  <FilesMatch "\.(html?)$">
-    Header always set Cache-Control "no-cache, must-revalidate"
+  <FilesMatch "\.(html?|css|js)$">
+    Header set Cache-Control "no-cache, must-revalidate" env=ERC_STATIC
   </FilesMatch>
-  <FilesMatch "\.(css|js)$">
-    Header always set Cache-Control "public, max-age=86400, must-revalidate"
+  <FilesMatch "\.(png|jpe?g|svg|webp|avif|ico|woff2?|mp4|vtt)$">
+    Header set Cache-Control "public, max-age=86400, must-revalidate" env=ERC_STATIC
   </FilesMatch>
-  <FilesMatch "^site-config\.js$">
-    Header always set Cache-Control "no-cache, must-revalidate"
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "public, max-age=0, s-maxage=120, must-revalidate" env=ERC_PAGE
   </FilesMatch>
-  <FilesMatch "\.(png|jpe?g|svg|webp|avif|woff2?)$">
-    Header always set Cache-Control "public, max-age=604800, must-revalidate"
+  <FilesMatch "\.(css|js|png|jpe?g|svg|webp|avif|ico|woff2?|mp4|vtt)$">
+    Header set Cache-Control "public, max-age=2592000, must-revalidate" env=ERC_VERSIONED
   </FilesMatch>
 </IfModule>
 
