@@ -1,42 +1,20 @@
 ---
-import ProductImage from './ProductImage.astro';
-const sizes = '(max-width: 610px) calc(100vw - 40px), (max-width: 760px) 570px, (max-width: 1260px) 50vw, 620px';
-const features = [
-  ['Contact management', 'Keep the details from your last conversation', 'A buyer wants a shorter commute. A seller plans to list in March. Save notes alongside contact details so you can pick up where you left off.', 'real-estate-crm/crm-leads-contacts', 'RealtorCRM contacts with stages and next follow-up dates'],
-  ['Email follow-ups', 'Follow up from your own Gmail', 'Choose a sequence for a new lead or a past client. Personalize the emails and connect Gmail so replies go straight to your inbox.', 'real-estate-crm/crm-followup-plans', 'RealtorCRM email follow-up dashboard showing Stay in touch and 30 days after closing with triggers and sending limits'],
-  ['Deal tracking', 'See which deals need attention', 'Track buyers and listings by stage. Before your next call, check where the deal stands and which deadline is coming up.', 'video/deals', 'Illustration of a deal moving from qualified to showing']
+const benefits = [
+  ['Remember what matters to each buyer', 'Keep notes on budgets, preferred neighborhoods and move-in dates alongside each contact.', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM17 7h5m-5 4h4'],
+  ['Stay in touch after a showing', 'Schedule a personal follow-up from Gmail and pause the sequence when the buyer replies.', 'M3 5h18v14H3zM3 6l9 7 9-7'],
+  ['Know which deal needs attention', 'Check the stage of each deal and see which calls and deadlines are coming up.', 'M3 4h18v16H3zM9 4v16m6-16v16M5 8h2m4 4h2m4 4h2']
 ];
 ---
-<section class="workflow" aria-labelledby="daily">
-  <div class="frame split">
-    <div>
-      <p class="label">The Today view</p>
-      <h2 id="daily">Start with the calls that can’t wait.</h2>
-      <p>Open RealtorCRM to see overdue tasks, new leads and upcoming appointments together. Decide who to call first without checking each contact individually.</p>
-      <a class="text-link" href="real-estate-crm/">Explore RealtorCRM features <span aria-hidden="true">→</span></a>
-    </div>
-    <ProductImage path="video/today" alt="Sample daily tasks for a buyer showing and offer review" sizes={sizes} />
+<section class="benefits frame" aria-labelledby="benefits-title">
+  <div>
+    <p class="label">Why RealtorCRM</p>
+    <h2 id="benefits-title">Pick up where the last conversation ended.</h2>
+    <a href="real-estate-crm/">See how RealtorCRM works →</a>
   </div>
-</section>
-<section class="features frame" aria-labelledby="features-title">
-  <h2 id="features-title">Manage your leads, contacts and deals</h2>
-  {features.map(([label,heading,copy,image,alt]) => (
-    <article class="split">
-      <div><p class="label">{label}</p><h3>{heading}</h3><p>{copy}</p></div>
-      <ProductImage path={image} alt={alt} sizes={sizes} />
+  <div>{benefits.map(([heading,copy,path])=>(
+    <article>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={path}/></svg>
+      <div><h3>{heading}</h3><p>{copy}</p></div>
     </article>
-  ))}
+  ))}</div>
 </section>
-<section class="example" aria-labelledby="example-title">
-  <div class="frame split">
-    <div><p class="label">An agent’s workflow</p><h2 id="example-title">A buyer asks about a listing. What happens next?</h2></div>
-    <ol>
-      <li>Save the buyer’s details and the property address.</li>
-      <li>Choose a follow-up sequence for new inquiries.</li>
-      <li>Personalize the first email with available viewing times.</li>
-      <li>Schedule a call to discuss the buyer’s priorities.</li>
-      <li>Track the deal from the first showing through closing.</li>
-    </ol>
-  </div>
-</section>
-

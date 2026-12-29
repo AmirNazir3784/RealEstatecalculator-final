@@ -1,261 +1,145 @@
----
+﻿---
 import ProductImage from '../components/ProductImage.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
----
 
+const productUrl = 'https://everyrealestatecalculator.com/real-estate-crm/';
+const description = 'See how solo agents use RealtorCRM to import contacts, automate email follow-ups, track deals and forecast commissions. Free during early access.';
+const views = [
+  ['today','Today','Start with overdue calls, new leads and tasks due today.','Today dashboard with priority contacts, two tasks and a six-deal pipeline','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+  ['contacts','Contacts','Filter buyers and sellers by stage and see when each person needs a follow-up.','Contacts filtered by role, stage, temperature and next follow-up date','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4a4 4 0 0 1 0 7.5M22 21v-2a4 4 0 0 0-3-4'],
+  ['deals','Deals','Move each deal from one stage to the next and track the commission you expect to earn.','Six deals grouped by stage from qualified to under contract','M3 4h18v16H3zM9 4v16m6-16v16'],
+  ['calendar','Calendar','Check your showings, deadlines and closing dates before booking another appointment.','October calendar with tasks for inspections, offers and appraisals','M3 5h18v16H3zM3 10h18M7 3v4m10-4v4'],
+  ['followups','Follow-ups','Choose when a sequence starts and when it stops sending.','Follow-up plans for past clients and closed deals, with triggers and sending limits','M3 5h18v14H3zM3 6l9 7 9-7'],
+  ['reports','Reports','Review your pipeline value, expected net commission and overdue work.','Reports overview with pipeline totals, commission estimates and tasks needing attention','M4 20V10m8 10V4m8 16v-7']
+];
+const faqs = [
+  ['Is RealtorCRM free during early access?', 'Yes. RealtorCRM is free during early access and no credit card is required. This offer covers the early access period only.'],
+  ['Can I bring my contacts over from a spreadsheet?', 'Upload a CSV or Excel file, or connect Google Sheets. Review the column mapping before importing your contacts.'],
+  ['Can I send follow-ups from my own email address?', 'Connect Gmail or Outlook in Email Sending Settings. Replies go to your inbox. If your mailbox is unavailable, the configured fallback sender may deliver the email.'],
+  ['What happens when someone replies?', 'With Stop on reply enabled, the plan stops sending scheduled emails to that contact. You can continue the conversation personally.'],
+  ['Can I use RealtorCRM on my phone?', 'Yes. Open RealtorCRM in your mobile browser and add it to your home screen for quick access.']
+];
+const comparison = [
+  ['Daily priorities','Sort contacts and check dates','Open Today for overdue and upcoming work'],
+  ['Follow-up emails','Draft and schedule each message','Set a sequence and stop it on reply'],
+  ['Deal progress','Update stage columns and totals','Move deals between stages in the pipeline'],
+  ['Commission estimates','Maintain formulas for each deal','Review expected net commission in Reports']
+];
+const sizes = '(max-width: 760px) calc(100vw - 36px), (max-width: 1140px) 92vw, 1060px';
+---
 <BaseLayout
-  title="RealtorCRM | CRM for Real Estate Agents"
-  description="RealtorCRM helps agents manage buyer and seller leads, import contacts, track deals and automate Gmail follow-ups. Free during early access."
-  canonical="https://everyrealestatecalculator.com/real-estate-crm/"
+  title="Real Estate CRM for Solo Agents | RealtorCRM"
+  description={description}
+  canonical={productUrl}
+  ogImage={productUrl+'tour-today.webp'}
+  twitterCard="summary_large_image"
   currentNav="crm"
-  extraStyles={["realtorcrm.css"]}
+  extraStyles={['realtorcrm.css']}
+  extraScripts={['tour.js']}
   structuredData={[
     {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: 'RealtorCRM',
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Web Browser',
-      url: 'https://everyrealestatecalculator.com/real-estate-crm/',
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-      },
+      '@context':'https://schema.org', '@type':'SoftwareApplication', '@id':productUrl+'#software',
+      name:'RealtorCRM', description, url:productUrl, applicationCategory:'BusinessApplication',
+      operatingSystem:'Web Browser', screenshot:productUrl+'tour-today.webp',
+      featureList:views.map(([,label])=>label),
+      offers:{'@type':'Offer',name:'Free during early access',price:'0',priceCurrency:'USD',url:productUrl+'#access'}
     },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'Is RealtorCRM free during early access?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Yes. RealtorCRM is free during early access so you can organize contacts, deals, tasks, and automated follow-ups without a credit card.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Can I import my existing contacts from CSV, Excel, or Google Sheets?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Yes. Upload CSV or Excel spreadsheets with automatic column mapping, or connect Google Sheets to bring your active buyer and seller list straight in.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Do automated follow-ups send from my own Gmail or Outlook?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Yes. Connect your Gmail or Outlook mailbox so replies land directly in your inbox, with built-in fallback delivery if a connected mailbox is unavailable.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Does it work on my phone without an app-store download?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Yes. RealtorCRM runs cleanly in any mobile browser and can be installed directly to your home screen as a lightweight web app.',
-          },
-        },
-      ],
-    },
+    {'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}
   ]}
 >
-<main id="main" class="realtoros-page">
-  <section class="rc-hero" aria-labelledby="product-title">
-    <div class="wrap rc-hero-grid">
+<main id="main" class="crm-page">
+  <section class="intro" aria-labelledby="product-title">
+    <div class="bounds">
+      <p class="wordmark">Realtor<span>CRM</span></p>
+      <h1 id="product-title">The real estate CRM <br/><span>built for solo agents.</span></h1>
+      <p class="lede">See who needs a call, schedule your next email and track what each deal could earn you.</p>
+      <div class="actions">
+        <a class="primary" href="#access" data-crm-link="signup">Get free early access <span aria-hidden="true">→</span></a>
+        <a href="#features">Take the tour ↓</a>
+      </div>
+      <small>No credit card required</small>
+    </div>
+  </section>
+  <section class="tour bounds" id="features" aria-label="Explore RealtorCRM">
+    <div class="tabs" aria-label="Product views" hidden>
+      {views.map(([id,label,,,icon])=><button type="button" id={'tab-'+id} aria-controls={'view-'+id}>
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d={icon}/></svg>{label}
+      </button>)}
+    </div>
+    {views.map(([id,label,copy,alt],i)=>(
+      <div class="view" id={'view-'+id} hidden={i!==0}>
+        <div class="view-info">
+          <p>{copy}</p>
+          <button type="button" class="expand" aria-label={'Expand '+label+' screenshot'} hidden>
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>Expand
+          </button>
+        </div>
+        <div class="screen">
+          {id==='contacts'||id==='followups' ?
+            <ProductImage path={id==='contacts'?'crm-leads-contacts':'crm-followup-plans'} alt={alt} sizes={sizes}/> :
+            <img src={'tour-'+id+'.webp'} srcset={`tour-${id}-768.webp 768w, tour-${id}-1200.webp 1200w, tour-${id}.webp 1800w`} sizes={sizes} width="1800" height="1140" alt={alt} loading={i?'lazy':'eager'} fetchpriority={i?'low':'high'} decoding="async" />}
+        </div>
+      </div>
+    ))}
+    <small>Product preview with sample data</small>
+    <dialog aria-labelledby="preview-name">
+      <div class="dialog-head"><strong id="preview-name"></strong><button type="button" class="close" aria-label="Close screenshot">×</button></div>
+      <div class="zoom-area" tabindex="0" role="region" aria-label="Scrollable screenshot"></div>
+    </dialog>
+  </section>
+  <section id="how-it-works" class="workflow band">
+    <div class="bounds columns">
       <div>
-        <span class="eyebrow">REALTORCRM · BUILT FOR REAL ESTATE AGENTS</span>
-        <h1 id="product-title">Never lose a client to a forgotten <span class="nowrap">follow-up</span>.</h1>
-        <p class="rc-lede">RealtorCRM shows you who to contact today, sends follow-ups from your own Gmail, and keeps every buyer, seller, and past client in one simple workspace. Free during early access.</p>
-        <div class="rc-actions">
-          <a class="btn btn-primary" href="#access" data-crm-link="signup" aria-describedby="hero-access-note">Get Started Free</a>
-          <a class="btn btn-outline" href="#features">Explore Features</a>
-        </div>
-        <p class="product-caption" id="hero-access-note">Start with free early access. Create your account in minutes.</p>
-        <ul class="rc-trust">
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke-width="1.8"/><path d="M8.4 12.4l2.4 2.4 4.8-5.2"/></svg>Today list: who to contact, every morning</li>
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke-width="1.8"/><path d="M8.4 12.4l2.4 2.4 4.8-5.2"/></svg>Follow-ups from your own Gmail</li>
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke-width="1.8"/><path d="M8.4 12.4l2.4 2.4 4.8-5.2"/></svg>Past clients &amp; referrals, never forgotten</li>
-        </ul>
+        <p class="label">Email automation</p>
+        <h2>A follow-up plan for the day after a showing</h2>
+        <p>Write the first message while the viewing is fresh. Schedule a second one for two days later and turn on “Stop on reply” to avoid sending a reminder after the buyer responds.</p>
+        <a class="jump" href="#features" data-preview="followups">View follow-up plans ↑</a>
       </div>
-      <figure class="rc-media">
-        <div class="rc-media-frame" role="img" aria-label="RealtorCRM product demo"></div>
-      </figure>
-    </div>
-  </section>
-
-  <section class="section rc-features" id="features" aria-labelledby="features-title">
-    <div class="wrap">
-      <span class="eyebrow">ESSENTIAL TOOLS</span>
-      <h2 id="features-title">Everything your real estate CRM needs between the first inquiry and closing.</h2>
-      <div class="rc-cards">
-        <a class="rc-card rc-card-link" href="#lead-deal-management">
-          <span class="rc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.6 19.2c.7-3 2.8-4.6 5.4-4.6s4.7 1.6 5.4 4.6"/><path d="M15.5 5.4a3.4 3.4 0 0 1 0 5.9M18.3 14.9c1.2.8 2 2 2.4 3.7"/></svg></span>
-          <h3>Every client, one list</h3>
-          <p>Buyers, sellers, and past clients separated and searchable, with stage, temperature, and activity history.</p>
-          <span class="rc-card-cue" aria-hidden="true">See lead workspace &rarr;</span>
-        </a>
-        <a class="rc-card rc-card-link" href="#lead-deal-management">
-          <span class="rc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.8" width="18" height="12.2" rx="2"/><path d="M9 7.8V6a3 3 0 0 1 6 0v1.8M3 12.8h18"/></svg></span>
-          <h3>Deals you can see</h3>
-          <p>Every stage from first showing to closing, linked properties, and expected commission included.</p>
-          <span class="rc-card-cue" aria-hidden="true">See deal pipeline &rarr;</span>
-        </a>
-        <a class="rc-card rc-card-link" href="#how-it-works">
-          <span class="rc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="5" width="17.6" height="15.8" rx="2"/><path d="M8 3v3.6M16 3v3.6M3.2 10h17.6"/><path d="M9.3 15.6l2 2 3.6-3.8"/></svg></span>
-          <h3>Follow-ups that send themselves</h3>
-          <p>Ready-made starter sequences sent from your mailbox, paused the moment someone replies.</p>
-          <span class="rc-card-cue" aria-hidden="true">See inbox automation &rarr;</span>
-        </a>
-        <a class="rc-card rc-card-link" href="#access">
-          <span class="rc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v15.4h16"/><path d="M8.2 16v-4.6M12.2 16V8.4M16.2 16v-6.4"/></svg></span>
-          <h3>Know your numbers</h3>
-          <p>Pipeline value, expected income, stalled leads, and where your deals come from.</p>
-          <span class="rc-card-cue" aria-hidden="true">Try it free &rarr;</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section rc-spotlight rc-spotlight-leads" id="lead-deal-management" aria-labelledby="leads-title">
-    <div class="wrap rc-spotlight-grid">
-      <div class="rc-spotlight-copy">
-        <span class="eyebrow">LEAD &amp; DEAL MANAGEMENT</span>
-        <h2 id="leads-title">Stop losing warm leads in spreadsheets.</h2>
-        <p class="rc-section-intro">Import contacts in seconds, separate buyers and sellers, and keep every deal stage visible.</p>
-        <ol class="rc-timeline">
-          <li class="rc-timeline-item">
-            <span class="rc-step-num" aria-hidden="true">1</span>
-            <div>
-              <h3>Import your contacts</h3>
-              <p>Upload CSV or Excel spreadsheets with automatic column mapping or sync from Google Sheets.</p>
-            </div>
-          </li>
-          <li class="rc-timeline-item">
-            <span class="rc-step-num" aria-hidden="true">2</span>
-            <div>
-              <h3>Organize by workspace</h3>
-              <p>Buyers, sellers, and past clients kept separate, so repeat business never goes quiet.</p>
-            </div>
-          </li>
-          <li class="rc-timeline-item">
-            <span class="rc-step-num" aria-hidden="true">3</span>
-            <div>
-              <h3>Track deals to closing</h3>
-              <p>Move deals across custom stages and track expected net commission toward closing.</p>
-            </div>
-          </li>
+      <div class="sequence">
+        <h3>Example buyer sequence</h3>
+        <ol>
+          <li><strong>Day 1 · Send a personal email</strong><p>“Hi Maya, how did the kitchen at Linden Lane compare with the one on Cedar Way?”</p></li>
+          <li><strong>Wait two days</strong><p>Check whether Maya has replied.</p></li>
         </ol>
-      </div>
-      <figure class="rc-shot">
-        <div class="rc-shot-frame">
-          <ProductImage path="crm-leads-contacts" alt="RealtorCRM Contacts workspace showing 11 buyer, seller, investor, and referral partner leads with stage, temperature tags, next follow-up dates, and unified search and filter controls" sizes="(max-width: 1000px) 94vw, (max-width: 1280px) 51vw, 620px" />
+        <div class="branches">
+          <div><strong>She replied</strong><p>Pause the plan and respond personally.</p></div>
+          <div><strong>No reply</strong><p>Send the scheduled reminder.</p></div>
         </div>
-      </figure>
-    </div>
-  </section>
-
-  <section class="section rc-spotlight rc-spotlight-followup" id="how-it-works" aria-labelledby="followup-title">
-    <div class="wrap rc-spotlight-grid rc-spotlight-grid-flip">
-      <figure class="rc-shot rc-shot-left">
-        <div class="rc-shot-frame">
-          <ProductImage path="crm-followup-plans" alt="RealtorCRM email follow-up dashboard showing Stay in touch and 30 days after closing with triggers and sending limits" sizes="(max-width: 1000px) 94vw, (max-width: 1280px) 51vw, 620px" />
-        </div>
-      </figure>
-      <div class="rc-spotlight-copy">
-        <span class="eyebrow">FOLLOW-UPS &amp; EMAIL COMMUNICATION</span>
-        <h2 id="followup-title">Follow up on time, and step in on reply.</h2>
-        <p class="rc-section-intro">Start from ready-made sequences for new leads, past clients, and referrals — sent from your own Gmail.</p>
-        <ol class="rc-timeline">
-          <li class="rc-timeline-item">
-            <span class="rc-step-num" aria-hidden="true">1</span>
-            <div>
-              <h3>Connect your Gmail</h3>
-              <p>Link your personal Gmail mailbox so follow-ups come from your own address, with automatic fallback delivery.</p>
-            </div>
-          </li>
-          <li class="rc-timeline-item">
-            <span class="rc-step-num" aria-hidden="true">2</span>
-            <div>
-              <h3>Start from ready-made sequences</h3>
-              <p>Starter packs for new leads, past clients, and referrals, triggered by stage changes or follow-up dates. Edit the words, or send as-is.</p>
-            </div>
-          </li>
-          <li class="rc-timeline-item">
-            <span class="rc-step-num" aria-hidden="true">3</span>
-            <div>
-              <h3>Auto-Stop on Reply or Unsubscribe</h3>
-              <p>Sequences pause automatically when a contact replies or unsubscribes so you can step in.</p>
-            </div>
-          </li>
-        </ol>
       </div>
     </div>
   </section>
-
-  <section class="section rc-cta-section" id="access" aria-labelledby="access-title">
-    <div class="wrap">
-      <div class="rc-cta">
-        <h2 id="access-title">Your next opportunity starts with better follow-up.</h2>
-        <p>Stay organized, respond with clarity, and keep your real estate work moving. RealtorCRM is free during early access, organize your contacts, deals, tasks, and follow-ups in one place.</p>
-        <div class="rc-actions rc-cta-actions">
-          <a class="btn rc-btn-light" href="#access" data-crm-link="signup">Get Started with RealtorCRM</a>
-          <a class="btn rc-btn-ghost" href="#features">Explore Features</a>
-        </div>
-        <p class="rc-access-note">Sign up or log in in the RealtorCRM app, your account and workspace are created there. This website never asks for your password. Your contacts stay yours — export everything, any time.</p>
+  <section class="setup bounds band" id="lead-deal-management">
+    <p class="label">Getting started</p>
+    <h2>Bring your existing contacts with you</h2>
+    <ol>
+      <li><h3>Import your list</h3><p>Upload a CSV or Excel file, or connect Google Sheets. Check the names, emails and phone numbers before importing.</p></li>
+      <li><h3>Organize your pipeline</h3><p>Separate buyers, sellers and past clients. Give active deals the stages you use in your business.</p></li>
+      <li><h3>Connect your inbox</h3><p>Link Gmail or Outlook. Choose a starter plan, edit the wording and review the timing before activation.</p></li>
+    </ol>
+    <a class="jump" href="../contact/">Get help with your import →</a>
+  </section>
+  <section class="compare band">
+    <div class="bounds">
+      <h2>What changes when you leave the spreadsheet?</h2>
+      <table aria-label="Typical spreadsheet tasks compared with RealtorCRM">
+        <thead><tr><th scope="col">Task</th><th scope="col">Typical spreadsheet</th><th scope="col">RealtorCRM</th></tr></thead>
+        <tbody>{comparison.map(([task,before,after])=><tr><th scope="row">{task}</th><td>{before}</td><td>{after}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+  <section id="access" class="access band">
+    <div class="bounds columns">
+      <div><p class="label">Early access</p><h2>Start with your next client.</h2><p>Manage contacts, track deals, schedule follow-ups and review your commissions in one workspace.</p></div>
+      <div class="offer">
+        <p><strong>$0</strong> during early access</p>
+        <a class="primary" href="https://realtorcrm.everyrealestatecalculator.com/?mode=create" data-crm-link="signup">Get free early access <span aria-hidden="true">→</span></a>
+        <small>No credit card required</small>
       </div>
     </div>
   </section>
-
-  <section class="section rc-faq" id="faq" aria-labelledby="faq-title">
-    <div class="wrap">
-      <div class="rc-faq-head">
-        <span class="eyebrow">COMMON QUESTIONS</span>
-        <h2 id="faq-title">Frequently Asked <strong>Questions</strong></h2>
-      </div>
-      <div class="rc-faq-list">
-        <details class="rc-faq-item">
-          <summary>
-            <span>Is RealtorCRM free during early access?</span>
-            <span class="rc-faq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
-          </summary>
-          <div class="rc-faq-body">
-            <p>Free during early access &mdash; organize contacts, deals, tasks, and automated follow-ups with no credit card required.</p>
-          </div>
-        </details>
-        <details class="rc-faq-item">
-          <summary>
-            <span>Can I import my existing contacts from CSV, Excel, or Google Sheets?</span>
-            <span class="rc-faq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
-          </summary>
-          <div class="rc-faq-body">
-            <p>Upload CSV or Excel spreadsheets with automatic column mapping, or connect Google Sheets to bring your active buyer and seller list straight in.</p>
-          </div>
-        </details>
-        <details class="rc-faq-item">
-          <summary>
-            <span>Do automated follow-ups send from my own Gmail or Outlook?</span>
-            <span class="rc-faq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
-          </summary>
-          <div class="rc-faq-body">
-            <p>Connect your Gmail or Outlook mailbox so replies land directly in your inbox, with built-in fallback delivery if a connected mailbox is unavailable.</p>
-          </div>
-        </details>
-        <details class="rc-faq-item">
-          <summary>
-            <span>Does it work on my phone without an app-store download?</span>
-            <span class="rc-faq-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
-          </summary>
-          <div class="rc-faq-body">
-            <p>RealtorCRM runs cleanly in any mobile browser and can be installed directly to your home screen as a lightweight web app.</p>
-          </div>
-        </details>
-      </div>
-      <p class="rc-faq-note">Need help migrating a larger contact list or team setup? <a href="../contact/">Send us a message <span aria-hidden="true">&rarr;</span></a></p>
-    </div>
+  <section class="questions bounds band columns" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <div>{faqs.map(([question,answer])=><details><summary>{question}</summary><p>{answer}</p></details>)}</div>
   </section>
 </main>
 </BaseLayout>

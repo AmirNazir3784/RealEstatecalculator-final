@@ -24,7 +24,7 @@ const published = registry.filter((t) => t.status === 'published');
 // ---------------------------------------------------------------------------
 const homeHtml = read('index.html');
 const homeCss = read('assets/home.css');
-for (const [page, expected] of [['index.html',4], ['real-estate-crm/index.html',2], ['about/index.html',1]]) {
+for (const [page, expected] of [['index.html',0], ['real-estate-crm/index.html',5], ['about/index.html',1]]) {
   const images = read(page).match(/<img [^>]*fetchpriority="low"[^>]*>/g) || [];
   equal(page+' responsive product images',images.length,expected);
   for (const img of images) {
@@ -84,20 +84,22 @@ liveHome.ids['home-search-form'].fire('submit', { preventDefault() {} });
 equal('homepage search submit jumps to top match', liveHome.getAssignedUrl(), 'cap-rate-calculator/');
 
 const main = homeHtml.split('<main id="main">')[1].split('</main>')[0];
-equal('homepage sections order', [...main.matchAll(/<section class="([^"]+)"/g)].map(m=>m[1]), ['hero frame','workflow','features frame','example','calculators','questions frame','closing']);
+equal('homepage sections order', [...main.matchAll(/<section class="([^"]+)"/g)].map(m=>m[1]), ['hero frame','calculators','benefits frame','reading','questions frame','closing']);
 equal('consistent signup actions', (main.match(/data-crm-link="signup" href="real-estate-crm\/#access"/g)||[]).length,2);
 check('CRM details and calculator directory', main.includes('href="real-estate-crm/"') && main.includes('href="tools/"'));
-check('native demo with captions and no secondary links', /<video [^>]*controls[^>]*preload="none"/.test(main) && main.includes('kind="captions"') && main.includes('src="video/realtorcrm-tour.mp4"') && !/Video summary|Open video/.test(main) && main.includes("crm-followup-plans.webp"));
+check('native demo with captions and no secondary links', /<video [^>]*controls[^>]*preload="none"/.test(main) && main.includes('kind="captions"') && main.includes('src="video/realtorcrm-tour.mp4"') && !/Video summary|Open video/.test(main) && !main.includes("crm-followup-plans.webp"));
 check('tour has matching schema', homeHtml.includes('VideoObject') && homeHtml.includes('PT35S'));
 for (const file of ['realtorcrm-tour.mp4','tour.vtt','poster.webp','today.webp','deals.webp']) check('tour asset '+file, fs.statSync(path.join(root,'video',file)).size>100);
-equal('five workflow steps', (main.match(/<li>/g)||[]).length,5);
-equal('three product features', (main.match(/<article /g)||[]).length,3);
+const guides = main.split('class="guides"')[1].split('</div>')[0];
+equal('three guide previews', (guides.match(/<a /g)||[]).length,3);
+for(const [,url] of guides.matchAll(/href="([^"]+)"/g)) check('guide destination '+url,fs.existsSync(path.join(root,url,'index.html')));
+equal('three product features', (main.match(/<article\b/g)||[]).length,3);
 const caseLinks = [...main.split('class="popular"')[1].split('</div>')[0].matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
 const publishedUrls = Array.from(published, t=>t.publicUrl);
 equal('six distinct calculators', new Set(caseLinks).size, 6);
 for (const l of caseLinks) check('published calculator '+l, publishedUrls.includes(l));
-equal('FAQ count', (main.split('id="faq-title"')[1].match(/<details>/g)||[]).length,6);
-check('homepage FAQ access terms', main.includes('All 30 calculators are free to use') && main.includes('free during early access'));
+equal('FAQ count', (main.split('id="faq-title"')[1].match(/<details>/g)||[]).length,5);
+check('homepage FAQ access terms', main.includes('All '+published.length+' calculators are free to use') && main.includes('free during early access'));
 for (const w of [1000, 760, 540]) check(`home CSS breakpoint ${w}px`, homeCss.includes(`max-width:${w}px`));
 check('home CSS touch & menu safeguards', homeCss.includes('grid-template-columns:minmax(0,1fr)') && homeCss.includes('min-height:48px') && homeCss.includes('max-height:calc(100dvh - 68px);overflow-y:auto'));
 check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtml.indexOf('assets/home.js'));
@@ -200,8 +202,8 @@ const SEO_PAGES = [
 const seenTitles = new Set();
 const seenDescs = new Set();
 const expectedTitles = new Map([
-  ['index.html', 'Real Estate CRM for Solo Agents | RealtorCRM'],
-  ['real-estate-crm/index.html', 'RealtorCRM | CRM for Real Estate Agents'],
+  ['index.html', 'RealtorCRM and Free Real Estate Calculators'],
+  ['real-estate-crm/index.html', 'Real Estate CRM for Solo Agents | RealtorCRM'],
   ['about/index.html', 'Free real estate calculators | Every Real Estate Calculator'],
   ['contact/index.html', 'Contact | Every Real Estate Calculator'],
   ['resources/index.html', 'Resources | Every Real Estate Calculator'],
@@ -279,8 +281,24 @@ check('contact draft clears on edit', cIds['enquiry-draft'].value === '' && cIds
 
 // RealtorCRM landing page & About editorial page
 const crmHtml = read('real-estate-crm/index.html');
+const productUrl = 'https://everyrealestatecalculator.com/real-estate-crm/';
+const schemaFor = (html,type) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  .map(match=>JSON.parse(match[1])).find(item=>item['@type']===type);
+const software = schemaFor(crmHtml,'SoftwareApplication');
+const tourVideo = schemaFor(homeHtml,'VideoObject');
+check('homepage links directly to tour', main.includes('href="real-estate-crm/#features"') && crmHtml.includes('id="features"'));
+check('tour identifies product', tourVideo.about['@id']===software['@id'] && software.url===productUrl && tourVideo.uploadDate);
+equal('software preview count', software.featureList.length, 6);
+for (const [html,url] of [[homeHtml,'https://everyrealestatecalculator.com/'],[crmHtml,productUrl]]) {
+  check(url+' canonical and social URL',html.includes('rel="canonical" href="'+url+'"') && html.includes('property="og:url" content="'+url+'"'));
+  equal(url+' FAQ count',schemaFor(html,'FAQPage').mainEntity.length,(html.match(/<details>/g)||[]).length);
+}
 check('realtorcrm early access & screenshots', crmHtml.includes('Free during early access') && crmHtml.includes('RealtorCRM is free during early access') && crmHtml.includes('crm-leads-contacts.webp') && crmHtml.includes('crm-followup-plans.webp') && !crmHtml.includes('RealtorCRM Product Demo') && !crmHtml.includes('Add your product video or screenshots here'));
-check('realtorcrm CTAs & structure', crmHtml.includes('REALTORCRM · BUILT FOR REAL ESTATE AGENTS') && crmHtml.includes('rc-media-frame') && [...crmHtml.matchAll(/data-crm-link="signup"[^>]*>Get Started(?: Free| with RealtorCRM)/g)].length === 2);
+check('realtorcrm CTAs & structure', (crmHtml.match(/data-crm-link="signup"[^>]*>Get free early access/g)||[]).length === 2 &&
+  ['how-it-works','lead-deal-management','access','faq-title'].every(id=>crmHtml.includes('id="'+id+'"')));
+for (const view of ['today','contacts','deals','calendar','followups','reports']) {
+  check('CRM preview '+view, crmHtml.includes('aria-controls="view-'+view+'"') && crmHtml.includes('id="view-'+view+'"'));
+}
 
 const aboutHtml = read('about/index.html');
 const aboutMain = aboutHtml.match(/<main\b[\s\S]*?<\/main>/)[0];
