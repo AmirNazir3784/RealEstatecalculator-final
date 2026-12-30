@@ -18,7 +18,12 @@ const { base, currentNav = '' } = Astro.props;
     </a>
     <Navigation base={base} currentNav={currentNav} />
     <div class="nav-buttons">
-      <a class="btn btn-primary btn-small" href={`${base}real-estate-crm/`} data-crm-link="login">Sign in to RealtorCRM <span aria-hidden="true">↗</span></a>
+      {Astro.url.pathname === '/' ? (
+        <>
+          <a href="real-estate-crm/" data-crm-link="login" aria-label="Sign in to RealtorCRM">Sign in</a>
+          <a class="btn btn-primary btn-small" href="real-estate-crm/#access" data-crm-link="signup" aria-label="Sign up for RealtorCRM">Sign up free</a>
+        </>
+      ) : (<a class="btn btn-primary btn-small" href={`${base}real-estate-crm/`} data-crm-link="login">Sign in to RealtorCRM <span aria-hidden="true">↗</span></a>)}
     </div>
     <button class="menu-toggle" type="button" aria-controls="site-menu" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true">☰</span></button>
   </div>

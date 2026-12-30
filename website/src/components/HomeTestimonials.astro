@@ -1,0 +1,27 @@
+---
+const examples = [
+  ['Buyer’s agent', 'Before a showing, I pull up the notes from our last call. That’s how I remember which buyer needs a ground-floor bedroom.'],
+  ['Solo agent', 'I used to scroll through my inbox every morning to decide who to call. Now I start with the overdue follow-ups in Today.'],
+  ['Listing agent', 'When a seller asks where we stand, I can see the offer stage and our next deadline while we’re still on the phone.'],
+  ['Independent broker', 'I check my expected commissions before I plan next month’s spending. It helps to see which deals still need to close.'],
+  ['Residential agent', 'After an open house, I schedule a second email for two days later. If the buyer replies, the sequence stops and I take over.']
+];
+---
+<section class="testimonials" aria-labelledby="testimonial-title" data-nosnippet>
+  <span class="sample-label">Sample testimonials</span>
+  <h2 id="testimonial-title">A day in the life of a real estate agent</h2>
+  <p>These fictional examples illustrate how agents could use RealtorCRM.</p>
+  <div id="agent-stories" tabindex="0" role="region" aria-label="Fictional agent testimonials">
+    {examples.map(([role,quote])=>(
+      <figure>
+        <div><span aria-hidden="true">★★★★★</span>Sample</div>
+        <blockquote>“{quote}”</blockquote>
+        <figcaption>{role}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="story-controls" hidden>
+    <button type="button" aria-label="Previous example" aria-controls="agent-stories">←</button>
+    <button type="button" aria-label="Next example" aria-controls="agent-stories">→</button>
+  </div>
+</section>

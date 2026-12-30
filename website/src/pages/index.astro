@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeRealtorCrm from '../components/HomeRealtorCrm.astro';
+import HomeTestimonials from '../components/HomeTestimonials.astro';
 
 import { tools } from '../data/published-tools';
 
@@ -41,9 +42,9 @@ const transcript = 'An animated tour opens on Alex’s dashboard. A buyer named 
 <main id="main">
   <section class="hero frame" aria-labelledby="hero-title">
     <div>
-      <p class="wordmark">Realtor<span>CRM</span></p>
-      <h1 id="hero-title">Know exactly who to follow up with <span>today.</span></h1>
-      <p>A real estate CRM for solo agents. Organize leads, automate Gmail follow-ups and track deals from the first conversation to closing.</p>
+      <p class="wordmark">Realtor<span>CRM</span><small>Early access</small></p>
+      <h1 id="hero-title">Know who to follow up with <span>today.</span></h1>
+      <p>A real estate CRM for solo agents. Track deals, schedule follow-ups and see who needs a call today.</p>
       <div class="actions">
         <a class="start" data-crm-link="signup" href="real-estate-crm/#access">Get free early access <span aria-hidden="true">→</span></a>
         <a href="real-estate-crm/#features">Explore features <span aria-hidden="true">→</span></a>
@@ -52,11 +53,10 @@ const transcript = 'An animated tour opens on Alex’s dashboard. A buyer named 
     </div>
     <figure>
       <div class="player">
-        <video id="tour" controls playsinline preload="none" width="1280" height="720" poster="video/poster.webp" aria-label="RealtorCRM product tour">
+        <video id="tour" controls muted loop playsinline preload="none" width="1280" height="720" poster="video/poster.webp" aria-label="RealtorCRM product tour">
           <source src="video/realtorcrm-tour.mp4" type="video/mp4" />
           <track kind="captions" src="video/tour.vtt" srclang="en" label="English" />
         </video>
-        <button id="play-tour" type="button" hidden><span>▶ &nbsp; Watch the demo &nbsp; · &nbsp; 0:35</span></button>
       </div>
       <p id="tour-error" role="status" hidden>Playback failed. Please reload the page and try again.</p>
     </figure>
@@ -85,6 +85,7 @@ const transcript = 'An animated tour opens on Alex’s dashboard. A buyer named 
     </div>
   </section>
   <HomeRealtorCrm />
+  <HomeTestimonials />
   <section class="reading" aria-labelledby="guides-title">
     <div class="frame">
       <div class="reading-head"><h2 id="guides-title">Real estate guides</h2><a href="resources/">All resources →</a></div>

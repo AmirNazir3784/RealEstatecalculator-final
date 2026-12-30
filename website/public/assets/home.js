@@ -104,34 +104,57 @@
 (function () {
   const tour = document.getElementById('tour');
   if (!tour) return;
-  const button = document.getElementById('play-tour');
   const error = document.getElementById('tour-error');
   function track(event, placement) {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({event, placement});
   }
   function failed() {
-    button.hidden = true;
-    tour.controls = true;
+    if (!error.hidden) return;
     error.hidden = false;
     track('crm_demo_error', 'hero');
   }
-  tour.controls = false;
-  button.hidden = false;
-  button.addEventListener('click', () => {
-    button.hidden = true;
-    tour.controls = true;
-    tour.focus();
-    tour.play().catch(() => { if (error.hidden && tour.paused) failed(); });
-  });
   tour.querySelector('source').addEventListener('error', failed);
   tour.addEventListener('error', () => { if (error.hidden) failed(); });
   tour.addEventListener('playing', () => {
     error.hidden = true;
     track('crm_demo_start', 'hero');
   }, {once: true});
-  tour.addEventListener('ended', () => track('crm_demo_complete', 'hero'));
+  // Looping video skips the ended event. Count the first pass only.
+  function checkProgress() {
+    if (tour.currentTime >= tour.duration - 0.3) {
+      track('crm_demo_complete', 'hero');
+      tour.removeEventListener('timeupdate', checkProgress);
+    }
+  }
+  tour.addEventListener('timeupdate', checkProgress);
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
+    tour.muted = true;
+    // Native controls remain available if the browser blocks autoplay.
+    tour.play().catch(() => { if (tour.error) failed(); });
+  }
   document.querySelectorAll('main [data-crm-link="signup"]').forEach(link => {
     link.addEventListener('click', () => track('crm_signup_click', link.closest('.hero') ? 'hero' : 'closing'));
   });
+})();
+
+(function () {
+  const row = document.getElementById('agent-stories');
+  if (!row) return;
+  const controls = row.nextElementSibling;
+  const [prev, next] = controls.querySelectorAll('button');
+  function update() {
+    prev.disabled = row.scrollLeft < 1;
+    next.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
+  }
+  function move(direction) {
+    const step = row.children[1].offsetLeft - row.children[0].offsetLeft;
+    row.scrollBy({left: direction * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  }
+  prev.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  row.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  controls.hidden = false;
+  update();
 })();

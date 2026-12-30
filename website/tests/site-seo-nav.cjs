@@ -84,9 +84,11 @@ liveHome.ids['home-search-form'].fire('submit', { preventDefault() {} });
 equal('homepage search submit jumps to top match', liveHome.getAssignedUrl(), 'cap-rate-calculator/');
 
 const main = homeHtml.split('<main id="main">')[1].split('</main>')[0];
-equal('homepage sections order', [...main.matchAll(/<section class="([^"]+)"/g)].map(m=>m[1]), ['hero frame','calculators','benefits frame','reading','questions frame','closing']);
+equal('homepage sections order', [...main.matchAll(/<section class="([^"]+)"/g)].map(m=>m[1]), ['hero frame','calculators','benefits frame','testimonials','reading','questions frame','closing']);
+check('fictional samples disclosed and excluded from snippets', /<section class="testimonials"[^>]*data-nosnippet/.test(main) && main.includes('These fictional examples') && !/aggregateRating|"@type":"Review"/i.test(homeHtml));
 equal('consistent signup actions', (main.match(/data-crm-link="signup" href="real-estate-crm\/#access"/g)||[]).length,2);
 check('CRM details and calculator directory', main.includes('href="real-estate-crm/"') && main.includes('href="tools/"'));
+check('inline muted looping tour without overlay', /<video [^>]*muted loop playsinline/.test(main) && !main.includes('id="play-tour"'));
 check('native demo with captions and no secondary links', /<video [^>]*controls[^>]*preload="none"/.test(main) && main.includes('kind="captions"') && main.includes('src="video/realtorcrm-tour.mp4"') && !/Video summary|Open video/.test(main) && !main.includes("crm-followup-plans.webp"));
 check('tour has matching schema', homeHtml.includes('VideoObject') && homeHtml.includes('PT35S'));
 for (const file of ['realtorcrm-tour.mp4','tour.vtt','poster.webp','today.webp','deals.webp']) check('tour asset '+file, fs.statSync(path.join(root,'video',file)).size>100);
@@ -249,7 +251,12 @@ for (const page of SEO_PAGES) {
   const navCrm = [...hdr.matchAll(/<a [^>]*>RealtorCRM<\/a>/g)];
   equal(`${page}: header RealtorCRM nav link`, navCrm.length, 1);
   check(`${page}: RealtorCRM nav targets details page`, !navCrm[0][0].includes('data-crm-link') && /href="((?:\.\.\/)*real-estate-crm\/)"/.test(navCrm[0][0]));
-  equal(`${page}: 2 Sign in CTAs`, [...hdr.matchAll(/<a [^>]*data-crm-link="login"[^>]*>\s*Sign in to RealtorCRM/g)].length, 2);
+  if (page === 'index.html') {
+    equal('home desktop and mobile login links', (hdr.match(/data-crm-link="login"/g)||[]).length, 2);
+    check('home signup link', hdr.includes('data-crm-link="signup" aria-label="Sign up for RealtorCRM"'));
+  } else {
+    equal(`${page}: 2 Sign in CTAs`, [...hdr.matchAll(/<a [^>]*data-crm-link="login"[^>]*>\s*Sign in to RealtorCRM/g)].length, 2);
+  }
 }
 
 check('sitemap & robots present', fs.existsSync(path.join(root, 'sitemap.xml')) && fs.existsSync(path.join(root, 'robots.txt')));
@@ -317,7 +324,7 @@ for (const name of ['property-planning.webp', 'property-planning-720.webp']) {
 // 4. Shared calculator menu & Header / Page Fingerprint Locks (from w8.cjs)
 // ---------------------------------------------------------------------------
 const frozenHeaders = {
-  'index.html': 'b4a0448bfc2c6ce9a62e5f9cd7234958c2ed382aa716f8ffe0c831fcef735830',
+  'index.html': 'd39d739899e3c2c3179abbf216588fb9b0ab28d9ec69b5a76dcf710dca881b98',
   'about/index.html': '8e96185b31b64596d2687fe917dc8720caef30104ef5981276db6a697884d99f',
   'contact/index.html': '40474a4e9bac75308e314db478772656886198aa55e15e5d297017e9419b99e9',
   'resources/index.html': '6fb295afda6b800b8df305aba732af654e787e2497aa25942433b3881bc7e7ac',
