@@ -8,15 +8,15 @@ const canonical = 'https://everyrealestatecalculator.com/bridge-loan-calculator/
 
 <CalculatorLayout
   extraScripts={['../assets/article-sidebar.js']}
-  title="Bridge Loan Calculator | Every Real Estate Calculator"
-  description="Free Bridge Loan Calculator: estimate equity borrowing, interest-only monthly cost and net proceeds after selling your home. Worked example, no signup."
+  title="Bridge Loan Calculator | Interest, Fees and LTV"
+  description="Calculate a residential or commercial bridge loan. Compare interest and fees over 3, 6, 9 and 12 months, check LTV and estimate net proceeds."
   canonical={canonical}
   stickyLabel="Estimated bridge loan"
   stickyValue="$160,000"
   bodyClass="bridge-page"
   includeToolsCss={false}
   includeCalculatorCss={false}
-  extraStyles={['../assets/tools.css', '../bridge-loan-calculator/calculator.css']}
+  extraStyles={['../assets/tools.css', '../bridge-loan-calculator/calculator.css', '../assets/loan-scenarios.css']}
   calculatorScript="../bridge-loan-calculator/calculator.js"
   structuredData={createBridgeLoanCalculatorSchema(canonical)}
 >

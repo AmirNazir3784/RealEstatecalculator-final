@@ -15,19 +15,15 @@
       if (b && b.setAttribute) b.setAttribute('aria-pressed', id === activeId ? 'true' : 'false');
     });
   }
-  function banner(text) {
-    return;
-  }
   var lastCopy = '';
-  function emptyState(headlineId, verdict, sub, note) {
-    set(headlineId, '\u2014');
+  function emptyState(note) {
+    set('headline-value', '\u2014');
     set('sticky-value', '\u2014');
     set('validation-note', note || '');
     var empty = el('result-empty');
     var body = el('result-body');
     if (empty) empty.hidden = false;
     if (body) body.hidden = true;
-    banner('');
     lastCopy = '';
   }
   function showBody() {
@@ -50,6 +46,7 @@
   }
   typeChip('type-residential', 27.5, 25);
   typeChip('type-commercial', 39, 20);
+  var fields = document.querySelectorAll('#cost-segregation-form input');
   function run() {
     var price = Math.max(val('price'), 0);
     var landPct = Math.min(Math.max(val('land-pct'), 0), 100);
@@ -59,18 +56,29 @@
     var studyCost = Math.max(val('study-cost'), 0);
     var life = Math.max(val('building-life'), 0);
     var stateRate = Math.min(Math.max(val('state-tax-rate'), 0), 100);
+    var month = val('service-month');
+    var regularRate = val('regular-rate');
+    if (!Number.isInteger(month) || month < 1 || month > 12 || regularRate < 0 || regularRate > 100 ||
+        taxRate + stateRate > 100 || Array.prototype.some.call(fields, function (input) {
+          return input.value === '' || Number(input.value) < Number(input.getAttribute('min')) ||
+            Number(input.value) > Number(input.getAttribute('max'));
+        })) {
+      emptyState('Check the month, amounts and percentages. Combined rates cannot exceed 100%.');
+      return;
+    }
     if (price <= 0 || life <= 0) {
-      emptyState('headline-value', 'Add a purchase price and building life',
-        'Your estimated year-one tax saving appears as soon as those are in.',
-        'Enter a purchase price and building life above zero.');
+      emptyState('Enter a purchase price and building life above zero.');
       return;
     }
     showBody();
     var basis = price * (1 - landPct / 100);
     var reclassified = basis * reclassifiedPct / 100;
     var bonusAmount = reclassified * bonusPct / 100;
-    var withoutStudy = basis / life;
-    var withStudy = bonusAmount + (basis - reclassified) / life;
+    var buildingRate = (12.5 - month) / (12 * life);
+    var withoutStudy = basis * buildingRate;
+    var regular = (reclassified - bonusAmount) * regularRate / 100;
+    var straightLine = (basis - reclassified) * buildingRate;
+    var withStudy = bonusAmount + regular + straightLine;
     var extra = withStudy - withoutStudy;
     var combinedRate = taxRate + stateRate;
     var saving = extra * combinedRate / 100;
@@ -81,26 +89,21 @@
     set('row-without', usd(withoutStudy));
     set('row-extra', usd(extra));
     set('row-saving', usd(saving));
-    var straightLine = (basis - reclassified) / life;
+    set('row-cost', usd(studyCost));
+    set('row-net', usd(net));
     var barTotal = Math.max(withStudy, 1);
     seg('seg-1', bonusAmount / barTotal);
-    seg('seg-2', 0);
+    seg('seg-2', regular / barTotal);
     seg('seg-3', straightLine / barTotal);
-    if (net < 0) {
-      banner('The study costs more than the estimated year-one saving \u2014 net benefit is ' +
-        usd(net) + '. The deduction may still pay off over later years.');
-    } else {
-      banner('');
-    }
     set('tile-basis', usd(basis));
     set('tile-reclassified', usd(reclassified));
     set('tile-extra', usd(extra));
     set('tile-return', studyCost > 0 ? (saving / studyCost).toFixed(2) + '\u00d7' : '\u2014');
-    lastCopy = 'Cost Segregation Calculator\nEstimated year-one tax saving: ' + usd(saving) +
+    lastCopy = 'Cost Segregation Calculator\nService month: ' + month + ' | Bonus: ' + bonusPct + '% | Regular rate: ' + regularRate + '%\nEstimated year-one tax saving if usable: ' + usd(saving) +
       '\nNet benefit ' + usd(net) + ' after a ' + usd(studyCost) + ' study' +
       '\nYear-1 deduction with study: ' + usd(withStudy) + ' | without: ' + usd(withoutStudy) +
       ' | extra: ' + usd(extra) + '\nDepreciable basis: ' + usd(basis) + ' | Reclassified: ' +
-      usd(reclassified) + ' | Return on study cost: ' +
+      usd(reclassified) + ' | Tax saving / fee: ' +
       (studyCost > 0 ? (saving / studyCost).toFixed(2) + '\u00d7' : '\u2014');
   }
 

@@ -1,18 +1,38 @@
 ---
 import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+const rentalQuestions = [
+  [
+    "What rent covers my monthly costs?",
+    "The sample needs about $1,979 in scheduled monthly rent to cover vacancy, expenses and financing. The break-even amount changes with your inputs."
+  ],
+  [
+    "What vacancy rate should I use?",
+    "Start with actual vacancy records for the property or similar rentals. One empty month in a year is about 8.33%. Try that figure and see how the monthly result changes."
+  ],
+  [
+    "Does the monthly estimate include repairs?",
+    "Maintenance is a percentage of scheduled rent. For a separate replacement reserve, add a monthly amount under other expenses. Avoid counting the same repair twice."
+  ],
+  [
+    "How do cap rate and cash-on-cash return differ?",
+    "Cap rate divides annual operating income by the property price. Cash-on-cash return divides annual cash flow after the mortgage by your down payment and closing costs."
+  ]
+];
 ---
 
 <CalculatorLayout
   extraScripts={['../assets/article-sidebar.js']}
   title="Rental Property Calculator: Rental Income, ROI and Investment"
-  description="Rental property calculator: cash flow, NOI, cap rate and cash-on-cash from price, rent and expenses."
+  description="Estimate monthly rental income after vacancy, maintenance, taxes, management and mortgage payments. Check annual cash flow, cap rate and break-even rent."
   canonical="https://everyrealestatecalculator.com/rental-property-calculator/"
   stickyLabel="Monthly cash flow"
   stickyId="sticky-value"
   stickyValue="+$182"
-  structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a good cap rate for a rental property?", "acceptedAnswer": {"@type": "Answer", "text": "There is no single good figure, because cap rate prices risk as well as income. Guides commonly cite 5% to 10%, and a property at the top of that range usually carries more vacancy, condition or location risk. The example cap rate of 6.86% is mid-range by that yardstick."}}, {"@type": "Question", "name": "What cash-on-cash return should I aim for?", "acceptedAnswer": {"@type": "Answer", "text": "Many investors cite 8% to 12% as a first-year target, but the right hurdle depends on your alternatives and how much growth you expect. The default deal returns 3.23% in cash, so it would fail that screen despite positive monthly income. A lower purchase price moves this figure fastest, because it cuts both the loan and the cash invested."}}, {"@type": "Question", "name": "What vacancy rate should I use?", "acceptedAnswer": {"@type": "Answer", "text": "Use a figure from your own market if you have one, and test 5% to 8% if you do not. The default uses 5%, which removes $110 a month from the $2,200 rent. If the deal only works at zero vacancy, it does not work."}}, {"@type": "Question", "name": "What is the difference between cap rate and cash-on-cash return?", "acceptedAnswer": {"@type": "Answer", "text": "Cap rate divides NOI by the purchase price and ignores financing, so it compares properties fairly. Cash-on-cash return divides annual cash flow after the mortgage by the cash you invested, so it measures your loan as well as the building. The example shows both effects at once: 6.86% cap rate, 3.23% cash-on-cash."}}]}}
+  structuredData={{'@context':'https://schema.org', '@type':'FAQPage', mainEntity:rentalQuestions.map(([name,text]) => ({
+    '@type':'Question', name, acceptedAnswer:{'@type':'Answer',text}
+  }))}}
 >
-<section class="page-hero"><div class="wrap"><h1>Rental Property Calculator</h1><p>Rental property calculator: what a rental leaves you each month.</p></div>
+<section class="page-hero"><div class="wrap"><h1>Rental Property Calculator</h1><p>See how much rent you keep after vacancy, operating expenses and mortgage payments.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="rental-property-form" novalidate>
@@ -28,7 +48,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="preset-label">Expense presets</p><div class="preset-row" role="group" aria-label="Expense presets"><button class="preset-chip" id="preset-typical" type="button" aria-pressed="true">Typical</button><button class="preset-chip" id="preset-low" type="button" aria-pressed="false">Low-cost</button><button class="preset-chip" id="preset-high" type="button" aria-pressed="false">High-cost / HOA</button><button class="preset-chip" id="preset-none" type="button" aria-pressed="false">No expenses</button></div>
 <div class="form-grid">
 <div class="form-field"><label for="rent">Monthly rent</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="rent" type="number" min="0" max="1000000000000" step="10" value="2200"></span><small class="field-helper">Rent charged per month.</small></div>
-<div class="form-field"><label for="vacancy-pct">Vacancy rate</label><span class="input-unit"><input class="field" id="vacancy-pct" type="number" min="0" max="100" step="0.5" value="5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of rent lost to empty months.</small></div>
+<div class="form-field"><label for="vacancy-pct">Vacancy rate</label><span class="input-unit"><input class="field" id="vacancy-pct" type="number" min="0" max="100" step="0.01" value="5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of rent lost to empty months.</small></div>
 <div class="form-field"><label for="property-tax">Property tax</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="property-tax" type="number" min="0" max="1000000000000" step="100" value="3000"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Per year.</small></div>
 <div class="form-field"><label for="insurance">Insurance</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="insurance" type="number" min="0" max="1000000000000" step="100" value="1500"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Per year.</small></div>
 <div class="form-field"><label for="maintenance-pct">Maintenance</label><span class="input-unit"><input class="field" id="maintenance-pct" type="number" min="0" max="100" step="0.5" value="5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Share of rent set aside for repairs.</small></div>
@@ -36,7 +56,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </div></fieldset>
 <section class="advanced"><p class="advanced-static-title">Adjust HOA and other expenses</p><div class="form-grid">
 <div class="form-field"><label for="hoa">HOA dues</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="hoa" type="number" min="0" max="1000000000000" step="10" value="0"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Per month.</small></div>
-<div class="form-field"><label for="other-expenses">Other expenses</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="other-expenses" type="number" min="0" max="1000000000000" step="10" value="0"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Per month, anything not listed above.</small></div>
+<div class="form-field"><label for="other-expenses">Other expenses</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="other-expenses" type="number" min="0" max="1000000000000" step="0.01" value="0"><span class="unit-affix" aria-hidden="true">/ month</span></span><small class="field-helper">Per month, anything not listed above.</small></div>
 </div></section>
 </form>
 <p class="validation-note" id="validation-note" role="alert"></p>
@@ -47,12 +67,17 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p class="result-empty" id="result-empty" hidden>Add your details to see your estimate.</p>
 <div id="result-body">
 <p class="result-group">Where the rent goes</p>
-<div class="breakdown-track" role="img" aria-label="Monthly rent split between operating expenses, mortgage payment and cash flow"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="breakdown-track" role="img" aria-label="Monthly rent split between vacancy and operating expenses, mortgage payment and cash flow"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
 <div class="result-row"><span><i class="dot dot-teal" aria-hidden="true"></i>Monthly rent</span><b id="row-rent">$2,200</b></div>
-<div class="result-row"><span><i class="dot dot-gold" aria-hidden="true"></i>Operating expenses</span><b id="row-expenses">−$771</b></div>
+<div class="result-row"><span>Vacancy allowance</span><b id="row-vacancy">−$110</b></div>
+<div class="result-row"><span>Rent after vacancy</span><b id="row-collected">$2,090</b></div>
+<div class="result-row"><span><i class="dot dot-gold" aria-hidden="true"></i>Operating expenses</span><b id="row-expenses">−$661</b></div>
+<div class="result-row"><span>Monthly NOI</span><b id="row-net">$1,429</b></div>
 <div class="result-row"><span><i class="dot dot-navy" aria-hidden="true"></i>Mortgage payment (P&amp;I)</span><b id="row-mortgage">−$1,247</b></div>
 <div class="result-row result-row-total"><span>Monthly cash flow</span><b id="row-cashflow">+$182</b></div>
 <div class="result-tiles">
+<div class="result-tile"><span>Annual cash flow</span><b id="annual-net">+$2,179</b></div>
+<div class="result-tile"><span>Break-even rent</span><b id="minimum-rent">$1,979</b></div>
 <div class="result-tile"><span>Cap rate</span><b id="tile-cap-rate">6.86%</b></div>
 <div class="result-tile"><span>Cash-on-cash return</span><b id="tile-cash-on-cash">3.23%</b></div>
 <div class="result-tile"><span>NOI / year</span><b id="tile-noi">$17,148</b></div>
@@ -60,18 +85,19 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </div>
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <p class="copy-note" id="copy-note"></p>
-<a class="tool-btn tool-btn-outline result-cta" href="../cash-flow-calculator/">Run the full breakdown in the Cash Flow Calculator &rarr;</a>
+<a class="tool-btn tool-btn-outline result-cta" href="../property-investment-calculator/">Test lower rent and higher costs →</a>
 </div>
 </aside>
 </div></section>
 <section class="section"><div class="wrap content">
-<p>A rental property calculator answers the screening question behind every listing: if you buy at this price, with this loan, and collect this rent, what do you actually make each month and on the cash you put in? This tool combines the purchase, the loan, the rent and the running costs into one first-year picture. It reports monthly cash flow, net operating income (NOI), cap rate, cash-on-cash return, debt service coverage ratio (DSCR) and gross rent multiplier (GRM) together, because any one of those numbers on its own can flatter a weak deal.</p>
-<p><a href="#how-to-use-this-rental-property-calculator">Use the calculator</a> with your own price and rent, then read the worked example below to see how each result is built.</p>
+<h2 id="monthly-rental-income">How much monthly rental income will you keep?</h2>
+<p>Start with the rent in the lease. Allow for vacancy, subtract the recurring costs of running the property, then subtract principal and interest. The result is estimated monthly cash flow before income tax.</p>
+<div class="formula-box"><p><strong>Monthly cash flow</strong> = scheduled rent − vacancy allowance − operating expenses − mortgage payment</p></div>
 <h2 id="how-to-use-this-rental-property-calculator">How to use this rental property calculator</h2>
 <p>Start with the deal as advertised, then replace every hopeful figure with one you can defend. The defaults describe a $250,000 property bought with 25% down at 7% over 30 years and rented for $2,200 a month. Change any field and the results update from the same formulas shown further down this page.</p>
 <ol><li>Enter the purchase price, your down payment percentage, the interest rate and the loan term in years.</li><li>Add closing costs, because they form part of the cash you invest even though they never appear in the rent.</li><li>Enter the monthly rent you can support with comparable listings, not the highest rent on the street.</li><li>Set vacancy, maintenance and management as percentages, then add property tax and insurance as yearly amounts.</li><li>Read monthly cash flow first, then check cap rate, cash-on-cash return and DSCR before you judge the deal.</li></ol>
 <p>Quick mode keeps the first screen to the fields most buyers know: price, down payment, rate, term, rent, vacancy, tax and insurance. Maintenance at 5% of rent and management at 8% of rent are applied as labelled presets in that mode. Full mode makes those percentages editable and adds closing costs and HOA dues.</p>
-<p>If you only need the monthly figure, the <a href="../cash-flow-calculator/">monthly cash flow</a> tool isolates that one answer. This page is the wider screen: it shows whether the income, the price and the loan agree. A deal can show positive cash flow only because the down payment is large, and the cap rate exposes that immediately. For the monthly lines on their own, see a <a href="../how-to-calculate-cash-flow-on-a-rental-property/">rental cash flow example</a>.</p>
+<p>Follow the <a href="../how-to-calculate-cash-flow-on-a-rental-property/#step-by-step">rental cash flow walkthrough</a> to check each line. If you already know your monthly payment, use the <a href="../cash-flow-calculator/">cash flow calculator</a> to enter it directly.</p>
 <h2 id="formulas">The formulas behind the results</h2>
 <p>Rental property calculator results come from four building blocks: the loan payment, the collected rent, the operating expenses and the cash invested. Vacancy, maintenance and management are percentages of gross monthly rent in this tool. Property tax and insurance are entered per year and divided by 12, and HOA dues are entered per month.</p>
 <div class="table-scroll" tabindex="0"><table><thead><tr><th>Result</th><th>Formula</th></tr></thead><tbody><tr><td>Loan amount</td><td>Purchase price x (1 - down payment %)</td></tr><tr><td>Monthly payment</td><td>Loan x r x (1 + r)^n / ((1 + r)^n - 1), where r is the monthly rate and n is the number of payments</td></tr><tr><td>NOI per year</td><td>(Monthly rent - vacancy - operating expenses) x 12</td></tr><tr><td>Monthly cash flow</td><td>Monthly rent - vacancy - operating expenses - monthly payment</td></tr><tr><td>Cap rate</td><td>NOI / purchase price x 100</td></tr><tr><td>Cash-on-cash return</td><td>Annual cash flow / (down payment + closing costs) x 100</td></tr><tr><td>DSCR</td><td>NOI / (monthly payment x 12)</td></tr><tr><td>GRM</td><td>Purchase price / (monthly rent x 12)</td></tr></tbody></table></div>
@@ -80,22 +106,19 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <h2 id="worked-example">Worked example: a $250,000 rental</h2>
 <p>The default example buys at $250,000 with 25% down, which is $62,500, plus $5,000 of closing costs. The loan is $187,500 at 7% over 30 years, giving a principal and interest payment of $1,247.44 a month. Rent is $2,200 a month, vacancy is 5%, maintenance is 5% of rent and management is 8% of rent.</p>
 <div class="table-scroll" tabindex="0"><table><thead><tr><th>Monthly line</th><th>Amount</th></tr></thead><tbody><tr><td>Gross rent</td><td>$2,200.00</td></tr><tr><td>Vacancy at 5%</td><td>-$110.00</td></tr><tr><td>Property tax ($3,000 a year)</td><td>-$250.00</td></tr><tr><td>Insurance ($1,500 a year)</td><td>-$125.00</td></tr><tr><td>Maintenance at 5% of rent</td><td>-$110.00</td></tr><tr><td>Management at 8% of rent</td><td>-$176.00</td></tr><tr><td>NOI</td><td>$1,429.00</td></tr><tr><td>Mortgage payment</td><td>-$1,247.44</td></tr><tr><td>Monthly cash flow</td><td>$181.56</td></tr></tbody></table></div>
-<p>Annual NOI is $1,429 x 12 = $17,148, and the cap rate is $17,148 / $250,000 = 6.86%. Annual cash flow is $181.56 x 12 = $2,178.69, which on $67,500 invested is a cash-on-cash return of 3.23%. DSCR is $17,148 / ($1,247.44 x 12) = 1.15, and GRM is $250,000 / $26,400 = 9.5.</p>
-<p>Read that set of results as a whole rather than picking the friendliest line. The property earns a respectable 6.86% before financing, yet the 7% loan costs more than the cap rate, so leverage pulls the cash return down to 3.23%. The deal still pays $182 a month after every listed cost, but one empty month or one large repair wipes out a year of that margin.</p>
+<p>At $1,429 per month, annual NOI is $17,148. Divide by the $250,000 purchase price to get a 6.86% cap rate. Using the unrounded mortgage payment gives $2,178.69 annual cash flow, or 3.23% on $67,500 invested. The results panel rounds dollar figures for display.</p>
+<h3>What is the lowest rent that covers these costs?</h3>
+<p>Vacancy, maintenance and management use 18% of scheduled rent in this example. That leaves 82% to cover $375 of fixed costs and $1,247.44 in mortgage payments. Divide $1,622.44 by 0.82 for <strong>$1,978.59 in break-even rent</strong>. If percentage deductions reach 100%, increasing rent cannot cover any positive fixed costs.</p>
 <p>Rental property calculator results like these are a first-year snapshot, not a forecast. The tool does not assume rent growth, appreciation or a future sale price, because each of those guesses can rescue a deal on paper. Screen on income first, then decide how much weight to give growth.</p>
 <h2 id="reading-the-results">How to read cap rate, cash-on-cash and DSCR</h2>
-<p>Rental property calculator benchmarks help only when you know what each ratio leaves out. Competitor guides commonly cite cap rates of 5% to 10% for rental property, with the right figure depending on location, condition and tenant risk. A higher cap rate means more income per dollar of price, and it often also means the market sees more risk in that income. Compare cap rates between similar properties in the same area first.</p>
-<p>Cash-on-cash targets of 8% to 12% are also commonly cited by investors who want the first-year cash to justify tying up a deposit. The default example returns 3.23%, well under that band, even though its cap rate sits inside the usual range. That gap is the cost of borrowing at 7% against a 6.86% yield. Paying cash would remove the loan and make the cash return equal the cap rate, at the price of committing the full $250,000.</p>
-<p>DSCR below 1.00 means NOI does not cover the loan payments, so the owner funds the shortfall each month. Lenders commonly look for coverage around 1.20 to 1.25 on investment loans, although each lender sets its own floor. The example reaches 1.15, which covers the payment but leaves a thinner cushion than many lenders ask for. Raising the down payment improves DSCR and cash flow together, while quietly lowering the cash-on-cash return.</p>
-<p>Two screening rules sit beside these ratios and should stay in their place. The 1% rule asks whether monthly rent reaches 1% of the price; here rent is 0.88% of $250,000, so the deal falls short of that quick test. The 50% rule guesses that half the rent disappears into expenses before the mortgage, which would predict far higher costs than the itemised $771 a month used here. Rules of thumb sort listings quickly, and the itemised figures then decide.</p>
-<p>For a single-metric check on income against price, the <a href="../cap-rate-calculator/">cap rate calculator</a> isolates that ratio. A rental property calculator keeps the loan, the income and the cash in one frame instead. That wider view is what separates a rental income screen from a full ROI judgement on the deal.</p>
+<p>Cap rate measures income before financing. Compare properties using the same treatment of maintenance and reserves. Cash-on-cash return also accounts for debt payments and the amount you paid upfront.</p>
+<p>For example, paying cash removes the monthly mortgage payment. Closing costs still count toward cash invested, so the cash-on-cash return can differ from the cap rate even without a loan.</p>
+<p>Debt service coverage ratio (DSCR) compares annual NOI with annual loan payments. The sample produces 1.15×. Below 1.00×, operating income alone cannot cover the debt payments.</p>
+<p>For a broader deal analysis, the <a href="../property-investment-calculator/#investment-scenarios">property investment calculator</a> compares four changes in rent, vacancy, interest and expenses. Its management fee uses effective income and it includes a separate replacement reserve. This rental calculator uses gross rent for management, so align those assumptions before comparing results.</p>
 <h2 id="common-mistakes">Common mistakes that flatter a deal</h2>
 <ul><li><strong>Using asking rent as collected rent.</strong> Vacancy is the correction: even a well-run property sits empty between tenants. Guides commonly suggest testing 5% to 8% vacancy rather than zero. Setting vacancy to zero adds $110 a month to the example without adding a tenant.</li><li><strong>Forgetting management because you will self-manage.</strong> Your time has a cost, and a future buyer or lender will price management into the income. Keep the 8% line while screening, then treat any saving as a bonus.</li><li><strong>Counting the down payment as the only cash in.</strong> Closing costs, initial repairs and reserves all leave your account before the first rent arrives. The example uses $67,500 invested, not $62,500, for exactly this reason.</li><li><strong>Judging by cash flow alone.</strong> A large deposit can manufacture positive monthly cash flow on an overpriced property. Cap rate checks the price against income with financing removed.</li><li><strong>Treating maintenance as optional in year one.</strong> Roofs, heating systems and appliances fail on their own schedule, not after a grace period. A steady percentage spreads those lumpy costs across the year.</li></ul>
 <h2 id="faq">Frequently asked questions</h2>
-<details class="faq"><summary>What is a good cap rate for a rental property?</summary><p>There is no single good figure, because cap rate prices risk as well as income. Guides commonly cite 5% to 10%, and a property at the top of that range usually carries more vacancy, condition or location risk. The example cap rate of 6.86% is mid-range by that yardstick.</p></details>
-<details class="faq"><summary>What cash-on-cash return should I aim for?</summary><p>Many investors cite 8% to 12% as a first-year target, but the right hurdle depends on your alternatives and how much growth you expect. The default deal returns 3.23% in cash, so it would fail that screen despite positive monthly income. A lower purchase price moves this figure fastest, because it cuts both the loan and the cash invested.</p></details>
-<details class="faq"><summary>What vacancy rate should I use?</summary><p>Use a figure from your own market if you have one, and test 5% to 8% if you do not. The default uses 5%, which removes $110 a month from the $2,200 rent. If the deal only works at zero vacancy, it does not work.</p></details>
-<details class="faq"><summary>What is the difference between cap rate and cash-on-cash return?</summary><p>Cap rate divides NOI by the purchase price and ignores financing, so it compares properties fairly. Cash-on-cash return divides annual cash flow after the mortgage by the cash you invested, so it measures your loan as well as the building. The example shows both effects at once: 6.86% cap rate, 3.23% cash-on-cash.</p></details>
+{rentalQuestions.map(([question,answer]) => <details class="faq"><summary>{question}</summary><p>{answer}</p></details>)}
 </div></section>
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>

@@ -51,16 +51,16 @@ function directory(data) {
 }
 
 let dir = directory(registry);
-equal('30 published tools in directory', dir.visible().length, 30);
+equal('31 published tools in directory', dir.visible().length, 31);
 dir.search('  MORTGAGE  '); equal('search mortgage', dir.visible().length, 1);
 dir.search('transaction fees'); equal('search commission', dir.visible()[0].href, '../commission-calculator/');
 dir.search('NOI'); equal('search NOI', dir.visible().map((c) => c.href), ['../cap-rate-calculator/', '../commercial-real-estate-calculator/', '../noi-calculator/']);
 dir.search('cgt'); equal('search CGT', dir.visible().map((c) => c.href), ['../capital-gains-tax-calculator/']);
 dir.search('not-a-tool'); check('empty search state', dir.visible().length === 0 && dir.ids['no-results'].style.display === 'block');
-dir.search(''); equal('reset search restores 30', dir.visible().length, 30);
-equal('category filters counts', dir.ids['tool-filters'].children.map((b) => b.getAttribute('aria-label')), ['All tools · 30', 'Buying · 4', 'Investing · 17', 'Selling · 5', 'Tax · 3', 'For agents · 1']);
+dir.search(''); equal('reset search restores 31', dir.visible().length, 31);
+equal('category filters counts', dir.ids['tool-filters'].children.map((b) => b.getAttribute('aria-label')), ['All tools · 31', 'Buying · 5', 'Investing · 17', 'Selling · 5', 'Tax · 3', 'For agents · 1']);
 dir = directory([...registry, { slug: 'test', title: 'Test', category: 'Planning', description: 'Schedule', status: 'published', publicUrl: 'test/' }, { slug: 'draft', title: 'Secret draft', category: 'Draft category', description: '', status: 'draft', publicUrl: 'draft/' }]);
-equal('synthetic test/draft handling', dir.visible().length, 31);
+equal('synthetic test/draft handling', dir.visible().length, 32);
 dir.filter('Planning · 1'); equal('filter Planning', dir.visible().length, 1);
 
 const toolsIndexHtml = read('tools/index.html');
@@ -84,7 +84,7 @@ function calculator(name, search) {
     elements[tag[1]] = el;
     allElements.push(el);
   }
-  const form = `${name}-form`;
+  const form = name === "depreciation" ? "calc-form" : `${name}-form`;
   const inputs = [...html.matchAll(/<input[^>]*\bid="([^"]+)"[^>]*>/g)].map((m) => elements[m[1]]);
   for (const tag of html.matchAll(/<button\b[^>]*>/g)) {
     const id = tag[0].match(/\bid="([^"]+)"/)?.[1];
@@ -93,6 +93,12 @@ function calculator(name, search) {
     for (const attr of tag[0].matchAll(/\s([\w-]+)(?=\s|\/?>)/g)) if (button.getAttribute(attr[1]) === null) button.setAttribute(attr[1], '');
     if (!allElements.includes(button)) allElements.push(button);
   }
+  for (const tag of html.matchAll(/<select[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)) {
+    const select = elements[tag[1]];
+    select.value = tag[2].match(/<option value="([^"]+)" selected/)?.[1] || '';
+    select._bubbleTo = elements[form];
+  }
+  if (name === 'depreciation') elements[form].querySelectorAll = () => [];
   for (const input of inputs) input._bubbleTo = elements[form];
   const buttons = name === 'mortgage'
     ? [...html.matchAll(/<button[^>]*>/g)].map((tag) => {
@@ -109,7 +115,10 @@ function calculator(name, search) {
     document: {
       querySelector: (s) => (s === '#' + form ? elements[form] : null),
       querySelectorAll: (s) => {
-        if (s === '#' + form + ' input') return inputs;
+        if (s === '#' + form + ' input') {
+          const formHtml = html.split('id="' + form + '"')[1]?.split('</form>')[0] || '';
+          return inputs.filter(input => formHtml.includes('id="' + input.id + '"'));
+        }
         if (s === '.seg-control button') return buttons;
         if (name === 'bridge-loan') {
           const attr = s.match(/^\[([^\]]+)\]$/)?.[1];
@@ -129,6 +138,7 @@ function calculator(name, search) {
   return {
     get: (id) => elements[id].textContent,
     html: (id) => elements[id].innerHTML,
+    href: (id) => elements[id].getAttribute('href'),
     fire: (id, ev) => elements[id].fire(ev),
     put: (id, v) => { elements[id].value = String(v); },
     val: (id) => elements[id].value,
@@ -189,22 +199,28 @@ k.set('vacancy-rate', 0); equal('cap rate 0% vacancy', k.get('cap-rate'), '4.80%
 
 const b = calculator('bridge-loan');
 equal('bridge loan default', [b.get('bridge-amount'), b.get('bridge-monthly'), b.get('total-bridge-cost')], ['$160,000', '$1,200/mo', '$11,800']);
+equal('Bridge holding periods with $4600 fixed fees', [3,6,9,12].map(m => b.get('term'+m+'-2')), ['$8,200','$11,800','$15,400','$19,000']);
+equal('Bridge delay adds only interest', b.get('term6-3'), '$3,600');
 b.set('months-to-sale', 12); equal('bridge 12m cost', b.get('total-bridge-cost'), '$19,000');
 b.set('months-to-sale', 6);
 b.press('data-loan-mode', 'down');
+equal('Down payment shortfall after fees', b.get('bridge-gap'), '$4,200');
 equal('bridge down-payment-only output', [b.get('bridge-amount'), b.get('resulting-ltv'), b.get('total-bridge-cost')], ['$120,000', '71.1%', '$9,600']);
 b.press('data-loan-mode', 'max');
 b.press('data-interest-mode', 'rolled-up');
+equal('Comparison stays interest-only', b.get('term6-2'), '$11,800');
 equal('bridge rolled-up output', [b.get('total-interest'), b.get('bridge-payoff-at-exit'), b.get('total-bridge-cost')], ['$7,336', '$167,336', '$11,936']);
 b.press('data-interest-mode', 'retained');
 equal('bridge retained output', [b.get('bridge-monthly'), b.get('net-day1')], ['$0/mo', '$148,200']);
 b.press('data-bridge-tab', 'standard');
+equal('Commercial full-year comparison', b.get('term12-2'), '$46,250');
 equal('bridge standard defaults', [b.get('bridge-amount'), b.get('resulting-ltv'), b.get('bridge-monthly'), b.get('total-bridge-cost')], ['$350,000', '70.0%', '$3,063/mo', '$46,250']);
 b.press('data-rate-unit', 'monthly');
-equal('bridge annual-to-monthly rate toggle', b.val('bridge-rate'), '0.88');
+equal('Rate toggle preserves commercial borrowing cost', b.get('total-bridge-cost'), '$46,250');
+equal('bridge annual-to-monthly rate toggle', b.val('bridge-rate'), '0.875');
 b.press('data-bridge-tab', 'buy');
 b.press('data-bridge-tab', 'standard');
-equal('bridge monthly display survives tab switch', b.val('bridge-rate'), '0.88');
+equal('bridge monthly display survives tab switch', b.val('bridge-rate'), '0.875');
 b.press('data-rate-unit', 'annual');
 equal('bridge monthly-to-annual rate toggle', b.val('bridge-rate'), '10.5');
 equal('bridge mode preserves matching term slider', b.val('months-to-sale-slider'), '12');
@@ -220,6 +236,18 @@ equal('bridge mode restores independent defaults', [b.val('bridge-rate'), b.val(
 
 const v = calculator('property-investment');
 equal('property investment default', [v.get('monthly-cash-flow'), v.get('tile-coc'), v.get('tile-dscr')], ['$177.00', '3.69%', '1.13x']);
+equal('Independent monthly cash flow scenarios', ['base','rent','vacancy','rate','costs'].map(k => v.get(k+'-2')), ['$177.00','−$8.76','$66.60','$40.07','$99.76']);
+equal('NOI responds to operating changes only', ['base','rent','vacancy','rate','costs'].map(k => v.get(k+'-0')), ['$18,091.20','$15,862.08','$16,766.40','$18,091.20','$17,164.32']);
+v.set('vacancy-rate',100);
+equal('Scenario vacancy capped', v.get('vacancy-0'), v.get('base-0'));
+v.set('vacancy-rate',5);
+v.set('down-payment',250000);
+equal('All cash is rate independent', v.get('rate-2'), v.get('base-2'));
+v.set('down-payment',50000);
+v.set('monthly-rent','');
+check('Invalid investment hides comparison', v.hidden('investment-scenarios'));
+v.set('monthly-rent',2400);
+equal('Restored base case', v.get('base-2'), '$177.00');
 v.set('monthly-rent', 2000); equal('property investment low rent', v.get('monthly-cash-flow'), '−$132.60');
 
 // ARV from comps: defaults must match the worked example in the content
@@ -232,6 +260,22 @@ arv.set('discount-pct', 80); equal('arv 80% rule offer', arv.get('row-offer'), '
 arv.set('discount-pct', 70); arv.set('comp1-price', ''); arv.set('comp2-price', ''); arv.set('comp3-price', '');
 equal('arv no comps empty state', arv.get('arv-value'), '—');
 
+const dep = calculator('depreciation');
+equal('Rental basis and schedule', ['row-basis','row-first','dep-value'].map(dep.get), ['$280,000','$9,758','$10,182']);
+for (const amount of ['$9,757.58','$101,393.94','$5,515.15','$280,000.00']) check('Depreciation schedule ' + amount, dep.html('schedule-body').includes(amount));
+dep.set('service-month',12);
+equal('December mid-month',dep.get('row-first'),'$424');
+dep.set('improvements-cost', 20000);
+equal('Improved basis',dep.get('row-basis'),'$300,000');
+const transfer = new URL(dep.href('dep-cgt-cta'),'https://everyrealestatecalculator.com/depreciation-calculator/');
+equal('Investment sale destination',transfer.pathname,'/capital-gains-tax-calculator/');
+const sale = calculator('capital-gains-tax',transfer.search);
+equal('No arbitrary depreciation transferred',['property-use','purchase-price','improvements','depreciation'].map(sale.val),['investment','350000','20000','0']);
+const home = calculator('capital-gains-tax','?use=primary&depr=0');
+home.set('years-lived',3);
+equal('Qualifying home sale',['tile-gain','tile-exclusion','total-tax','net-proceeds'].map(home.get),['$173,000.00','$173,000.00','$0.00','$611,000.00']);
+home.set('depreciation',60000);
+equal('Former rental excludes only residual gain',home.get('tile-exclusion'),'$173,000.00');
 const g = calculator('capital-gains-tax');
 equal('CGT default', [g.get('total-tax'), g.get('net-proceeds'), g.get('tile-effective')], ['$59,654.00', '$551,346.00', '25.60%']);
 g.set('depreciation', 0); equal('CGT zero depreciation', g.get('total-tax'), '$41,174.00');
@@ -247,16 +291,82 @@ n.set('monthly-rent', 3000); equal('NOI 3000 rent', n.get('noi-annual'), '$23,96
 // New tools (12): verified default examples from research
 const rp = calculator('rental-property');
 equal('rental property default', [rp.get('headline-value'), rp.get('tile-cap-rate'), rp.get('tile-cash-on-cash'), rp.get('tile-noi'), rp.get('tile-grm')], ['+$182', '6.86%', '3.23%', '$17,148', '9.5']);
-equal('rental property rows', [rp.get('row-rent'), rp.get('row-expenses'), rp.get('row-mortgage'), rp.get('row-cashflow')], ['$2,200', '−$771', '−$1,247', '+$182']);
+equal('rental property rows', [rp.get('row-rent'), rp.get('row-expenses'), rp.get('row-mortgage'), rp.get('row-cashflow')], ['$2,200', '−$661', '−$1,247', '+$182']);
+equal('Rental income reconciliation', ['row-vacancy','row-collected','row-net','minimum-rent','annual-net'].map(rp.get), ['−$110','$2,090','$1,429','$1,979','+$2,179']);
+rp.set('vacancy-pct',100);
+equal('No break-even when all rent is lost', rp.get('minimum-rent'), 'N/A');
+rp.set('vacancy-pct',5);
+for (const [key,amount] of Object.entries({'down-pct':20,rate:6.5,rent:2400,insurance:1200,'other-expenses':20.4})) rp.set(key,amount);
+equal('Rental guide example', [rp.get('headline-value'),rp.get('annual-net'),rp.get('tile-cash-on-cash')], ['+$333','+$4,002','7.28%']);
 const cl = calculator('commercial-loan');
 equal('commercial loan default', [cl.get('headline-value'), cl.get('tile-dscr'), cl.get('tile-ltv'), cl.get('tile-max-loan')], ['$5,542', '1.43×', '75%', '$750,000']);
 equal('commercial loan balloon', cl.get('row-balloon'), '$597,881');
 const cs = calculator('cost-segregation');
-equal('cost segregation default', [cs.get('headline-value'), cs.get('tile-basis'), cs.get('tile-reclassified'), cs.get('tile-return')], ['$49,338', '$640,000', '$160,000', '6.58×']);
+equal('cost segregation default', [cs.get('headline-value'), cs.get('tile-basis'), cs.get('tile-reclassified'), cs.get('tile-return')], ['$50,347', '$640,000', '$160,000', '6.71×']);
+equal('July study comparison',['row-without','row-with','row-extra','row-cost','row-net'].map(cs.get),['$10,667','$168,000','$157,333','$7,500','$42,847']);
+cs.set('bonus-pct',0);
+equal('Regular depreciation after zero bonus',cs.get('row-with'),'$40,000');
+cs.set('bonus-pct',40);
+equal('Only residual basis gets regular deduction',cs.get('row-with'),'$91,200');
+cs.set('reclassified-pct',0);
+equal('No acceleration',['row-extra','row-net'].map(cs.get),['$0','-$7,500']);
+cs.set('service-month',12);
+equal('December study baseline',cs.get('row-without'),'$970');
+cs.set('study-cost',-1);
+check('Invalid fee clears study results',cs.hidden('result-body'));
+cs.set('study-cost',0);
+equal('No fee avoids dividing by zero',cs.get('tile-return'),'—');
 const cma = calculator('cma');
 equal('cma default', [cma.get('headline-value'), cma.get('tile-median'), cma.get('tile-implied'), cma.get('tile-crosscheck')], ['$450,000', '$450,000', '$225.00/sq ft', '$456,960']);
+const dp = calculator('down-payment');
+equal('Down payment and closing costs', [dp.get('dp-cash-to-close'),dp.get('dp-monthly')], ['$52,000','$2,455']);
+dp.set('dp-earnest', 5000);
+equal('Earnest money leaves loan unchanged', [dp.get('dp-cash-to-close'),dp.get('dp-loan')], ['$47,000','$360,000']);
+dp.set('dp-down-percent', 5);
+equal('5 percent with deposit', dp.get('dp-cash-to-close'), '$27,000');
+dp.set('dp-down-percent', 20);
+equal('20 percent with deposit', [dp.get('dp-cash-to-close'),dp.get('dp-pmi')], ['$87,000','$0']);
+dp.set('dp-down-percent', 3.5);
+equal('FHA financed premium', [dp.get('dp-loan'),dp.get('dp-monthly')], ['$392,755','$2,659']);
+dp.put('dp-term',15); dp.fire('dp-term','change');
+equal('15 year FHA example', dp.get('dp-pmi'), '$129');
+dp.set('dp-down-dollars', 43217);
+dp.set('dp-rate', 0);
+equal('Unrounded dollar deposit', [dp.get('dp-loan'),dp.get('dp-cash-to-close')], ['$356,783','$50,217']);
+dp.set('dp-down-dollars','');
+check('Empty deposit invalidates results', dp.disabled('copy-results'));
+dp.set('dp-down-percent', 10);
+dp.set('dp-earnest', 60000);
+equal('No negative cash due', dp.get('dp-cash-to-close'), '$0');
+dp.set('dp-price', 0);
+check('No stale results for invalid price', dp.disabled('print-results'));
+
 const fmv = calculator('fair-market-value');
 equal('fmv default', [fmv.get('fmv-value'), fmv.get('tile-base'), fmv.get('tile-range-low'), fmv.get('tile-range-high')], ['$445,230', '$450,000', '$422,969', '$467,492']);
+fmv.fire('sales', 'click');
+equal('fmv empty sales', fmv.get('fmv-value'), '\u2014');
+fmv.fire('sample', 'click');
+equal('fmv sold rates', ['rate-1','rate-2','rate-3','mean'].map(fmv.get), ['$194.44','$197.37','$195.00','$195.60']);
+equal('fmv full precision', [fmv.get('tile-base'),fmv.get('fmv-value')], ['$391,209','$387,062']);
+fmv.set('area-1', 0);
+check('fmv rejects zero area', fmv.disabled('copy-results'));
+fmv.set('area-1', '');
+check('fmv rejects incomplete pair', fmv.disabled('print-results'));
+fmv.set('price-1', '');
+equal('fmv two comparable sales', fmv.get('mean'), '$196.18');
+fmv.fire('quick', 'click');
+equal('fmv direct price restored', fmv.get('fmv-value'), '$445,230');
+fmv.set('annual-noi', 26000);
+equal('fmv separate income value', fmv.get('row-income'), '$400,000');
+fmv.fire('sales', 'click');
+equal('fmv worksheet retained', fmv.get('mean'), '$196.18');
+fmv.set('price-2', '');
+fmv.set('area-2', '');
+equal('fmv one complete sale', fmv.get('mean'), '$195.00');
+fmv.set('cap-rate', 0);
+check('fmv skips invalid income approach', fmv.hidden('row-income-wrap'));
+fmv.set('condition-adjustment', -51);
+check('fmv adjustment out of range', fmv.disabled('copy-results'));
 const ab = calculator('absorption-rate');
 equal('absorption default', [ab.get('absorption-value'), ab.get('row-supply'), ab.get('row-pace')], ['20.00%', '5.0', '48/month']);
 ab.set('closed-sales', 0); equal('absorption zero sales supply', ab.get('row-supply'), '—');
@@ -374,7 +484,7 @@ check('seller proceeds has no duplicate summary row', !commissionHtml.includes('
 check('seller cost labels and helper copy', commissionHtml.includes('Other closing costs (%)') && commissionHtml.includes('Mortgage payoff ($)') && commissionHtml.includes('Optional. Typically 1%–3% for title, transfer taxes, and concessions.') && commissionHtml.includes('Optional. Leave blank or 0 if not included.'));
 check('default agent role and combined fee control', commissionHtml.includes('<option value="listing" selected>Listing agent (1 side)</option>') && commissionHtml.includes('id="referral-franchise-fee"') && !commissionHtml.includes('id="referral-fee"') && !commissionHtml.includes('id="franchise-fee"'));
 check('below-calculator manual block removed', !commissionHtml.includes('How to Use the Commission Calculator') && !commissionHtml.includes('Choose Quick Commission, Agent Earnings, or Seller Proceeds'));
-check('agency fee sentence present', commissionHtml.includes('agency fee calculator and a commission calculator are working out the same cost'));
+check('Agency quote comparison and split', ['flat $12,000','$1,500 less','$400,000','$9,450','$4,050','real-estate-commission/#terms'].every(v => commissionHtml.includes(v)));
 check('requested tool route metadata', commissionToolHtml.includes('<title>Real Estate Commission Calculator | Every Real Estate Calculator</title>') && commissionToolHtml.includes('rel="canonical" href="https://everyrealestatecalculator.com/commission-calculator/"'));
 check('formula cards use matching title lines', commissionToolHtml.includes('How to Calculate Gross Commission') && commissionToolHtml.includes('How to Find the Commission Rate (Reverse Formula)'));
 check('agent comparison table labels and context', commissionToolHtml.includes('“With Fees” includes a 10% referral and $295 transaction fee.') && commissionToolHtml.includes('<th scope="col">No Fees</th><th scope="col">With Fees</th>'));
@@ -535,7 +645,7 @@ check('bridge Search Console copy and result deduction sign', [
   'A bridge loan (often called a bridging loan or bridging mortgage in the UK)',
   'Resulting CLTV = (Total Debt ÷ Property Value) × 100',
   'How to Calculate Bridge Loan Payment &amp; Total Cost',
-  'Current bridge loan rates run higher than conventional mortgages because terms are short',
+  'Residential and commercial bridge loan examples',
   '−$360,000',
   '−$27,000',
 ].every((text) => bridgePage.includes(text)));
@@ -560,4 +670,20 @@ for (const [slug, dead] of Object.entries({
   for (const d of dead) check(`${slug} CSS free of dead ${d}`, !css.includes(d));
 }
 
-console.log(`PASS calculators-engines: ${passed} assertions verified across 30 tools & 10 contracts.`);
+// DTI uses the same standalone script shipped with the page.
+const dtiModule = { exports: {} };
+vm.runInNewContext(read('debt-to-income-calculator/calculator.js'), { module: dtiModule });
+const dti = dtiModule.exports;
+const sample = { gross: 7500, current: 1800, proposed: 2300, debt: 600, payoff: 350, target: 36 };
+const now = dti(sample);
+equal('DTI current ratios', [now.front, now.ratio], [24, 32]);
+equal('DTI headroom and housing cap', [now.gap, now.limit, now.left], [300, 2100, 5100]);
+const purchase = dti({ ...sample, buying: true });
+equal('DTI purchase replaces rent', [purchase.currentBack, purchase.total, purchase.gap], [32, 2900, -200]);
+equal('DTI payoff affects preview only', [purchase.preview, purchase.ratio.toFixed(2)], [34, '38.67']);
+equal('DTI carry both homes', dti({ ...sample, buying: true, retain: true }).total, 4700);
+equal('DTI no income', dti({ ...sample, gross: 0 }), null);
+equal('DTI no negative housing cap', dti({ ...sample, debt: 4000 }).limit, 0);
+equal('DTI over 100% remains visible', dti({ ...sample, gross: 1200 }).ratio, 200);
+
+console.log(`PASS calculators-engines: ${passed} assertions verified across 31 tools & 10 contracts.`);

@@ -37,6 +37,17 @@ window.realEstateTools = Object.freeze([
     icon: '↓'
   }),
   Object.freeze({
+    slug: 'debt-to-income-calculator',
+    menuGroup: "loans", menuHint: "Compare housing and total DTI", aliases: "DTI debt to income ratio front end back end",
+    title: 'Debt-to-Income Calculator',
+    category: 'Finance & numbers',
+    description: 'Compare current and proposed housing payments and see how a debt payoff changes your DTI.',
+    keywords: 'DTI debt to income ratio monthly obligations housing limit payoff',
+    status: 'published',
+    publicUrl: 'debt-to-income-calculator/',
+    icon: '%'
+  }),
+  Object.freeze({
     slug: 'home-affordability-calculator',
     menuGroup: "buying", menuHint: "Find your home-buying budget", aliases: "how much house can i afford", featured: 2,
     title: 'Home Affordability Calculator',

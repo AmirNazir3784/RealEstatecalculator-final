@@ -1,5 +1,6 @@
 ---
 import { bridgeLoanFaqItems } from '../data/bridge-loan-calculator';
+import ScenarioTable from './ScenarioTable.astro';
 
 export interface Props {
   rootPrefix: string;
@@ -7,10 +8,10 @@ export interface Props {
 
 const { rootPrefix } = Astro.props;
 
-const benchmarks = [
-  { type: 'Residential Buy-Before-Sell (US)', rate: '8.5% – 11.5% APR', ltv: '75% – 80% CLTV', fee: '1.0% – 3.0%', term: '3 – 12 mo', preset: 'buy-9', button: 'Load 9% preset ↑' },
-  { type: 'Commercial / Investor Bridge', rate: '9.5% – 12.5% APR', ltv: '65% – 75% LTV', fee: '1.5% – 3.0%', term: '6 – 24 mo', preset: 'standard-10-5', button: 'Load 10.5% preset ↑' },
-  { type: 'UK-Style Monthly Bridging', rate: '0.55% – 1.15% / mo', ltv: '70% – 75% LTV', fee: '1.5% – 2.0%', term: '3 – 18 mo', preset: 'uk-0-75', button: 'Load 0.75%/mo ↑' },
+const examples = [
+  { type: 'Buy before selling', rate: '9% / yr', ltv: '80%', fee: '1%', term: '6 mo', preset: 'buy-9', button: 'Load 9% example ↑' },
+  { type: 'Commercial bridge', rate: '10.5% / yr', ltv: '75%', fee: '2%', term: '12 mo', preset: 'standard-10-5', button: 'Load 10.5% example ↑' },
+  { type: 'Monthly bridging rate', rate: '0.75% / mo', ltv: '75%', fee: '2%', term: '12 mo', preset: 'uk-0-75', button: 'Load 0.75% example ↑' },
 ];
 
 const interestOptions = [
@@ -56,7 +57,7 @@ const interestOptions = [
 <section class="page-hero bridge-hero">
   <div class="wrap">
     <h1>Bridge Loan Calculator</h1>
-    <p>Bridge loan calculator: equity borrowing and interest-only cost.</p>
+    <p class="scenario-intro">Use Buy-Before-Sell to estimate available home equity. Choose Standard / Commercial Bridge to test a specific loan amount.</p>
     <div class="bridge-tabs" role="group" aria-label="Bridge loan type">
       <button id="bridge-tab-buy" type="button" data-bridge-tab="buy" aria-pressed="true">Buy-Before-Sell</button>
       <button id="bridge-tab-standard" type="button" data-bridge-tab="standard" aria-pressed="false">Standard / Commercial Bridge</button>
@@ -145,7 +146,7 @@ const interestOptions = [
           <div class="form-field">
             <label for="bridge-rate">Bridge interest rate</label>
             <div class="input-unit bridge-rate-unit">
-              <input class="field" id="bridge-rate" type="number" min="0" max="100" step="0.01" value="9">
+              <input class="field" id="bridge-rate" type="number" min="0" max="100" step="any" value="9">
               <div class="bridge-rate-toggle" role="group" aria-label="Interest rate unit">
                 <button type="button" data-rate-unit="annual" aria-pressed="true">%/yr</button><button type="button" data-rate-unit="monthly" aria-pressed="false">%/mo</button>
               </div>
@@ -208,9 +209,10 @@ const interestOptions = [
           <h3 class="bridge-result-heading">New home &amp; sale summary</h3>
           <div class="result-row"><span>Total equity in current home</span><b id="available-equity">$250,000</b></div>
           <div class="result-row"><span>Down payment needed</span><b id="down-needed">$120,000</b></div>
-          <div class="result-row"><span>Covered by bridge loan</span><b id="covered-by-bridge">$120,000</b></div>
+          <div class="result-row"><span>Covered before fees</span><b id="covered-by-bridge">$120,000</b></div>
+          <div class="result-row" id="bridge-gap-row" hidden><span>Down payment gap after deductions</span><b id="bridge-gap">$0</b></div>
           <div class="result-row"><span>Existing mortgage + bridge payoff repaid</span><b id="total-debt-repaid">−$360,000</b></div>
-          <div class="result-row"><span>Selling costs</span><b id="selling-costs">$27,000</b></div>
+          <div class="result-row"><span>Selling costs</span><b id="selling-costs">−$27,000</b></div>
           <div class="result-row bridge-total-row"><span>Estimated net cash after sale</span><b id="cash-after-sale">$63,000</b></div>
           <p class="bridge-summary-note">After repaying existing mortgage, bridge payoff, and selling costs; upfront fees &amp; serviced payments are shown separately in Total Financing Cost.</p>
         </section>
@@ -222,13 +224,20 @@ const interestOptions = [
     </aside>
   </div>
 </section>
+<ScenarioTable id="bridge-terms" title="What if the sale takes longer?"
+  intro="Compare the same loan at four payoff dates. This table always uses monthly interest-only payments, even if you select rolled-up or retained interest above."
+  first="Time to payoff" columns={['Interest paid', 'One-time fees', 'Total cost', 'Extra vs. 3 months']}
+  rows={[['term3','3 months'],['term6','6 months'],['term9','9 months'],['term12','12 months']]}>
+  Fees include origination and the closing or exit costs entered above. The comparison excludes selling costs, extension charges and minimum interest clauses.
+  <a href={`${rootPrefix}bridge-loan-cost/#delayed-sale`}>See a delayed-sale example →</a>
+</ScenarioTable>
 
 <nav class="wrap bridge-jumps" aria-label="Bridge loan calculator topics">
-  <a href="#formulas">Formulas</a><a href="#rates-ltv">2026 Rates &amp; LTV</a><a href="#interest-options">Interest Options</a><a href="#worked-example">Worked Example</a><a href="#methodology">Methodology</a><a href="#faq">FAQ</a>
+  <a href="#formulas">Formulas</a><a href="#rates-ltv">Rate examples</a><a href="#interest-options">Interest Options</a><a href="#worked-example">Worked Example</a><a href="#methodology">Methodology</a><a href="#faq">FAQ</a>
 </nav>
 
 <div class="wrap bridge-guide">
-  <p class="bridge-intro">Estimate your total bridge financing cost, monthly bridge loan payment, maximum LTV or CLTV limit, and net proceeds before requesting a lender or bridging loan quote. Every formula and benchmark below matches the exact math used in the calculator above.</p>
+  <p class="bridge-intro">Estimate your total bridge financing cost, monthly bridge loan payment, maximum LTV or CLTV limit, and net proceeds before requesting a lender or bridging loan quote. Use the rate and fees from a written quote to replace the sample inputs.</p>
 
   <section class="bridge-section" id="formulas">
     <h2>How Bridge Loan Cost and LTV Are Calculated</h2>
@@ -252,27 +261,28 @@ const interestOptions = [
   </section>
 
   <section class="bridge-section" id="rates-ltv">
-    <h2>Typical Bridge Loan Rates, LTV Caps &amp; Fees (2026 Benchmarks)</h2>
-    <p>Current bridge loan rates run higher than conventional mortgages because terms are short and lenders carry higher transition risk. Compare typical 2026 ranges across residential, commercial, and UK-style bridging loans—or click a preset to load it directly into the calculator.</p>
+    <h2>Residential and commercial bridge loan examples</h2>
+    <p>For a home purchase, compare the proceeds after fees with the cash you need at closing. For a commercial acquisition, check the proposed loan against the property value and existing debt. Consider how a delay in leasing or refinancing would affect the payoff date.</p>
+    <p>These are editable examples in US dollars. The rates are illustrative interest rates and exclude fees. A quote of 0.75% a month produces the same simple monthly interest as 9% a year.</p>
     <div class="bridge-table-card">
-      <div class="bridge-table-scroll" role="region" aria-label="Typical bridge loan rates, LTV caps and fees in 2026" tabindex="0">
+      <div class="bridge-table-scroll" role="region" aria-label="Sample bridge loan terms" tabindex="0">
         <table class="bridge-table bridge-benchmark-table">
-          <caption class="visually-hidden">Indicative 2026 bridge loan rates, LTV, fees and term by loan type</caption>
-          <thead><tr><th scope="col">Loan Type</th><th scope="col">Typical Rate</th><th scope="col">Max LTV / CLTV</th><th scope="col">Origination Fee</th><th scope="col">Typical Term</th><th scope="col">Preset</th></tr></thead>
+          <caption class="visually-hidden">Sample settings for the bridge loan calculator</caption>
+          <thead><tr><th scope="col">Loan Type</th><th scope="col">Sample rate</th><th scope="col">Max LTV / CLTV</th><th scope="col">Origination Fee</th><th scope="col">Term</th><th scope="col">Preset</th></tr></thead>
           <tbody>
-            {benchmarks.map((row) => (
+            {examples.map((row) => (
               <tr><th scope="row">{row.type}</th><td>{row.rate}</td><td>{row.ltv}</td><td>{row.fee}</td><td>{row.term}</td><td><button class="bridge-load-preset" type="button" data-bridge-preset={row.preset}>{row.button}</button></td></tr>
             ))}
           </tbody>
         </table>
       </div>
     </div>
-    <p class="bridge-footnote">Indicative market ranges for planning only—not a loan offer. Actual LTV caps, rates, and exit fees vary by borrower credit, property type, and lender. For a deeper breakdown of residential vs. commercial terms, read our full <a href={`${rootPrefix}bridge-loan-cost/`}>bridge loan cost guide</a>.</p>
+    <p class="bridge-footnote">Loading an example replaces the calculator inputs. Ask your lender which costs are withheld at closing, which are payable at exit and whether an extension is available.</p>
   </section>
 
   <section class="bridge-section" id="interest-options">
     <h2>Serviced vs. Rolled-Up vs. Retained Bridge Interest</h2>
-    <p>How interest is structured changes both your monthly cash flow and how much cash you receive on day one. Below is the exact difference on a $160,000 bridge loan at 9% APR (0.75%/month) for 6 months with $4,600 in fees ($1,600 origination + $3,000 closing).</p>
+    <p>How interest is structured changes both your monthly cash flow and how much cash you receive on day one. Below is the exact difference on a $160,000 bridge loan at 9% annual interest (0.75%/month) for 6 months with $4,600 in fees ($1,600 origination + $3,000 closing).</p>
     <div class="bridge-interest-grid">
       {interestOptions.map((option) => (
         <article class="bridge-content-card bridge-interest-card">
@@ -297,7 +307,7 @@ const interestOptions = [
     <div class="bridge-worked-grid">
       <div class="bridge-worked-copy">
         <p>Suppose you own a home worth $450,000 with a $200,000 mortgage ($250,000 in equity) and want to buy a $600,000 home with 20% down ($120,000) before selling. At an 80% CLTV cap, your maximum eligible bridge loan is $160,000.</p>
-        <p>At 9% APR for 6 months (serviced monthly), with a 1% origination fee ($1,600), $3,000 in closing costs, and 6% selling costs ($27,000) on your old home, your total bridge financing cost is $11,800—and if you only borrow the $120,000 needed for the down payment instead of the full $160,000 cap, your CLTV drops from 80.0% to 71.1% and your total cost falls to $9,600.</p>
+        <p>At 9% annual interest for 6 months (serviced monthly), with a 1% origination fee ($1,600), $3,000 in closing costs, and 6% selling costs ($27,000) on your old home, your total bridge financing cost is $11,800—and if you only borrow the $120,000 needed for the down payment instead of the full $160,000 cap, your CLTV drops from 80.0% to 71.1% and your total cost falls to $9,600. If the fees are withheld, the smaller loan leaves $115,800 available for the $120,000 down payment.</p>
         <aside class="bridge-callout"><strong>What moves the cost most: time and LTV.</strong> Doubling the holding period from 6 to 12 months doubles your interest ($7,200 to $14,400), while fixed origination and closing fees stay the same—making fees weigh heaviest on short, small bridge loans.</aside>
       </div>
       <aside class="bridge-receipt">
@@ -360,7 +370,7 @@ const interestOptions = [
       <li>Figures are rounded to whole dollars in the results panel, so adding displayed rows may differ by a dollar from the displayed total.</li>
     </ul>
     <h3>Understanding your results</h3>
-    <p>Compare total financing cost, not just the monthly payment: serviced interest looks cheapest month to month, rolled-up preserves cash but costs more and raises the payoff, and retained interest reduces the cash you actually receive on day one. Check net Day-1 proceeds against the down payment you need — the loan amount alone overstates the usable cash once fees are deducted. If the sale could slip, rerun the estimate at a longer term; time is usually the largest cost driver.</p>
+    <p>Serviced interest requires monthly payments. Rolled-up interest compounds and increases the final payoff. Retained interest reduces the cash available at closing. Compare the net advance with your cash requirement before choosing a loan amount.</p>
   </section>
 
   <section class="bridge-section" id="faq">
@@ -377,6 +387,7 @@ const interestOptions = [
 
   <section class="bridge-section" id="related-calculators">
     <h2>Related Real Estate Calculators</h2>
+    <p>Model overlapping housing payments in the <a href={rootPrefix + "debt-to-income-calculator/"}>debt-to-income calculator</a>.</p>
     <div class="bridge-related-grid">
       <a class="bridge-related-card" href={`${rootPrefix}mortgage-calculator/`}><h3>Mortgage Calculator <span class="bridge-related-arrow" aria-hidden="true">→</span></h3><p>Estimate monthly principal, interest, taxes, and insurance on your permanent loan.</p></a>
       <a class="bridge-related-card" href={`${rootPrefix}down-payment-calculator/`}><h3>Down Payment Calculator <span class="bridge-related-arrow" aria-hidden="true">→</span></h3><p>Plan upfront cash needed, closing costs, and loan amounts for your next purchase.</p></a>

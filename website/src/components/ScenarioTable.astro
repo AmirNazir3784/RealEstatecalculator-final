@@ -1,0 +1,26 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  intro: string;
+  first: string;
+  columns: string[];
+  rows: [string,string][];
+}
+const { id, title, intro, first, columns, rows } = Astro.props;
+---
+<section class="wrap scenario-panel" id={id} aria-labelledby={id+'-title'} hidden>
+  <h2 id={id+'-title'}>{title}</h2>
+  <p>{intro}</p>
+  <table aria-labelledby={id+'-title'}>
+    <thead><tr><th scope="col">{first}</th>{columns.map(name=><th scope="col">{name}</th>)}</tr></thead>
+    <tbody>{rows.map(([key,name])=>
+      <tr>
+        <th scope="row">{name}</th>
+        {columns.map((column,index)=><td data-label={column}><b id={key+'-'+index}>—</b></td>)}
+      </tr>
+    )}</tbody>
+  </table>
+  <p class="insight" id={id+'-insight'} aria-live="polite"></p>
+  <div class="details"><slot /></div>
+</section>

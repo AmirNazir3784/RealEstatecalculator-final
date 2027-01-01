@@ -9,10 +9,10 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   canonical="https://everyrealestatecalculator.com/cost-segregation-calculator/"
   stickyLabel="Year-one tax saving"
   stickyId="sticky-value"
-  stickyValue="$49,338"
-  structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much can cost segregation save?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on price, land share, reclassification, bonus eligibility, tax rate and usability. The example saved $49,338, or $41,838 net."}}, {"@type": "Question", "name": "Does it reduce total tax or only timing?", "acceptedAnswer": {"@type": "Answer", "text": "Mainly timing. The same basis is deducted either way, but much more is claimed early, and recapture can claw part back."}}, {"@type": "Question", "name": "Do I need a professional study?", "acceptedAnswer": {"@type": "Answer", "text": "You can estimate the benefit yourself. Claiming defensibly generally requires an engineering-based study documented to the standard the IRS expects, plus a tax adviser."}}]}}
+  stickyValue="$50,347"
+  structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much can cost segregation save?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on price, land share, reclassification, bonus eligibility, tax rate and usability. The July example estimates $50,347, or $42,847 net."}}, {"@type": "Question", "name": "Does it reduce total tax or only timing?", "acceptedAnswer": {"@type": "Answer", "text": "Mainly timing. The same basis is deducted either way, but much more is claimed early, and recapture can claw part back."}}, {"@type": "Question", "name": "Do I need a professional study?", "acceptedAnswer": {"@type": "Answer", "text": "You can estimate the benefit yourself. Ask a tax professional what records support each classification and cost allocation."}}]}}
 >
-<section class="page-hero"><div class="wrap"><h1>Cost Segregation Calculator</h1><p>Cost segregation calculator: first-year tax saving from a study.</p></div>
+<section class="page-hero"><div class="wrap"><h1>Cost Segregation Calculator</h1><p>Compare first-year deductions with and without a study, then subtract the fee.</p></div>
 <div class="wrap calculator-layout">
 <div class="panel">
 <form id="cost-segregation-form" novalidate>
@@ -26,7 +26,9 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="form-field"><label for="tax-rate">Marginal tax rate</label><span class="input-unit"><input class="field" id="tax-rate" type="number" min="0" max="100" step="1" value="32"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Your federal marginal rate.</small></div>
 <div class="form-field"><label for="study-cost">Study cost</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="study-cost" type="number" min="0" max="1000000000000" step="100" value="7500"></span><small class="field-helper">Fee for the cost segregation study.</small></div>
 </div></fieldset>
-<section class="advanced"><p class="advanced-static-title">Adjust building life and state tax</p><div class="form-grid">
+<section class="advanced"><p class="advanced-static-title">Timing and tax assumptions</p><div class="form-grid">
+<div class="form-field"><label for="service-month">Placed in service</label><span class="input-unit"><select class="field" id="service-month">{['January','February','March','April','May','June','July','August','September','October','November','December'].map((name,i) => <option value={i+1} selected={i===6}>{name}</option>)}</select></span><small class="field-helper">Same month for both estimates.</small></div>
+<div class="form-field"><label for="regular-rate">Regular first-year rate</label><span class="input-unit"><input class="field" id="regular-rate" type="number" min="0" max="100" step="any" value="20"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Only on short-life basis left after bonus.</small></div>
 <div class="form-field"><label for="building-life">Building life</label><span class="input-unit"><input class="field" id="building-life" type="number" min="0" max="100" step="0.5" value="27.5"><span class="unit-affix" aria-hidden="true">yrs</span></span><small class="field-helper">27.5 years residential, 39 commercial.</small></div>
 <div class="form-field"><label for="state-tax-rate">State tax rate</label><span class="input-unit"><input class="field" id="state-tax-rate" type="number" min="0" max="100" step="0.5" value="0"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Added to the federal rate if your state taxes it.</small></div>
 </div></section>
@@ -35,20 +37,23 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </div>
 <aside class="result" id="result-card" aria-live="polite">
 <p class="result-label">Estimated year-one tax saving</p>
-<p class="result-number" id="headline-value">$49,338</p>
+<p class="result-number" id="headline-value">$50,347</p>
 <p class="result-empty" id="result-empty" hidden>Add your details to see your estimate.</p>
 <div id="result-body">
 <p class="result-group">Year-one deduction with a study</p>
-<div class="breakdown-track" role="img" aria-label="Year-one deduction split between bonus depreciation and straight-line depreciation"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
-<div class="result-row"><span><i class="dot dot-teal" aria-hidden="true"></i>Year-1 deduction with study</span><b id="row-with">$177,455</b></div>
-<div class="result-row"><span>Year-1 deduction without study</span><b id="row-without">$23,273</b></div>
-<div class="result-row"><span>Extra deduction</span><b id="row-extra">$154,182</b></div>
-<div class="result-row result-row-total"><span>Estimated tax saving</span><b id="row-saving">$49,338</b></div>
+<div class="breakdown-track" role="img" aria-label="Year-one deduction split between bonus, regular short-life and building depreciation"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
+<div class="result-row"><span><i class="dot dot-teal" aria-hidden="true"></i>Year-1 deduction with study</span><b id="row-with">$168,000</b></div>
+<div class="result-row"><span>Year-1 deduction without study</span><b id="row-without">$10,667</b></div>
+<div class="result-row"><span>Extra deduction</span><b id="row-extra">$157,333</b></div>
+<div class="result-row"><span>Potential tax reduction</span><b id="row-saving">$50,347</b></div>
+<div class="result-row"><span>Study cost</span><b id="row-cost">$7,500</b></div>
+<div class="result-row result-row-total"><span>Benefit after study cost</span><b id="row-net">$42,847</b></div>
+<p class="field-helper">Assumes full use this year. A suspended loss can leave you paying the study fee without an immediate tax reduction.</p>
 <div class="result-tiles">
 <div class="result-tile"><span>Depreciable basis</span><b id="tile-basis">$640,000</b></div>
 <div class="result-tile"><span>Reclassified</span><b id="tile-reclassified">$160,000</b></div>
-<div class="result-tile"><span>Extra deduction</span><b id="tile-extra">$154,182</b></div>
-<div class="result-tile"><span>Return on study cost</span><b id="tile-return">6.58×</b></div>
+<div class="result-tile"><span>Extra deduction</span><b id="tile-extra">$157,333</b></div>
+<div class="result-tile"><span>Tax saving ÷ fee</span><b id="tile-return">6.71×</b></div>
 </div>
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
 <p class="copy-note" id="copy-note"></p>
@@ -61,32 +66,33 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <p>Use the calculator at the top of this page, or <a href="#formula">jump to the formula</a>.</p>
 <h2 id="how-to-use">How to use this cost segregation tool</h2>
 <p>Land share, reclassified percentage and bonus eligibility can each move the answer by thousands.</p>
-<ol><li>Enter the purchase price, excluding furniture and other non-building assets.</li><li>Enter land value as a percentage of price; land is not depreciable.</li><li>Choose residential rental (27.5-year life) or commercial (39-year life).</li><li>Enter the reclassified percentage and the bonus depreciation percentage for your dates.</li><li>Enter your marginal tax rate and study cost, then read the net benefit.</li></ol>
+<ol><li>Enter the price, land share and estimated share of the building eligible for reclassification.</li><li>Choose the month the property was ready for use. Both scenarios use the same building life and start month.</li><li>Enter the applicable bonus percentage. For any remaining short-life basis, use a weighted first-year rate from your depreciation schedule. The 20% example assumes five-year property using 200% declining balance and a half-year convention. Other asset mixes or conventions change the rate.</li><li>Enter the study quote and marginal rate. Add state tax only if the state follows the same treatment.</li></ol>
 <p>Run cautious and optimistic percentages before deciding, and keep both results for your adviser.</p>
 <h2 id="what-it-reclassifies">What a study reclassifies</h2>
 <p>Without a study, the building (after removing land) is depreciated evenly over 27.5 or 39 years. A study identifies components treated as shorter-lived property, depreciated over 5, 7 or 15 years, with qualifying property also claiming bonus depreciation in year one.</p>
 <div class="table-scroll" tabindex="0"><table><thead><tr><th>Recovery period</th><th>Typical components</th></tr></thead><tbody><tr><td>5-year</td><td>Appliances, carpet, fixtures</td></tr><tr><td>7-year</td><td>Furniture, certain equipment</td></tr><tr><td>15-year</td><td>Paving, fencing, landscaping</td></tr><tr><td>27.5 or 39-year</td><td>Building structure, core systems</td></tr></tbody></table></div>
 <p>Total depreciation does not increase. Deductions move earlier, improving near-term cash flow, but the tax has not disappeared.</p>
 <h2 id="bonus-eligibility">Bonus depreciation eligibility</h2>
-<p>For qualifying property acquired after 19 January 2025, 100% bonus depreciation has been restored. Earlier acquisitions use the previous phase-down schedule. Do not assume 100%: contract and placed-in-service dates, used property rules and state conformity can change it, and some states do not follow federal bonus depreciation at all. Enter the percentage your adviser confirms.</p>
+<p>For this 2025 example, assume qualifying assets were acquired and placed in service after January 19, 2025. The 100% special allowance can apply to eligible assets under those rules. Check contract dates, used-property rules, elections and the applicable year before choosing a rate. The calculator does not determine eligibility. See <a href="https://www.irs.gov/publications/p946">IRS Publication 946 (2025), chapters 3 and 4</a> for bonus depreciation and MACRS conventions.</p>
 <h2 id="formula">The formula</h2>
-<p>Cost segregation calculator maths here models a full first year, with no mid-month proration, so a late placed-in-service date means a smaller real first-year deduction.</p>
-<div class="table-scroll" tabindex="0"><table><thead><tr><th>Step</th><th>Calculation</th></tr></thead><tbody><tr><td>Depreciable basis</td><td>Purchase price x (1 - land percentage)</td></tr><tr><td>Reclassified amount</td><td>Depreciable basis x reclassified percentage</td></tr><tr><td>Year one without study</td><td>Depreciable basis / building life</td></tr><tr><td>Year one with study</td><td>Reclassified amount x bonus percentage + remaining basis / building life</td></tr><tr><td>Extra deduction</td><td>Year one with study - year one without study</td></tr><tr><td>Tax saving</td><td>Extra deduction x marginal tax rate</td></tr><tr><td>Net benefit</td><td>Tax saving - study cost</td></tr></tbody></table></div>
-<p>Return on study cost is tax saving divided by study cost, ignoring recapture and usability.</p>
+<p>Both estimates use the mid-month convention for the building in a calendar tax year. July gives 5.5 months, so the building fraction is 5.5 ÷ 12. See <a href="https://www.irs.gov/publications/p527">IRS Publication 527 (2025), chapter 2</a>.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th>Step</th><th>Calculation</th></tr></thead><tbody><tr><td>Depreciable basis</td><td>Purchase price x (1 - land percentage)</td></tr><tr><td>Reclassified amount</td><td>Depreciable basis x reclassified percentage</td></tr><tr><td>Year one without study</td><td>Depreciable basis ÷ building life × building fraction</td></tr><tr><td>Year one with study</td><td>Bonus + regular allowance on the remaining short-life basis + remaining building basis ÷ life × building fraction</td></tr><tr><td>Extra deduction</td><td>Year one with study - year one without study</td></tr><tr><td>Tax saving</td><td>Extra deduction x marginal tax rate</td></tr><tr><td>Net benefit</td><td>Tax saving - study cost</td></tr></tbody></table></div>
+<p>The multiple compares potential gross tax reduction with the study fee. It excludes future taxes.</p>
 <h2 id="worked-example">Worked example</h2>
 <p>Take an $800,000 residential rental property with land at 20% of price. Depreciable basis is $800,000 x 0.80 = $640,000, and a study reclassifies 25%, or $160,000. Assume 100% bonus depreciation, a 32% marginal tax rate and a $7,500 study cost.</p>
-<p>Without a study, year-one depreciation is $640,000 / 27.5 = $23,273 rounded. With a study, it is $160,000 plus $480,000 / 27.5 = $177,455 rounded. The extra deduction is $154,182, the tax saving at 32% is $49,338, and the net benefit after the $7,500 study is $41,838, about 6.6 times the study cost, before recapture or usability. A 39-year commercial life produces a slightly larger extra deduction, because the baseline replaced is smaller.</p>
+<p>Assume a July 2025 start and no state tax. Without a study, $640,000 ÷ 27.5 × 5.5 ÷ 12 gives <strong>$10,667</strong>. With a study, $160,000 of bonus depreciation plus $8,000 on the remaining building gives <strong>$168,000</strong>.</p>
+<p>The additional $157,333 deduction could reduce tax by $50,347 at 32%. Subtracting the $7,500 fee leaves <strong>$42,847</strong> of estimated year-one benefit. Figures round only after calculation.</p>
 <h2 id="worth-it">Is a study worth it?</h2>
-<p>Judge net benefit, then usability and sale. Rental losses are generally passive, so a large deduction may be suspended rather than saving tax immediately unless an exception applies, such as real estate professional status. On sale, reclassified property can be recaptured at ordinary rates; a like-kind exchange defers, not erases, that reckoning.</p>
+<p>If the entire extra deduction is suspended, the immediate tax benefit could be $0 while the $7,500 invoice is still due. Check passive activity and at-risk limits in <a href="https://www.irs.gov/publications/p925">IRS Publication 925 (2025)</a>. This comparison excludes later reductions in depreciation, financing costs, tax treatment of the fee and potential recapture on sale. See <a href="https://www.irs.gov/publications/p544">Publication 544 (2025)</a>.</p>
 <h2 id="common-mistakes">Common mistakes</h2>
 <ul><li>Including land in depreciable basis.</li><li>Copying a reclassified percentage from a different property type.</li><li>Assuming 100% bonus without checking dates, state treatment or passive loss suspension.</li><li>Forgetting recapture at sale.</li></ul>
 <p>A look-back study may catch up missed depreciation through a method change; confirm deadlines with a tax professional.</p>
 <p>A study cannot rescue a purchase whose rent does not cover its costs, so check that first.</p>
 <p>Run the <a href="../cash-flow-calculator/">cash flow calculator</a> on the same rent and expenses, then add the tax timing benefit separately.</p>
 <h2 id="faq">Frequently asked questions</h2>
-<details class="faq"><summary>How much can cost segregation save?</summary><p>It depends on price, land share, reclassification, bonus eligibility, tax rate and usability. The example saved $49,338, or $41,838 net.</p></details>
+<details class="faq"><summary>How much can cost segregation save?</summary><p>It depends on price, land share, reclassification, bonus eligibility, tax rate and usability. The July example estimates $50,347, or $42,847 net.</p></details>
 <details class="faq"><summary>Does it reduce total tax or only timing?</summary><p>Mainly timing. The same basis is deducted either way, but much more is claimed early, and recapture can claw part back.</p></details>
-<details class="faq"><summary>Do I need a professional study?</summary><p>You can estimate the benefit yourself. Claiming defensibly generally requires an engineering-based study documented to the standard the IRS expects, plus a tax adviser.</p></details>
+<details class="faq"><summary>Do I need a professional study?</summary><p>You can estimate the benefit yourself. Ask a tax professional what records support each classification and cost allocation.</p></details>
 </div></section>
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>

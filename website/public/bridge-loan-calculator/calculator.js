@@ -131,8 +131,8 @@
     if (nextUnit === rateUnit) return;
     var field = el('bridge-rate');
     if (rateUnit === 'annual') annualRate = number('bridge-rate', annualRate);
-    if (nextUnit === 'monthly') field.value = (annualRate / 12).toFixed(2).replace(/\.?0+$/, '');
-    else field.value = annualRate.toFixed(2).replace(/\.?0+$/, '');
+    if (nextUnit === 'monthly') field.value = (annualRate / 12).toFixed(6).replace(/\.?0+$/, '');
+    else field.value = annualRate.toFixed(6).replace(/\.?0+$/, '');
     rateUnit = nextUnit;
     setPressed('[data-rate-unit]', 'data-rate-unit', rateUnit);
     calculate();
@@ -148,7 +148,7 @@
     var downNeeded = buy ? value('new-price') * number('down-percent', NaN) / 100 : 0;
     var maxEligible = propertyValue * cap / 100 - existingMortgage;
     if (buy && loanMode === 'down') amount = Math.min(downNeeded, maxEligible);
-    var monthlyRate = rateUnit === 'annual' ? annualRate / 12 / 100 : number('bridge-rate', NaN) / 100;
+    var monthlyRate = annualRate / 12 / 100;
     var term = number('months-to-sale', NaN);
     var originationPct = number('origination-rate', NaN);
     var closing = value('other-closing');
@@ -157,7 +157,8 @@
       ? [propertyValue, value('current-mortgage'), value('new-price'), value('down-percent'), cap, amount, term, originationPct, closing]
       : [propertyValue, value('desired-loan'), cap, amount, term, originationPct, closing];
     var valid = required.every(function (item) { return Number.isFinite(item); }) &&
-      propertyValue > 0 && amount > 0 && term >= 1 && term <= (buy ? 24 : 36) &&
+      value('bridge-rate') >= 0 && value('bridge-rate') <= 100 &&
+      propertyValue > 0 && amount > 0 && Number.isInteger(term) && term >= 1 && term <= (buy ? 24 : 36) &&
       cap >= 50 && cap <= 90 && originationPct >= 0 && originationPct <= 100 &&
       closing >= 0 && Number.isFinite(monthlyRate) && monthlyRate >= 0 &&
       (mode !== 'buy' || (existingMortgage >= 0 && downNeeded >= 0 && sellingPct >= 0 && sellingPct <= 100)) &&
@@ -182,9 +183,6 @@
     if (running) return;
     running = true;
     var data = getInputs();
-    var rateField = el('bridge-rate');
-    if (rateField && rateUnit === 'annual') annualRate = number('bridge-rate', annualRate);
-    var rateDisplay = rateUnit === 'annual' ? annualRate : number('bridge-rate', 0) * 12;
     var ltv = data.propertyValue > 0 ? (data.existingMortgage + data.amount) / data.propertyValue * 100 : 0;
 
     if (mode === 'buy') {
@@ -216,9 +214,9 @@
     }
     var ltvSlider = el(mode === 'buy' ? 'bridge-ltv-slider' : 'standard-ltv-slider');
     if (ltvSlider) ltvSlider.value = String(data.cap);
-    setText('bridge-rate', String(rateUnit === 'annual' ? rateDisplay : rateDisplay / 12));
     setText('validation-note', data.valid ? '' : 'Check the values: enter positive property and loan amounts, rates from 0–100%, a valid LTV cap, and a term within the selected loan type.');
 
+    setHidden('bridge-terms', !data.valid);
     if (!data.valid) {
       setText('total-bridge-cost', '—');
       setText('bridge-amount', 'Check inputs');
@@ -242,6 +240,18 @@
     var originationFee = data.amount * data.originationPct / 100;
     var fees = originationFee + data.closing;
     var totalCost = interest + fees;
+    // Hold principal, rate and one-time fees constant across payoff dates.
+    const monthlyInterest = data.amount * data.monthlyRate;
+    for (const months of [3, 6, 9, 12]) {
+      const paid = monthlyInterest * months;
+      const prefix = 'term' + months + '-';
+      setText(prefix + '0', money(paid));
+      setText(prefix + '1', money(fees));
+      setText(prefix + '2', money(paid + fees));
+      setText(prefix + '3', money(monthlyInterest * (months - 3)));
+    }
+    setText('bridge-terms-insight', 'On ' + money(data.amount) + ', a three-month delay adds ' +
+      money(monthlyInterest * 3) + ' in interest at the entered rate.');
     var payoff = data.amount + (interestMode === 'rolled-up' ? interest : 0);
     var dayOneNet = data.amount - fees - (interestMode === 'retained' ? interest : 0);
     var equity = data.propertyValue - data.existingMortgage;
@@ -267,6 +277,9 @@
     setText('available-equity', money(equity));
     setText('down-needed', money(data.downNeeded));
     setText('covered-by-bridge', money(covered));
+    const gap = Math.max(0, data.downNeeded - dayOneNet);
+    setHidden('bridge-gap-row', !data.buy || gap < 0.5);
+    setText('bridge-gap', money(gap));
     setText('total-debt-repaid', '−' + money(data.existingMortgage + payoff));
     setText('selling-costs', '−' + money(sellingCosts));
     setText('cash-after-sale', money(cashAfterSale));
@@ -302,7 +315,10 @@
       'Net Day-1 proceeds: ' + money(dayOneNet),
       'Bridge payoff at exit: ' + money(payoff),
     ];
-    if (data.buy) rows.push('Estimated net cash after sale: ' + money(cashAfterSale));
+    if (data.buy) {
+      rows.push('Down payment gap after deductions: ' + money(Math.max(0, data.downNeeded - dayOneNet)));
+      rows.push('Estimated net cash after sale: ' + money(cashAfterSale));
+    }
     setText('print-report', rows.join('\n'));
   }
   function updateRateAnnualFromField() {

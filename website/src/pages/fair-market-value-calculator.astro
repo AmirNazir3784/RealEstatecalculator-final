@@ -1,85 +1,166 @@
 ---
 import CalculatorLayout from '../layouts/CalculatorLayout.astro';
----
 
+const questions = [
+  ['How accurate is this home value estimate?', 'The result depends on the sales you choose. Try replacing the least similar sale and see how much the estimate moves. The 5% band is a fixed illustration and does not measure the accuracy of your data.'],
+  ['Is fair market value the same as appraised value?', 'An appraisal is a professional opinion of value for a specific purpose and date. This calculator uses the prices and adjustments you enter. It cannot inspect the property or verify the transactions.'],
+  ['Can I use a listing price as a comparable sale?', 'An asking price tells you what the seller wants. Use the final sale price when available. A listing can help you understand the competition while you wait for closed sales.'],
+  ['Can I use this estimate for estate or tax purposes?', 'Check the valuation date and documentation required for your situation with a qualified professional. This planning estimate cannot replace a required appraisal.'],
+];
+const fields = [
+  {id:'condition-adjustment', label:'Condition adjustment', value:-3},
+  {id:'location-adjustment', label:'Location adjustment', value:2},
+];
+---
 <CalculatorLayout
   extraScripts={['../assets/article-sidebar.js']}
-  title="Fair Market Value Calculator: Property Estimate Range"
-  description="Fair market value calculator: estimate property range from size, comp price per square foot and adjustments."
+  title="Fair Market Value Calculator for Real Estate and Homes"
+  description="Estimate a home's fair market value from recent comparable sales or a price per square foot. Adjust for condition and location and see the math behind the range."
   canonical="https://everyrealestatecalculator.com/fair-market-value-calculator/"
-  stickyLabel="Estimated fair market value"
-  stickyId="sticky-value"
-  stickyValue="$445,230"
-  structuredData={{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is fair market value the same as appraised value?", "acceptedAnswer": {"@type": "Answer", "text": "No. Fair market value is the standard; an appraisal is one professional method of evidencing it. A lender normally requires the appraisal."}}, {"@type": "Question", "name": "How is fair market value determined for a house?", "acceptedAnswer": {"@type": "Answer", "text": "Mainly from comparable sales adjusted for size, condition and location, with income and cost approaches as cross-checks."}}, {"@type": "Question", "name": "Can I use this estimate for estate or tax purposes?", "acceptedAnswer": {"@type": "Answer", "text": "Not as evidence. Where value has legal or tax consequences, a qualified appraisal is the accepted support."}}]}}
+  stickyLabel="Estimated value" stickyValue="$445,230"
+  structuredData={{
+    '@context':'https://schema.org', '@type':'FAQPage',
+    mainEntity:questions.map(([name,text]) => ({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}})),
+  }}
 >
-<section class="page-hero"><div class="wrap"><h1>Fair Market Value Calculator</h1><p>Fair market value calculator: what a property is worth today.</p></div>
-<div class="wrap calculator-layout">
-<div class="panel">
-<form id="fair-market-value-form" novalidate>
-<fieldset class="form-group"><legend>Comparable sales &amp; adjustments</legend><div class="form-grid form-grid-single">
-<div class="form-field"><label for="living-area">Living area</label><span class="input-unit"><input class="field" id="living-area" type="number" min="0" max="1000000" step="10" value="2000"><span class="unit-affix" aria-hidden="true">sq ft</span></span><small class="field-helper">Finished living area of the property.</small></div>
-<div class="form-field"><label for="comp-price-per-sqft">Average comp price</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="comp-price-per-sqft" type="number" min="0" max="100000" step="1" value="225"><span class="unit-affix" aria-hidden="true">/ sq ft</span></span><small class="field-helper">Average sold price per sq ft of comparable homes nearby.</small></div>
-<div class="form-field"><label for="condition-adjustment">Condition adjustment</label><span class="input-unit"><input class="field" id="condition-adjustment" type="number" min="-50" max="50" step="0.5" value="-3"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Negative if the property is in worse condition than the comps.</small></div>
-<div class="form-field"><label for="location-adjustment">Location adjustment</label><span class="input-unit"><input class="field" id="location-adjustment" type="number" min="-50" max="50" step="0.5" value="2"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Positive for a better street or position than the comps.</small></div>
-</div></fieldset>
-<section class="advanced"><p class="advanced-static-title">Adjust income cross-check (optional)</p><div class="form-grid form-grid-single">
-<div class="form-field"><label for="annual-noi">Annual NOI</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="annual-noi" type="number" min="0" max="1000000000000" step="100" value="0"><span class="unit-affix" aria-hidden="true">/ year</span></span><small class="field-helper">Net operating income, if the property is rented. Leave at $0 to skip.</small></div>
-<div class="form-field"><label for="cap-rate">Cap rate</label><span class="input-unit"><input class="field" id="cap-rate" type="number" min="0" max="100" step="0.1" value="6.5"><span class="unit-affix" aria-hidden="true">%</span></span><small class="field-helper">Market cap rate for the income-approach cross-check.</small></div>
-</div></section>
-</form>
-<p class="validation-note" id="validation-note" role="alert"></p>
-</div>
-<aside class="result" id="result-card" aria-live="polite">
-<p class="result-label">Estimated fair market value</p>
-<p class="result-number" id="fmv-value">$445,230</p>
-<p class="result-group">How the estimate builds up</p>
-<div class="breakdown-track" role="img" aria-label="Estimate split between base value, condition adjustment and location adjustment"><div class="seg-teal" id="seg-1"></div><div class="seg-gold" id="seg-2"></div><div class="seg-blue" id="seg-3"></div></div>
-<div class="result-row"><span><i class="dot dot-teal" aria-hidden="true"></i>Base value (sq ft × $/sq ft)</span><b id="row-base">$450,000</b></div>
-<div class="result-row"><span><i class="dot dot-gold" aria-hidden="true"></i>After condition adjustment</span><b id="row-condition">$436,500</b></div>
-<div class="result-row result-row-total"><span><i class="dot dot-blue" aria-hidden="true"></i>After location adjustment</span><b id="row-location">$445,230</b></div>
-<div class="result-row" id="row-income-wrap" hidden><span>Income-approach value (NOI ÷ cap rate)</span><b id="row-income">—</b></div>
-<div class="result-tiles">
-<div class="result-tile"><span>Base value</span><b id="tile-base">$450,000</b></div>
-<div class="result-tile"><span>Implied price per sq ft</span><b id="tile-implied">$222.62/sq ft</b></div>
-<div class="result-tile"><span>Range low (−5%)</span><b id="tile-range-low">$422,969</b></div>
-<div class="result-tile"><span>Range high (+5%)</span><b id="tile-range-high">$467,492</b></div>
-</div>
-<div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
-<a class="tool-btn tool-btn-outline result-cta" href="../cma-calculator/">Build the comp set in the CMA Calculator &rarr;</a>
-<p class="copy-note" id="copy-note"></p>
-</aside>
-</div></section>
-<section class="section"><div class="wrap content">
-<p>This fair market value calculator estimates what a property could sell for between a willing buyer and a willing seller, from living area, a comparable price per square foot, and condition and location adjustments. It returns an estimate plus a range. The result is for planning, not an appraisal and not evidence for tax, court or lending decisions.</p>
-<p>Use the calculator at the top of this page, or <a href="#formula">jump to the formula</a> if you want the method first.</p>
-<h2 id="how-to-use">How to use this fair market value estimate</h2>
-<p>Quality depends almost entirely on the second input. A rate from recent nearby sales is evidence; a guessed figure is not.</p>
-<ol><li>Enter the living area in square feet, measured as your comparable sales measure it.</li><li>Enter the average price per square foot from recent comparable sales nearby.</li><li>Add a condition adjustment if your home is clearly better or worse than those sales.</li><li>Add a location adjustment if your street or lot is clearly stronger or weaker.</li><li>Read the estimate and range, then test each adjustment. Keep them small and defensible.</li></ol>
-<h2 id="what-it-means">What fair market value means</h2>
-<p>Fair market value is the price at which property would change hands between a willing buyer and a willing seller, neither under compulsion and both with reasonable knowledge. That tax standard is why a forced sale or a price between relatives does not automatically qualify. A calculator can approximate it, but cannot certify it.</p>
-<p>An appraised value is a licensed appraiser's opinion. An assessed value is set for tax, often as a fraction of market value, so a gap from this estimate is normal. An automated estimate has no inspection and is weak for unusual homes.</p>
-<div class="table-scroll" tabindex="0"><table><thead><tr><th>Figure</th><th>Who sets it</th><th>What it is for</th></tr></thead><tbody><tr><td>Fair market value</td><td>Evidenced by market sales</td><td>Tax, estate, divorce and pricing standard</td></tr><tr><td>Appraised value</td><td>Licensed appraiser</td><td>Lending and formal valuation</td></tr><tr><td>Assessed value</td><td>Tax authority</td><td>Property tax calculation</td></tr></tbody></table></div>
-<h2 id="formula">The formula</h2>
-<p>Fair market value calculator results use sales comparison in its simplest form: size times the comparable rate, then each adjustment in sequence.</p>
-<div class="table-scroll" tabindex="0"><table><thead><tr><th>Step</th><th>Calculation</th></tr></thead><tbody><tr><td>Base value</td><td>Living area x comparable price per square foot</td></tr><tr><td>Condition step</td><td>Base value x (1 + condition adjustment)</td></tr><tr><td>Estimate</td><td>Condition step x (1 + location adjustment)</td></tr><tr><td>Range</td><td>Estimate x 0.95 to estimate x 1.05</td></tr></tbody></table></div>
-<p>Minus 3% then plus 2% is not a net minus 1%, because the second acts on the reduced figure. The plus or minus 5% range is estimate uncertainty, not a confidence interval.</p>
-<h2 id="worked-example">Worked example</h2>
-<p>The default home has 2,000 square feet, comparable sales at $225 per square foot, condition minus 3% and location plus 2%.</p>
-<p>The base value is 2,000 x $225, which is $450,000. Applying condition gives $450,000 x 0.97, which is $436,500. Applying location gives $436,500 x 1.02, which is $445,230. The range is $445,230 x 0.95 to $445,230 x 1.05, or $422,969 to $467,492 rounded to the nearest dollar.</p>
-<p>Two modest adjustments mostly cancelled out, so the comparable rate did nearly all the work.</p>
-<h2 id="reading-the-result">Reading the result</h2>
-<p>Treat the range as the answer. A seller who needs speed may list near the low end; a patient seller may start higher.</p>
-<p>Cross-check income property with net operating income divided by a capitalisation rate. For a renovated flip, the <a href="../arv-calculator/">ARV calculator</a> values the home after repairs instead.</p>
-<h2 id="common-mistakes">Common mistakes</h2>
-<ul><li>Using asking prices as comparables. Only closed sales show what buyers paid.</li><li>Mixing living area measures, such as counting a garage only for your home.</li><li>Double counting a weaker location already reflected in the rate.</li><li>Growing an old purchase price by assumed appreciation and calling the result market value.</li><li>Presenting the estimate where a qualified appraisal is required, such as an estate filing.</li></ul>
-<p>Recording where the comparable rate came from, and which sales support it, protects against most of these errors.</p>
-<p>Test both ends of the range. If the decision only works at the high end, it rests on the most generous reading.</p>
-<p>For a rental, the <a href="../cash-flow-calculator/">cash flow calculator</a> tests whether income supports the price.</p>
-<h2 id="faq">Frequently asked questions</h2>
-<details class="faq"><summary>Is fair market value the same as appraised value?</summary><p>No. Fair market value is the standard; an appraisal is one professional method of evidencing it. A lender normally requires the appraisal.</p></details>
-<details class="faq"><summary>How is fair market value determined for a house?</summary><p>Mainly from comparable sales adjusted for size, condition and location, with income and cost approaches as cross-checks.</p></details>
-<details class="faq"><summary>Can I use this estimate for estate or tax purposes?</summary><p>Not as evidence. Where value has legal or tax consequences, a qualified appraisal is the accepted support.</p></details>
-</div></section>
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>Fair Market Value Calculator for Real Estate</h1>
+      <p>Estimate a home's value using a price per square foot or up to three nearby sales.</p>
+    </div>
+    <div class="wrap calculator-layout">
+      <form class="panel" id="fair-market-value-form" novalidate autocomplete="off">
+        <div class="heading-line"><h2>Property details</h2><button class="text-action" type="reset">Reset example</button></div>
+        <div class="seg-control" role="group" aria-label="Source of comparable prices">
+          <button type="button" id="quick" aria-pressed="true">Price per sq ft</button>
+          <button type="button" id="sales" aria-pressed="false">Compare sales</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="living-area">Home's living area</label>
+            <span class="input-unit"><input class="field" id="living-area" type="number" inputmode="decimal" min="1" max="1000000" step="any" value="2000" required /><span class="unit-affix">sq ft</span></span>
+          </div>
+          <div class="form-field" id="direct-price">
+            <label for="comp-price-per-sqft">Average sale price per sq ft</label>
+            <span class="input-unit"><span class="unit-affix">$</span><input class="field" id="comp-price-per-sqft" type="number" inputmode="decimal" min="0.01" max="100000" step="any" value="225" required /></span>
+          </div>
+          <div id="average" hidden>Average per sq ft<b id="mean">—</b></div>
+        </div>
+        <div id="worksheet" hidden>
+          <div class="heading-line"><h3>Comparable sales</h3><button type="button" class="text-action" id="sample">Load sample sales</button></div>
+          <small>Enter each final sale price and finished area. Leave unused rows blank.</small>
+          <div class="sale-row sale-header" aria-hidden="true"><span>#</span><span>Sold for ($)</span><span>Area (sq ft)</span><span>$/sq ft</span></div>
+          {[1,2,3].map(i => (
+            <div class="sale-row">
+              <span>{i}</span>
+              <input class="field" id={'price-'+i} type="number" inputmode="decimal" aria-label={'Sale '+i+' price in dollars'} min="0.01" max="1000000000000" step="any" />
+              <input class="field" id={'area-'+i} type="number" inputmode="decimal" aria-label={'Sale '+i+' living area in square feet'} min="1" max="1000000" step="any" />
+              <b id={'rate-'+i}>—</b>
+            </div>
+          ))}
+          <small id="sale-note" role="status"></small>
+        </div>
+        <fieldset class="form-group">
+          <legend>How does your home compare?</legend>
+          <div class="form-grid">
+            {fields.map(({id,label,value}) => <div class="form-field">
+              <label for={id}>{label}</label>
+              <span class="input-unit"><input class="field" id={id} type="number" min="-50" max="50" step="any" value={value} /><span class="unit-affix">%</span></span>
+            </div>)}
+          </div>
+          <small>Use a negative percentage for a disadvantage, positive for an advantage, or 0 for no difference. Edit the sample adjustments to fit your home.</small>
+        </fieldset>
+        <details id="rental">
+          <summary>Check against rental income (optional)</summary>
+          <div class="form-grid">
+            <div class="form-field"><label for="annual-noi">Annual net operating income</label>
+              <span class="input-unit"><span class="unit-affix">$</span><input class="field" id="annual-noi" type="number" min="0" max="1000000000000" step="any" inputmode="decimal" value="0" /></span>
+            </div>
+            <div class="form-field"><label for="cap-rate">Market cap rate</label>
+              <span class="input-unit"><input class="field" id="cap-rate" type="number" min="0.0001" max="100" step="any" inputmode="decimal" value="6.5" /><span class="unit-affix">%</span></span>
+            </div>
+          </div>
+          <small>Set income to zero to skip this separate valuation.</small>
+        </details>
+        <p id="validation-note" class="validation-note" role="alert"></p>
+        <a class="jump" href="#result-card">View estimate ↓</a>
+      </form>
+      <aside class="result" id="result-card" aria-label="Valuation results">
+        <p class="result-label">Estimated fair market value</p>
+        <p class="result-number" id="fmv-value" aria-live="polite">$445,230</p>
+        <div class="band">
+          <div><span>−5% scenario</span><span>+5% scenario</span></div>
+          <div class="track" aria-hidden="true"></div>
+          <div><b id="tile-range-low">$422,969</b><b id="tile-range-high">$467,492</b></div>
+        </div>
+        <small>These scenarios show a fixed 5% change in either direction. Actual sale prices may fall outside this range.</small>
+        <h3 class="result-group">How the value adds up</h3>
+        <div class="result-row"><span>Base value</span><b id="tile-base">$450,000</b></div>
+        <div class="result-row"><span>After condition adjustment</span><b id="row-condition">$436,500</b></div>
+        <div class="result-row"><span>After location adjustment</span><b id="row-location">$445,230</b></div>
+        <div class="result-row"><span>Adjusted price per sq ft</span><b id="tile-implied">$222.62</b></div>
+        <div class="result-row" id="row-income-wrap" hidden><span>Income approach</span><b id="row-income">—</b></div>
+        <div class="copy-row">
+          <button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button>
+          <button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button>
+        </div>
+        <p id="copy-note" role="status"></p>
+        <noscript>Enable JavaScript to update these example figures.</noscript>
+      </aside>
+    </div>
+    <div class="wrap"><small class="note-line">Planning estimate based on your inputs. No address lookup or live sales feed. <a href="#choose-sales">How to choose comparable sales</a></small></div>
+  </section>
+
+  <section class="section"><div class="wrap content">
+    <h2 id="how-to-use">How to calculate fair market value of a home</h2>
+    <p>Start with what buyers recently paid for homes like yours. Divide each sale price by its finished living area, average the prices per square foot and multiply by your home's living area. Then account for differences in condition and location.</p>
+    <p>Choose <strong>Price per sq ft</strong> if you already have a local average. Choose <strong>Compare sales</strong> to calculate one from individual sales. Both modes use the same adjustment percentages, so you can switch between them without retyping your home's details.</p>
+
+    <h2 id="choose-sales">How to choose comparable sales</h2>
+    <p>Ask which other homes the same buyer would have considered. A similar house on a nearby street may tell you more than a larger, newly renovated house next door. Check closed sale prices with a local agent or public property records where available.</p>
+    <ul>
+      <li><strong>Start in the same market.</strong> Look for similar property types, living areas, lot sizes and amenities. Check the date of each sale if prices have been moving.</li>
+      <li><strong>Compare like with like.</strong> If the sale records exclude garages or unfinished basements, exclude those areas for your home too.</li>
+      <li><strong>Investigate outliers.</strong> A sale between relatives, a large seller concession or a major renovation can make one price less useful. Check the reason before removing a sale.</li>
+    </ul>
+    <p>For more on selecting properties, see <a href="https://selling-guide.fanniemae.com/sel/b4-1.3-08/comparable-sales">Fannie Mae's comparable sales guidance</a>. For adjustments to individual sales, use the <a href="../cma-calculator/">CMA calculator</a>.</p>
+
+    <h2 id="worked-example">Example with three nearby sales</h2>
+    <p>Select <strong>Compare sales</strong> and load the sample sales to reproduce this example. Each sale carries equal weight, regardless of the size of the property.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Example comparable sales">
+      <table><thead><tr><th>Sale</th><th>Price</th><th>Living area</th><th>Per sq ft</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>$350,000</td><td>1,800 sq ft</td><td>$194.44</td></tr>
+          <tr><td>2</td><td>$375,000</td><td>1,900 sq ft</td><td>$197.37</td></tr>
+          <tr><td>3</td><td>$390,000</td><td>2,000 sq ft</td><td>$195.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The average is <strong>$195.60 per square foot</strong>. For a 2,000 sq ft home the base value is $391,209. With the sample adjustments of −3% for condition and +2% for location, the estimated value is <strong>$387,062</strong>. The calculator keeps the unrounded rates until it displays the result.</p>
+
+    <h2 id="formula">Formula and adjustments</h2>
+    <div class="formula-box"><p><strong>Base value</strong> = living area × average sale price per square foot</p>
+      <p><strong>Estimated value</strong> = base value × (1 + condition % ÷ 100) × (1 + location % ÷ 100)</p></div>
+    <p>The quick estimate starts at $225 per square foot. For 2,000 sq ft that gives $450,000. A 3% reduction brings it to $436,500. The 2% location increase applies to this reduced amount, giving <strong>$445,230</strong>.</p>
+    <p>Set both adjustments to zero if your sales already reflect your home's condition and location. The sample percentages illustrate the math. Use local evidence to choose your own figures.</p>
+    <h2 id="reading-the-result">Reading the estimate and range</h2>
+    <p>The calculator multiplies the estimate by 0.95 and 1.05. At $445,230 that gives about $422,969 to $467,492. The width stays the same in percentage terms even if the sale prices vary widely.</p>
+    <p>For rentals, divide annual <a href="../noi-calculator/">net operating income</a> by the <a href="../cap-rate-calculator/">cap rate</a> expressed as a decimal. For example, $26,000 divided by 0.065 gives $400,000. The calculator shows that figure separately. Use the <a href="../cash-flow-calculator/">cash flow calculator</a> to check the rental budget.</p>
+    <h2 id="what-it-means">Fair market value vs. other property values</h2>
+    <p>Fair market value is the price an informed buyer and seller would agree to when both are willing and neither is under pressure. See the <a href="https://www.irs.gov/instructions/i709">IRS definition of fair market value</a>.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Types of property value">
+      <table><thead><tr><th>Figure</th><th>What it tells you</th></tr></thead><tbody>
+        <tr><td>Asking price</td><td>The price the seller requests.</td></tr>
+        <tr><td>Appraised value</td><td>An appraiser's opinion for a specified date and purpose.</td></tr>
+        <tr><td>Assessed value</td><td>The local authority's value for property tax calculations.</td></tr>
+        <tr><td>Automated estimate</td><td>A model's estimate using property data. Try the <a href="../avm-calculator/">AVM calculator</a> to explore a different method.</td></tr>
+      </tbody></table>
+    </div>
+    <h2 id="common-mistakes">Common valuation mistakes</h2>
+    <p>Avoid counting the same feature twice. If every comparable backs onto the same busy road as your home, the prices already reflect that location. If you plan to renovate, keep today's estimate separate from the <a href="../arv-calculator/">after repair value</a>.</p>
+    <h2 id="faq">Frequently asked questions</h2>
+    {questions.map(([question,answer]) => <details class="faq"><summary>{question}</summary><p>{answer}</p></details>)}
+  </div></section>
 <section class="section"><div class="wrap content">
 <h2>Related calculators</h2>
 <div class="related-cards">

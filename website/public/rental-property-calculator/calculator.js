@@ -15,9 +15,6 @@
       if (b && b.setAttribute) b.setAttribute('aria-pressed', id === activeId ? 'true' : 'false');
     });
   }
-  function banner(text) {
-    return;
-  }
   var lastCopy = '';
   function emptyState(headlineId, verdict, sub, note) {
     set(headlineId, '\u2014');
@@ -27,7 +24,6 @@
     var body = el('result-body');
     if (empty) empty.hidden = false;
     if (body) body.hidden = true;
-    banner('');
     lastCopy = '';
   }
   function showBody() {
@@ -35,7 +31,6 @@
     var body = el('result-body');
     if (empty) empty.hidden = true;
     if (body) body.hidden = false;
-    set('validation-note', '');
   }
 
   var PRESETS = ['preset-typical', 'preset-low', 'preset-high', 'preset-none'];
@@ -56,6 +51,18 @@
   chip('preset-high', 8, 8, 10, 300);
   chip('preset-none', 0, 0, 0, 0);
   function run() {
+    set('copy-note', '');
+    const fields = document.querySelectorAll('#rental-property-form input');
+    for (const input of fields) {
+      if (input.id === 'cash-invested') continue;
+      const value = Number(input.value);
+      const bad = input.validity?.badInput || value < Number(input.getAttribute('min')) || value > Number(input.getAttribute('max'));
+      input.setAttribute('aria-invalid', String(!!bad));
+      if (bad) {
+        emptyState('headline-value', '', '', 'Check the highlighted amount or percentage.');
+        return;
+      }
+    }
     var price = Math.max(val('price'), 0);
     var downPct = Math.min(Math.max(val('down-pct'), 0), 100);
     var rate = Math.max(val('rate'), 0);
@@ -80,38 +87,37 @@
     showBody();
     var loan = price * (1 - downPct / 100);
     var r = rate / 100 / 12;
-    var n = Math.round(termYears * 12);
-    var payment = loan <= 0 ? 0 : (r > 0 ? loan * r / (1 - Math.pow(1 + r, -n)) : loan / n);
-    var opex = rent * vacancyPct / 100 + tax / 12 + insurance / 12 +
-      rent * maintenancePct / 100 + rent * managementPct / 100 + hoa + other;
+    var n = Math.max(1, Math.round(termYears * 12));
+    var payment = r > 0 ? loan * r / -Math.expm1(-n * Math.log1p(r)) : loan / n;
+    const vacancy = rent * vacancyPct / 100;
+    const fixedCosts = tax / 12 + insurance / 12 + hoa + other;
+    const operating = fixedCosts + rent * (maintenancePct + managementPct) / 100;
+    const available = 1 - (vacancyPct + maintenancePct + managementPct) / 100;
+    const opex = vacancy + operating;
     var noiMonthly = rent - opex;
     var noiYear = noiMonthly * 12;
     var cashFlow = noiMonthly - payment;
-    var dscr = payment > 0 ? noiMonthly / payment : 0;
     set('headline-value', usdSigned(cashFlow));
     set('sticky-value', usdSigned(cashFlow));
     set('row-rent', usd(rent));
-    set('row-expenses', '\u2212' + usd(opex).replace('-', ''));
+    set('row-vacancy', '−' + usd(vacancy));
+    set('row-collected', usd(rent - vacancy));
+    set('row-expenses', '−' + usd(operating));
+    set('row-net', usd(noiMonthly));
+    set('annual-net', usdSigned(cashFlow * 12));
+    set('minimum-rent', available > 0 ? usd((fixedCosts + payment) / available) : 'N/A');
     set('row-mortgage', '\u2212' + usd(payment).replace('-', ''));
     set('row-cashflow', usdSigned(cashFlow));
     var barTotal = Math.max(rent, opex + payment);
     seg('seg-1', Math.max(cashFlow, 0) / barTotal);
     seg('seg-2', opex / barTotal);
     seg('seg-3', payment / barTotal);
-    if (payment > 0 && dscr < 1.20) {
-      banner('DSCR is ' + dscr.toFixed(2) + '\u00d7 \u2014 most lenders want 1.20\u00d7 or higher for rental loans.');
-    } else {
-      banner('');
-    }
     set('tile-cap-rate', (noiYear / price * 100).toFixed(2) + '%');
     set('tile-cash-on-cash', cashInvested > 0 ? (cashFlow * 12 / cashInvested * 100).toFixed(2) + '%' : '\u2014');
     set('tile-noi', usd(noiYear));
     set('tile-grm', (price / (rent * 12)).toFixed(1));
-    var rentPct = rent / price * 100;
-    set('result-note', 'Rent is ' + rentPct.toFixed(2) + '% of the price, so the 1% rule is ' +
-      (rentPct >= 1 ? 'met' : 'not met') + '. Estimates only \u2014 vacancy, repairs and management vary by property.');
     lastCopy = 'Rental Property Calculator\nMonthly cash flow: ' + usdSigned(cashFlow) +
-      ' (' + usd(cashFlow * 12) + ' a year)\nRent ' + usd(rent) + ' \u2212 expenses ' + usd(opex) +
+      ' (' + usd(cashFlow * 12) + ' a year)\nRent ' + usd(rent) + ' − vacancy ' + usd(vacancy) + ' − expenses ' + usd(operating) +
       ' \u2212 mortgage ' + usd(payment) + '\nCap rate: ' + (noiYear / price * 100).toFixed(2) +
       '% | Cash-on-cash: ' + (cashInvested > 0 ? (cashFlow * 12 / cashInvested * 100).toFixed(2) + '%' : '\u2014') +
       ' | NOI/year: ' + usd(noiYear) + ' | GRM: ' + (price / (rent * 12)).toFixed(1);

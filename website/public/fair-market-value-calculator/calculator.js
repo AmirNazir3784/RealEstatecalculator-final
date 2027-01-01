@@ -1,85 +1,125 @@
-(function () {
+(() => {
   'use strict';
-  var form = document.getElementById('fair-market-value-form');
-  if (!form) return;
-  function el(id) { return document.getElementById(id); }
-  function raw(id) { var e = el(id); if (!e || e.value === '' || e.value === null || typeof e.value === 'undefined') return NaN; var n = parseFloat(e.value); return isNaN(n) ? NaN : n; }
-  function val(id) { var n = raw(id); return isNaN(n) ? 0 : n; }
-  function set(id, text) { var e = el(id); if (e) e.textContent = text; }
-  function usd(v) { return (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US'); }
-  function signedPct(v) { var s = (Math.round(v * 10) / 10).toString(); return (v > 0 ? '+' : v < 0 ? '−' : '') + s.replace('-', '') + '%'; }
-  function compute() {
-    var sqft = raw('living-area');
-    var ppsf = raw('comp-price-per-sqft');
-    var cond = raw('condition-adjustment');
-    var loc = raw('location-adjustment');
-    var noi = Math.max(val('annual-noi'), 0);
-    var cap = val('cap-rate');
-    var valid = !isNaN(sqft) && !isNaN(ppsf) && !isNaN(cond) && !isNaN(loc) && sqft > 0 && ppsf > 0;
-    var base = valid ? sqft * ppsf : 0;
-    var afterCond = base * (1 + cond / 100);
-    var fmv = afterCond * (1 + loc / 100);
-    return {
-      valid: valid && fmv > 0, sqft: sqft, ppsf: ppsf, cond: cond, loc: loc,
-      base: base, afterCond: afterCond, fmv: fmv,
-      low: fmv * 0.95, high: fmv * 1.05,
-      implied: sqft > 0 ? fmv / sqft : 0,
-      income: noi > 0 && cap > 0 ? noi / (cap / 100) : 0
-    };
+  const el = id => document.getElementById(id);
+  const form = el('fair-market-value-form');
+  const dollars = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0});
+  const rate = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD'});
+  const put = (id, value) => { el(id).textContent = value; };
+  const saleIds = [1, 2, 3];
+  let useSales = false;
+  let summary = '';
+
+  function read(id, optional = false) {
+    const input = el(id);
+    const empty = input.value === '' && !input.validity?.badInput;
+    const n = Number(input.value);
+    const valid = empty ? optional : Number.isFinite(n) && !input.validity?.badInput
+      && n >= Number(input.getAttribute('min')) && n <= Number(input.getAttribute('max'));
+    input.setAttribute('aria-invalid', String(!valid));
+    return valid ? n : NaN;
   }
-  function seg(id, share) { var e = el(id); if (e && e.style) e.style.width = Math.max(0, Math.min(100, share)) + '%'; }
-  function run() {
-    var r = compute();
-    var incomeRow = el('row-income-wrap');
-    if (!r.valid) {
-      set('fmv-value', '—');
-      set('sticky-value', '—');
-      ['row-base', 'row-condition', 'row-location', 'tile-base', 'tile-implied', 'tile-range-low', 'tile-range-high'].forEach(function (id) { set(id, '—'); });
-      if (incomeRow) incomeRow.hidden = true;
-      seg('seg-1', 0); seg('seg-2', 0); seg('seg-3', 0);
-      set('validation-note', 'Living area and average comp price must be above zero.');
-      return;
-    }
-    set('validation-note', '');
-    set('fmv-value', usd(r.fmv));
-    set('sticky-value', usd(r.fmv));
-    set('row-base', usd(r.base));
-    set('row-condition', usd(r.afterCond));
-    set('row-location', usd(r.fmv));
-    if (incomeRow) incomeRow.hidden = !(r.income > 0);
-    if (r.income > 0) set('row-income', usd(r.income));
-    var condAmt = Math.abs(r.afterCond - r.base);
-    var locAmt = Math.abs(r.fmv - r.afterCond);
-    var total = r.base + condAmt + locAmt;
-    seg('seg-1', total > 0 ? r.base / total * 100 : 0);
-    seg('seg-2', total > 0 ? condAmt / total * 100 : 0);
-    seg('seg-3', total > 0 ? locAmt / total * 100 : 0);
-    set('tile-base', usd(r.base));
-    set('tile-implied', '$' + r.implied.toFixed(2) + '/sq ft');
-    set('tile-range-low', usd(r.low));
-    set('tile-range-high', usd(r.high));
-  }
-  if (form.addEventListener) {
-    form.addEventListener('input', run);
-    form.addEventListener('submit', function (e) { if (e && e.preventDefault) e.preventDefault(); });
-  }
-  run();
-  var copyBtn = el('copy-results');
-  if (copyBtn && copyBtn.addEventListener) {
-    copyBtn.addEventListener('click', function () {
-      var r = compute();
-      if (!r.valid) { set('copy-note', 'Enter your details first, then copy the results.'); return; }
-      var text = 'Fair Market Value Calculator — estimated fair market value ' + usd(r.fmv) + ' (range ' + usd(r.low) + ' – ' + usd(r.high) + '), from ' + Math.round(r.sqft).toLocaleString('en-US') + ' sq ft at $' + r.ppsf + '/sq ft, adjusted ' + signedPct(r.cond) + ' for condition and ' + signedPct(r.loc) + ' for location. Implied $' + r.implied.toFixed(2) + '/sq ft.';
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-        var p = navigator.clipboard.writeText(text);
-        if (p && p.then) p.then(function () { set('copy-note', 'Results copied.'); });
+
+  function comparableRate() {
+    let count = 0, total = 0, incomplete = false;
+    for (const i of saleIds) {
+      const price = el('price-' + i), area = el('area-' + i);
+      const unused = [price, area].every(field => field.value === '' && !field.validity?.badInput);
+      const sold = read(price.id, unused);
+      const size = read(area.id, unused);
+      const unit = sold / size;
+      if (Number.isFinite(unit)) {
+        total += unit;
+        count++;
+        put('rate-' + i, rate.format(unit));
+      } else {
+        put('rate-' + i, '—');
+        if (!unused) incomplete = true;
       }
-    });
+    }
+    const mean = !incomplete && count ? total / count : NaN;
+    put('mean', mean ? rate.format(mean) : '—');
+    put('sale-note', incomplete ? 'Complete both fields for each sale or clear the row. Use a positive price and at least 1 sq ft.'
+      : !count ? 'Enter at least one sale or load the sample sales.'
+      : count === 1 ? 'Based on one sale. Add another to compare.' : 'Equal weight across ' + count + ' sales.');
+    return mean;
   }
-  var printBtn = el('print-results');
-  if (printBtn && printBtn.addEventListener) {
-    printBtn.addEventListener('click', function () {
-      if (typeof window !== 'undefined' && window.print) window.print();
-    });
+
+  function render() {
+    const area = read('living-area');
+    const price = useSales ? comparableRate() : read('comp-price-per-sqft');
+    const condition = read('condition-adjustment', true);
+    const location = read('location-adjustment', true);
+    const noi = read('annual-noi', true);
+    const cap = read('cap-rate', !noi);
+    const error = !area ? 'Enter a living area between 1 and 1,000,000 sq ft.'
+      : !price ? (useSales ? '' : 'Enter a price per square foot between $0.01 and $100,000.')
+      : !Number.isFinite(condition + location) ? 'Use adjustments between −50% and +50%.' : '';
+    const valid = !error && !!price;
+    const invalidRental = !Number.isFinite(noi) || (noi > 0 && !cap);
+    if (noi > 0 && !cap) el('cap-rate').setAttribute('aria-invalid', 'true');
+    const income = noi > 0 && cap > 0 ? noi / (cap / 100) : 0;
+    const base = area * price;
+    const adjusted = base * (1 + condition / 100);
+    const estimate = adjusted * (1 + location / 100);
+    const show = n => valid ? dollars.format(n) : '—';
+    put('validation-note', error || (invalidRental ? 'Check rental income and use a cap rate above 0% and up to 100%.' : ''));
+    put('copy-note', '');
+    put('fmv-value', show(estimate));
+    put('sticky-value', show(estimate));
+    put('tile-base', show(base));
+    put('row-condition', show(adjusted));
+    put('row-location', show(estimate));
+    put('tile-implied', valid ? rate.format(estimate / area) : '—');
+    put('tile-range-low', show(estimate * .95));
+    put('tile-range-high', show(estimate * 1.05));
+    el('row-income-wrap').hidden = !valid || !income;
+    put('row-income', income ? show(income) : '—');
+    el('copy-results').disabled = el('print-results').disabled = !valid;
+    summary = valid ? [
+      'Estimated fair market value ' + show(estimate),
+      'Fixed ±5% scenarios ' + show(estimate * .95) + ' to ' + show(estimate * 1.05),
+      area + ' sq ft at ' + rate.format(price) + '/sq ft' + (useSales ? ' (average of comparable sales)' : ''),
+      'Condition ' + condition + '%, location ' + location + '%. Adjusted ' + rate.format(estimate / area) + '/sq ft.',
+      income ? 'Income approach ' + show(income) : '',
+    ].filter(Boolean).join('\n') : '';
   }
+
+  function mode(sales) {
+    useSales = sales;
+    el('sales').setAttribute('aria-pressed', String(sales));
+    el('quick').setAttribute('aria-pressed', String(!sales));
+    el('worksheet').hidden = el('average').hidden = !sales;
+    el('direct-price').hidden = el('comp-price-per-sqft').disabled = sales;
+    render();
+  }
+  el('quick').addEventListener('click', () => mode(false));
+  el('sales').addEventListener('click', () => mode(true));
+  el('sample').addEventListener('click', () => {
+    const hasSales = saleIds.some(i => el('price-' + i).value || el('area-' + i).value);
+    if (hasSales && !window.confirm('Replace your comparable sales with three examples?')) return;
+    const sample = [[350000,1800],[375000,1900],[390000,2000]];
+    for (const i of saleIds) {
+      const [price, area] = sample[i - 1];
+      el('price-' + i).value = price;
+      el('area-' + i).value = area;
+    }
+    render();
+  });
+  form.addEventListener('input', render);
+  form.addEventListener('submit', event => event.preventDefault());
+  form.addEventListener('reset', () => {
+    el('rental').open = false;
+    queueMicrotask(() => mode(false));
+  });
+  el('copy-results').addEventListener('click', async () => {
+    if (!summary) return;
+    try {
+      await navigator.clipboard.writeText(summary);
+      put('copy-note', 'Results copied.');
+    } catch {
+      put('copy-note', 'Clipboard unavailable. Select and copy the results manually.');
+    }
+  });
+  el('print-results').addEventListener('click', () => window.print());
+  render();
 })();

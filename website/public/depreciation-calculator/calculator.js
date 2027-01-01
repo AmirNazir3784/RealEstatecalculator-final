@@ -70,12 +70,14 @@
       }).join('');
     }
     var cta = document.getElementById('dep-cgt-cta');
-    if (cta && r.price > 0) {
-      var tenYrDepr = r.rows.slice(0, 10).reduce(function (s, x) { return s + x.dep; }, 0);
-      cta.setAttribute('href', '../../tools/capital-gains-tax-calculator/?purchase=' + Math.round(r.price) + '&improvements=' + Math.round(r.improvements) + '&depr=' + Math.round(tenYrDepr) + '&use=investment');
+    if (cta) {
+      // Sale timing is unknown. Ask for depreciation through sale on the next page.
+      cta.setAttribute('href', '../capital-gains-tax-calculator/?use=investment&depr=0&purchase=' +
+        r.price + '&improvements=' + r.improvements);
     }
   }
 
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
   form.addEventListener('input', run);
   var btns = form.querySelectorAll('.seg-btn');
   Array.prototype.forEach.call(btns, function (btn) {

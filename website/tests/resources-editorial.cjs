@@ -169,7 +169,7 @@ for (const [id, category, minutes] of [
 
 // 4. Sitemap & centralized Resources CSS.
 const sm = read('sitemap.xml');
-equal('sitemap 48 URLs', (sm.match(/<loc>/g) || []).length, 48); // 48 content pages; custom 404 excluded
+equal('sitemap 49 URLs', (sm.match(/<loc>/g) || []).length, 49); // 49 content pages; custom 404 excluded
 check('sitemap excludes 404', !sm.includes('/404'));
 for (const urlPath of [
   'privacy-policy/', 'terms/',

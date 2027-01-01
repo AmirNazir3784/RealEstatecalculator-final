@@ -67,19 +67,16 @@
     'row-state-out', 'row-total-tax', 'gb-excl-amt', 'gb-recap-amt', 'gb-rest-amt'];
   var BARS = ['bar-costs', 'bar-tax', 'bar-keep', 'gb-excl', 'gb-recap', 'gb-rest'];
 
-  // Display only (no calculation change): keep the collapsed-group summaries
-  // in sync, and show years-lived only for a primary residence and
-  // depreciation only for an investment property. Hidden fields stay in the
-  // DOM with their values untouched, so validation and results are exactly
-  // as they were when the fields were visible.
+  // Keep prior depreciation editable for both rentals and former rentals.
   function syncDisplay() {
     var use = str('property-use');
     hideRow('field-years-lived', use !== 'primary');
-    hideRow('field-depreciation', use !== 'investment');
     var deprNote = document.getElementById('depr-note');
     if (deprNote) {
-      deprNote.hidden = use !== 'primary';
-      if (use === 'primary') deprNote.textContent = 'Depreciation claimed is ' + usd(num('depreciation')) + ' and still affects basis and recapture. Switch to Investment to change it.';
+      deprNote.hidden = false;
+      deprNote.textContent = use === 'primary'
+        ? 'Enter zero if the home had no depreciable use. Review any prior rental or business use.'
+        : 'Enter cumulative depreciation allowed or allowable through sale. Check your records before using the estimate.';
     }
     var filingLabel = str('filing-status') === 'mfj' ? 'Married filing jointly' : 'Single';
     var holdingLabel = str('holding') === 'short' ? '1 year or less' : 'More than 1 year';

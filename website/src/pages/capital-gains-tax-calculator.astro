@@ -36,8 +36,8 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="form-field"><label for="improvements">Capital improvements</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="improvements" type="number" min="0" max="1000000000000" step="1000" value="30000"></span></div>
 <div class="form-field"><label for="buying-costs">Buying closing costs</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="buying-costs" type="number" min="0" max="1000000000000" step="100" value="8000"></span></div>
 <div class="form-field"><label for="selling-rate">Selling costs</label><span class="input-unit"><input class="field" id="selling-rate" type="number" min="0" max="100" step="0.5" value="6"><span class="unit-affix" aria-hidden="true">% of price</span></span></div>
-<div class="form-field" id="field-years-lived" hidden><label for="years-lived">Years lived in as home</label><span class="input-unit"><input class="field" id="years-lived" type="number" min="0" max="50" step="1" value="0"><span class="unit-affix" aria-hidden="true">years</span></span></div>
-<div class="form-field" id="field-depreciation"><label for="depreciation">Depreciation claimed</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="depreciation" type="number" min="0" max="1000000000000" step="1000" value="60000"></span></div>
+<div class="form-field" id="field-years-lived" hidden><label for="years-lived">Years lived in home (last 5)</label><span class="input-unit"><input class="field" id="years-lived" type="number" min="0" max="50" step="1" value="0"><span class="unit-affix" aria-hidden="true">years</span></span></div>
+<div class="form-field" id="field-depreciation"><label for="depreciation">Prior depreciation</label><span class="input-unit"><span class="unit-affix" aria-hidden="true">$</span><input class="field" id="depreciation" type="number" min="0" max="1000000000000" step="1000" value="60000"></span></div>
 </div>
 <p class="cgt-depr-note" id="depr-note" hidden></p>
 </fieldset>
@@ -82,7 +82,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <h3 class="result-group">Tax &amp; basis breakdown</h3>
 <div class="result-row" id="gain-realized-row"><span>Amount realized</span><b id="row-realized">—</b></div>
 <div class="result-row" id="gain-basis-row"><span>Adjusted basis</span><b id="row-basis">—</b></div>
-<div class="result-row" id="row-recapture-tax"><span>Depreciation recapture tax <small id="hint-recap"></small></span><b id="row-recapture-tax-out">—</b></div>
+<div class="result-row" id="row-recapture-tax"><span>Tax on depreciation-related gain <small id="hint-recap"></small></span><b id="row-recapture-tax-out">—</b></div>
 <div class="result-row"><span><span id="row-gain-tax-label">Long-term capital gains tax</span> <small id="hint-gain"></small></span><b id="row-gain-tax">—</b></div>
 <div class="result-row" id="row-niit"><span>Net investment income tax <small id="hint-niit"></small></span><b id="row-niit-out">—</b></div>
 <div class="result-row" id="row-state"><span>State tax <small id="hint-state"></small></span><b id="row-state-out">—</b></div>
@@ -109,9 +109,9 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <table class="layers">
 <thead><tr><th scope="col">Term</th><th scope="col">What it is</th><th scope="col">How it’s taxed</th></tr></thead>
 <tbody>
-<tr><th scope="row">Adjusted basis</th><td data-label="What it is">Purchase price plus capital improvements and buying costs, minus depreciation claimed. Every documented dollar of improvements or buying costs raises basis and lowers the gain.</td><td data-label="How it’s taxed">Not taxed. It is subtracted from what you received.</td></tr>
+<tr><th scope="row">Adjusted basis</th><td data-label="What it is">Purchase price plus capital improvements and buying costs, minus prior depreciation. Every documented dollar of improvements or buying costs raises basis and lowers the gain.</td><td data-label="How it’s taxed">Not taxed. It is subtracted from what you received.</td></tr>
 <tr><th scope="row">Capital gain</th><td data-label="What it is">Amount realized (sale price minus selling costs) minus adjusted basis.</td><td data-label="How it’s taxed">Split into the layers below.</td></tr>
-<tr><th scope="row">Depreciation recapture</th><td data-label="What it is">The part of the gain caused by depreciation you claimed earlier. The primary-residence exclusion never covers it.</td><td data-label="How it’s taxed">Your ordinary rate, capped at 25%, taxed first.</td></tr>
+<tr><th scope="row">Depreciation-related gain</th><td data-label="What it is">The smaller of prior building depreciation and positive gain.</td><td data-label="How it’s taxed">For a long-term sale, the calculator uses the lower of the ordinary rate and 25% as an estimate.</td></tr>
 <tr><th scope="row">Long-term gain</th><td data-label="What it is">The remaining gain when you owned the property more than a year.</td><td data-label="How it’s taxed">0%, 15% or 20%. You choose the rate; the calculator does not work it out from your income.</td></tr>
 <tr><th scope="row">Short-term gain</th><td data-label="What it is">The whole gain when you owned the property a year or less.</td><td data-label="How it’s taxed">Your ordinary rate.</td></tr>
 <tr><th scope="row">Net investment income tax (NIIT)</th><td data-label="What it is">An extra tax that can apply to higher earners. It is charged on the full taxable gain only when you say it applies.</td><td data-label="How it’s taxed">3.8%</td></tr>
@@ -121,28 +121,29 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </div>
 
 <h3 class="sub-h">The primary-residence exclusion</h3>
-<p>It can remove up to $250,000 of gain, or $500,000 filing jointly. This calculator applies it only when all three of these are true:</p>
+<p>The maximum is $250,000 for a qualifying single filer or $500,000 for eligible joint filers. Check the <a href="https://www.irs.gov/publications/p523">IRS eligibility tests (2025)</a> before choosing Primary residence.</p>
 <ul class="takeaways">
 <li>The property is your primary residence and you lived in it as your main home for at least 2 of the last 5 years.</li>
-<li>You owned it for more than a year.</li>
+<li>You generally need at least two years of ownership in the five years before sale. The calculator only asks whether the holding period exceeds one year, so confirm the ownership test separately.</li>
 <li>You haven’t used the exclusion on another home in the last 2 years (this is assumed).</li>
 </ul>
-<p>The exclusion applies only to the gain left after depreciation recapture.</p>
+<p>For the full joint limit, at least one spouse must meet the ownership test and both must meet the use and look-back tests. The estimate assumes these conditions and excludes only gain left after the depreciation portion.</p>
 
 <h2>How the tax works</h2>
 <ol class="steps">
 <li><strong>Amount realized.</strong> Sale price minus selling costs.</li>
-<li><strong>Adjusted basis.</strong> Purchase price plus improvements plus buying costs, minus depreciation claimed.</li>
+<li><strong>Adjusted basis.</strong> Purchase price plus improvements plus buying costs, minus prior depreciation.</li>
 <li><strong>Gain.</strong> Amount realized minus adjusted basis.</li>
 <li><strong>Exclusion.</strong> For a qualifying primary residence, up to $250,000 of the gain ($500,000 married filing jointly) is excluded. The part caused by depreciation is never excludable.</li>
-<li><strong>Recapture.</strong> The depreciation part is taxed first, at your ordinary rate capped at 25%.</li>
+<li><strong>Depreciation.</strong> For a long-term sale, the model separates the depreciation portion before applying a rate to the remaining gain.</li>
 <li><strong>The rest.</strong> What remains is taxed at long-term rates (0%, 15% or 20%) if you owned the property more than a year, or at ordinary rates if you owned it a year or less.</li>
 <li><strong>Add-ons.</strong> Higher earners may also owe the 3.8% net investment income tax on the taxable gain, and most states tax it too.</li>
 </ol>
 
 <h2>What moves the answer</h2>
-<p>Three things matter more than people expect. Depreciation claimed in earlier years lowers your basis, so it raises the gain, and is then taxed again as recapture. The exclusion can erase up to $500,000 of gain on a qualifying home sale, which is why the 2-year test is worth planning around. And the holding period matters: crossing the one-year mark can cut the rate on the remaining gain from your ordinary rate to 15%.</p>
-<p>Selling costs and improvements are the quiet reducers. Every documented dollar there is a dollar less gain.</p>
+<p>Enter depreciation allowed or allowable through the sale date. A deduction you could have taken generally reduces basis even if you did not claim it. Do not subtract it again from the purchase price. See <a href="https://www.irs.gov/publications/p544">IRS Publication 544 (2025)</a>.</p>
+<p>The estimate assumes straight-line building depreciation and a long-term maximum rate of 25% on unrecaptured section 1250 gain. It excludes ordinary recapture on equipment, cost segregation allocations and section 1231 netting. See <a href="https://www.irs.gov/taxtopics/tc409">IRS Topic 409</a>.</p>
+<p>With NIIT enabled, the model applies 3.8% to all taxable gain. Actual <a href="https://www.irs.gov/individuals/net-investment-income-tax">net investment income tax</a> uses the smaller of net investment income and income above the applicable threshold. State tax uses the same taxable gain here. Proceeds exclude any mortgage payoff.</p>
 
 <aside class="note-box">
 <strong>Important note</strong>
@@ -153,7 +154,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="answer-box">
 <p><strong>Quick answer:</strong> A capital gains tax on real estate calculator estimates the tax on a property sale: the gain, any primary-residence exclusion, depreciation recapture, and net proceeds after tax. On this page’s investment example, a $650,000 sale gives a $233,000 gain, $59,654 total tax, and $551,346 net proceeds after tax.</p>
 </div>
-<p>The tax on a sale is rarely just gain multiplied by one rate. Selling costs and basis change the gain, depreciation already claimed changes it again and is taxed as recapture, and the exclusion, long-term rates, state tax and the net investment income tax can all apply to different parts of the same sale. This calculator separates those parts so each can be checked.</p>
+<p>Use the <a href="../depreciation-calculator/">rental property depreciation schedule</a> to review the building deduction. Check the accumulated amount against your records before estimating a sale.</p>
 
 <h2>Worked example</h2>
 <div class="stmt-card">
@@ -164,7 +165,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div><dt>Purchase price</dt><dd>$400,000</dd></div>
 <div><dt>Capital improvements</dt><dd>+$30,000</dd></div>
 <div><dt>Buying costs</dt><dd>+$8,000</dd></div>
-<div><dt>Depreciation claimed</dt><dd>−$60,000</dd></div>
+<div><dt>Prior depreciation</dt><dd>−$60,000</dd></div>
 <div class="sub"><dt>Adjusted basis</dt><dd>$378,000</dd></div>
 <div class="sub"><dt>Gain</dt><dd>$233,000</dd></div>
 </dl>
@@ -179,18 +180,20 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </dl>
 </div>
 <p class="example-note">This is an investment property with no years lived in as a main home, so no exclusion applies. The inputs are a single filer, a 15% long-term rate, a 22% ordinary rate, a 5% state rate, and NIIT applying.</p>
-
+<h3>What changes for a primary residence?</h3>
+<p>Keep the same sale, costs and rates. Choose Primary residence, enter three years of use in the last five and set depreciation to $0 for a home with no depreciable use. Basis rises to $438,000. A qualifying single filer can exclude the entire $173,000 gain, leaving $0 estimated tax and $611,000 before loan payoff.</p>
+<p>The calculator assumes all other eligibility tests are met, including ownership, prior exclusions and any joint-filer requirements. See <a href="https://www.irs.gov/publications/p523">IRS Publication 523 (2025)</a> for the two-out-of-five-year test and limits.</p>
 <h2>Key takeaways</h2>
 <ul class="takeaways">
 <li>Gain equals amount realized (sale price minus selling costs) minus adjusted basis (purchase price plus improvements plus buying costs, minus depreciation).</li>
-<li>Depreciation lowers basis, so it raises the gain, and then it is taxed again as recapture at the ordinary rate, capped at 25%.</li>
+<li>The example splits $233,000 into $60,000 of depreciation-related gain and $173,000 of remaining gain. Each dollar enters the regular federal estimate once.</li>
 <li>For a qualifying primary residence, up to $250,000 of gain ($500,000 married filing jointly) can be excluded. The depreciation part is never excludable.</li>
 <li>Crossing the one-year holding mark can cut the rate on the remaining gain from the ordinary rate to a long-term rate.</li>
 </ul>
 
-<h2>Common mistakes</h2><ul><li><strong>Treating the sale price as the gain.</strong> Tax applies to the gain, the amount realized after selling costs, minus your adjusted basis, never to the full sale price.</li><li><strong>Leaving improvements out of the basis.</strong> Capital improvements you paid for generally increase your basis and reduce the taxable gain. Keep the records; everyday repairs and maintenance do not count the same way.</li><li><strong>Assuming every home sale qualifies for the exclusion.</strong> The $250,000 / $500,000 exclusion has ownership and use tests, generally, you must have owned the home and lived in it as your main home for at least two of the five years before the sale. Second homes and rentals do not qualify by default.</li><li><strong>Ignoring depreciation recapture.</strong> Depreciation claimed on a rental is generally taxed back on sale as unrecaptured Section 1250 gain, at a maximum rate of 25%, and it is not covered by the home-sale exclusion.</li><li><strong>Forgetting state taxes.</strong> Most states tax capital gains as well, each with its own rates and rules. A federal-only estimate understates the total.</li><li><strong>Treating this estimate as the final bill.</strong> Your real liability depends on your full income, bracket stacking, and rules this calculator simplifies. Use the result to plan, then confirm with a tax professional before you rely on it.</li></ul><h2>Frequently asked questions</h2>
+<h2>Common mistakes</h2><ul><li><strong>Treating the sale price as the gain.</strong> Tax applies to the gain, the amount realized after selling costs, minus your adjusted basis, never to the full sale price.</li><li><strong>Leaving improvements out of the basis.</strong> Capital improvements you paid for generally increase your basis and reduce the taxable gain. Keep the records; everyday repairs and maintenance do not count the same way.</li><li><strong>Assuming every home sale qualifies for the exclusion.</strong> The $250,000 / $500,000 exclusion has ownership and use tests, generally, you must have owned the home and lived in it as your main home for at least two of the five years before the sale. Second homes and rentals do not qualify by default.</li><li><strong>Ignoring depreciation recapture.</strong> Prior depreciation on a rental is generally taxed back on sale as unrecaptured Section 1250 gain, at a maximum rate of 25%, and it is not covered by the home-sale exclusion.</li><li><strong>Forgetting state taxes.</strong> Most states tax capital gains as well, each with its own rates and rules. A federal-only estimate understates the total.</li><li><strong>Treating this estimate as the final bill.</strong> Your real liability depends on your full income, bracket stacking, and rules this calculator simplifies. Use the result to plan, then confirm with a tax professional before you rely on it.</li></ul><h2>Frequently asked questions</h2>
 <details class="faq"><summary>How is capital gains tax on real estate calculated?</summary><p>First the gain: sale price minus selling costs, minus purchase price plus improvements plus buying costs minus depreciation. Then any exclusion, then recapture on the depreciation part, then long-term or ordinary rates on the rest, plus state tax and net investment income tax where they apply.</p></details>
-<details class="faq"><summary>What is depreciation recapture?</summary><p>Depreciation claimed in earlier years lowered your basis and raised the gain. That part of the gain is taxed again as recapture, at your ordinary rate capped at 25%, before the remaining gain is taxed at long-term rates.</p></details>
+<details class="faq"><summary>What is depreciation recapture?</summary><p>Different assets have different sale rules. For a long-term rental building with straight-line depreciation, this calculator estimates the portion known as unrecaptured section 1250 gain. Appliances and other shorter-lived assets can require separate ordinary income calculations.</p></details>
 <details class="faq"><summary>When does the primary-residence exclusion apply?</summary><p>For a primary residence that meets the 2-of-5-year ownership and use test, up to $250,000 of gain ($500,000 married filing jointly) can be excluded, with no prior exclusion in the last 2 years assumed. The depreciation part is never excludable.</p></details>
 <details class="faq"><summary>What is the net investment income tax?</summary><p>An additional 3.8% tax that can apply to the taxable gain for higher earners. This calculator applies it only when you select that it applies to you; it does not work out your income or bracket.</p></details>
 <details class="faq"><summary>Why is the effective rate not equal to my long-term rate?</summary><p>Because the total includes recapture at the ordinary rate, state tax and possibly net investment income tax, all on different parts of the gain. The effective rate in the example, 25.60%, is total tax divided by the gain.</p></details>
@@ -203,7 +206,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </div></section>
 
 <section class="section"><div class="wrap content">
-<h2>Sources</h2><p>The tax rules summarized on this page follow these official IRS references. Tax law and indexed figures change over time, so check the current version before you file.</p><ul><li><a href="https://www.irs.gov/publications/p523">IRS Publication 523, Selling Your Home</a>, the primary-residence exclusion, the ownership and use tests, and how to work out the gain on a home sale.</li><li><a href="https://www.irs.gov/taxtopics/tc409">IRS Topic No. 409, Capital Gains and Losses</a>, long-term and short-term capital gains rates and how the maximum rates apply.</li><li><a href="https://www.irs.gov/publications/p544">IRS Publication 544, Sales and Other Dispositions of Assets</a>, basis, amount realized, and reporting the sale of property.</li><li><a href="https://www.irs.gov/publications/p946">IRS Publication 946, How To Depreciate Property</a>, depreciation, and the unrecaptured Section 1250 gain taxed at up to 25%.</li><li><a href="https://www.irs.gov/newsroom/questions-and-answers-on-the-net-investment-income-tax">IRS Questions and Answers on the Net Investment Income Tax</a>, the 3.8% NIIT, who it applies to, and the income thresholds.</li></ul>
+<h2>Sources</h2><p>The tax rules summarized on this page follow these official IRS references. Tax law and indexed figures change over time, so check the current version before you file.</p><ul><li><a href="https://www.irs.gov/publications/p523">IRS Publication 523, Selling Your Home</a>, the primary-residence exclusion, the ownership and use tests, and how to work out the gain on a home sale.</li><li><a href="https://www.irs.gov/taxtopics/tc409">IRS Topic No. 409, Capital Gains and Losses</a>, long-term and short-term capital gains rates and how the maximum rates apply.</li><li><a href="https://www.irs.gov/publications/p544">IRS Publication 544, Sales and Other Dispositions of Assets</a>, basis, amount realized, and reporting the sale of property.</li><li><a href="https://www.irs.gov/publications/p946">IRS Publication 946, How To Depreciate Property</a>, depreciation methods and recovery periods.</li><li><a href="https://www.irs.gov/newsroom/questions-and-answers-on-the-net-investment-income-tax">IRS Questions and Answers on the Net Investment Income Tax</a>, the 3.8% NIIT, who it applies to, and the income thresholds.</li></ul>
 </div></section>
 
 <section class="section"><div class="wrap content">

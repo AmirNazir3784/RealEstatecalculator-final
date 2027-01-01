@@ -1,0 +1,14 @@
+---
+interface Props { id: string; label: string; value?: number; annual?: boolean }
+const { id, label, value = 0, annual } = Astro.props;
+---
+<div class="form-field">
+  <label for={id}>{label}</label>
+  <span class="input-unit">
+    <span class="unit-affix" aria-hidden="true">$</span>
+    <input class="field" type="number" inputmode="decimal" min="0" max="1000000000" step="0.01" id={id} value={value || undefined} placeholder="0" />
+    {annual && <select aria-label={label + ' frequency'} id={id + '-period'}>
+      <option value="12">Yearly</option><option value="1">Monthly</option>
+    </select>}
+  </span>
+</div>

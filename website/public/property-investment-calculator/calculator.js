@@ -101,6 +101,7 @@
       var rel = document.getElementById(required[ri]);
       if (!rel || rel.value === '') { ok = false; break; }
     }
+    hideRow('investment-scenarios', !ok);
     if (!ok) {
       set('monthly-cash-flow', 'Check inputs');
       OUTPUTS.forEach(function (id) { if (id !== 'monthly-cash-flow') set(id, '—'); });
@@ -143,19 +144,40 @@
     set('inv-validation', '');
     hideRow('result-body', false); hideRow('result-empty', true);
     var loan = price - down;
-    var r = rate / 100 / 12;
-    var n = years * 12;
-    var pi = r === 0 ? loan / n : loan * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
-    var vacancyLoss = rent * vacancy / 100;
-    var effective = rent - vacancyLoss + other;
-    var taxM = tax / 12;
-    var insM = ins / 12;
-    var maint = rent * maintPct / 100;
-    var capex = rent * capexPct / 100;
-    var mgmt = effective * mgmtPct / 100;
-    var opex = taxM + insM + hoa + maint + capex + mgmt;
-    var cf = effective - pi - opex;
-    var noi = (effective - opex) * 12;
+    const taxM = tax / 12, insM = ins / 12;
+    // Reprice from the original inputs each time. No scenario edits the form.
+    function scenario(gross, emptyPct, annualRate, costFactor = 1) {
+      const vacancyLoss = gross * emptyPct / 100;
+      const effective = gross - vacancyLoss + other;
+      const maint = gross * maintPct / 100;
+      const capex = gross * capexPct / 100;
+      const mgmt = effective * mgmtPct / 100;
+      const opex = (taxM + insM + hoa + maint + capex + mgmt) * costFactor;
+      const r = annualRate / 1200;
+      const pi = r === 0 ? loan / (years * 12) : loan * r / -Math.expm1(-years * 12 * Math.log1p(r));
+      return { vacancyLoss, effective, maint, capex, mgmt, opex, pi,
+        cf: effective - pi - opex, noi: (effective - opex) * 12 };
+    }
+    const base = scenario(rent, vacancy, rate);
+    const { vacancyLoss, effective, maint, capex, mgmt, opex, pi, cf, noi } = base;
+    const cases = {
+      base,
+      rent: scenario(rent * 0.9, vacancy, rate),
+      vacancy: scenario(rent, Math.min(100, vacancy + 5), rate),
+      rate: scenario(rent, vacancy, rate + 1),
+      costs: scenario(rent, vacancy, rate, 1.1)
+    };
+    for (const [name, row] of Object.entries(cases)) {
+      set(name + '-0', negUsd(row.noi));
+      set(name + '-1', usd(row.pi));
+      set(name + '-2', negUsd(row.cf));
+      set(name + '-3', name === 'base' ? '—' : negUsd(row.cf - cf));
+    }
+    const lowest = Math.min(...Object.values(cases).map(row => row.cf));
+    set('stress-low', negUsd(lowest));
+    set('investment-scenarios-insight', 'Lowest modeled cash flow: ' + negUsd(lowest) +
+      ' per month. ' + (lowest < 0 ? 'This scenario needs additional cash.' : 'All four scenarios cover the modeled costs.'));
+    hideRow('investment-other-row', other === 0);
     var debtService = pi * 12;
     var invested = down + closing;
     var cap = noi / price * 100;

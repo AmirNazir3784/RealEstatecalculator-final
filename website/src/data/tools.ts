@@ -7,6 +7,7 @@ export interface MenuTool {
 export const FOOTER_COL_1: MenuTool[] = [
   { slug: 'mortgage-calculator', name: 'Mortgage Calculator', icon: '$' },
   { slug: 'down-payment-calculator', name: 'Down Payment Calculator', icon: '↓' },
+  { slug: 'debt-to-income-calculator', name: 'Debt-to-Income Calculator', icon: '%' },
   { slug: 'home-affordability-calculator', name: 'Home Affordability Calculator', icon: '⌂' },
   { slug: 'rent-vs-buy-calculator', name: 'Rent vs Buy Calculator', icon: '⇄' },
   { slug: 'bridge-loan-calculator', name: 'Bridge Loan Calculator', icon: '⇋' },

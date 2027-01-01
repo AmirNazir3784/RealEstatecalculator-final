@@ -26,7 +26,7 @@ const faqItems = [
   },
   {
     question: 'What is a typical real estate agent commission split?',
-    answer: 'New agents commonly start around 50/50 or 60/40 while receiving mentorship and leads. Experienced agents typically negotiate 70/30, 80/20, or 90/10 splits, often with an annual commission cap after which they keep 100% minus a flat transaction fee.',
+    answer: 'A 70/30 split gives the agent 70% and the brokerage 30% of the amount available to split. Use the split, fee order and any cap from your own agreement.',
   },
   {
     question: 'What is the difference between a referral fee and a brokerage split?',
@@ -35,11 +35,11 @@ const faqItems = [
 ];
 
 const splitTiers = [
-  { agent: 50, label: '50 / 50', profile: 'Common for new agents receiving leads, training, and full office support.' },
-  { agent: 70, label: '70 / 30', profile: 'Common for mid-career agents balancing support with a higher keep rate.' },
-  { agent: 80, label: '80 / 20', profile: 'Common for established producers with steady repeat and referral business.' },
-  { agent: 90, label: '90 / 10', profile: 'Common for high-volume producers or agents nearing an annual broker cap.' },
-  { agent: 100, label: '100 / 0 (Flat Fee)', profile: 'Independent agents paying a fixed closing fee ($300–$750/deal) or monthly desk fee instead of a percentage split.' },
+  { agent: 50, label: '50 / 50', profile: 'The agent and broker divide the available amount equally.' },
+  { agent: 70, label: '70 / 30', profile: 'The agent keeps 70 cents of each dollar available to split.' },
+  { agent: 80, label: '80 / 20', profile: 'The broker keeps 20 cents of each dollar available to split.' },
+  { agent: 90, label: '90 / 10', profile: 'The broker keeps 10 cents of each dollar available to split.' },
+  { agent: 100, label: '100 / 0 (Flat Fee)', profile: 'The agent keeps the full percentage share. Check for separate fixed fees.' },
 ];
 ---
 
@@ -138,12 +138,17 @@ const splitTiers = [
 </nav>
 
 <div class="wrap commission-guide">
-  <p class="commission-intro">Estimate gross transaction fees, real estate agent take-home pay after brokerage splits and fees, or your estimated seller net proceeds in seconds. Every formula and worked example below matches the exact math used in the calculator above. For the full method, see <a href={`${rootPrefix}how-to-calculate-real-estate-commission/`}>how to calculate real estate commission</a>.</p>
+  <p class="commission-intro">Use Quick Commission for a percentage quote, Agent Earnings for your share after fees, or Seller Proceeds for cash left after closing costs and mortgage payoff.</p>
 
   <section class="commission-section" id="formulas">
     <h2>How to Calculate Real Estate Commission</h2>
-    <p>To calculate real estate commission, multiply the property's final sale price by the negotiated commission rate and divide by 100. Commission rates in the United States are never fixed by law and are always negotiable between the client and the brokerage. On a single side of a deal (listing agent or buyer's agent), rates commonly fall between 2% and 3%; combined across both sides, total Realtor or broker commission often ranges from 4% to 6%, though flat-fee and discount structures are also common.</p>
-    <p>In the UK and some other markets, this same charge is usually called <a href={`${rootPrefix}how-to-calculate-real-estate-commission/#agency-fee`}>agency fees</a>, so an agency fee calculator and a commission calculator are working out the same cost — the percentage of the sale price paid to the estate agency.</p>
+    <p>Multiply the final sale price by the percentage in your agreement. Enter only the fees you want to model. The sample rates below are for comparison.</p>
+    <article class="commission-content-card" id="agency-fee">
+      <h3>Agency fee calculator example</h3>
+      <p>On a $450,000 sale, a negotiated 3% agency fee comes to <strong>$13,500</strong>. A flat $12,000 quote for the same services costs <strong>$1,500 less</strong>. The two quotes match at $400,000 ($12,000 ÷ 0.03). Below that price the percentage costs less.</p>
+      <p>Use Quick Commission for the percentage quote and compare the result with the fixed dollar amount. If the entire $13,500 goes to one brokerage, a 70/30 split gives the agent $9,450 and the brokerage $4,050 before other fees.</p>
+      <p><a href={`${rootPrefix}how-to-calculate-real-estate-commission/#agency-fee`}>Calculate agency fees step by step</a> or <a href={`${rootPrefix}real-estate-commission/#terms`}>look up commission terms</a>.</p>
+    </article>
     <div class="commission-formula-grid">
       <article class="commission-formula-card">
         <span class="commission-eyebrow">FIND COMMISSION ($)</span>
@@ -221,10 +226,10 @@ const splitTiers = [
 
   <section class="commission-section" id="broker-splits">
     <h2>How Real Estate Commission Splits Work</h2>
-    <p>Most residential commissions go through two splits before an agent gets paid:</p>
+    <p>Check which amount each percentage applies to before calculating agent earnings.</p>
     <ol class="commission-split-steps">
-      <li><strong>Listing side vs. buyer side:</strong> When a listing agreement covers compensation for both sides, the total commission is divided between the listing brokerage and the buyer's brokerage—often 50/50, though any split can be negotiated. In many current US deals, buyers agree to their own agent's fee directly in a written buyer representation agreement and may request a seller concession in the offer to help cover it.</li>
-      <li><strong>Agent vs. broker commission split:</strong> Each sponsoring brokerage retains a share of its side's commission to cover compliance, branding, office overhead, and mentorship.</li>
+      <li><strong>Transaction sides.</strong> If the quote covers two brokerages, use the agreed allocation to find your brokerage’s share. If it already covers just your side, use that amount once.</li>
+      <li><strong>Agent and broker.</strong> The calculator subtracts percentage fees from your side, applies the agent split and then subtracts the fixed transaction fee.</li>
     </ol>
     <div class="commission-content-card commission-split-card">
       <h3>Explore Common Brokerage Splits (on a $13,500 Gross Side Commission)</h3>
@@ -238,7 +243,7 @@ const splitTiers = [
       </div>
       <div class="commission-split-readout" aria-live="polite" aria-atomic="true">
         <p><strong id="broker-agent-readout">Agent: $9,450 (70%)</strong><span aria-hidden="true"> | </span><strong id="broker-broker-readout">Broker: $4,050 (30%)</strong></p>
-        <p id="broker-profile">Common for mid-career agents balancing support with a higher keep rate.</p>
+        <p id="broker-profile">The agent keeps 70 cents of each dollar available to split.</p>
       </div>
     </div>
     <h3 class="commission-split-models-heading">Common Brokerage Split Models</h3>
@@ -257,9 +262,9 @@ const splitTiers = [
     <h2>Common Fees That Reduce Agent Earnings</h2>
     <p>Beyond the broker commission split, three recurring charges affect an agent's actual payout at closing:</p>
     <div class="commission-fee-grid">
-      <article class="commission-content-card"><span class="commission-range">Typically 20%–35%</span><h3>Referral Fees</h3><p>Paid to a referring agent, brokerage, or lead network and calculated as a percentage of the gross side commission before your brokerage split.</p></article>
-      <article class="commission-content-card"><span class="commission-range">Typically 6%–8%</span><h3>Franchise / Royalty Fees</h3><p>Charged by national real estate brands off the top of each deal, often subject to an annual cap.</p></article>
-      <article class="commission-content-card"><span class="commission-range">Typically $150–$600+</span><h3>Transaction &amp; E&amp;O Fees</h3><p>Flat per-closing charges deducted from the agent's share for file review, errors-and-omissions coverage, or brokerage administration.</p></article>
+      <article class="commission-content-card"><span class="commission-range">Before the split</span><h3>Referral Fees</h3><p>Paid to a referring agent, brokerage, or lead network and calculated as a percentage of the gross side commission before your brokerage split.</p></article>
+      <article class="commission-content-card"><span class="commission-range">Before the split</span><h3>Franchise / Royalty Fees</h3><p>Charged by national real estate brands off the top of each deal, often subject to an annual cap.</p></article>
+      <article class="commission-content-card"><span class="commission-range">After the split</span><h3>Transaction &amp; E&amp;O Fees</h3><p>Flat per-closing charges deducted from the agent's share for file review, errors-and-omissions coverage, or brokerage administration.</p></article>
     </div>
     <p class="commission-secondary commission-fee-footnote">These figures reflect pre-tax net commission. Because most real estate agents are paid as independent contractors (1099), remember to budget separately for self-employment taxes, income taxes, marketing, and MLS dues.</p>
   </section>

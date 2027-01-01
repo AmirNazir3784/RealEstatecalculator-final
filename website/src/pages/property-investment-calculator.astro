@@ -1,8 +1,10 @@
 ---
 import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import ScenarioTable from '../components/ScenarioTable.astro';
 ---
 
 <CalculatorLayout
+  extraStyles={['../assets/loan-scenarios.css']}
   extraScripts={['../assets/article-sidebar.js']}
   title="Property Investment Calculator | Every Real Estate Calculator"
   description="Free Property Investment Calculator: analyze monthly cash flow, cash-on-cash return, cap rate, DSCR, and break-even rent — no signup."
@@ -11,7 +13,7 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
   stickyId="sticky-value"
   stickyValue="—"
 >
-<section class="page-hero"><div class="wrap"><h1>Property Investment Calculator</h1><p>Property investment calculator: does this deal pencil out?</p></div>
+<section class="page-hero"><div class="wrap"><h1>Property Investment Calculator</h1><p class="scenario-intro">Estimate cash-on-cash return and see how changes in rent, vacancy, financing or costs affect your investment.</p></div>
 <div class="wrap calculator-layout">
 
 <div class="panel">
@@ -73,27 +75,38 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 <div class="result-tile"><span>Cap rate</span><b id="tile-cap">—</b></div>
 <div class="result-tile"><span>Cash invested</span><b id="tile-invested">—</b></div>
 <div class="result-tile"><span>DSCR</span><b id="tile-dscr">—</b></div>
-<div class="result-tile"><span>Net operating income</span><b id="tile-noi">—</b></div>
+<div class="result-tile"><span>Annual NOI after reserve</span><b id="tile-noi">—</b></div>
 <div class="result-tile"><span>Break-even rent</span><b id="tile-breakeven">—</b></div>
 </div>
 <h3 class="result-group">Monthly breakdown</h3>
 <div class="result-row"><span>Rent after vacancy</span><b id="row-rent-after-vacancy">—</b></div>
+<div class="result-row" id="investment-other-row"><span>Other income</span><b id="row-other-income">—</b></div>
 <div class="result-row"><span>Mortgage payment (principal and interest)</span><b id="row-pi">—</b></div>
-<div class="result-row"><span>Operating expenses</span><b id="row-opex">—</b></div>
+<div class="result-row"><span>Expenses and reserve</span><b id="row-opex">—</b></div>
 <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results" type="button">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results" type="button">Print</button></div>
-<p class="copy-note" id="copy-note"></p></div>
+<p class="copy-note" id="copy-note"></p>
+<div class="stress-summary"><span>Lowest monthly cash flow tested</span>
+<b id="stress-low"></b><a href="#investment-scenarios">Compare all four scenarios ↓</a></div></div>
 <a class="tool-btn tool-btn-outline result-cta" id="inv-mortgage-cta" href="../mortgage-calculator/">See the payment on the mortgage calculator</a>
 <p class="disclaimer">Estimate only. Not a loan offer or financial advice.</p>
 </aside>
 
 </div></section>
+<ScenarioTable id="investment-scenarios" title="How resilient is this investment?"
+  intro="Each row changes one assumption from your current numbers. The comparison leaves your inputs intact."
+  first="Scenario" columns={['Annual NOI', 'Monthly loan', 'Monthly cash flow', 'Change per month']}
+  rows={[['base','Your inputs'],['rent','Rent down 10%'],['vacancy','Vacancy up 5 points'],['rate','Rate up 1 point'],['costs','Costs up 10%']]}>
+  Rent and vacancy changes adjust income and percentage-based fees. Higher financing costs affect cash flow alone.
+  NOI here includes the CapEx reserve deduction. The costs scenario increases all operating costs and this reserve by 10%.
+  Vacancy is capped at 100%. One percentage point takes a 7% rate to 8%.
+</ScenarioTable>
 
 <section class="section"><div class="wrap content">
 <div class="note"><strong>How to use:</strong> Enter the price, down payment, rate, rent and vacancy, then the running costs. Monthly cash flow, cash-on-cash return, cap rate and DSCR update as you type.</div>
 <h2>Understanding the numbers</h2>
 <div class="def-grid">
-<div><h3>DSCR</h3><p>Debt service coverage ratio is net operating income divided by annual debt service. Many lenders look for 1.25 or better, so the income covers the loan payment with a buffer.</p></div>
-<div><h3>Net operating income (NOI)</h3><p>Effective income minus operating expenses, before the mortgage. It is the starting point for both cap rate and DSCR.</p></div>
+<div><h3>DSCR</h3><p>Divide annual net operating income by annual loan payments. At 1.00× the property covers those payments exactly. Lender requirements vary.</p></div>
+<div><h3>Net operating income (NOI)</h3><p>This tool deducts a replacement reserve before calculating NOI. Set CapEx to zero to compare with a statement that excludes reserves.</p></div>
 <div><h3>Break-even rent</h3><p>The rent the property needs to cover operating expenses and the mortgage with zero cash flow. Any rent above it is your buffer against a vacancy or a repair.</p></div>
 <div><h3>Gross yield</h3><p>Annual rent divided by price, before expenses. It is a quick first screen, not a return, because it ignores vacancy, expenses and financing.</p></div>
 </div>
@@ -119,13 +132,13 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </div></section>
 
 <section class="section"><div class="wrap content">
-<h2>Property investment calculator: quick answer</h2>
+<h2>How to analyze a real estate investment</h2>
 <div class="answer-box">
-<p><strong>Quick answer:</strong> A property investment calculator, also called a rental property calculator, tests whether a rental deal pencils out: monthly cash flow, cash-on-cash return, cap rate, DSCR and break-even rent. On this page’s defaults, a $250,000 property with $2,400 rent gives $177.00 monthly cash flow and a 3.69% cash-on-cash return.</p>
+<p>Check two figures together. Monthly cash flow tells you how much the property adds to your budget. Cash-on-cash return compares a full year of that cash flow with the down payment and closing costs you paid.</p>
 </div>
-<p>A deal can look good on rent alone and fail once vacancy, maintenance, reserves, management and the mortgage are counted. This calculator keeps those assumptions visible, so a deal is tested on its full costs, not just its headline rent.</p>
+<p>For a line-by-line view of a tenant’s payment, use the <a href="../rental-property-calculator/">rental property calculator</a>. For a return estimate that includes resale, use the <a href="../roi-calculator/">real estate ROI calculator</a>.</p>
 
-<h2>Worked example</h2>
+<h2>Worked example: a $250,000 investment property</h2>
 <div class="example-grid">
 <div>
 <h3>What goes in</h3>
@@ -157,18 +170,20 @@ import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 </dl>
 </div>
 </div>
-<p class="example-note">Cash invested is the down payment plus closing costs, not the down payment alone. A DSCR of 1.13x is below the 1.25 most lenders look for.</p>
+<p class="example-note">Of the $2,400 rent, $120 goes toward vacancy. Subtract $350 for tax and insurance, $240 for maintenance and reserves, and $182.40 for management. That leaves $1,507.60 before the $1,330.60 mortgage payment, or about <strong>$177 per month</strong>.</p>
+<h3>What happens if the rent falls?</h3>
+<p>At $2,160 rent, vacancy falls to $108. Management falls to $164.16 and maintenance plus reserves fall to $216. With the same taxes and mortgage, the property now costs you <strong>$8.76 a month</strong>. Compare that with a rate increase from 7% to 8% at the original rent. NOI stays the same and monthly cash flow falls to $40.07.</p>
 
 <h2>Key takeaways</h2>
 <ul class="takeaways">
 <li>Cash flow is effective income minus operating expenses minus the mortgage payment. The mortgage never appears in NOI.</li>
 <li>Cash-on-cash return uses all the cash invested: down payment plus closing costs.</li>
-<li>DSCR is NOI divided by annual debt service. Most lenders want 1.25 or better.</li>
+<li>Use the same reserve convention when comparing the property's debt coverage with a lender's calculation.</li>
 <li>Break-even rent is your buffer. If expected rent is only just above it, one vacancy or repair erases the profit.</li>
 </ul>
 
 <h2>Common mistakes</h2><ul><li><strong>Leaving vacancy at zero.</strong> Even strong rentals sit empty between tenants. A deal that only works at 100% occupancy has no margin for the real world, test it at 5–8% vacancy.</li><li><strong>Underestimating maintenance.</strong> Roofs, systems and appliances fail on their own schedule, not the spreadsheet’s. A thin maintenance figure flatters cash flow in year one and collects the difference later.</li><li><strong>Judging the deal on cash flow alone.</strong> A property can show positive cash flow and still carry a thin safety margin. Read it together with the DSCR in the results, lenders look for coverage, commonly around 1.25 on commercial-style loans.</li><li><strong>Assuming today’s rent forever.</strong> Rents, taxes and insurance all move. The break-even rent in the results shows how far rent could fall before the property stops covering its costs, the closer it sits to today’s rent, the less room for error.</li></ul><h2>Frequently asked questions</h2>
-<details class="faq"><summary>What is a rental property calculator?</summary><p>It is the same kind of tool as this property investment calculator: it combines price, financing, rent and operating costs to show cash flow, return on cash invested, cap rate, DSCR and break-even rent for a rental property.</p></details>
+<details class="faq"><summary>Does a higher mortgage rate reduce net operating income?</summary><p>No. The mortgage payment comes after operating income. A higher rate reduces cash flow and cash-on-cash return on a financed purchase. An all-cash purchase has no loan payment to change.</p></details>
 <details class="faq"><summary>How is monthly cash flow calculated?</summary><p>Rent minus a vacancy allowance, plus other income, gives effective income. Subtract operating expenses to get net operating income, then subtract the mortgage payment. What remains is monthly cash flow.</p></details>
 <details class="faq"><summary>What is cash-on-cash return?</summary><p>Annual cash flow divided by all the cash you invested, here down payment plus closing costs. It answers how hard your cash is working in the first year, not how the property performs over a whole hold.</p></details>
 <details class="faq"><summary>What is DSCR and why does it matter?</summary><p>Debt service coverage ratio is net operating income divided by annual debt service. Lenders use it to judge whether the property’s income comfortably covers the loan payment.</p></details>

@@ -1,11 +1,11 @@
 export const bridgeLoanFaqItems = [
   {
     question: 'How much does a bridge loan cost?',
-    answer: 'Total bridge loan cost equals total interest over the loan term plus origination fees (typically 1% to 3%) and closing or exit fees. For example, a $160,000 bridge loan at 9% APR for 6 months with a 1% origination fee ($1,600) and $3,000 in closing costs has $7,200 in serviced interest and a total financing cost of $11,800.',
+    answer: 'Total bridge loan cost equals total interest over the loan term plus origination fees and closing or exit fees. For example, a $160,000 bridge loan at 9% annual interest for 6 months with a 1% origination fee ($1,600) and $3,000 in closing costs has $7,200 in serviced interest and a total financing cost of $11,800.',
   },
   {
     question: 'What is the maximum LTV or CLTV for a bridge loan?',
-    answer: 'Most US residential buy-before-sell bridge lenders cap combined loan-to-value (CLTV) at 75% to 80% of your current home value, meaning your existing mortgage plus the bridge loan cannot exceed that cap. Commercial and investor bridge lenders typically cap LTV at 65% to 75%.',
+    answer: 'Enter the cap from your lender. With a $450,000 property, an 80% combined cap allows $360,000 of total debt. An existing $200,000 mortgage leaves $160,000 of potential bridge borrowing before fees.',
   },
   {
     question: 'What is the difference between serviced, rolled-up, and retained bridge interest?',
@@ -13,11 +13,11 @@ export const bridgeLoanFaqItems = [
   },
   {
     question: 'How do you calculate monthly bridging loan interest?',
-    answer: 'Multiply the bridge loan amount by the monthly interest rate (or annual APR divided by 12). For example, on a $160,000 loan at 9% APR (0.75% per month), monthly interest is $1,200.',
+    answer: 'Multiply the bridge loan amount by the monthly interest rate (or annual interest rate divided by 12). For example, on a $160,000 loan at 9% annual interest (0.75% per month), monthly interest is $1,200.',
   },
   {
     question: 'Can I use a bridge loan for commercial or investment real estate?',
-    answer: 'Yes. Commercial and investor bridge loans are commonly used for acquisitions, renovations, or lease-up periods before refinancing into permanent debt. They typically run 6 to 24 months at 9.5% to 12% APR and 65% to 75% LTV.',
+    answer: 'Select Standard / Commercial Bridge to model an acquisition or renovation. Enter the requested loan, current debt, property value and lender cap. Test a later payoff date if a lease or refinance takes longer than planned.',
   },
   {
     question: 'What happens if my home does not sell before the bridge loan term ends?',

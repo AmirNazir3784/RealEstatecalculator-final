@@ -65,9 +65,10 @@ for (const [q, expectedHrefs, expectedStatus] of [
   [' MORTGAGE ', ['mortgage-calculator/'], null],
   ['transaction fees', ['commission-calculator/'], null],
   ['draft', null, '0 tools found'],
-  ['', null, '30 tools available'],
-  ['Finance & numbers', null, '30 tools found'],
+  ['', null, '31 tools available'],
+  ['Finance & numbers', null, '31 tools found'],
   ['NOI', ['cap-rate-calculator/', 'commercial-real-estate-calculator/', 'noi-calculator/'], null],
+  ['DTI', ['debt-to-income-calculator/'], null],
   ['cgt', ['capital-gains-tax-calculator/'], null],
   ['net operating', ['cap-rate-calculator/', 'noi-calculator/'], null],
   ['vacancy', ['cap-rate-calculator/', 'rental-yield-calculator/', 'noi-calculator/'], null],
@@ -110,7 +111,7 @@ check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtm
 // 2. Shared Brand, Navigation, Footer, Pre-launch Guards & Frozen Hashes
 // ---------------------------------------------------------------------------
 const allHtmlFiles = htmlPages(root);
-equal('expected 48 website pages', allHtmlFiles.length, 48); // index pages; custom 404 builds to 404.html (49th built page)
+equal('expected 49 website pages', allHtmlFiles.length, 49); // index pages; custom 404 builds to 404.html (50th built page)
 check('custom 404 page built', fs.existsSync(path.join(root, '404.html')) && read('404.html').includes('Page Not Found'));
 
 const BANNED_LAUNCH = [
@@ -209,13 +210,14 @@ const expectedTitles = new Map([
   ['about/index.html', 'Free real estate calculators | Every Real Estate Calculator'],
   ['contact/index.html', 'Contact | Every Real Estate Calculator'],
   ['resources/index.html', 'Resources | Every Real Estate Calculator'],
-  ['tools/index.html', 'Free Real Estate Calculators | 30 Online Tools'],
+  ['tools/index.html', 'Free Real Estate Calculators | 31 Online Tools'],
   ['arv-calculator/index.html', 'ARV Real Estate Calculator: How to Calculate After Repair Value'],
-  ['down-payment-calculator/index.html', 'Down Payment Calculator: Cash to Close, PMI &amp; Tiers'],
+  ['bridge-loan-calculator/index.html', 'Bridge Loan Calculator | Interest, Fees and LTV'],
+  ['down-payment-calculator/index.html', 'House Down Payment Calculator | PMI and Closing Costs'],
   ['rental-property-calculator/index.html', 'Rental Property Calculator: Rental Income, ROI and Investment'],
   ['commercial-loan-calculator/index.html', 'Commercial Loan Calculator: Payment and Balloon Payment'],
   ['cma-calculator/index.html', 'CMA Calculator: Comparative Market Analysis'],
-  ['fair-market-value-calculator/index.html', 'Fair Market Value Calculator: Property Estimate Range'],
+  ['fair-market-value-calculator/index.html', 'Fair Market Value Calculator for Real Estate and Homes'],
   ['cost-segregation-calculator/index.html', 'Cost Segregation Calculator: Study Tax Savings'],
   ['1-percent-rule-calculator/index.html', '1% Rule Calculator: Rent to Price Ratio'],
   ['absorption-rate-calculator/index.html', 'Absorption Rate Calculator: Months of Supply Formula'],

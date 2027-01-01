@@ -142,3 +142,10 @@
 .calculator-layout .copy-row .tool-btn, .calculator-layout .result .result-cta { padding-top: 8px; padding-bottom: 8px; }
 .calculator-layout .form-group { padding: 6px 12px 8px; }
 .preset-label { font-size: 14px; }
+
+#rental-property-form input[aria-invalid=true] { box-shadow:inset 0 0 0 2px #b42318; }
+#result-card, #rental-property-form input { scroll-margin-top:140px; }
+#result-card .result-tile b { white-space:normal; overflow-wrap:anywhere; }
+@media (max-width:760px) {
+  .calc-page .article-layout .article-main-col .section h2 { scroll-margin-top:140px; }
+}

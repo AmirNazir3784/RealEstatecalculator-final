@@ -1,0 +1,155 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import Amount from '../components/DtiAmount.astro';
+
+const title = 'Debt-to-Income Ratio Calculator (DTI)';
+const canonical = 'https://everyrealestatecalculator.com/debt-to-income-calculator/';
+const debts = [
+  {id:'auto', label:'Car loans', value:350},
+  {id:'cards', label:'Credit card minimums', value:100},
+  {id:'student', label:'Student loans', value:150},
+  {id:'personal', label:'Personal loans'},
+  {id:'other', label:'Other obligations'},
+];
+const breadcrumb = {
+  '@context':'https://schema.org', '@type':'BreadcrumbList',
+  itemListElement: [['Home','/'],['Calculators','/tools/'],[title,canonical]].map(([name,path],i) =>
+    ({'@type':'ListItem',position:i+1,name,item:new URL(path,canonical).href})),
+};
+---
+<CalculatorLayout title="Debt-to-Income Ratio Calculator | Every Real Estate Calculator" canonical={canonical}
+  description="Calculate your front-end and back-end DTI, compare rent with a proposed mortgage and see how much monthly debt to reduce to reach your target."
+  extraScripts={['../assets/article-sidebar.js']}
+  stickyLabel="Back-end DTI" stickyValue="—" structuredData={breadcrumb}>
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>{title}</h1>
+      <p>Compare your current DTI with a new mortgage and test debt payoffs.</p>
+    </div>
+    <div class="wrap calculator-layout">
+      <form class="panel" id="dti" autocomplete="off" novalidate>
+        <div class="dti-heading"><h2>Your finances</h2><button type="button" id="clear">Clear all</button></div>
+        <p class="muted">Edit the sample amounts in USD. Results update as you type.</p>
+        <div class="seg-control" role="group" aria-label="Housing scenario">
+          <button type="button" id="now" aria-pressed="true">Current housing</button>
+          <button type="button" id="buy" aria-pressed="false">Buying a home</button>
+        </div>
+        <fieldset class="form-group">
+          <legend>Income</legend>
+          <div class="form-grid">
+            <Amount id="income" label="Gross income before taxes" value={90000} />
+            <div class="form-field"><label for="period">Pay frequency</label>
+              <select class="field" id="period">
+                {[[1,'Yearly'],[12,'Monthly'],[24,'Twice a month'],[26,'Every two weeks'],[52,'Weekly']].map(([n,label])=><option value={n}>{label}</option>)}
+              </select>
+            </div>
+          </div>
+          <details><summary>Add co-borrower or other income</summary>
+            <div class="form-grid"><Amount id="co" label="Co-borrower per month" /><Amount id="extra" label="Other income per month" /></div>
+          </details>
+        </fieldset>
+        <fieldset class="form-group">
+          <legend>Monthly housing</legend>
+          <div class="form-grid">
+            <Amount id="housing" label="Current rent or mortgage" value={1800} />
+            <div id="proposed" hidden><Amount id="future" label="New mortgage payment" value={2300} /></div>
+          </div>
+          <div id="buy-info" hidden>
+            <label for="retain"><input type="checkbox" id="retain" /> Keep paying for my current housing too</label>
+            <details><summary>Add costs missing from the new payment</summary>
+              <small>Skip amounts already in your payment, including escrow.</small>
+              <div class="form-grid">
+                <Amount id="tax" label="Property taxes" annual />
+                <Amount id="insurance" label="Home insurance" annual />
+                <Amount id="hoa" label="Monthly HOA dues" />
+                <Amount id="pmi" label="Monthly mortgage insurance" />
+              </div>
+            </details>
+          </div>
+        </fieldset>
+        <fieldset class="form-group">
+          <legend>Monthly debt payments</legend>
+          <div class="form-grid" id="debts">
+            {debts.map(debt => <Amount {...debt} />)}
+            <button type="button" id="add">+ Add another debt</button>
+          </div>
+        </fieldset>
+        <fieldset class="form-group payoff">
+          <legend>What if you pay off a debt?</legend>
+          <small>Select the payments you would eliminate to preview your new DTI.</small>
+          <div id="payoffs">{debts.map(({id,label})=><label><input type="checkbox" value={id} /> {label}</label>)}</div>
+          <div id="preview" role="status"></div>
+        </fieldset>
+        <div class="dti-heading"><button type="reset">Restore example</button><a href="#results">View results ↓</a></div>
+        <p class="validation-note" id="validation-note" role="alert"></p>
+      </form>
+      <aside class="result" id="results" aria-label="DTI results">
+        <div class="ratio-pair">
+          <div><p class="result-label" id="scenario">Current back-end DTI</p>
+            <div class="result-number" id="ratio" aria-live="polite">&mdash;</div></div>
+          <div><p class="result-label">Front-end DTI</p>
+            <div class="result-number" id="front">&mdash;</div></div>
+        </div>
+        <p id="result-error" hidden></p>
+        <div id="result-body" hidden>
+          <div class="dti-meter" aria-hidden="true"><i></i><b></b></div>
+          <div class="dti-scale" aria-hidden="true"><span>0%</span><span>30%</span><span>60%+</span></div>
+          <div class="target-box">
+            <div class="dti-heading"><label for="target">Target DTI</label><output id="target-value" for="target">36%</output></div>
+            <input class="field-slider" id="target" form="dti" type="range" min="1" max="60" value="36" />
+            <div id="gap" role="status"></div>
+            <div id="payoff-result" hidden></div>
+          </div>
+          <div id="comparison" hidden>
+            <h3 class="result-group">Before and after</h3>
+            <table><thead><tr><th>DTI</th><th>Current</th><th>Buying</th></tr></thead>
+              <tbody><tr><th>Housing</th><td id="before-front"></td><td id="after-front"></td></tr>
+              <tr><th>Total</th><td id="before-back"></td><td id="after-back"></td></tr></tbody>
+            </table>
+          </div>
+          <h3 class="result-group">Monthly breakdown</h3>
+          {Object.entries({gross:'Gross income',cost:'Housing',payments:'Other debt',total:'Total payments',left:'Left before taxes',limit:'Housing limit at target'}).map(([id,label])=>
+            <div class="result-row"><span>{label}</span><b id={id}>—</b></div>)}
+          <small>This monthly limit includes taxes, insurance and HOA dues.</small>
+          <div class="copy-row"><button class="tool-btn tool-btn-primary" id="copy-results">Copy results</button><button class="tool-btn tool-btn-outline" id="print-results">Print</button></div>
+          <p class="copy-note" id="copy-note" role="status"></p>
+          <div class="result-next"><a href="../home-affordability-calculator/">What home price fits this payment? &rarr;</a></div>
+        </div>
+        <noscript>Enable JavaScript for live estimates. The formula and example are below.</noscript>
+      </aside>
+    </div>
+    <div class="wrap calculator-disclaimers"><p class="muted">Your inputs stay in this browser. This estimate is for planning only. Lenders may calculate qualifying income and debt differently.</p></div>
+  </section>
+  <section class="section"><div class="wrap content">
+    <h2>How to calculate your debt-to-income ratio</h2>
+    <p>Your debt-to-income ratio (DTI) measures the share of gross monthly income committed to monthly payments. Use income before taxes and payroll deductions. For regular paychecks, multiply by the number of checks per year and divide by 12. Two checks a month means 24 per year, while a check every two weeks usually means 26.</p>
+    <div class="formula-box"><p><strong>Front-end DTI</strong> = monthly housing costs ÷ gross monthly income × 100</p>
+      <p><strong>Back-end DTI</strong> = (housing + other monthly debt payments) ÷ gross monthly income × 100</p></div>
+    <h2>What changes when you buy a home?</h2>
+    <p>Start with the example above. A $90,000 salary gives you $7,500 a month before taxes. With $1,800 in rent, housing takes 24% of income. Add a $350 car payment, $100 in card minimums and $150 in student loans. Total payments reach $2,400, or 32% of income.</p>
+    <p>Switch to <strong>Buying a home</strong>. A $2,300 full mortgage payment replaces the rent. Total payments rise to $2,900, or 38.67%. At a 36% target, you have $2,700 available for all payments. Subtract the other $600 to get a housing limit of $2,100. A $200 lower housing payment would close the gap.</p>
+    <p>Try selecting the car loan in the payoff preview. Removing that $350 payment brings the proposed ratio down to 34%. Consider how much cash a payoff would leave for your <a href="../down-payment-calculator/">down payment</a>, closing costs and emergency fund.</p>
+    <h2>What counts toward mortgage DTI?</h2>
+    <p>Include principal, interest, property taxes, homeowners and mortgage insurance, and applicable association dues. The <a href="../mortgage-calculator/">mortgage calculator</a> can estimate these costs. Enter the full amount once or add missing costs separately.</p>
+    <p>For other debts, use required monthly payments for loans, leases, revolving credit and applicable support obligations. Include a co-borrower’s debts alongside their income. Check deferred student loans and variable income with your lender. The amount a lender uses can differ from the figure on your latest statement.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What is a good DTI for a mortgage?</h3>
+    <p>The <a href="../how-much-house-can-i-afford/">28/36 rule</a> suggests budgeting up to 28% of gross income for housing and 36% for all debts. This calculator starts with the second figure. Adjust it to your budget. The gauge marks your ratio with a dot and your target with a line. Values above 60% still appear in full.</p>
+    <h3>Does rent count?</h3>
+    <p>Current housing includes rent to show today’s payment burden. When you move, exclude rent that ends. If your current payment will continue, check the option to keep it in your purchase estimate.</p>
+    <h3>How can I lower my DTI?</h3>
+    <p>Compare smaller housing payments or test debts you can pay off. A $200 monthly gap means required payments must fall by $200 per month. Paying $200 toward a balance may leave the required payment unchanged.</p>
+    <h3>Can I spend the remaining income?</h3>
+    <p>The remaining figure is before taxes, food, utilities, childcare, savings and other living costs. Check your take-home budget before committing to a payment.</p>
+    <h2>Methodology and sources</h2>
+    <p>We use the <a href="https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-to-income-ratio-en-1791/">CFPB definition of DTI</a> and refer to Fannie Mae’s guidance on <a href="https://selling-guide.fanniemae.com/sel/b3-6-03/monthly-housing-expense-subject-property">housing expenses</a>, <a href="https://selling-guide.fanniemae.com/sel/b3-6-05/monthly-debt-obligations">monthly obligations</a> and <a href="https://selling-guide.fanniemae.com/sel/b3-6-02/debt-income-ratios">underwriting limits</a>. The tool uses the payments you enter and does not apply loan-specific exceptions.</p>
+  </div></section>
+  <section class="section"><div class="wrap content">
+    <h2>Related calculators</h2>
+    <div class="related-cards">
+      <a class="related-card" href="../home-affordability-calculator/"><h3>Home Affordability Calculator</h3><p>Turn your monthly budget into a home price.</p><span class="open">Open calculator &nearr;</span></a>
+      <a class="related-card" href="../mortgage-calculator/"><h3>Mortgage Calculator</h3><p>Estimate your payment with taxes and insurance.</p><span class="open">Open calculator &nearr;</span></a>
+      <a class="related-card" href="../down-payment-calculator/"><h3>Down Payment Calculator</h3><p>See how a larger deposit changes your loan.</p><span class="open">Open calculator &nearr;</span></a>
+    </div>
+  </div></section>
+</CalculatorLayout>

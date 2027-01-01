@@ -36,7 +36,7 @@ const faq = [
     name: 'What is a typical real estate agent commission split?',
     acceptedAnswer: {
       '@type': 'Answer',
-      text: 'New agents commonly start around 50/50 or 60/40 while receiving mentorship and leads. Experienced agents typically negotiate 70/30, 80/20, or 90/10 splits, often with an annual commission cap after which they keep 100% minus a flat transaction fee.',
+      text: 'A 70/30 split gives the agent 70% and the brokerage 30% of the amount available to split. Use the split, fee order and any cap from your own agreement.',
     },
   },
   {
