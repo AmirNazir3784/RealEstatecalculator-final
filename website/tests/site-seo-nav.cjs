@@ -113,7 +113,7 @@ check('home script order', homeHtml.indexOf('assets/tool-registry.js') < homeHtm
 // 2. Shared Brand, Navigation, Footer, Pre-launch Guards & Frozen Hashes
 // ---------------------------------------------------------------------------
 const allHtmlFiles = htmlPages(root);
-equal('expected 49 website pages', allHtmlFiles.length, 49); // index pages; custom 404 builds to 404.html (50th built page)
+equal('expected 50 website pages', allHtmlFiles.length, 50); // index pages; custom 404 builds to 404.html (51st built page)
 check('custom 404 page built', fs.existsSync(path.join(root, '404.html')) && read('404.html').includes('Page Not Found'));
 
 const BANNED_LAUNCH = [

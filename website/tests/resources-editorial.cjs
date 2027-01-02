@@ -19,6 +19,7 @@ const rentvsbuy = read('should-i-rent-or-buy-a-house/index.html');
 const wholesale = read('70-percent-rule-wholesale-real-estate/index.html');
 const bridgeloan = read('bridge-loan-cost/index.html');
 const howto = read('how-to-calculate-real-estate-commission/index.html');
+const investment = read('how-to-analyze-an-investment-property/index.html');
 const cashflow = read('how-to-calculate-cash-flow-on-a-rental-property/index.html');
 const realestatetools = read('real-estate-tools/index.html');
 const articles = { commission, mortgage, affordability };
@@ -62,7 +63,7 @@ check('hub H1', hub.includes('<h1>Real Estate Resources</h1>'));
 check('hub no eyebrow', !hub.includes('<span class="eyebrow">Resources</span>'));
 check('hub intro copy', hub.includes('Practical guides to buying, selling, financing and investing in real estate.'));
 check('hub no pre-launch notice', !/No standalone guides|Before launch|Working name|Static demonstration/.test(hub));
-equal('exactly ten article cards', (hub.match(/class="article-card"/g) || []).length, 10);
+equal('exactly eleven article cards', (hub.match(/class="article-card"/g) || []).length, 11);
 check('real estate tools card', hub.includes('<h2 id="real-estate-tools-title">Real Estate Tools: Which Calculator to Use</h2>') && hub.includes('href="../real-estate-tools/"'));
 check('mortgage card', hub.includes('<h2 id="mortgage-title">Understanding Mortgage Payments</h2>') && hub.includes('href="../mortgage-payments/"'));
 check('commission card', hub.includes('<h2 id="commission-title">Understanding Real Estate Commission</h2>') && hub.includes('href="../real-estate-commission/"'));
@@ -75,6 +76,7 @@ check('no dates on cards', !hub.includes('card-date') && !/<time[\s>]/.test(hub)
 check('no search/filter/newsletter on hub', !/article-search|category-filter|newsletter/.test(hub));
 
 for (const [name, id] of [
+  ['investment', 'investment-analysis-guide'],
   ['mortgage', 'mortgage-guide'],
   ['commission', 'commission-guide'],
   ['affordability', 'affordability-guide'],
@@ -103,6 +105,7 @@ check('hub footer brand', footer.includes('data-brand-name') && footer.includes(
 
 // 3. Standalone articles: identity, SEO, CSP, educational limitations & cross-links.
 for (const [name, page, slug, title] of [
+  ['investment', investment, 'how-to-analyze-an-investment-property', 'How to Analyze an Investment Property Before Buying'],
   ['mortgage', mortgage, 'mortgage-payments', 'Understanding Mortgage Payments'],
   ['commission', commission, 'real-estate-commission', 'Understanding Real Estate Commission'],
   ['affordability', affordability, 'how-much-house-can-i-afford', 'How Much House Can I Afford?'],
@@ -124,6 +127,13 @@ for (const [name, page, slug, title] of [
   check(`${name} no invented date`, !/<time[\s>]/.test(page) && !page.includes('Last updated'));
 }
 
+for (const slug of ['property-investment','rental-property','mortgage','cap-rate','cash-flow','roi','noi']) {
+  check('Investment guide links to ' + slug, investment.includes('href="../' + slug + '-calculator/"'));
+}
+for (const [label, page] of [['property tool', read('property-investment-calculator/index.html')], ['cash flow', cashflow], ['cap rate', caprate], ['bridge loan', bridgeloan]]) {
+  check(label + ' links to investment analysis', page.includes('href="../how-to-analyze-an-investment-property/'));
+}
+for (const schema of ['Article','BreadcrumbList']) check('Investment guide schema ' + schema, investment.includes('"@type":"' + schema + '"'));
 check('mortgage article limitations & formula', mortgage.includes('At 0% interest') && mortgage.includes('HOA dues') && mortgage.includes('<summary>See the payment formula</summary>'));
 check('commission article limitations', commission.includes('taxes, referral payments'));
 check('mortgage article links its calculator', mortgage.includes('href="../mortgage-calculator/"'));
@@ -146,6 +156,7 @@ check('mortgage fix: old exclusion removed', !mortgage.includes('The result excl
 check('commission mode/role accuracy', commission.includes('the entered rate describes your selected side unless you choose Both sides') && commission.includes('Your percentage of the applicable side after the referral / franchise fee.'));
 
 for (const title of [
+  'How to Analyze an Investment Property Before Buying',
   'Understanding Mortgage Payments', 'Understanding Real Estate Commission',
   'How Much House Can I Afford?', 'What Is a Good Cap Rate?',
   'Should I Rent or Buy a House?', 'The 70% Rule in Wholesale Real Estate',
@@ -160,6 +171,7 @@ for (const [id, category, minutes] of [
   ['affordability-guide', 'Buying', '8'], ['cap-rate-guide', 'Investing', '10'],
   ['rent-vs-buy-guide', 'Buying', '15'], ['wholesale-guide', 'Investing', '9'],
   ['bridge-loan-guide', 'Buying', '7'], ['calculate-commission-guide', 'For agents', '10'],
+  ['investment-analysis-guide', 'Investing', '8'],
   ['cash-flow-guide', 'Investing', '9'], ['real-estate-tools-guide', 'Guides', '9'],
 ]) {
   const card = hub.match(new RegExp(`<article class="article-card" id="${id}">[\\s\\S]*?</article>`))[0];
@@ -169,7 +181,7 @@ for (const [id, category, minutes] of [
 
 // 4. Sitemap & centralized Resources CSS.
 const sm = read('sitemap.xml');
-equal('sitemap 49 URLs', (sm.match(/<loc>/g) || []).length, 49); // 49 content pages; custom 404 excluded
+equal('sitemap 50 URLs', (sm.match(/<loc>/g) || []).length, 50); // 50 content pages; custom 404 excluded
 check('sitemap excludes 404', !sm.includes('/404'));
 for (const urlPath of [
   'privacy-policy/', 'terms/',
@@ -178,7 +190,7 @@ for (const urlPath of [
   'bridge-loan-calculator/',
   'how-much-house-can-i-afford/', 'what-is-a-good-cap-rate/',
   'should-i-rent-or-buy-a-house/', '70-percent-rule-wholesale-real-estate/',
-  'bridge-loan-cost/', 'how-to-calculate-real-estate-commission/',
+  'how-to-analyze-an-investment-property/', 'bridge-loan-cost/', 'how-to-calculate-real-estate-commission/',
   'cash-flow-calculator/', 'how-to-calculate-cash-flow-on-a-rental-property/', 'arv-calculator/',
   'rental-property-calculator/', 'commercial-loan-calculator/', 'cost-segregation-calculator/', 'cma-calculator/',
   'fair-market-value-calculator/', 'absorption-rate-calculator/', '1-percent-rule-calculator/', 'carrying-costs-calculator/',
@@ -193,4 +205,4 @@ check('page-local resources.css removed', !fs.existsSync(path.join(root, 'resour
 check('display font token in resources.css', css.includes('font-family:var(--font-display)'));
 check('grid tokens in shared css', css.includes('grid-template-columns: repeat(3, minmax(0, 1fr))') && css.includes('border-radius: 15px'));
 
-console.log(`PASS resources-editorial: ${passed} checks verified (9 live worked-example outputs, 7 guides, hub anchors, sitemap & shared CSS).`);
+console.log(`PASS resources-editorial: ${passed} checks verified (9 live worked-example outputs, 11 guides, hub anchors, sitemap & shared CSS).`);

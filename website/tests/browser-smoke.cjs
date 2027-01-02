@@ -145,7 +145,7 @@ const axeSource = process.env.AXE_PATH && fs.existsSync(process.env.AXE_PATH)
       check(`/${route} HTTP 200`, r.status() === 200);
       check(`/${route} no overflow`, !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
       if (route === 'resources/') {
-        check('/resources/ 10 article cards', (await p.locator('.article-card').count()) === 10);
+        check('/resources/ 11 article cards', (await p.locator('.article-card').count()) === 11);
       }
       if (route === '') {
         await p.click('#tools-menu-toggle');

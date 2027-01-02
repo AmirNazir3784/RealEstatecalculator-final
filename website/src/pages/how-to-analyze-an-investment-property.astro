@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'How to Analyze an Investment Property Before Buying';
+const description = 'Follow a $250,000 rental from asking rent to cash flow. Calculate cap rate, test lower rents and higher vacancy, and compare two offers before you buy.';
+const canonical = 'https://everyrealestatecalculator.com/how-to-analyze-an-investment-property/';
+const publisher = { '@type': 'Organization', name: 'Every Real Estate Calculator', url: 'https://everyrealestatecalculator.com/' };
+const scenarios = [
+  ['base', 'Original estimate', '$18,091.20', '$177.00'],
+  ['rent', 'Rent falls 10% to $2,160', '$15,862.08', '−$8.76'],
+  ['vacancy', 'Vacancy rises from 5% to 10%', '$16,766.40', '$66.60'],
+  ['rate', 'Loan rate rises from 7% to 8%', '$18,091.20', '$40.07'],
+  ['costs', 'Costs and reserves rise 10%', '$17,164.32', '$99.76'],
+];
+---
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  ogType="article"
+  bodyClass="article-page"
+  currentNav="resources"
+  extraStyles={['../assets/resources.css']}
+  structuredData={[
+    { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, mainEntityOfPage: canonical, publisher, author: publisher },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: publisher.url },
+      { '@type': 'ListItem', position: 2, name: 'Real Estate Resources', item: publisher.url + 'resources/' },
+      { '@type': 'ListItem', position: 3, name: title, item: canonical },
+    ] },
+  ]}
+>
+<main id="main"><div class="article-col">
+<article class="article">
+<a class="article-back" href="../resources/">&larr; All Resources</a>
+<h1>{title}</h1>
+<p class="article-lede">A $250,000 rental looks like it will earn $177 a month. Then you find a signed lease for $150 less than the advertised rent. If vacancy also rises from 5% to 10%, the same house costs you $42.60 a month to own. What price would make the numbers work again?</p>
+<nav class="article-toc article-toc-numbered" aria-label="On this page">
+<p>On this page</p>
+<ol>
+  <li><a href="#evidence">Verify the rent and expenses</a></li>
+  <li><a href="#income">Calculate operating income</a></li>
+  <li><a href="#financing">Add the mortgage and upfront cash</a></li>
+  <li><a href="#returns">Compare returns</a></li>
+  <li><a href="#stress-test">Stress-test the rental</a></li>
+  <li><a href="#offer">Compare two offer prices</a></li>
+  <li><a href="#checklist">Before you make an offer</a></li>
+  <li><a href="#questions">Common questions</a></li>
+</ol>
+</nav>
+<div class="article-body">
+<p>Start with rent you can document. Subtract vacancy and the recurring costs of running the property. Then deduct your reserve for major replacements and your loan payment. Compare the cash left over with what you need to invest, and repeat the calculation using the weakest assumptions the evidence supports.</p>
+<p>Follow along in the <a href="../property-investment-calculator/">Property Investment Calculator</a>. The starting figures below match its example. The quotes, lease and competing offers are hypothetical, and all amounts are in U.S. dollars.</p>
+
+<h2 id="evidence">1. Verify rent and expenses before using the listing figures</h2>
+<p>Suppose the listing says “$2,400 monthly rental potential.” Ask which unit earned that rent, when the lease started and what the owner paid for. A furnished unit with utilities included can attract a higher rent while leaving the owner with less income.</p>
+<dl class="article-terms">
+  <div><dt>Occupied unit</dt><dd>Read the lease and any amendments. Compare rent due with deposits received over the last 12 months. Separate late payments, concessions and one-time deposits from recurring revenue.</dd></div>
+  <div><dt>Vacant unit</dt><dd>Find nearby rentals with a similar bedroom count, condition, parking and lease length. Record the asking rent and any confirmed lease price separately. Note how long each took to rent.</dd></div>
+  <div><dt>Owner expenses</dt><dd>Request the tax bill, insurance renewal, utility statements and maintenance records. Get your own insurance quote and ask the assessor how a sale could affect the next tax bill.</dd></div>
+  <div><dt>Upcoming work</dt><dd>List repairs needed before move-in separately from future replacements. If a roof already needs replacing, get a quote and include it in the cash you need to buy and prepare the property.</dd></div>
+</dl>
+<p>A concession can explain a gap between advertised and collected rent. One free month on a 12-month lease at $2,400 brings in $26,400, or $2,200 a month averaged over that lease. If you use $2,200 as effective rent, avoid deducting the same free month again as vacancy. Allow separately for time between tenants.</p>
+
+<h2 id="income">2. Calculate net operating income from the rent you expect to collect</h2>
+<p>For the first pass, assume $2,400 in scheduled monthly rent, 5% vacancy and no other income. The owner pays $3,000 a year in property tax and $1,200 in insurance. There are no HOA dues or owner-paid utilities in this example.</p>
+<div class="article-example">
+<span class="example-label">Monthly income and expenses</span>
+<h3>Where the $2,400 goes</h3>
+<ol>
+  <li><span>Scheduled rent less a $120 vacancy allowance</span><strong>$2,280.00 collected</strong></li>
+  <li><span>Subtract $250 for taxes and $100 for insurance</span><strong>$1,930.00 left</strong></li>
+  <li><span>Subtract maintenance at 5% of scheduled rent</span><strong>$1,810.00 left</strong></li>
+  <li><span>Subtract management at 8% of collected rent, or $182.40</span><strong>$1,627.60 before reserves</strong></li>
+  <li class="example-result"><span class="example-label">Available for debt service</span><span>Set aside another 5% of scheduled rent for replacements</span><strong>$1,507.60 per month</strong></li>
+</ol>
+</div>
+<p>That gives <strong>$19,531.20 of annual net operating income (NOI) before reserves</strong>. The Property Investment Calculator deducts the $1,440 annual replacement reserve in its NOI figure, so its screen shows <strong>$18,091.20</strong>. Both numbers describe the same rental. Label the reserve treatment when comparing it with a broker’s statement.</p>
+<p>For an example of separate reporting, <a href="https://mfguide.fanniemae.com/fnmf-pdf/download/6626">Fannie Mae’s multifamily guide</a> deducts replacement reserves from NOI to calculate net cash flow. Use the <a href="../noi-calculator/">NOI Calculator</a> to check operating income independently of financing.</p>
+
+<h2 id="financing">3. Calculate the mortgage payment and cash needed at closing</h2>
+<p>A 20% down payment on $250,000 is $50,000. That leaves a $200,000 loan. At an illustrative fixed rate of 7% over 30 years, monthly principal and interest come to <strong>$1,330.60</strong>. Check this in the <a href="../mortgage-calculator/">Mortgage Calculator</a> using the principal and interest line.</p>
+<p>If a lender quotes a total payment that includes taxes and insurance, use the breakdown. We already deducted those two bills above. Deducting the total payment here would count $350 twice and turn a positive result into an apparent loss. The <a href="https://www.consumerfinance.gov/owning-a-home/compare/compare-loan-estimates/">CFPB’s loan estimate guide</a> shows where to find the separate amounts.</p>
+<p>Subtract $1,330.60 from $1,507.60. The result is <strong>$177.00 in monthly cash flow</strong> before income tax. The calculator keeps the full payment precision, so the annual result is $2,123.94. For a more detailed breakdown, follow <a href="../how-to-calculate-cash-flow-on-a-rental-property/">the rental cash flow walkthrough</a>.</p>
+<p>With $7,500 in closing costs, the buyer invests $57,500 upfront. Suppose the inspection also finds $6,000 of electrical work needed immediately. That brings the opening cash requirement to $63,500 before any emergency fund. Keep that figure on your worksheet because the calculator’s cash invested field includes only the down payment and closing costs.</p>
+
+<h2 id="returns">4. Compare cap rate, cash-on-cash return and total ROI</h2>
+<h3>How productive is the building?</h3>
+<p>Divide annual NOI by the purchase price. Before reserves, $19,531.20 ÷ $250,000 gives a <strong>7.81% cap rate</strong>. After reserves, the investment tool shows <strong>7.24%</strong>. For a side-by-side comparison, use the <a href="../cap-rate-calculator/">Cap Rate Calculator</a> with the same expense categories for each building.</p>
+<h3>What do you earn on the cash you put in?</h3>
+<p>Divide annual cash flow by upfront cash. The starting cash-on-cash return is $2,123.94 ÷ $57,500, or <strong>3.69%</strong>. Include the electrical work and it falls to <strong>3.34%</strong>, assuming the work leaves rent unchanged. A delay before move-in could lower the first year’s return further.</p>
+<h3>What happens when you sell?</h3>
+<p>A holding-period return also depends on the sale price, selling costs, loan balance and cash flows during ownership. Use the <a href="../roi-calculator/">Real Estate ROI Calculator</a> to test a sale scenario. Run one case with the resale price unchanged to see how much your result depends on appreciation.</p>
+
+<h2 id="stress-test">5. Stress-test the investment one change at a time</h2>
+<p>The <a href="../property-investment-calculator/#investment-scenarios">calculator’s four stress tests</a> each start from the original estimate. The rate test models a different loan quote before purchase. It leaves the building’s operating income unchanged.</p>
+<div role="region" aria-label="Rental stress test results" tabindex="0" style="overflow-x:auto">
+<table>
+  <thead><tr><th scope="col">Assumption</th><th scope="col">Annual NOI after reserve</th><th scope="col">Monthly cash flow</th></tr></thead>
+  <tbody>{scenarios.map(([key, assumption, noi, cash]) => (
+    <tr><th scope="row">{assumption}</th><td data-noi={key}>{noi}</td><td data-flow={key}>{cash}</td></tr>
+  ))}</tbody>
+</table>
+</div>
+<p>Rent is the first figure to verify here. The break-even rent is <strong>$2,171.32</strong> at 5% vacancy. A rent cut of $240 pushes the property just below that level. Management, maintenance and reserve amounts also decline with rent, which is why the monthly loss is only $8.76.</p>
+<p>For a tighter test, replace the listing estimate with the $2,250 lease and change vacancy to 10% in the main form. Read the updated base result. Adding together the losses in the table would miss the way management fees change with collections.</p>
+
+<h2 id="offer">6. What offer would cover the weaker rent?</h2>
+<p>At $2,250 rent and 10% vacancy, expected collections are $2,025. Subtract $162 for management, $225 for maintenance and replacements, and $350 for taxes and insurance. That leaves <strong>$1,288 a month</strong> to cover the loan.</p>
+<div class="article-example">
+<span class="example-label">Two offers on the same house</span>
+<h3>Keep the down payment at 20%</h3>
+<p><strong>$250,000 offer.</strong> The $200,000 loan costs $1,330.60 a month. Cash flow falls to <strong>−$42.60 a month</strong>, or a $511.26 shortfall over a year.</p>
+<p><strong>$235,000 offer.</strong> Enter $47,000 down and an $188,000 loan at the same rate and term. Principal and interest fall to $1,250.77. Cash flow rises to <strong>$37.23 a month</strong>.</p>
+</div>
+<p>For a rough break-even price, divide the $1,288 available by the original $1,330.60 payment and multiply by $250,000. That gives about <strong>$242,000</strong> with the same down payment percentage, rate, term and fixed expenses. Recheck taxes and insurance if the purchase price changes.</p>
+<p>Even the lower offer leaves less than $450 a year after the modeled reserve. An extra $600 of annual insurance would use up that margin. If you need $100 a month from this rental, neither offer meets your target under the weaker assumptions.</p>
+<div class="article-cta"><div><strong>Test your own offer</strong><p>Enter the documented rent, change the purchase price and reset the down payment share for each offer.</p></div><a class="btn btn-primary" href="../property-investment-calculator/">Analyze a property →</a></div>
+
+<h2 id="checklist">7. Before you make an offer</h2>
+<ul>
+  <li>Mark each figure as documented, quoted or estimated. Start with the estimate that could change your decision most.</li>
+  <li>Check the management agreement for a minimum monthly charge, leasing fees and how it handles vacant months. The example uses a percentage of collected income.</li>
+  <li>Use the <a href="../rental-property-calculator/">Rental Property Calculator</a> for a separate monthly budget. Its management percentage applies to scheduled rent, so compare the dollar amounts when switching tools.</li>
+  <li>List the cash needed for closing, immediate work and payments while the unit is empty. A monthly vacancy allowance spreads a loss across the year, but the lender still expects the full payment during the vacant month.</li>
+</ul>
+
+<h2 id="questions">Common questions</h2>
+<details class="faq"><summary>Is $177 a month good cash flow?</summary><p>It depends on your required return and the reliability of the inputs. Here, $177 represents a 3.69% cash-on-cash return before taxes. Replacing just two estimates with weaker figures turns it negative.</p></details>
+<details class="faq"><summary>Does a larger down payment improve the investment?</summary><p>It lowers the loan payment but ties up more cash. Compare the revised cash-on-cash return and the savings you would have left for repairs. The cap rate stays the same if price and operating income stay fixed.</p></details>
+<details class="faq"><summary>Is the break-even price the property’s market value?</summary><p>No. It reflects this buyer’s financing and expense assumptions. Use recent comparable sales to check market value separately, then compare that evidence with the price your budget supports.</p></details>
+</div>
+</article>
+<aside class="related" aria-labelledby="related-title"><h2 id="related-title">Keep reading</h2><div class="related-links">
+  <a href="../what-is-a-good-cap-rate/"><span>Guide</span><strong>What Is a Good Cap Rate?</strong></a>
+  <a href="../how-to-calculate-cash-flow-on-a-rental-property/"><span>Guide</span><strong>How to Calculate Cash Flow on a Rental Property</strong></a>
+</div></aside>
+</div></main>
+</BaseLayout>

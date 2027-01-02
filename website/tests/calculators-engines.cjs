@@ -213,6 +213,7 @@ equal('bridge rolled-up output', [b.get('total-interest'), b.get('bridge-payoff-
 b.press('data-interest-mode', 'retained');
 equal('bridge retained output', [b.get('bridge-monthly'), b.get('net-day1')], ['$0/mo', '$148,200']);
 b.press('data-bridge-tab', 'standard');
+equal('Bridge guide midyear refinance', ['term6-2','term9-2'].map(b.get), ['$27,875','$37,063']);
 equal('Commercial full-year comparison', b.get('term12-2'), '$46,250');
 equal('bridge standard defaults', [b.get('bridge-amount'), b.get('resulting-ltv'), b.get('bridge-monthly'), b.get('total-bridge-cost')], ['$350,000', '70.0%', '$3,063/mo', '$46,250']);
 b.press('data-rate-unit', 'monthly');
@@ -238,6 +239,20 @@ const v = calculator('property-investment');
 equal('property investment default', [v.get('monthly-cash-flow'), v.get('tile-coc'), v.get('tile-dscr')], ['$177.00', '3.69%', '1.13x']);
 equal('Independent monthly cash flow scenarios', ['base','rent','vacancy','rate','costs'].map(k => v.get(k+'-2')), ['$177.00','−$8.76','$66.60','$40.07','$99.76']);
 equal('NOI responds to operating changes only', ['base','rent','vacancy','rate','costs'].map(k => v.get(k+'-0')), ['$18,091.20','$15,862.08','$16,766.40','$18,091.20','$17,164.32']);
+const investmentGuide = read('how-to-analyze-an-investment-property/index.html');
+for (const [metric, column] of [['flow',2],['noi',0]]) {
+  const entries = [...investmentGuide.matchAll(new RegExp('data-' + metric + '="([^"]+)">([^<]+)', 'g'))];
+  equal('Investment guide scenario count ' + metric, entries.length, 5);
+  for (const [,key,amount] of entries) equal('Investment guide ' + key + ' ' + metric, amount, v.get(key + '-' + column));
+}
+equal('Investment guide break-even rent', v.get('tile-breakeven'), '$2,171.32');
+const offer = calculator('property-investment');
+offer.set('monthly-rent',2250);
+offer.set('vacancy-rate',10);
+equal('Weaker lease at asking price', [offer.get('monthly-cash-flow'),offer.get('annual-cash-flow')], ['−$42.60','−$511.26']);
+offer.set('property-price',235000);
+offer.set('down-payment',47000);
+equal('Lower offer at 20% down', [offer.get('row-pi'),offer.get('monthly-cash-flow')], ['$1,250.77','$37.23']);
 v.set('vacancy-rate',100);
 equal('Scenario vacancy capped', v.get('vacancy-0'), v.get('base-0'));
 v.set('vacancy-rate',5);
@@ -298,6 +313,9 @@ equal('No break-even when all rent is lost', rp.get('minimum-rent'), 'N/A');
 rp.set('vacancy-pct',5);
 for (const [key,amount] of Object.entries({'down-pct':20,rate:6.5,rent:2400,insurance:1200,'other-expenses':20.4})) rp.set(key,amount);
 equal('Rental guide example', [rp.get('headline-value'),rp.get('annual-net'),rp.get('tile-cash-on-cash')], ['+$333','+$4,002','7.28%']);
+equal('Guide rental break-even',rp.get('minimum-rent'),'$1,993');
+rp.set('vacancy-pct',10);
+equal('Guide higher vacancy break-even',rp.get('minimum-rent'),'$2,123');
 const cl = calculator('commercial-loan');
 equal('commercial loan default', [cl.get('headline-value'), cl.get('tile-dscr'), cl.get('tile-ltv'), cl.get('tile-max-loan')], ['$5,542', '1.43×', '75%', '$750,000']);
 equal('commercial loan balloon', cl.get('row-balloon'), '$597,881');
