@@ -67,8 +67,12 @@ with tempfile.TemporaryDirectory(prefix='crm-apache-') as tmp:
                 break
             except (OSError, http.client.HTTPException):
                 time.sleep(.1)
-        for route in ['/', '/tools/', '/mortgage-calculator/']:
-            assert 's-maxage=120' in get(APEX, route, cache=True), route
+        for route in ['/', '/tools/', '/mortgage-calculator/', '/debt-to-income-calculator/', '/bridge-loan-calculator/']:
+            policy = get(APEX, route, cache=True)
+            assert 'public' in policy and 's-maxage=300' in policy and 'max-age=0' in policy and 'no-cache' not in policy, (route, policy)
+            assert 's-maxage' not in get(APEX, route+'?scenario=example', cache=True), route
+        assert 's-maxage' not in get('inherited.'+APEX, '/', cache=True)
+        assert 's-maxage' not in get(APEX, '/404.html', cache=True)
         assert 'no-cache' in get(APEX, '/tools/?q=price', cache=True)
         assert 'no-cache' in get(APEX, '/assets/site-config.js?v=0123456789', cache=True)
         for route in ['/assets/site.js', '/assets/site.css', '/video/poster.webp', '/assets/fonts/inter-latin.woff2']:

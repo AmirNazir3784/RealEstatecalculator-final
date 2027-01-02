@@ -59,8 +59,14 @@ const outDir = outFlag >= 0 ? path.resolve(args[outFlag + 1]) : path.join(websit
 const EXCLUDED_DIRS = new Set(['tests', 'reference', 'scripts', 'dist-production']);
 // Development documents, wherever they sit.
 const EXCLUDED_EXTS = new Set(['.md']);
-// Individual development-only files.
-const EXCLUDED_FILES = new Set(['.gitignore']);
+// Archived homepage screenshots and unused launcher icons stay in source.
+// Keep the live poster, captions, browser favicons and Apple touch icon.
+const EXCLUDED_FILES = new Set([
+  '.gitignore',
+  'assets/android-chrome-192x192.png', 'assets/android-chrome-512x512.png',
+  'video/deals.webp', 'video/deals-480.webp', 'video/deals-768.webp',
+  'video/today.webp', 'video/today-480.webp', 'video/today-768.webp',
+]);
 
 const toPosix = p => p.split(path.sep).join('/');
 const sha256 = buf => crypto.createHash('sha256').update(buf).digest('hex');
@@ -76,7 +82,7 @@ function walk(dir, base = dir) {
 // Keep the development build readable. Group adjacent shared files only,
 // retaining stylesheet order and keeping site-config separately revalidatable.
 const bundles = new Map([
-  ['assets/site.css', ['assets/site.css', 'assets/theme.css']],
+  ['assets/site.css', ['assets/site.css', 'assets/theme.css', 'assets/calculator-menu.css']],
   ['assets/site.js', ['assets/site.js', 'assets/tool-search.js', 'assets/calculator-menu.js']],
 ]);
 const merged = new Set([...bundles.values()].flatMap(files => files.slice(1)));
@@ -135,7 +141,7 @@ for (const [rel, bytes] of optimized) {
 function stampHtml(content, pagePosix) {
   // Require adjacent tags with the same path prefix, including root-relative 404s.
   content = content
-    .replace(/(<link rel="stylesheet" href="([^"]*)assets\/site\.css">)\s*<link rel="stylesheet" href="\2assets\/theme\.css">/g, '$1')
+    .replace(/(<link rel="stylesheet" href="([^"]*)assets\/site\.css">)\s*<link rel="stylesheet" href="\2assets\/theme\.css">\s*<link rel="stylesheet" href="\2assets\/calculator-menu\.css">/g, '$1')
     .replace(/(<script src="([^"]*)assets\/site\.js" defer><\/script>)\s*<script src="\2assets\/tool-search\.js" defer><\/script>\s*<script src="\2assets\/calculator-menu\.js" defer><\/script>/g, '$1');
   const pageDir = path.posix.dirname(pagePosix);
   function version(ref) {

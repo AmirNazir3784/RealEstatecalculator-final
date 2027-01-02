@@ -92,6 +92,8 @@ check('CRM details and calculator directory', main.includes('href="real-estate-c
 check('inline muted looping tour without overlay', /<video [^>]*muted loop playsinline/.test(main) && !main.includes('id="play-tour"'));
 check('native demo with captions and no secondary links', /<video [^>]*controls[^>]*preload="none"/.test(main) && main.includes('kind="captions"') && main.includes('src="video/realtorcrm-tour.mp4"') && !/Video summary|Open video/.test(main) && !main.includes("crm-followup-plans.webp"));
 check('tour has matching schema', homeHtml.includes('VideoObject') && homeHtml.includes('PT35S'));
+check('homepage tour waits for the visitor', !/<video\b[^>]*\bautoplay\b/i.test(main)
+  && !/\btour\s*\.\s*(?:play\s*\(|autoplay\s*=)/.test(read('assets/home.js')));
 for (const file of ['realtorcrm-tour.mp4','tour.vtt','poster.webp','today.webp','deals.webp']) check('tour asset '+file, fs.statSync(path.join(root,'video',file)).size>100);
 const guides = main.split('class="guides"')[1].split('</div>')[0];
 equal('three guide previews', (guides.match(/<a /g)||[]).length,3);

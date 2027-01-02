@@ -69,43 +69,14 @@ h3 {letter-spacing:-.025em;}
 .hero h1 {font-size:clamp(3.3rem,5vw,5.6rem);color:var(--navy);margin-bottom:23px;}
 .hero h1 span {color:var(--teal);}
 .hero p {color:#566677;font-size:1.09rem;line-height:1.7;margin-bottom:26px;}
-.hero-note {color:#637176;}
 .dot {background:var(--teal);}
 .visual {border:1px solid #DFE2DC;box-shadow:0 29px 74px rgba(16,33,49,.14);transform:rotate(.5deg);}
-.visual-top {background:#fff;padding:18px 22px;}
 .tool-search {background:#F6F5F0;color:#78838A;}
-.visual-feature {background:var(--navy);}
-.visual-feature:after {background:var(--teal);}
-.visual-feature p {color:#BBC9CE;}
-.visual-feature .mini-link {color:#AEE1D2;}
-.visual-label {color:#777E81;}
-.mini-tile {background:#FCFCFA;border-color:var(--line);}
-.mini-ico {background:#E4F0EB;color:var(--teal);}
-.value-band {background:#fff;border-block:1px solid var(--line);}
-.value-items {display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding-block:23px;}
-.value-items > div {display:flex;align-items:center;gap:12px;color:#4B5A66;font-weight:650;font-size:.84rem;}
-.value-icon {display:grid;place-items:center;width:32px;height:32px;flex-shrink:0;background:#F1EFE7;border:1px solid #EAE4D8;border-radius:50%;color:#917035;font-size:1rem;}
 .section {padding:90px 0;}
-.section-header {align-items:end;}
-.section-header h2 {color:var(--navy);}
 .panel {background:#fff;border-color:var(--line);box-shadow:0 5px 30px rgba(16,33,49,.025);}
-.tool-card {transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;}
-.tool-card:hover {transform:translateY(-3px);border-color:#B5CDC6;box-shadow:0 17px 35px rgba(16,33,49,.08);}
 .card-ico {background:#E7F1EC;color:var(--teal);border:1px solid #D5E6DF;}
-.live-chip {background:#E6F2EB;color:#246B4E;}
 .card-arrow {color:var(--teal);}
-.stripe {background:var(--navy);}
-.stripe:after {background:radial-gradient(circle,rgba(196,155,82,.12),transparent 69%);}
-.stripe .eyebrow {color:#D3B275;}
-.stripe p {color:#CBD4D7;}
-.feature-points div:before {color:#D6B978;}
-.crm-preview {border:1px solid #E5E2DB;box-shadow:0 20px 65px rgba(0,0,0,.22);}
 .insight {background:#F6F5F0;}
-.crm-line {border-color:var(--line);}
-.crm-button {border-color:#AFCBC2;color:var(--teal);}
-.step-n {color:#8A6C32;}
-.cta-section {background:#E9E5D9;border-top:1px solid #E2DCCF;}
-.cta-section h2 {color:var(--navy);}
 .footer {background:var(--navy);}
 .footer p,.footer a {color:#E8EDF2;} .footer a:hover {color:#fff;}
 .footer-top .brand-name {color:#fff;}
@@ -114,13 +85,11 @@ h3 {letter-spacing:-.025em;}
 .foot-bottom {border-color:#304758;color:#A7BBC3;}
 .page-hero {background:linear-gradient(165deg,#F5F4EF 0%,#FFFEFB 100%);border-color:var(--line);}
 .page-hero h1 {color:var(--navy);}
-.search-field,.field,.category-filter {border-color:#D9DBD5;color:var(--navy);}
-.category-filter.active {background:var(--navy);border-color:var(--navy);color:#fff;}
+.search-field,.field {border-color:#D9DBD5;color:var(--navy);}
 .result {background:var(--navy);}
 .result-row {border-color:#30495A;}
 .note {background:#EBF3EF;border-color:var(--teal);}
 .kicker {color:var(--teal);border-color:#B7D6CC;}
-.note-card {background:#F9FAF7;border-color:#BCCDC5;}
 .notice {background:#F5F5EE;border-color:#E0DDC8;color:#52615B;}
 /* Responsiveness: prevent horizontal overflow, keep controls reachable */
 @media(max-width:1050px){
@@ -137,27 +106,19 @@ h3 {letter-spacing:-.025em;}
   .hero-grid {min-height:0;padding-block:65px;gap:38px;}
   .hero h1 {font-size:clamp(2.8rem,9.5vw,4.4rem);}
   .section {padding-block:66px;}
-  .value-items {grid-template-columns:1fr;gap:13px;padding-block:20px;}
   .visual {transform:none;}
   .footer-top .brand {max-width:100%;}
 }
 @media(max-width:520px){
   .hero h1 {font-size:clamp(2.7rem,11vw,3.5rem);}
-  .hero-note {font-size:.76rem;}
-  .mini-ico {height:32px;width:32px;}
   .brand {font-size:.82rem;}
   .brand-mark {height:34px;width:34px;flex:0 0 34px;}
-  .visual-top {padding:14px;}
-  .visual-body {padding:15px;}
-  .section-header h2 {font-size:2.15rem;}
   .btn {white-space:normal;text-align:center;}
   .footer-top {grid-template-columns:1fr 1fr;}
 }
 
 /* Registry directory: wrap categories and respect filtered card visibility. */
 #tool-filters {display:flex;flex-wrap:wrap;gap:12px;max-width:100%;}
-#tool-grid .tool-card[hidden] {display:none;}
-#tool-grid .tool-card {overflow-wrap:anywhere;}
 
 /* Keep configurable header labels consistent with the original wordmark. */
 .brand-name > [data-brand-name] {text-transform:uppercase;}

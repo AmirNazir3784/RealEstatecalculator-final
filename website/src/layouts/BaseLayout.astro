@@ -64,10 +64,10 @@ const base = basePath ?? (segments.length === 0 ? '' : '../'.repeat(segments.len
   )}
   <link rel="stylesheet" href={`${base}assets/site.css`} />
   <link rel="stylesheet" href={`${base}assets/theme.css`} />
+  <link rel="stylesheet" href={`${base}assets/calculator-menu.css`} />
   {extraStyles.map((href) => (
     <link rel="stylesheet" href={href} />
   ))}
-  <link rel="stylesheet" href={`${base}assets/calculator-menu.css`} />
   <slot name="head" />
   <link rel="icon" href={`${base}assets/favicon.ico`} sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href={`${base}assets/favicon-32x32.png`} />

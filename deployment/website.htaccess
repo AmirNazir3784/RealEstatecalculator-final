@@ -90,6 +90,15 @@ ErrorDocument 404 /404.html
 # Scope cache rules to existing static files on the public website.
 # Never set shared cache headers for the app, aliases or error documents.
 <IfModule mod_rewrite.c>
+  # A directory request can be served without a second rewrite pass for
+  # index.html. Check that the static index exists before DirectoryIndex runs.
+  RewriteCond %{HTTP_HOST} ^everyrealestatecalculator\.com$ [NC]
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+  RewriteCond %{REQUEST_URI} !^/(realtorcrm|realtoros)(/|$) [NC]
+  RewriteCond %{QUERY_STRING} ^$
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(?:[a-z0-9-]+/)*$ - [E=ERC_PAGE:1]
+
   RewriteCond %{HTTP_HOST} ^everyrealestatecalculator\.com$ [NC]
   RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
   RewriteCond %{REQUEST_URI} !^/(realtorcrm|realtoros)(/|$) [NC]
@@ -112,8 +121,10 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.(png|jpe?g|svg|webp|avif|ico|woff2?|mp4|vtt)$">
     Header set Cache-Control "public, max-age=86400, must-revalidate" env=ERC_STATIC
   </FilesMatch>
-  <FilesMatch "^index\.html$">
-    Header set Cache-Control "public, max-age=0, s-maxage=120, must-revalidate" env=ERC_PAGE
+  # Match both the folder and the resolved index. Apply after the generic
+  # HTML policy, including when Apache merges FilesMatch sections.
+  <FilesMatch ".*">
+    Header set Cache-Control "public, max-age=0, s-maxage=300, must-revalidate" env=ERC_PAGE
   </FilesMatch>
   <FilesMatch "\.(css|js|png|jpe?g|svg|webp|avif|ico|woff2?|mp4|vtt)$">
     Header set Cache-Control "public, max-age=2592000, must-revalidate" env=ERC_VERSIONED

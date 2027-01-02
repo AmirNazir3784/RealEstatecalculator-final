@@ -128,11 +128,7 @@
     }
   }
   tour.addEventListener('timeupdate', checkProgress);
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
-    tour.muted = true;
-    // Native controls remain available if the browser blocks autoplay.
-    tour.play().catch(() => { if (tour.error) failed(); });
-  }
+  // Leave playback to the native controls so preload="none" remains effective.
   document.querySelectorAll('main [data-crm-link="signup"]').forEach(link => {
     link.addEventListener('click', () => track('crm_signup_click', link.closest('.hero') ? 'hero' : 'closing'));
   });

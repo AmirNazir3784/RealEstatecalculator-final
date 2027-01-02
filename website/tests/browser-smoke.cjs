@@ -16,7 +16,7 @@ try {
   process.exit(1);
 }
 
-const root = distRoot();
+const root = process.argv.includes('--production') ? path.resolve(__dirname, '../dist-production') : distRoot();
 const tools = loadRegistry(root).filter((t) => t.status === 'published');
 const mime = {
   '.mp4': 'video/mp4', '.vtt': 'text/vtt',
@@ -55,17 +55,20 @@ const axeSource = process.env.AXE_PATH && fs.existsSync(process.env.AXE_PATH)
     const errors = [];
     const badHttp = [];
 
-    // 1. All 16 calculators at desktop (1280x800) & mobile (390x844).
+    // Check all published calculators at desktop and mobile sizes.
     const desktopCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
     for (const context of [desktopCtx, mobileCtx]) {
       const home = await context.newPage();
+      const videoRequests = [];
+      home.on('request', req => { if (req.url().includes('.mp4')) videoRequests.push(req.url()); });
       home.on('pageerror', e => errors.push('homepage: ' + e.message));
       await home.goto(baseUrl);
       await home.evaluate(() => document.fonts.ready);
       check('homepage fits viewport', await home.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await home.click('#play-tour');
+      check('tour waits for playback', videoRequests.length === 0 && await home.locator('#tour').evaluate(v => v.paused && v.readyState === 0));
+      await home.locator('#tour').press('Space');
       await home.waitForFunction(() => document.querySelector('#tour').currentTime > 0.25, null, {timeout:10000});
       check('tour starts', await home.evaluate(() => window.dataLayer.some(item => item.event === 'crm_demo_start')));
       await home.evaluate(() => {
@@ -142,11 +145,12 @@ const axeSource = process.env.AXE_PATH && fs.existsSync(process.env.AXE_PATH)
       check(`/${route} HTTP 200`, r.status() === 200);
       check(`/${route} no overflow`, !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
       if (route === 'resources/') {
-        check('/resources/ 7 article cards', (await p.locator('.article-card').count()) === 7);
+        check('/resources/ 10 article cards', (await p.locator('.article-card').count()) === 10);
       }
       if (route === '') {
         await p.click('#tools-menu-toggle');
-        check('mega menu opens with 16 tools', (await p.locator('[data-menu-tool]:visible').count()) === 16);
+        check('menu contains every calculator', (await p.locator('[data-menu-tool]').count()) === tools.length);
+        check('menu shows eight featured tools', (await p.locator('#list-featured .finder-list a:visible').count()) === 8);
       }
       await p.close();
     }

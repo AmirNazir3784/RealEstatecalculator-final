@@ -31,6 +31,7 @@ const schemas = structuredData
 <title>{title}</title>
 {robots && <meta name="robots" content={robots} />}
 {googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
+{Astro.url.pathname === '/' && <Fragment set:html={'<meta name="p:domain_verify" content="8d21588986c8bdfc4398d9dbd4126cbe"/>'} />}
 <link rel="canonical" href={canonical} />
 <meta property="og:type" content={ogType} />
 <meta property="og:title" content={title} />
